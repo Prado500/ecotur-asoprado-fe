@@ -1,6 +1,6 @@
 # ==============================================================================
 # PIPELINE CI: FRONTEND ECOTUR ASOPRADO
-# Propósito: Compuerta de calidad pre-merge (Pruebas unitarias) y generación de APK.
+# Propósito: Compuerta de calidad pre-merge (formato, análisis y pruebas) y generación de APK.
 # Se dispara EXCLUSIVAMENTE cuando se abre un Pull Request hacia ramas principales.
 # ==============================================================================
 
@@ -40,8 +40,8 @@ jobs:
 
     steps:
       - script: |
-          git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1
-          echo "##vso[task.prependpath]$(pwd)/flutter/bin"
+          git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1 "$(Agent.TempDirectory)/flutter"
+          echo "##vso[task.prependpath]$(Agent.TempDirectory)/flutter/bin"
         displayName: 'Instalar Flutter SDK'
 
       - script: |
@@ -52,8 +52,8 @@ jobs:
       - script: flutter pub get
         displayName: 'Instalar dependencias'
 
-      - script: flutter test
-        displayName: 'Quality Gate: Ejecutar Pruebas Unitarias'
+      - script: dart tool/check.dart
+        displayName: 'Quality Gate: formato, análisis y pruebas (tool/check.dart)'
 
       - task: JavaToolInstaller@0
         displayName: 'Setup: Usar JDK 21 (Gradle 8.14 no admite el JDK 25 de la imagen)'
