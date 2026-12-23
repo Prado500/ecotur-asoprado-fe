@@ -83,6 +83,7 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 23 dic | Las skills externas de Flutter se instalan a demanda: cuando una fase necesite una, se instala y se sigue. Lo leído de las cinco que David propuso está en la bitácora | bitácora `2026-12-23` (14:40 y 14:54) |
 | 23 dic | Una revisión visual que no se puede hacer al cerrar un ítem se anota y se hace en la primera ocasión; la de una fase con parada visual no se aplaza. La de FE-24 queda aplazada | `docs/revision-visual-pendiente.md`; `AGENTS.md` §9 |
 | 23 dic | El comentario que le falta al constructor de `ProfileScreen` (opcional de la auditoría D de FE-24) se deja para FE-12 | bitácora `2026-12-23` |
+| 23 dic | Tras FE-24 va FE-12 y, pegado a él y antes de FE-22, FE-25 (los términos en el registro) | §4; bitácora `2026-12-23` |
 
 ## 4. Próximo paso
 
@@ -98,6 +99,9 @@ Mentor nueva (`docs/sesiones/mentor.md`).
 1. `(backlog FE-24)`: la compuerta en verde. Es mecánico y estrena el flujo en este repositorio.
 2. `(backlog FE-12)`, con FE-20, FE-06 y el marcador de carga de FE-11: el tema único con la dirección
    "Arrozal", las fuentes empaquetadas y los componentes base.
+   **Pegado a FE-12 y antes de FE-22 (David, 23 dic, 16:34):** `(backlog FE-25)`, los términos y condiciones en el
+   registro, como primera pantalla construida con los componentes base. Mientras tanto, el registro desde el
+   cliente no funciona contra `develop`.
 3. `(backlog FE-22)`: la portada pública y el catálogo sin iniciar sesión.
 4. `(backlog FE-13)`, camino del turista: el detalle con sus fechas, reservar (el inicio de sesión aparece
    ahí), pagar y "Mis reservas"; con FE-01 (sesión vencida) y FE-18 (pedir otro enlace de verificación).
