@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.2 — 23 dic 2026.** Nace este día; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla: bitácora `2026-12-23`.
+> **Versión 1.3 — 23 dic 2026.** Nace este día; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -92,14 +92,15 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 
 ## 4. Próximo paso
 
-**FE-24 está cerrada en su rama** (`item/fe-24`, subida el 23 dic; el PR a `develop` es de David): seis fases y seis
-auditorías en PASS, la compuerta en verde, y la enmienda E2, que deja el CI solo con la compuerta y lleva el
-APK al CD (`docs/deuda/FE-24/`). Su revisión de humo está aplazada (`docs/revision-visual-pendiente.md`). **Lo
-que sigue es `(backlog FE-12)`, con una sesión Mentor nueva** (`docs/sesiones/mentor.md`, versión 1.1). Lo
-primero que esa sesión le pide a David: el número del PR de FE-24 y si se mezcló; cómo terminó la corrida del
-CI de ese PR (la compuerta en Linux y cuánto tardó); y cómo terminó la del CD tras el merge (el despliegue web
-y la etapa del APK, con su línea "Compilando APK conectado al backend:"). Lo que haya fallado se resuelve
-antes de abrir FE-12 o dentro de ella, por decisión de David del 23 dic (16:50).
+**FE-24 está cerrada y mezclada** (PR #28; `develop` está en `83d844e` desde las 17:46 del 23 dic): seis fases
+y seis auditorías en PASS, la compuerta en verde, y la enmienda E2, que deja el CI solo con la compuerta y
+lleva el APK al CD (`docs/deuda/FE-24/`). Su revisión de humo está aplazada
+(`docs/revision-visual-pendiente.md`). **Lo que sigue es `(backlog FE-12)`, con una sesión Mentor nueva**
+(`docs/sesiones/mentor.md`, versión 1.1). Lo primero que esa sesión le pide a David, porque ninguna sesión lo
+vio: cómo terminó la corrida del CI del PR #28 (si la compuerta pasó en Linux y cuánto tardó), y cómo terminó
+la del CD tras el merge (si el despliegue web publicó y qué dice la etapa del APK tras "Compilando APK
+conectado al backend:"). Lo que haya fallado se resuelve antes de abrir FE-12 o dentro de ella, por decisión
+de David del 23 dic (16:50).
 
 **Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
 
@@ -137,3 +138,29 @@ comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `li
   total de lo confirmado (HU-08); el nombre y el correo del turista en el listado del administrador, y la
   búsqueda por ellos (HU-10); y los filtros de la auditoría por usuario, acción y fechas (HU-12). Hasta que
   él lo decida, el cliente muestra lo que la API da.
+
+## 6. Notas de entorno para la sesión Mentor
+
+Lo que una sesión nueva no puede deducir de los demás documentos y le hace falta desde el primer minuto.
+
+- **El cliente desplegado de `develop`:** `https://nice-tree-0c72d630f.7.azurestaticapps.net`. La sesión puede
+  mirar la bienvenida y el inicio de sesión; lo que hay detrás (no escribe contraseñas) se mira con capturas
+  de David.
+- **Fin de línea.** El árbol de trabajo de David está en CRLF y su `git` normaliza (`core.autocrlf=true`); los
+  archivos que escriben los agentes de Claude Code (`docs/deuda/…`) salen en LF. Cada archivo se edita
+  conservando el fin de línea que ya tiene. Desde la consola de la sesión, que es Linux, `git status` puede
+  marcar como modificados archivos que en el Windows de David salen limpios: se comprueba con
+  `git archive HEAD <archivo>` y una comparación sin retornos de carro, nunca con `git diff` sobre el árbol de
+  trabajo.
+- **Siete archivos generados** (`linux/flutter/generated_plugin*`,
+  `macos/Flutter/GeneratedPluginRegistrant.swift` y `windows/flutter/generated_plugin*`): correr la compuerta
+  puede dejarlos como modificados sin que cambie su contenido. Se limpian con `git add` de esos archivos, que
+  no deja nada por commitear. Con el árbol sucio, `fase-ejecutor` se detiene y `/implementar-item` no arranca.
+- **Mensajes de commit.** La sesión los deja en `.git/mentor-commit-msg.txt` y `.git/mentor-commit-msg-2.txt`
+  (fuera del árbol de trabajo; se sobrescriben cada vez), para `git commit -F`.
+- **Qué puede medir la sesión.** Con el SDK de Dart 3.10.8, que puede descargar en su contenedor,
+  `dart format` y `dart analyze` de archivos sueltos; y un YAML, con PyYAML. No tiene Flutter: la compuerta la
+  corren David y los agentes.
+- **Claude Code.** Los agentes y los comandos de `.claude/` se cargan al abrir la sesión de Claude Code: tras
+  cambiarlos hay que cerrarla y abrirla (solo la pestaña del cliente). Un subagente no hereda las skills de la
+  sesión: se le nombran en el campo `skills:` de su definición; los cuatro de este repositorio no lo tienen.
