@@ -29,7 +29,6 @@ class CustomInput extends StatefulWidget {
 
 class _CustomInputState extends State<CustomInput> {
   bool _obscurePassword = true;
-  bool _isFocused = false;
 
   @override
   void initState() {
@@ -57,10 +56,7 @@ class _CustomInputState extends State<CustomInput> {
             hintStyle: AppTextStyles.inputValue.copyWith(
               color: Colors.grey[400],
             ),
-            prefixIcon: Icon(
-              widget.icon,
-              color: _isFocused ? AppColors.accent : AppColors.iconInactive,
-            ),
+            prefixIcon: Icon(widget.icon, color: AppColors.iconInactive),
             suffixIcon: widget.isPassword
                 ? IconButton(
                     icon: Icon(

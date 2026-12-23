@@ -161,8 +161,8 @@ class _AuthScreenState extends State<AuthScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.accent.withOpacity(0.55),
-                    AppColors.accent.withOpacity(0.35),
+                    AppColors.accent.withValues(alpha: 0.55),
+                    AppColors.accent.withValues(alpha: 0.35),
                   ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
@@ -239,7 +239,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
+                    color: Colors.black.withValues(alpha: 0.15),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -286,8 +286,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.black.withOpacity(0.05),
-                      Colors.black.withOpacity(0.35),
+                      Colors.black.withValues(alpha: 0.05),
+                      Colors.black.withValues(alpha: 0.35),
                     ],
                   ),
                 ),
@@ -595,15 +595,17 @@ class _Validators {
 
   static String? cedula(String? val) {
     if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (!_cedulaRegex.hasMatch(val.trim()))
+    if (!_cedulaRegex.hasMatch(val.trim())) {
       return 'Solo numérico (6 a 10 dígitos)';
+    }
     return null;
   }
 
   static String? phone(String? val) {
     if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (!_phoneRegex.hasMatch(val.trim()))
+    if (!_phoneRegex.hasMatch(val.trim())) {
       return 'Debe iniciar con 3 y tener 10 dígitos';
+    }
     return null;
   }
 
@@ -615,10 +617,12 @@ class _Validators {
 
   static String? password(String? val) {
     if (val == null || val.length < 8) return 'Mínimo 8 caracteres';
-    if (!val.contains(RegExp(r'[A-Z]')))
+    if (!val.contains(RegExp(r'[A-Z]'))) {
       return 'Debe tener al menos una mayúscula';
-    if (!val.contains(RegExp(r'[a-z]')))
+    }
+    if (!val.contains(RegExp(r'[a-z]'))) {
       return 'Debe tener al menos una minúscula';
+    }
     if (!val.contains(RegExp(r'[0-9]'))) return 'Debe tener al menos un número';
     return null;
   }
@@ -645,7 +649,7 @@ class _PrimaryButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.accent,
-          disabledBackgroundColor: AppColors.accent.withOpacity(0.6),
+          disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.6),
           elevation: 0,
           shape: const StadiumBorder(),
         ),

@@ -1,7 +1,5 @@
-import 'package:ecotur_app/screens/auth_screen.dart';
 import 'package:flutter/material.dart';
 import '../services/session_service.dart';
-import '../services/user_service.dart';
 import '../view_models/profile_viewmodel.dart';
 import 'auth_screen.dart';
 
@@ -9,9 +7,8 @@ import 'auth_screen.dart';
 /// Delegates all session and data actions to the [ProfileViewModel].
 class ProfileScreen extends StatefulWidget {
   final SessionService? sessionService;
-  final UserService? userService;
 
-  const ProfileScreen({super.key, this.sessionService, this.userService});
+  const ProfileScreen({super.key, this.sessionService});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -23,11 +20,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // Dependency Injection: Initialize the ViewModel with the Wide State service and Domain service
-    _viewModel = ProfileViewModel(
-      widget.sessionService ?? SessionService(),
-      widget.userService ?? UserService(),
-    );
+    // Dependency injection: a test may pass its own session service.
+    _viewModel = ProfileViewModel(widget.sessionService ?? SessionService());
 
     // Fire-and-forget invocation for future profile data hydration
     _viewModel.loadUserProfile();
@@ -91,7 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 border: Border.all(color: const Color(0xFFE2E8F0)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.02),
+                    color: Colors.black.withValues(alpha: 0.02),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -103,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF00E5FF).withOpacity(0.2),
+                      color: const Color(0xFF00E5FF).withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: const Color(0xFF006875),
