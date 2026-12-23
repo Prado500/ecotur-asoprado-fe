@@ -85,8 +85,10 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 
 **Lo creado el 23 dic está en `develop`** (PR #26, `c5722d7`, y PR #27, `4a94be3`, con el arreglo del
 despliegue, que publicó bien según David). **Ítem abierto: `(backlog FE-24)`,** por la sesión Mentor de las 12:05
-de ese día, en la rama `item/fe-24`; **verificada (confirmada) ese día, con su adenda** (`docs/deuda/FE-24/`). Lo
-que sigue es `/deuda-planear FE-24`. Cada ítem se abre con una sesión Mentor nueva (`docs/sesiones/mentor.md`).
+de ese día, en la rama `item/fe-24`; **verificada (confirmada) ese día, con su adenda, y con un plan de seis fases
+aprobado por David a las 15:30, con E1** (`docs/deuda/FE-24/`). Lo que sigue es `/implementar-item FE-24`, la
+revisión de humo de David, el PR y los pasos de David en Azure que el plan lista. Cada ítem se abre con una sesión
+Mentor nueva (`docs/sesiones/mentor.md`).
 
 **Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
 
