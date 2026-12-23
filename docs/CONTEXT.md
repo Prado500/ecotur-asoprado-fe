@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.0 — 23 dic 2026.** Nace este día: bitácora `2026-12-23`.
+> **Versión 1.1 — 23 dic 2026.** Nace este día; la 1.1 pone al día §2 a §5 al abrir FE-24: bitácora `2026-12-23`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -29,10 +29,10 @@ backend y no escribe en él; lo que deba cambiar allí se le lleva a David como 
 diga. El flujo de ítems del cliente (verificar, planear, implementar, auditar) corre en Claude Code, en la
 raíz de este repositorio, con las mismas etapas y los mismos artefactos que el del backend (`AGENTS.md` §9).
 
-## 2. Estado técnico (medido el 23 dic sobre `543598c`, que es `origin/develop`)
+## 2. Estado técnico (medido el 23 dic sobre `543598c`; `develop` está en `4a94be3` desde las 12:00 de ese día, sin cambios en `lib/`, `test/` ni `pubspec.yaml`)
 
-- **Herramientas de David:** Flutter 3.38.9 (canal estable), Dart 3.10.8. El CI instala el Flutter estable
-  del día, sin fijar versión (`.azure-pipelines/ci-frontend.yml`): puede no ser el mismo.
+- **Herramientas de David:** Flutter 3.38.9 (canal estable), Dart 3.10.8. Los dos pipelines instalan esa
+  misma versión desde el 23 dic (`bbfa20a`), y David confirmó ese día que se queda fijada.
 - **Línea base, corrida por David:** `flutter analyze`, 38 problemas (2 avisos y 36 infos; 28 de las infos
   son `withOpacity`, obsoleto); `flutter test`, 12 pruebas, todas pasan. `dart tool/check.dart`, corrida por David en Windows ese día: 51 de 53 archivos por formatear, y `COMPUERTA: FAIL` `(backlog FE-24)`.
 - **Tamaño:** 47 archivos Dart y 5 877 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios.
@@ -75,11 +75,17 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 23 dic | Dirección visual: "B · Arrozal", con la paleta alineada con el logotipo de ASOPRADO | skill `design-system`; bitácora `2026-12-23` |
 | 23 dic | Lo que muestra el cliente lo manda la API: los cuatro estados de una reserva; el catálogo no se pagina y carga sus imágenes de forma diferida; la papelera de paquetes se queda (lo que no existe es el borrado físico); FE-10 vuelve a entrar | bitácora `2026-12-23` |
 | 23 dic | Prioridad del cliente: que se vea bien y coherente, y que cumpla los requisitos; la compuerta y las pruebas, las justas y defendibles; el MVVM que hay se respeta, con los ajustes mínimos | bitácora `2026-12-23` |
+| 23 dic | Flutter queda fijado en 3.38.9 en los dos pipelines | bitácora `2026-12-23` |
+| 23 dic | FE-24: criterios (1) a (3) confirmados; el arreglo del APK va dentro del ítem y su prueba queda para después | `(backlog FE-24)`; bitácora `2026-12-23` |
+| 23 dic | Una fase es un tramo de hasta 4 pantallas y 25 archivos; las fases se encadenan con paradas (`/implementar-item`); se prueba donde hay lógica, sin TDD | ADR-0001; `AGENTS.md` §6 y §9 |
+| 23 dic | FE-24: severidad Alta y sus cuatro criterios, confirmados | `(backlog FE-24)`; bitácora `2026-12-23` |
 
 ## 4. Próximo paso
 
-**David commitea lo creado el 23 dic** (el mensaje está en `docs/commit-msg.txt`, que se borra después) en una
-rama, y abre cada ítem con una sesión Mentor nueva (`docs/sesiones/mentor.md`).
+**Lo creado el 23 dic está en `develop`** (PR #26, `c5722d7`, y PR #27, `4a94be3`, con el arreglo del
+despliegue, que publicó bien según David). **Ítem abierto: `(backlog FE-24)`,** por la sesión Mentor de las 12:05
+de ese día; lo que sigue es `/deuda-verificar FE-24` en la rama del ítem. Cada ítem se abre con una sesión Mentor
+nueva (`docs/sesiones/mentor.md`).
 
 **Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
 
@@ -107,7 +113,9 @@ comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `li
 
 - Los criterios de aceptación de cada fila, salvo lo que confirmó el 23 dic (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
-- La severidad de FE-22, FE-23 y FE-24, y si el CI fija la versión de Flutter.
+- La severidad de FE-22 y de FE-23.
+- Si `docs/sesiones/mentor.md` cambia "tras cada auditoría" por "en cada parada": con la corrida encadenada
+  (ADR-0001) la bitácora y las tres líneas fijas de la sesión Mentor van en cada parada.
 - **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
   no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
   filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor
