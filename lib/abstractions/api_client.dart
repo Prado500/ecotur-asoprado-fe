@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
-import 'package:http_parser/http_parser.dart';
 import 'package:cross_file/cross_file.dart';
 
 /// Centralized HTTP client abstraction.
@@ -59,12 +58,13 @@ class ApiClient {
         final extension = file.name.split('.').last.toLowerCase();
         String mimeType = 'image/jpeg'; // Fallback seguro
 
-        if (extension == 'png')
+        if (extension == 'png') {
           mimeType = 'image/png';
-        else if (extension == 'webp')
+        } else if (extension == 'webp') {
           mimeType = 'image/webp';
-        else if (extension == 'gif')
+        } else if (extension == 'gif') {
           mimeType = 'image/gif';
+        }
 
         final mimeParts = mimeType.split('/');
 
@@ -73,7 +73,7 @@ class ApiClient {
             'images',
             byteStream,
             filename: file.name,
-            contentType: MediaType(mimeParts[0], mimeParts[1]),
+            contentType: http.MediaType(mimeParts[0], mimeParts[1]),
           ),
         );
       }

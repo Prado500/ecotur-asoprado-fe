@@ -165,7 +165,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                               children: [
                                 const TextSpan(text: 'HOLA '),
                                 TextSpan(
-                                  text: '${_viewModel.firstName.toUpperCase()}',
+                                  text: _viewModel.firstName.toUpperCase(),
                                   style: TextStyle(
                                     shadows: [
                                       Shadow(

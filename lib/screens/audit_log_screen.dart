@@ -196,7 +196,7 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
                 Expanded(
                   flex: 2,
                   child: DropdownButtonFormField<String>(
-                    value: _selectedEntity,
+                    initialValue: _selectedEntity,
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -317,7 +317,7 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
                             vertical: 8,
                           ),
                           leading: CircleAvatar(
-                            backgroundColor: actionColor.withOpacity(0.1),
+                            backgroundColor: actionColor.withValues(alpha: 0.1),
                             child: Icon(Icons.history, color: actionColor),
                           ),
                           title: Row(

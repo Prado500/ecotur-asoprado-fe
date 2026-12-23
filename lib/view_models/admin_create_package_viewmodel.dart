@@ -5,7 +5,7 @@ import '../models/tourist_service_model.dart';
 
 /// ViewModel orchestrating the package creation and edition form state.
 /// Implements an "Eager Uploading" pattern: local files are immediately pushed
-/// to the CDN staging environment, maintaining a unified List<String> of URLs.
+/// to the CDN staging environment, maintaining a unified `List<String>` of URLs.
 class AdminCreatePackageViewModel extends ChangeNotifier {
   final CatalogService _catalogService;
   final TouristService? serviceToEdit;

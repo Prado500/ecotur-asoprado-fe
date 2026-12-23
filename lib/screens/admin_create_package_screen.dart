@@ -157,10 +157,12 @@ class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
                       hint: 'Ej. Ruta de la Cascada Prado',
                       controller: _viewModel.nameController,
                       validator: (value) {
-                        if (value == null || value.trim().length < 20)
+                        if (value == null || value.trim().length < 20) {
                           return 'Mínimo 20 caracteres (Ej: Tour Cascada la Encantada)';
-                        if (value.trim().length > 65)
+                        }
+                        if (value.trim().length > 65) {
                           return 'Máximo 65 caracteres permitidos';
+                        }
                         return null;
                       },
                     ),
@@ -214,10 +216,12 @@ class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
                       controller: _viewModel.descriptionController,
                       maxLines: 4,
                       validator: (value) {
-                        if (value == null || value.trim().length < 20)
+                        if (value == null || value.trim().length < 20) {
                           return 'La descripción debe tener al menos 20 caracteres';
-                        if (value.trim().length > 1000)
+                        }
+                        if (value.trim().length > 1000) {
                           return 'Máximo 1000 caracteres';
+                        }
                         return null;
                       },
                     ),
@@ -236,8 +240,9 @@ class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
                   validator: (value) {
                     if (value == null || value.isEmpty) return 'Requerido';
                     final number = int.tryParse(value.trim());
-                    if (number == null || number <= 0 || number > 30)
+                    if (number == null || number <= 0 || number > 30) {
                       return 'La capacidad debe ser entre 1 y 30 personas';
+                    }
                     return null;
                   },
                 ),
@@ -259,8 +264,9 @@ class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
                         if (value == null || value.isEmpty) return 'Requerido';
                         final cleanValue = value.replaceAll('.', '').trim();
                         final number = double.tryParse(cleanValue);
-                        if (number == null || number < 40000)
+                        if (number == null || number < 40000) {
                           return 'El precio mínimo permitido es \$40.000 COP';
+                        }
                         return null;
                       },
                     ),

@@ -120,10 +120,12 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                             controller: _viewModel.cedulaController,
                             isNumeric: true,
                             validator: (val) {
-                              if (val == null || val.trim().isEmpty)
+                              if (val == null || val.trim().isEmpty) {
                                 return 'Requerido';
-                              if (!RegExp(r'^\d{6,10}$').hasMatch(val.trim()))
+                              }
+                              if (!RegExp(r'^\d{6,10}$').hasMatch(val.trim())) {
                                 return 'Entre 6 y 10 dígitos numéricos';
+                              }
                               return null;
                             },
                           ),
@@ -163,10 +165,12 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                           controller: _viewModel.phoneController,
                           isNumeric: true,
                           validator: (val) {
-                            if (val == null || val.trim().isEmpty)
+                            if (val == null || val.trim().isEmpty) {
                               return 'Requerido';
-                            if (!RegExp(r'^3\d{9}$').hasMatch(val.trim()))
+                            }
+                            if (!RegExp(r'^3\d{9}$').hasMatch(val.trim())) {
                               return 'Debe iniciar con 3 y tener 10 dígitos';
+                            }
                             return null;
                           },
                         ),
@@ -185,12 +189,14 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                           hint: 'usuario@ecotur.com',
                           controller: _viewModel.emailController,
                           validator: (val) {
-                            if (val == null || val.trim().isEmpty)
+                            if (val == null || val.trim().isEmpty) {
                               return 'Requerido';
+                            }
                             if (!RegExp(
                               r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                            ).hasMatch(val.trim()))
+                            ).hasMatch(val.trim())) {
                               return 'Correo inválido';
+                            }
                             return null;
                           },
                         ),
@@ -201,12 +207,15 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                             hint: 'Mínimo 8 caracteres, 1 mayúscula, 1 número',
                             controller: _viewModel.passwordController,
                             validator: (val) {
-                              if (val == null || val.length < 8)
+                              if (val == null || val.length < 8) {
                                 return 'Mínimo 8 caracteres';
-                              if (!val.contains(RegExp(r'[A-Z]')))
+                              }
+                              if (!val.contains(RegExp(r'[A-Z]'))) {
                                 return 'Falta mayúscula';
-                              if (!val.contains(RegExp(r'[0-9]')))
+                              }
+                              if (!val.contains(RegExp(r'[0-9]'))) {
                                 return 'Falta número';
+                              }
                               return null;
                             },
                           ),
