@@ -35,7 +35,7 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
   misma versión desde el 23 dic (`bbfa20a`), y David confirmó ese día que se queda fijada.
 - **Línea base, corrida por David:** `flutter analyze`, 38 problemas (2 avisos y 36 infos; 28 de las infos
   son `withOpacity`, obsoleto); `flutter test`, 12 pruebas, todas pasan. `dart tool/check.dart`, corrida por David en Windows ese día: 51 de 53 archivos por formatear, y `COMPUERTA: FAIL` `(backlog FE-24)`.
-- **Tamaño:** 47 archivos Dart y 5 877 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios.
+- **Tamaño:** 49 archivos Dart y 5 877 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios.
 - **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3). Deuda vista: dos pantallas usan
   `SessionService` directamente (`lib/screens/catalog_screen.dart:33` y `:48`,
   `lib/screens/admin_user_form_screen.dart:36`).
@@ -79,13 +79,14 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 23 dic | FE-24: criterios (1) a (3) confirmados; el arreglo del APK va dentro del ítem y su prueba queda para después | `(backlog FE-24)`; bitácora `2026-12-23` |
 | 23 dic | Una fase es un tramo de hasta 4 pantallas y 25 archivos; las fases se encadenan con paradas (`/implementar-item`); se prueba donde hay lógica, sin TDD | ADR-0001; `AGENTS.md` §6 y §9 |
 | 23 dic | FE-24: severidad Alta y sus cuatro criterios, confirmados | `(backlog FE-24)`; bitácora `2026-12-23` |
+| 23 dic | Las skills externas de Flutter se instalan a demanda: cuando una fase necesite una, se instala y se sigue. Lo leído de las cinco que David propuso está en la bitácora | bitácora `2026-12-23` (14:40 y 14:54) |
 
 ## 4. Próximo paso
 
 **Lo creado el 23 dic está en `develop`** (PR #26, `c5722d7`, y PR #27, `4a94be3`, con el arreglo del
 despliegue, que publicó bien según David). **Ítem abierto: `(backlog FE-24)`,** por la sesión Mentor de las 12:05
-de ese día; lo que sigue es `/deuda-verificar FE-24` en la rama del ítem. Cada ítem se abre con una sesión Mentor
-nueva (`docs/sesiones/mentor.md`).
+de ese día, en la rama `item/fe-24`; **verificada (confirmada) ese día, con su adenda** (`docs/deuda/FE-24/`). Lo
+que sigue es `/deuda-planear FE-24`. Cada ítem se abre con una sesión Mentor nueva (`docs/sesiones/mentor.md`).
 
 **Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
 
