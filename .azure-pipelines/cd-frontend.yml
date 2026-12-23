@@ -34,7 +34,7 @@ stages:
 
         steps:
           - script: |
-              git clone https://github.com/flutter/flutter.git -b stable --depth 1
+              git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1
               echo "##vso[task.prependpath]$(pwd)/flutter/bin"
             displayName: 'Instalar Flutter SDK'
 

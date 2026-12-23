@@ -1,0 +1,116 @@
+# Ecotur-ASOPRADO · Cliente — Contexto de trabajo
+
+> **Versión 1.0 — 23 dic 2026.** Nace este día: bitácora `2026-12-23`.
+
+Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
+su ADR, y lo que pasó un día, en su bitácora.
+
+## 0. Quién es dueño de qué
+
+Un hecho tiene un solo dueño; los demás documentos lo citan y no lo repiten.
+
+| Hecho | Dueño |
+|---|---|
+| Reglas de código, arquitectura, interfaz, pruebas y git del cliente | `AGENTS.md` |
+| Estado del cliente y próximo paso | este archivo |
+| Ítems del cliente (`FE-nn`): qué son, su severidad, sus criterios de aceptación | `docs/backlog.md` de este repositorio (trasladadas del backend el 23 dic) |
+| Estado de un ítem en curso | `docs/deuda/<ID>/` |
+| Decisiones de diseño y de proceso del cliente | `docs/adr/` |
+| Lo hecho, lo decidido y lo aprendido cada día | `docs/bitacora/AAAA-MM-DD.md` (solo se añade) |
+| Sistema de diseño (dirección visual y sus reglas) | `.claude/skills/design-system/SKILL.md` |
+| Qué se comprueba con código de salida | `tool/check.dart` |
+| Fecha de entrega, lo que la propuesta compromete, plan y cronograma, contrato de la API | el repositorio del backend (`ecotur-asoprado`: `docs/CONTEXT.md`, `docs/PLAN.md`, `/openapi.json`) |
+
+## 1. Dos repositorios, un escritor por repositorio
+
+Decidido por David el 23 dic: el trabajo del cliente y el del backend pueden ir a la vez, cada uno con su
+sesión Mentor, y **cada sesión escribe solo en su repositorio**. La sesión del cliente lee el repositorio del
+backend y no escribe en él; lo que deba cambiar allí se le lleva a David como texto y se coloca cuando él lo
+diga. El flujo de ítems del cliente (verificar, planear, implementar, auditar) corre en Claude Code, en la
+raíz de este repositorio, con las mismas etapas y los mismos artefactos que el del backend (`AGENTS.md` §9).
+
+## 2. Estado técnico (medido el 23 dic sobre `543598c`, que es `origin/develop`)
+
+- **Herramientas de David:** Flutter 3.38.9 (canal estable), Dart 3.10.8. El CI instala el Flutter estable
+  del día, sin fijar versión (`.azure-pipelines/ci-frontend.yml`): puede no ser el mismo.
+- **Línea base, corrida por David:** `flutter analyze`, 38 problemas (2 avisos y 36 infos; 28 de las infos
+  son `withOpacity`, obsoleto); `flutter test`, 12 pruebas, todas pasan. `dart tool/check.dart`, corrida por David en Windows ese día: 51 de 53 archivos por formatear, y `COMPUERTA: FAIL` `(backlog FE-24)`.
+- **Tamaño:** 47 archivos Dart y 5 877 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios.
+- **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3). Deuda vista: dos pantallas usan
+  `SessionService` directamente (`lib/screens/catalog_screen.dart:33` y `:48`,
+  `lib/screens/admin_user_form_screen.dart:36`).
+- **Interfaz: dos sistemas visuales a la vez.** `lib/theme/` (azul `0xFF13678A`, acento naranja, Montserrat)
+  lo usan la bienvenida y el inicio de sesión; `lib/main.dart:41-70` (verde azulado `0xFF006875`, Inter y
+  Space Grotesk) lo copian a mano las otras 10 pantallas. Fuera de `lib/theme/` y de `lib/main.dart` hay 207
+  colores escritos como `Color(0x…)`, 20 tamaños de letra distintos y 11 radios distintos.
+- **Fuentes:** el código pide `'Space Grotesk'` 26 veces y `pubspec.yaml` no la declara (solo Montserrat, en
+  400 y 700, e Inter, en 400 y 600); los estilos de `lib/theme/app_text_style.dart` piden pesos 500, 600 y 800
+  de Montserrat, que no están empaquetados.
+- **Iconos:** 44 de Material, en tres estilos mezclados.
+- **Lo que el cliente no usa de la API:** llama a 21 de sus 29 rutas. No llama a
+  `POST /usuarios/reenviar-verificacion`, `GET /servicios/{id}/disponibilidad`, `POST /reservas/`,
+  `POST /reservas/{id}/pagos`, `GET /reservas/mias`, `GET /reservas/` ni `GET /reservas/por-estado` (la que
+  falta es de la pasarela al servidor). "Reservar Ahora" espera dos segundos y no hace nada
+  (`lib/view_models/details_viewmodel.dart:21-22`).
+- **Contrato viejo:** el alta de un paquete envía `max_capacity` (`lib/view_models/admin_create_package_viewmodel.dart:126`)
+  y el modelo lo lee (`lib/models/tourist_service_model.dart:39`); la API lo llama `party_size` y exige además
+  `availability_mode`.
+- **Sesión vencida:** una respuesta 401 devuelve su mensaje y la sesión sigue abierta
+  (`lib/abstractions/api_client.dart:134-139`).
+- **Textos que la API no respalda:** "Disponible Hoy" (`lib/screens/details_screen.dart:87`,
+  `lib/widgets/catalog/tourist_card.dart:82`) y la insignia "DESTACADO" (`lib/widgets/catalog/tourist_card.dart:49`).
+- **`.env`:** `pubspec.yaml` lo declara como recurso, así que viaja dentro de cada build; el CD lo crea vacío.
+- **Sin leer todavía:** `lib/screens/auth_screen.dart` y las pantallas de administración, línea a línea (se
+  midieron con `grep`); la sesión Mentor las lee al abrir el ítem que las toque.
+
+## 3. Decisiones (índice)
+
+| Fecha | Decisión | Dónde |
+|---|---|---|
+| 23 dic | El flujo de ítems corre también en este repositorio, calcado del backend, con skills de cliente | bitácora `2026-12-23` |
+| 23 dic | Un escritor por repositorio; el cliente y el backend pueden avanzar a la vez | bitácora `2026-12-23` |
+| 23 dic | Las filas `FE-nn` viven en `docs/backlog.md` de este repositorio | bitácora `2026-12-23` |
+| 23 dic | Cualquiera mira los paquetes sin iniciar sesión; el inicio de sesión y el registro aparecen al reservar `(backlog FE-22)` | bitácora `2026-12-23` |
+| 23 dic | Los paquetes de la demostración llevan imágenes de aspecto profesional, que pueden ser generadas con IA, autorizadas por el tutor y aclarándolo en la demostración `(backlog FE-23)` | bitácora `2026-12-23` |
+| 23 dic | Dirección visual: "B · Arrozal", con la paleta alineada con el logotipo de ASOPRADO | skill `design-system`; bitácora `2026-12-23` |
+| 23 dic | Lo que muestra el cliente lo manda la API: los cuatro estados de una reserva; el catálogo no se pagina y carga sus imágenes de forma diferida; la papelera de paquetes se queda (lo que no existe es el borrado físico); FE-10 vuelve a entrar | bitácora `2026-12-23` |
+| 23 dic | Prioridad del cliente: que se vea bien y coherente, y que cumpla los requisitos; la compuerta y las pruebas, las justas y defendibles; el MVVM que hay se respeta, con los ajustes mínimos | bitácora `2026-12-23` |
+
+## 4. Próximo paso
+
+**David commitea lo creado el 23 dic** (el mensaje está en `docs/commit-msg.txt`, que se borra después) en una
+rama, y abre cada ítem con una sesión Mentor nueva (`docs/sesiones/mentor.md`).
+
+**Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
+
+1. `(backlog FE-24)`: la compuerta en verde. Es mecánico y estrena el flujo en este repositorio.
+2. `(backlog FE-12)`, con FE-20, FE-06 y el marcador de carga de FE-11: el tema único con la dirección
+   "Arrozal", las fuentes empaquetadas y los componentes base.
+3. `(backlog FE-22)`: la portada pública y el catálogo sin iniciar sesión.
+4. `(backlog FE-13)`, camino del turista: el detalle con sus fechas, reservar (el inicio de sesión aparece
+   ahí), pagar y "Mis reservas"; con FE-01 (sesión vencida) y FE-18 (pedir otro enlace de verificación).
+5. `(backlog FE-21)` y el camino del administrador de FE-13: el alta y la edición de un paquete con el
+   contrato actual, el listado de reservas y las cuentas por estado.
+6. Lo demás del kanban y de la auditoría (FE-10, FE-15, FE-16, FE-19 y las filas chicas), y `(backlog FE-23)`.
+
+7. **Cierre contra el documento de requisitos:** una pasada historia por historia, criterio por criterio,
+   con su evidencia (pantalla, ruta y prueba), antes de dar el cliente por terminado.
+
+**David aceptó este orden el 23 dic (09:31),** y con él cambia su decisión del 19 nov de que FE-18 iba primero.
+Preguntó si cubre todo el documento de requisitos, y la respuesta es que no: cubre lo que el cliente puede
+hacer con la API de hoy. **Lo que el orden no cubre:** lo que cuatro historias piden y la API no hace (§5);
+la antelación configurable de HU-07, que espera a la fila BE-92 del backend; y el apartado visible de términos
+y tratamiento de datos de RNF-01, que espera a la fila BE-74 del backend y no tiene fila aquí. **Sin
+comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `lib/screens/auth_screen.dart`.
+
+## 5. Sin decidir por David
+
+- Los criterios de aceptación de cada fila, salvo lo que confirmó el 23 dic (§3); la sesión que abre un ítem
+  se los lleva en tres grupos.
+- La severidad de FE-22, FE-23 y FE-24, y si el CI fija la versión de Flutter.
+- **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
+  no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
+  filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor
+  total de lo confirmado (HU-08); el nombre y el correo del turista en el listado del administrador, y la
+  búsqueda por ellos (HU-10); y los filtros de la auditoría por usuario, acción y fechas (HU-12). Hasta que
+  él lo decida, el cliente muestra lo que la API da.
