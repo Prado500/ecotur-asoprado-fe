@@ -88,7 +88,7 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 23 dic | El comentario que le falta al constructor de `ProfileScreen` (opcional de la auditoría D de FE-24) se deja para FE-12 | bitácora `2026-12-23` |
 | 23 dic | Tras FE-24 va FE-12 y, pegado a él y antes de FE-22, FE-25 (los términos en el registro) | §4; bitácora `2026-12-23` |
 | 23 dic | El APK sale del CI y se construye en el CD; el CI de un PR corre solo la compuerta. Sin fila: si falla, se resuelve en el ítem siguiente | `docs/deuda/FE-24/plan.md`, E2; bitácora `2026-12-23` |
-| 23 dic | `develop` no espera al CI para mezclar: David revisa después si la corrida terminó en rojo | bitácora `2026-12-23` (16:47) |
+| 23 dic | `develop` sigue exigiendo el CI para mezclar: David lo decidió a las 17:40, con el CI ya solo con la compuerta (a las 16:47 había decidido no esperarlo) | bitácora `2026-12-23` (16:47 y 17:40) |
 
 ## 4. Próximo paso
 
@@ -131,8 +131,6 @@ comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `li
 - Los criterios de aceptación de cada fila, salvo lo que confirmó el 23 dic (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
 - La severidad de FE-22, FE-23, FE-25, FE-26 y FE-27.
-- Si `develop` vuelve a exigir el CI para mezclar cuando se sepa cuánto tarda sin el APK. David decidió el 23 dic
-  no esperarlo; si quitó la regla en GitHub, no consta.
 - **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
   no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
   filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor
