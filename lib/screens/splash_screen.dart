@@ -147,7 +147,7 @@ class _OrbitingBrand extends StatelessWidget {
             height: 176,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.primary.withOpacity(0.06),
+              color: AppColors.primary.withValues(alpha: 0.06),
             ),
           ),
 
@@ -159,7 +159,7 @@ class _OrbitingBrand extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.25),
+                  color: AppColors.primary.withValues(alpha: 0.25),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -179,7 +179,7 @@ class _OrbitingBrand extends StatelessWidget {
           CustomPaint(
             size: const Size(_ringDiameter, _ringDiameter),
             painter: _DashedRingPainter(
-              color: AppColors.accent.withOpacity(0.45),
+              color: AppColors.accent.withValues(alpha: 0.45),
             ),
           ),
 
@@ -220,7 +220,10 @@ class _OrbitPlane extends StatelessWidget {
           shape: BoxShape.circle,
           color: AppColors.surface,
           boxShadow: [
-            BoxShadow(color: AppColors.accent.withOpacity(0.35), blurRadius: 8),
+            BoxShadow(
+              color: AppColors.accent.withValues(alpha: 0.35),
+              blurRadius: 8,
+            ),
           ],
         ),
         child: Transform.rotate(
@@ -255,7 +258,7 @@ class _ProgressIndicatorSection extends StatelessWidget {
                 height: 5,
                 child: LinearProgressIndicator(
                   value: controller.value,
-                  backgroundColor: AppColors.accent.withOpacity(0.15),
+                  backgroundColor: AppColors.accent.withValues(alpha: 0.15),
                   valueColor: const AlwaysStoppedAnimation<Color>(
                     AppColors.accent,
                   ),

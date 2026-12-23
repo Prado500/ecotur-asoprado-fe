@@ -112,7 +112,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF006875).withOpacity(0.1),
+            color: const Color(0xFF006875).withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: const Icon(
@@ -175,7 +175,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF006C49).withOpacity(0.1),
+            color: const Color(0xFF006C49).withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: const Icon(

@@ -108,7 +108,10 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [Colors.black.withOpacity(0.5), Colors.transparent],
+                  colors: [
+                    Colors.black.withValues(alpha: 0.5),
+                    Colors.transparent,
+                  ],
                 ),
               ),
             ),
@@ -128,7 +131,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
                       borderRadius: BorderRadius.circular(4),
                       color: _currentIndex == index
                           ? const Color(0xFF6CF8BB)
-                          : Colors.white.withOpacity(0.6),
+                          : Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
                 ),
