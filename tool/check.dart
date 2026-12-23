@@ -67,8 +67,10 @@ Future<StepResult> _checkFormat() async {
 /// Step 2: the analyzer reports no errors, warnings or infos.
 Future<StepResult> _checkAnalysis() async {
   final (code, output) = await _run('flutter', ['analyze']);
+  // `flutter analyze` separates the fields of an issue with " - " on Windows
+  // and with " • " on every other system, and the CI runs on Linux.
   int count(String severity) =>
-      RegExp('^\\s*$severity - ', multiLine: true).allMatches(output).length;
+      RegExp('^\\s*$severity [-•] ', multiLine: true).allMatches(output).length;
   final errors = count('error');
   final warnings = count('warning');
   final infos = count('info');
