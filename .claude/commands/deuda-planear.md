@@ -8,7 +8,8 @@ Si no existe, detente y pídeme correr `/deuda-verificar $ARGUMENTS` primero. Si
 `desmentida`, no hay nada que planear: dímelo.
 
 Usa el subagente `plan-redactor` para redactar `docs/deuda/$ARGUMENTS/plan.md` y `progress.json` según su
-protocolo (fases de ≤ 5 archivos y 1 capa o 1 pantalla, tests RED primero, criterios de aceptación de la fila,
+protocolo (fases por tramo: hasta 4 pantallas y 25 archivos, sin tope si la fase es mecánica; pruebas según
+AGENTS §6; parada visual donde las fases siguientes construyen encima; criterios de aceptación de la fila,
 mensajes de commit exactos, referencias vía Context7, ADR si hay decisión no trivial, revisión visual si toca
 una pantalla).
 

@@ -49,7 +49,8 @@ class LoginViewModel extends ChangeNotifier {
       final token = result['data']['access_token'];
       await _sessionService.establishSession(token);
 
-      return _sessionService.userRole; // Return the extracted role to the View for routing
+      return _sessionService
+          .userRole; // Return the extracted role to the View for routing
     } else {
       _setError(result['message']);
       return null;

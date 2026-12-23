@@ -21,8 +21,9 @@ description: Estándares de las pruebas del cliente Flutter de Ecotur-ASOPRADO (
    (`verify(...).called(1)`).
 4. **Por cada camino feliz, sus fallos.** Al menos: la API responde error (el ViewModel expone el mensaje y
    deja de cargar) y un borde (lista vacía, campo ausente, sesión vencida).
-5. **Una pantalla se prueba montada.** `pumpWidget` con `MaterialApp` y el tema real de la aplicación, sus
-   servicios doblados, y afirmaciones sobre lo que el usuario puede hacer: tocar, escribir, ver cada estado.
+5. **Una pantalla, cuando lleva prueba (AGENTS §6), se prueba montada.** `pumpWidget` con `MaterialApp` y el
+   tema real de la aplicación, sus servicios doblados, y afirmaciones sobre lo que el usuario puede hacer:
+   tocar, escribir, ver cada estado.
 6. **Buscar por `Key`, tipo o semántica.** `find.byKey(const Key('login_submit'))` antes que
    `find.text('INICIAR SESIÓN')`. Un texto se afirma solo cuando es el contrato (un mensaje de la API que la
    pantalla debe mostrar tal cual).

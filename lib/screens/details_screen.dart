@@ -41,7 +41,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
             shape: BoxShape.circle,
           ),
           child: IconButton(
@@ -71,23 +71,36 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       children: [
                         Text(
                           _viewModel.service.category.toUpperCase(),
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF006875), letterSpacing: 1.0),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF006875),
+                            letterSpacing: 1.0,
+                          ),
                         ),
                         Row(
                           children: [
                             Container(
-                              width: 8, height: 8,
+                              width: 8,
+                              height: 8,
                               decoration: BoxDecoration(
-                                  color: _viewModel.service.isAvailable ? const Color(0xFF006C49) : const Color(0xFF6B7A7D),
-                                  shape: BoxShape.circle
+                                color: _viewModel.service.isAvailable
+                                    ? const Color(0xFF006C49)
+                                    : const Color(0xFF6B7A7D),
+                                shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              _viewModel.service.isAvailable ? 'Disponible Hoy' : 'Próximamente',
+                              _viewModel.service.isAvailable
+                                  ? 'Disponible Hoy'
+                                  : 'Próximamente',
                               style: TextStyle(
-                                color: _viewModel.service.isAvailable ? const Color(0xFF006C49) : const Color(0xFF6B7A7D),
-                                fontSize: 12, fontWeight: FontWeight.w600,
+                                color: _viewModel.service.isAvailable
+                                    ? const Color(0xFF006C49)
+                                    : const Color(0xFF6B7A7D),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -97,21 +110,38 @@ class _DetailsScreenState extends State<DetailsScreen> {
                     const SizedBox(height: 12),
                     Text(
                       _viewModel.service.name,
-                      style: const TextStyle(fontFamily: 'Space Grotesk', fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF191C1E), height: 1.1),
+                      style: const TextStyle(
+                        fontFamily: 'Space Grotesk',
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF191C1E),
+                        height: 1.1,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
                         Text(
                           '\$${_viewModel.service.basePrice.toStringAsFixed(0)} COP',
-                          style: const TextStyle(fontSize: 24, color: Color(0xFF006875), fontWeight: FontWeight.w900),
+                          style: const TextStyle(
+                            fontSize: 24,
+                            color: Color(0xFF006875),
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                         const Spacer(),
-                        const Icon(Icons.group_outlined, color: Color(0xFF6B7A7D), size: 20),
+                        const Icon(
+                          Icons.group_outlined,
+                          color: Color(0xFF6B7A7D),
+                          size: 20,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'Máx ${_viewModel.service.maxCapacity} pers.',
-                          style: const TextStyle(color: Color(0xFF6B7A7D), fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: Color(0xFF6B7A7D),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -121,12 +151,21 @@ class _DetailsScreenState extends State<DetailsScreen> {
                     ),
                     const Text(
                       'Acerca del recorrido',
-                      style: TextStyle(fontFamily: 'Space Grotesk', fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF191C1E)),
+                      style: TextStyle(
+                        fontFamily: 'Space Grotesk',
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF191C1E),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       _viewModel.service.description,
-                      style: const TextStyle(fontSize: 16, height: 1.6, color: Color(0xFF3B494C)),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 1.6,
+                        color: Color(0xFF3B494C),
+                      ),
                     ),
                     const SizedBox(height: 100),
                   ],
@@ -141,30 +180,54 @@ class _DetailsScreenState extends State<DetailsScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -4))],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -4),
+            ),
+          ],
         ),
         child: SafeArea(
           child: SizedBox(
             height: 56,
             child: ListenableBuilder(
-                listenable: _viewModel,
-                builder: (context, child) {
-                  return ElevatedButton(
-                    onPressed: _viewModel.service.isAvailable ? _viewModel.initiateBooking : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF006875),
-                      disabledBackgroundColor: const Color(0xFFE0E3E5),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      elevation: 0,
+              listenable: _viewModel,
+              builder: (context, child) {
+                return ElevatedButton(
+                  onPressed: _viewModel.service.isAvailable
+                      ? _viewModel.initiateBooking
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF006875),
+                    disabledBackgroundColor: const Color(0xFFE0E3E5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: _viewModel.isProcessing
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : Text(
-                        _viewModel.service.isAvailable ? 'Reservar Ahora' : 'No Disponible',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5)
-                    ),
-                  );
-                }
+                    elevation: 0,
+                  ),
+                  child: _viewModel.isProcessing
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          _viewModel.service.isAvailable
+                              ? 'Reservar Ahora'
+                              : 'No Disponible',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                );
+              },
             ),
           ),
         ),

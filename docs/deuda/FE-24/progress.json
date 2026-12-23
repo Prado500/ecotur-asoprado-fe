@@ -1,0 +1,15 @@
+{
+  "plan_file": "docs/deuda/FE-24/plan.md",
+  "current_target": null,
+  "phases": {
+    "Fase_A": { "status": "completed", "commit": "27b3496", "description": "Formatear lib y test con dart format (mecánica); el análisis pasa de 38 a 59, como se espera" },
+    "Fase_B": { "status": "completed", "commit": "b3d4bf7", "description": "withOpacity a withValues en los 9 archivos donde es el único problema; análisis de 59 a 40" },
+    "Fase_C": { "status": "completed", "commit": "d3d3118", "description": "Limpiar el área de administración, la auditoría y api_client; análisis de 40 a 15" },
+    "Fase_D": { "status": "completed", "commit": "7184c62", "description": "Limpiar autenticación, perfil y CustomInput; análisis de 15 a 0 y COMPUERTA: PASS" },
+    "Fase_E": { "status": "completed", "commit": "9350dbf", "description": "El CI corre dart tool/check.dart, con el SDK fuera del repositorio" },
+    "Fase_F": { "status": "completed", "commit": "df0e500", "description": "Un job del CI por rama destino, con su grupo de variables, para la dirección del APK" }
+  },
+  "allowed_statuses": ["pending", "partial", "completed"],
+  "last_handoff": "Fase F completada (df0e500): un job del CI por rama destino con su grupo de variables; compuerta local en PASS (formato 0, análisis 0, pruebas 12). No se ha ejecutado en Azure: por confirmar, DEPLOYED_BACKEND y el permiso en los tres grupos. No quedan fases; sigue la revisión visual de humo y el PR.",
+  "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
+}

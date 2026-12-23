@@ -4,15 +4,16 @@ import 'dart:ui';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'screens/verification_screen.dart';
 
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
     await dotenv.load(fileName: ".env");
   } catch (e) {
-    debugPrint("Aviso: No se pudo cargar el archivo .env físico. "
-        "Se asumirá el uso de variables de entorno inyectadas por compilación (--dart-define).");
+    debugPrint(
+      "Aviso: No se pudo cargar el archivo .env físico. "
+      "Se asumirá el uso de variables de entorno inyectadas por compilación (--dart-define).",
+    );
   }
 
   runApp(const EcoturApp());
@@ -49,21 +50,43 @@ class EcoturApp extends StatelessWidget {
         ),
         fontFamily: 'Inter',
         textTheme: const TextTheme(
-          displayLarge: TextStyle(fontFamily: 'Space Grotesk', fontSize: 48, fontWeight: FontWeight.bold, color: Color(0xFF191C1E)),
-          headlineMedium: TextStyle(fontFamily: 'Space Grotesk', fontSize: 24, fontWeight: FontWeight.w600, color: Color(0xFF191C1E)),
-          bodyMedium: TextStyle(fontFamily: 'Inter', fontSize: 16, color: Color(0xFF191C1E)),
+          displayLarge: TextStyle(
+            fontFamily: 'Space Grotesk',
+            fontSize: 48,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF191C1E),
+          ),
+          headlineMedium: TextStyle(
+            fontFamily: 'Space Grotesk',
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF191C1E),
+          ),
+          bodyMedium: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 16,
+            color: Color(0xFF191C1E),
+          ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: const BorderSide(color: Color(0xFFBAC9CC))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: const BorderSide(color: Color(0xFF006875), width: 2)),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: Color(0xFFBAC9CC)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: Color(0xFF006875), width: 2),
+          ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF006875),
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+            ),
             elevation: 2,
           ),
         ),

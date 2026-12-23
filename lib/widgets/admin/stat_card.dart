@@ -32,18 +32,50 @@ class StatCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF3B494C), letterSpacing: 1.0)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF3B494C),
+                  letterSpacing: 1.0,
+                ),
+              ),
               const SizedBox(height: 8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(value, style: const TextStyle(fontFamily: 'Space Grotesk', fontSize: 40, fontWeight: FontWeight.bold, color: Color(0xFF191C1E), height: 1.0)),
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontFamily: 'Space Grotesk',
+                      fontSize: 40,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF191C1E),
+                      height: 1.0,
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Row(
                     children: [
-                      Icon(Icons.circle, size: 8, color: isPositive ? const Color(0xFF006C49) : const Color(0xFFBA1A1A)),
+                      Icon(
+                        Icons.circle,
+                        size: 8,
+                        color: isPositive
+                            ? const Color(0xFF006C49)
+                            : const Color(0xFFBA1A1A),
+                      ),
                       const SizedBox(width: 4),
-                      Text(status, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isPositive ? const Color(0xFF006C49) : const Color(0xFFBA1A1A))),
+                      Text(
+                        status,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: isPositive
+                              ? const Color(0xFF006C49)
+                              : const Color(0xFFBA1A1A),
+                        ),
+                      ),
                     ],
                   ),
                 ],

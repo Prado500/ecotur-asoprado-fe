@@ -73,7 +73,13 @@ class _ImageCarouselState extends State<ImageCarousel> {
               if (widget.imageUrls.isEmpty) {
                 return Container(
                   color: const Color(0xFFE0E3E5),
-                  child: const Center(child: Icon(Icons.broken_image, size: 64, color: Colors.grey)),
+                  child: const Center(
+                    child: Icon(
+                      Icons.broken_image,
+                      size: 64,
+                      color: Colors.grey,
+                    ),
+                  ),
                 );
               }
 
@@ -83,20 +89,29 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 width: double.infinity,
                 errorBuilder: (context, error, stackTrace) => Container(
                   color: const Color(0xFFE0E3E5),
-                  child: const Icon(Icons.broken_image, color: Colors.grey, size: 48),
+                  child: const Icon(
+                    Icons.broken_image,
+                    color: Colors.grey,
+                    size: 48,
+                  ),
                 ),
               );
             },
           ),
           Positioned(
-            bottom: 0, left: 0, right: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
             child: Container(
               height: 80,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [Colors.black.withOpacity(0.5), Colors.transparent],
+                  colors: [
+                    Colors.black.withValues(alpha: 0.5),
+                    Colors.transparent,
+                  ],
                 ),
               ),
             ),
@@ -108,18 +123,20 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
                   widget.imageUrls.length,
-                      (index) => Container(
+                  (index) => Container(
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     width: _currentIndex == index ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
-                      color: _currentIndex == index ? const Color(0xFF6CF8BB) : Colors.white.withOpacity(0.6),
+                      color: _currentIndex == index
+                          ? const Color(0xFF6CF8BB)
+                          : Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
                 ),
               ),
-            )
+            ),
         ],
       ),
     );

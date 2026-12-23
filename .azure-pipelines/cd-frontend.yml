@@ -1,6 +1,7 @@
 # ==============================================================================
 # PIPELINE CD: FRONTEND ECOTUR ASOPRADO
-# Propósito: Despliegue estático a los servidores de borde (CDN) de Azure.
+# Propósito: Despliegue estático a los servidores de borde (CDN) de Azure
+# y construcción del instalador Android (APK) de la rama.
 # Se dispara EXCLUSIVAMENTE tras un merge exitoso a las ramas principales.
 # ==============================================================================
 
@@ -57,3 +58,47 @@ stages:
               skip_app_build: true
               skip_api_build: true
               azure_static_web_apps_api_token: $(SWA_DEPLOYMENT_TOKEN)
+
+  # The APK is a deliverable, not a check, so it is built here, after the merge, and not
+  # in the CI. The stage does not depend on the web deployment: neither one waits for
+  # the other or is skipped when the other fails.
+  - stage: Build_APK
+    displayName: 'Instalador Android (APK)'
+    dependsOn: []
+    jobs:
+      - job: Compilar_APK
+        variables:
+          - group: ${{ variables.ENTORNO }}
+
+        steps:
+          - script: |
+              git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1 "$(Agent.TempDirectory)/flutter"
+              echo "##vso[task.prependpath]$(Agent.TempDirectory)/flutter/bin"
+            displayName: 'Instalar Flutter SDK'
+
+          - script: flutter pub get
+            displayName: 'Instalar dependencias'
+
+          - script: |
+              echo "Generando archivo .env vacío para el empaquetador de Flutter..."
+              touch .env
+            displayName: 'Setup: Inyectar .env Dummy'
+
+          - task: JavaToolInstaller@0
+            displayName: 'Setup: Usar JDK 21 (Gradle 8.14 no admite el JDK 25 de la imagen)'
+            inputs:
+              versionSpec: '21'
+              jdkArchitectureOption: 'x64'
+              jdkSourceOption: 'PreInstalled'
+
+          - script: |
+              echo "Compilando APK conectado al backend: $(DEPLOYED_BACKEND)"
+              flutter build apk --release --dart-define=API_URL=$(DEPLOYED_BACKEND)
+            displayName: 'CD: Construir Instalador Android (APK)'
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publicar Artefacto Móvil'
+            inputs:
+              PathtoPublish: 'build/app/outputs/flutter-apk/app-release.apk'
+              ArtifactName: 'ecotur-android-apk'
+              publishLocation: 'Container'

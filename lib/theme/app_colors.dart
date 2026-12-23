@@ -6,11 +6,9 @@ class AppColors {
   static const primary = Color(0xFF13678A);
   static const primaryDark = Color(0xFF0E506B);
 
-
   static const accent = Color(0xFFD97D48); //Color naranja en texto y boton
   static const accentDark = Color(0xFFB8440A); // para texto sobre fondo claro
   static const accentTint = Color(0xFFFCE3D4); // fondo tintado en foco
-
 
   static const eco = Color(0xFF0D7313);
 
@@ -18,7 +16,9 @@ class AppColors {
   static const surface = Colors.white;
   static const background = Color(0xFFF4F5F4);
   static const fillField = Color(0xFFFAFAF9);
-  static const fieldFillTint = Color(0xFFE9F2F5); // tinte azul muy sutil, fondo constante de inputs
+  static const fieldFillTint = Color(
+    0xFFE9F2F5,
+  ); // tinte azul muy sutil, fondo constante de inputs
 
   // Bordes
   static const border = Color(0xFFECECEC);

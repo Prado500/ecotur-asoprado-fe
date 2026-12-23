@@ -28,7 +28,14 @@ class AdminFormField extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
-          child: Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF3B494C), fontWeight: FontWeight.bold)),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF3B494C),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
         TextFormField(
           controller: controller,
@@ -40,11 +47,26 @@ class AdminFormField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(color: Color(0xFFBAC9CC)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFBAC9CC)), borderRadius: BorderRadius.circular(4)),
-            focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF006875)), borderRadius: BorderRadius.circular(4)),
-            errorBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFBA1A1A)), borderRadius: BorderRadius.circular(4)),
-            focusedErrorBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFBA1A1A)), borderRadius: BorderRadius.circular(4)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Color(0xFFBAC9CC)),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Color(0xFF006875)),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Color(0xFFBA1A1A)),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Color(0xFFBA1A1A)),
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         ),
       ],

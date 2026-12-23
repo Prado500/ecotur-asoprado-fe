@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
-import 'package:http_parser/http_parser.dart';
 import 'package:cross_file/cross_file.dart';
 
 /// Centralized HTTP client abstraction.
@@ -24,16 +23,19 @@ class ApiClient {
   }
 
   /// Executes an HTTP POST request with automatic token injection.
-  Future<Map<String, dynamic>> post(String endpoint, Map<String, dynamic> body) async {
+  Future<Map<String, dynamic>> post(
+    String endpoint,
+    Map<String, dynamic> body,
+  ) async {
     return _request('POST', endpoint, body: body);
   }
 
   /// Executes a multipart/form-data POST request for binary file uploads.
   Future<Map<String, dynamic>> postMultipart(
-      String endpoint,
-      Map<String, String> fields,
-      List<XFile> files
-      ) async {
+    String endpoint,
+    Map<String, String> fields,
+    List<XFile> files,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString(_tokenKey);
@@ -56,9 +58,13 @@ class ApiClient {
         final extension = file.name.split('.').last.toLowerCase();
         String mimeType = 'image/jpeg'; // Fallback seguro
 
-        if (extension == 'png') mimeType = 'image/png';
-        else if (extension == 'webp') mimeType = 'image/webp';
-        else if (extension == 'gif') mimeType = 'image/gif';
+        if (extension == 'png') {
+          mimeType = 'image/png';
+        } else if (extension == 'webp') {
+          mimeType = 'image/webp';
+        } else if (extension == 'gif') {
+          mimeType = 'image/gif';
+        }
 
         final mimeParts = mimeType.split('/');
 
@@ -67,7 +73,7 @@ class ApiClient {
             'images',
             byteStream,
             filename: file.name,
-            contentType: MediaType(mimeParts[0], mimeParts[1]),
+            contentType: http.MediaType(mimeParts[0], mimeParts[1]),
           ),
         );
       }
@@ -76,14 +82,19 @@ class ApiClient {
       final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        final decodedData = response.bodyBytes.isNotEmpty ? json.decode(utf8.decode(response.bodyBytes)) : {};
+        final decodedData = response.bodyBytes.isNotEmpty
+            ? json.decode(utf8.decode(response.bodyBytes))
+            : {};
         return {'success': true, 'data': decodedData};
       } else {
         return _handleApiError(response);
       }
     } catch (e) {
       debugPrint('HTTP Multipart Client Error: $e');
-      return {'success': false, 'message': 'Falla al procesar la subida de archivos.'};
+      return {
+        'success': false,
+        'message': 'Falla al procesar la subida de archivos.',
+      };
     }
   }
 
@@ -92,11 +103,17 @@ class ApiClient {
     return _request('GET', endpoint);
   }
 
-  Future<Map<String, dynamic>> put(String endpoint, Map<String, dynamic> body) async {
+  Future<Map<String, dynamic>> put(
+    String endpoint,
+    Map<String, dynamic> body,
+  ) async {
     return _request('PUT', endpoint, body: body);
   }
 
-  Future<Map<String, dynamic>> patch(String endpoint, {Map<String, dynamic>? body}) async {
+  Future<Map<String, dynamic>> patch(
+    String endpoint, {
+    Map<String, dynamic>? body,
+  }) async {
     return _request('PATCH', endpoint, body: body);
   }
 
@@ -105,7 +122,11 @@ class ApiClient {
   }
 
   /// Internal method to handle the actual HTTP request and response parsing.
-  Future<Map<String, dynamic>> _request(String method, String endpoint, {Map<String, dynamic>? body}) async {
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String endpoint, {
+    Map<String, dynamic>? body,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString(_tokenKey);
@@ -120,11 +141,23 @@ class ApiClient {
       http.Response response;
 
       if (method == 'POST') {
-        response = await http.post(uri, headers: headers, body: json.encode(body));
+        response = await http.post(
+          uri,
+          headers: headers,
+          body: json.encode(body),
+        );
       } else if (method == 'PUT') {
-        response = await http.put(uri, headers: headers, body: json.encode(body));
+        response = await http.put(
+          uri,
+          headers: headers,
+          body: json.encode(body),
+        );
       } else if (method == 'PATCH') {
-        response = await http.patch(uri, headers: headers, body: body != null ? json.encode(body) : null);
+        response = await http.patch(
+          uri,
+          headers: headers,
+          body: body != null ? json.encode(body) : null,
+        );
       } else if (method == 'DELETE') {
         response = await http.delete(uri, headers: headers);
       } else {
@@ -132,14 +165,19 @@ class ApiClient {
       }
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        final decodedData = response.bodyBytes.isNotEmpty ? json.decode(utf8.decode(response.bodyBytes)) : {};
+        final decodedData = response.bodyBytes.isNotEmpty
+            ? json.decode(utf8.decode(response.bodyBytes))
+            : {};
         return {'success': true, 'data': decodedData};
       } else {
         return _handleApiError(response);
       }
     } catch (e) {
       debugPrint('HTTP Client Error: $e');
-      return {'success': false, 'message': 'Falla de conexión a la red. Verifique su internet.'};
+      return {
+        'success': false,
+        'message': 'Falla de conexión a la red. Verifique su internet.',
+      };
     }
   }
 
@@ -148,13 +186,18 @@ class ApiClient {
   Map<String, dynamic> _handleApiError(http.Response response) {
     try {
       final data = json.decode(utf8.decode(response.bodyBytes));
-      String errorMessage = 'Error en el servidor (Código: ${response.statusCode})';
+      String errorMessage =
+          'Error en el servidor (Código: ${response.statusCode})';
 
       // 1. Customized exception handling (Pydantic RequestValidationError)
       //  Backend JSON response to this kind of exception: {"detalle": [{"raw_field": "...", "message": "..."}]}
-      if (data['detalle'] != null && data['detalle'] is List && (data['detalle'] as List).isNotEmpty) {
+      if (data['detalle'] != null &&
+          data['detalle'] is List &&
+          (data['detalle'] as List).isNotEmpty) {
         final firstError = data['detalle'][0] as Map<String, dynamic>;
-        errorMessage = firstError['message']?.toString() ?? 'Error de validación en el formulario.';
+        errorMessage =
+            firstError['message']?.toString() ??
+            'Error de validación en el formulario.';
         return {'success': false, 'message': errorMessage};
       }
 
@@ -163,16 +206,22 @@ class ApiClient {
       if (data['detail'] != null) {
         if (data['detail'] is String) {
           errorMessage = data['detail'];
-        } else if (data['detail'] is List && (data['detail'] as List).isNotEmpty) {
+        } else if (data['detail'] is List &&
+            (data['detail'] as List).isNotEmpty) {
           // Fallback if there ever is a native 422 exception code uncaught by both handlers.
           final firstError = data['detail'][0] as Map<String, dynamic>;
-          errorMessage = firstError['msg']?.toString() ?? 'Error de validación.';
+          errorMessage =
+              firstError['msg']?.toString() ?? 'Error de validación.';
         }
       }
 
       return {'success': false, 'message': errorMessage};
     } catch (_) {
-      return {'success': false, 'message': 'Error inesperado del servidor (Código: ${response.statusCode})'};
+      return {
+        'success': false,
+        'message':
+            'Error inesperado del servidor (Código: ${response.statusCode})',
+      };
     }
   }
 }

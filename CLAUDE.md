@@ -5,6 +5,7 @@
 - **Subagentes** (`.claude/agents/`): `deuda-verificador`, `plan-redactor`, `fase-ejecutor`, `handoff-auditor`.
   Cada uno corre en contexto propio; solo su informe final vuelve a la conversación.
 - **Comandos** (`.claude/commands/`): `/deuda-verificar`, `/deuda-planear`, `/implementar`, `/auditar`,
+  `/implementar-item <ID>` (encadena las fases pendientes y sus auditorías, con paradas),
   `/revisar <ID> <artefacto>` (segunda opinión senior, sin tocar nada), `/duda <pregunta>` (modo profesor) y
   `/pr` (título, descripción y mensaje de merge con las skills `commit-author` y `pr-author`).
 - **Hooks** (`.claude/settings.json`): tras cada edición de un `.dart`, `dart format` sobre ese archivo; si el

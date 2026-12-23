@@ -25,56 +25,81 @@ import 'ui_render_test.mocks.dart';
 // Inject UserService into the Mock generator
 @GenerateMocks([CatalogService, AuthService, SessionService, UserService])
 void main() {
-
   setUpAll(() {
-    dotenv.loadFromString(envString: '''
+    dotenv.loadFromString(
+      envString: '''
 API_URL=http://localhost:8000
-    ''');
+    ''',
+    );
   });
 
   group('UI Rendering Quality Gate', () {
-
     // --- TEST 1: LOGIN SCREEN ---
-    testWidgets('Should render the Login screen with its critical input fields', (WidgetTester tester) async {
-      final mockAuthService = MockAuthService();
-      final mockSessionService = MockSessionService();
+    testWidgets(
+      'Should render the Login screen with its critical input fields',
+      (WidgetTester tester) async {
+        final mockAuthService = MockAuthService();
+        final mockSessionService = MockSessionService();
 
-      await tester.pumpWidget(MaterialApp(
-        home: AuthScreen(authService: mockAuthService, sessionService: mockSessionService),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AuthScreen(
+              authService: mockAuthService,
+              sessionService: mockSessionService,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('INICIAR SESIÓN'), findsOneWidget);
-      expect(find.text('CORREO ELECTRÓNICO'), findsOneWidget);
-      expect(find.text('CONTRASEÑA'), findsOneWidget);
-    });
+        expect(find.text('INICIAR SESIÓN'), findsOneWidget);
+        expect(find.text('CORREO ELECTRÓNICO'), findsOneWidget);
+        expect(find.text('CONTRASEÑA'), findsOneWidget);
+      },
+    );
 
     // --- TEST 2: CATALOG SCREEN (TOURIST VIEW) ---
-    testWidgets('Should render the Catalog screen for Tourists with BottomNav', (WidgetTester tester) async {
-      final mockCatalogService = MockCatalogService();
-      final mockSessionService = MockSessionService();
+    testWidgets(
+      'Should render the Catalog screen for Tourists with BottomNav',
+      (WidgetTester tester) async {
+        final mockCatalogService = MockCatalogService();
+        final mockSessionService = MockSessionService();
 
-      when(mockCatalogService.fetchServices()).thenAnswer((_) async => []);
-      when(mockSessionService.checkExistingSession()).thenAnswer((_) async => false);
-      when(mockSessionService.userRole).thenReturn('tourist');
+        when(mockCatalogService.fetchServices()).thenAnswer((_) async => []);
+        when(
+          mockSessionService.checkExistingSession(),
+        ).thenAnswer((_) async => false);
+        when(mockSessionService.userRole).thenReturn('tourist');
 
-      await tester.pumpWidget(MaterialApp(
-        home: CatalogScreen(catalogService: mockCatalogService, sessionService: mockSessionService),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CatalogScreen(
+              catalogService: mockCatalogService,
+              sessionService: mockSessionService,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('SERVICIOS TURÍSTICOS'), findsOneWidget);
-      expect(find.text('ECOTUR ASOPRADO'), findsOneWidget);
-      verify(mockCatalogService.fetchServices()).called(1);
-    });
+        expect(find.text('SERVICIOS TURÍSTICOS'), findsOneWidget);
+        expect(find.text('ECOTUR ASOPRADO'), findsOneWidget);
+        verify(mockCatalogService.fetchServices()).called(1);
+      },
+    );
 
     // --- TEST 3: VERIFICATION SCREEN ---
-    testWidgets('Should render the Verification screen and its initial state', (WidgetTester tester) async {
+    testWidgets('Should render the Verification screen and its initial state', (
+      WidgetTester tester,
+    ) async {
       final mockAuthService = MockAuthService();
 
-      await tester.pumpWidget(MaterialApp(
-        home: VerificationScreen(token: "dummy_jwt_token", authService: mockAuthService),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VerificationScreen(
+            token: "dummy_jwt_token",
+            authService: mockAuthService,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('VERIFICACIÓN DE SEGURIDAD'), findsOneWidget);
@@ -82,18 +107,22 @@ API_URL=http://localhost:8000
     });
 
     // --- TEST 4: ADMIN DASHBOARD HUB ---
-    testWidgets('Should render Admin Action Hub and hydrate profile', (WidgetTester tester) async {
+    testWidgets('Should render Admin Action Hub and hydrate profile', (
+      WidgetTester tester,
+    ) async {
       final mockUserService = MockUserService(); // <-- Cambiado a UserService
 
       // Stubbing the profile hydration response
-      when(mockUserService.fetchMyProfile()).thenAnswer((_) async => {
-        'success': true,
-        'data': {'first_name': 'Admin'}
-      });
+      when(mockUserService.fetchMyProfile()).thenAnswer(
+        (_) async => {
+          'success': true,
+          'data': {'first_name': 'Admin'},
+        },
+      );
 
-      await tester.pumpWidget(MaterialApp(
-        home: AdminDashboardScreen(userService: mockUserService),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(home: AdminDashboardScreen(userService: mockUserService)),
+      );
       await tester.pumpAndSettle();
 
       // Validate UI Structure
@@ -106,22 +135,30 @@ API_URL=http://localhost:8000
     });
 
     // --- TEST 5: ADMIN KANBAN SCREEN (PACKAGES) ---
-    testWidgets('Should render Admin Kanban Screen for Packages', (WidgetTester tester) async {
+    testWidgets('Should render Admin Kanban Screen for Packages', (
+      WidgetTester tester,
+    ) async {
       final mockCatalogService = MockCatalogService();
       final mockUserService = MockUserService();
 
       // Stub concurrent API calls
       when(mockCatalogService.fetchServices()).thenAnswer((_) async => []);
-      when(mockCatalogService.fetchInactiveServices()).thenAnswer((_) async => []);
-      when(mockCatalogService.fetchDeletedServices()).thenAnswer((_) async => []);
+      when(
+        mockCatalogService.fetchInactiveServices(),
+      ).thenAnswer((_) async => []);
+      when(
+        mockCatalogService.fetchDeletedServices(),
+      ).thenAnswer((_) async => []);
 
-      await tester.pumpWidget(MaterialApp(
-        home: AdminKanbanScreen(
-          entityType: 'paquetes',
-          catalogService: mockCatalogService,
-          userService: mockUserService,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AdminKanbanScreen(
+            entityType: 'paquetes',
+            catalogService: mockCatalogService,
+            userService: mockUserService,
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       // Validate Kanban Columns exist
@@ -133,7 +170,9 @@ API_URL=http://localhost:8000
     });
 
     // --- TEST 6: ADMIN KANBAN SCREEN (USERS) ---
-    testWidgets('Should render Admin Kanban Screen for Users', (WidgetTester tester) async {
+    testWidgets('Should render Admin Kanban Screen for Users', (
+      WidgetTester tester,
+    ) async {
       final mockCatalogService = MockCatalogService();
       final mockUserService = MockUserService();
 
@@ -141,13 +180,15 @@ API_URL=http://localhost:8000
       when(mockUserService.fetchUsers()).thenAnswer((_) async => []);
       when(mockUserService.fetchDeletedUsers()).thenAnswer((_) async => []);
 
-      await tester.pumpWidget(MaterialApp(
-        home: AdminKanbanScreen(
-          entityType: 'usuarios',
-          catalogService: mockCatalogService,
-          userService: mockUserService,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AdminKanbanScreen(
+            entityType: 'usuarios',
+            catalogService: mockCatalogService,
+            userService: mockUserService,
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       // Validate User Kanban Columns exist
@@ -159,78 +200,109 @@ API_URL=http://localhost:8000
     });
 
     // --- TEST 7: ADMIN USER FORM SCREEN (BIMODAL) ---
-    testWidgets('Should render Admin User Form with Creation Constraints and RBAC Dropdown', (WidgetTester tester) async {
-      final mockUserService = MockUserService();
-      final mockSessionService = MockSessionService();
+    testWidgets(
+      'Should render Admin User Form with Creation Constraints and RBAC Dropdown',
+      (WidgetTester tester) async {
+        final mockUserService = MockUserService();
+        final mockSessionService = MockSessionService();
 
-      // Simulate Superadmin hierarchical claims
-      when(mockSessionService.userRole).thenReturn('superadmin');
-      when(mockSessionService.checkExistingSession()).thenAnswer((_) async => true);
+        // Simulate Superadmin hierarchical claims
+        when(mockSessionService.userRole).thenReturn('superadmin');
+        when(
+          mockSessionService.checkExistingSession(),
+        ).thenAnswer((_) async => true);
 
-      await tester.pumpWidget(MaterialApp(
-        home: AdminUserFormScreen(
-            userService: mockUserService,
-            sessionService: mockSessionService
-        ),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdminUserFormScreen(
+              userService: mockUserService,
+              sessionService: mockSessionService,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('NUEVO USUARIO'), findsOneWidget);
-      expect(find.text('CÉDULA DE CIUDADANÍA'), findsOneWidget);
-      expect(find.text('CONTRASEÑA TEMPORAL'), findsOneWidget);
+        expect(find.text('NUEVO USUARIO'), findsOneWidget);
+        expect(find.text('CÉDULA DE CIUDADANÍA'), findsOneWidget);
+        expect(find.text('CONTRASEÑA TEMPORAL'), findsOneWidget);
 
-      // Asserts that the Superadmin exclusive role selector was successfully rendered
-      expect(find.text('ROL DEL USUARIO (Exclusivo Superadmin)'), findsOneWidget);
+        // Asserts that the Superadmin exclusive role selector was successfully rendered
+        expect(
+          find.text('ROL DEL USUARIO (Exclusivo Superadmin)'),
+          findsOneWidget,
+        );
 
-      expect(find.text('CREAR CUENTA'), findsOneWidget);
-    });
+        expect(find.text('CREAR CUENTA'), findsOneWidget);
+      },
+    );
 
     // --- TEST 8: ADMIN CREATE PACKAGE SCREEN (CREATION MODE) ---
-    testWidgets('Should render Admin Package Form in Creation Mode with upload button', (WidgetTester tester) async {
-      final mockCatalogService = MockCatalogService();
+    testWidgets(
+      'Should render Admin Package Form in Creation Mode with upload button',
+      (WidgetTester tester) async {
+        final mockCatalogService = MockCatalogService();
 
-      await tester.pumpWidget(MaterialApp(
-        home: AdminCreatePackageScreen(catalogService: mockCatalogService),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdminCreatePackageScreen(catalogService: mockCatalogService),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('CREAR NUEVO PAQUETE'), findsOneWidget);
-      expect(find.text('SELECCIONAR IMÁGENES', skipOffstage: false), findsOneWidget);
-      expect(find.text('GUARDAR', skipOffstage: false), findsOneWidget);
-    });
+        expect(find.text('CREAR NUEVO PAQUETE'), findsOneWidget);
+        expect(
+          find.text('SELECCIONAR IMÁGENES', skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.text('GUARDAR', skipOffstage: false), findsOneWidget);
+      },
+    );
 
     // --- TEST 9: ADMIN CREATE PACKAGE SCREEN (EDITION MODE) ---
-    testWidgets('Should render Admin Package Form in Edition Mode with Read-Only UI', (WidgetTester tester) async {
-      final mockCatalogService = MockCatalogService();
+    testWidgets(
+      'Should render Admin Package Form in Edition Mode with Read-Only UI',
+      (WidgetTester tester) async {
+        final mockCatalogService = MockCatalogService();
 
-      // Stubbing an existing service to trigger Edition Mode
-      final dummyService = TouristService(
-        id: 1,
-        name: 'Paquete de Prueba en Nube',
-        description: 'Descripción',
-        category: 'recreacional',
-        basePrice: 50000,
-        maxCapacity: 10,
-        isAvailable: true,
-        imageUrls: ['https://azure.com/img1.jpg', 'https://azure.com/img2.jpg'],
-      );
+        // Stubbing an existing service to trigger Edition Mode
+        final dummyService = TouristService(
+          id: 1,
+          name: 'Paquete de Prueba en Nube',
+          description: 'Descripción',
+          category: 'recreacional',
+          basePrice: 50000,
+          maxCapacity: 10,
+          isAvailable: true,
+          imageUrls: [
+            'https://azure.com/img1.jpg',
+            'https://azure.com/img2.jpg',
+          ],
+        );
 
-      await tester.pumpWidget(MaterialApp(
-        home: AdminCreatePackageScreen(
-          catalogService: mockCatalogService,
-          serviceToEdit: dummyService,
-        ),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdminCreatePackageScreen(
+              catalogService: mockCatalogService,
+              serviceToEdit: dummyService,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('EDITAR PAQUETE'), findsOneWidget);
-      // Validates the presence of the Read-Only disclaimer
-      expect(find.text('PORTADA PRINCIPAL', skipOffstage: false), findsOneWidget);
-      expect(find.text('Cargada', skipOffstage: false), findsWidgets);
-      expect(find.text('ACTUALIZAR', skipOffstage: false), findsOneWidget);
-      // Strictly asserts that the upload button is NOT rendered in edit mode
-      expect(find.text('SELECCIONAR IMÁGENES', skipOffstage: false), findsOneWidget);
-    });
-
+        expect(find.text('EDITAR PAQUETE'), findsOneWidget);
+        // Validates the presence of the Read-Only disclaimer
+        expect(
+          find.text('PORTADA PRINCIPAL', skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.text('Cargada', skipOffstage: false), findsWidgets);
+        expect(find.text('ACTUALIZAR', skipOffstage: false), findsOneWidget);
+        // Strictly asserts that the upload button is NOT rendered in edit mode
+        expect(
+          find.text('SELECCIONAR IMÁGENES', skipOffstage: false),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

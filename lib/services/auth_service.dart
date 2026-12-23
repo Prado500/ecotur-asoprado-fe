@@ -17,7 +17,10 @@ class AuthService {
       });
     } catch (e) {
       debugPrint('CRITICAL ERROR IN AUTH SERVICE (login): $e');
-      return {'success': false, 'message': 'Unexpected network error during login.'};
+      return {
+        'success': false,
+        'message': 'Unexpected network error during login.',
+      };
     }
   }
 
@@ -27,8 +30,10 @@ class AuthService {
       return await _apiClient.get('/usuarios/verificar-email?token=$token');
     } catch (e) {
       debugPrint('CRITICAL ERROR IN AUTH SERVICE (verifyEmail): $e');
-      return {'success': false, 'message': 'Unexpected network error during verification.'};
+      return {
+        'success': false,
+        'message': 'Unexpected network error during verification.',
+      };
     }
   }
-
 }

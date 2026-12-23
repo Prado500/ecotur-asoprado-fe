@@ -9,8 +9,8 @@ esa fase. Si existe `docs/deuda/<ID>/gaps.md` con hallazgos [BLOQUEANTE] para es
 ESTRICTAMENTE resolver esos bloqueantes.
 
 Usa el subagente `fase-ejecutor` con la instrucción: "Implementa la fase <Fase> del plan
-`docs/deuda/<ID>/plan.md` según tu protocolo completo (ritual de arranque, TDD, compuerta, commit exacto,
-progress.json, handoff)".
+`docs/deuda/<ID>/plan.md` según tu protocolo completo (ritual de arranque, código y pruebas, compuerta,
+commit exacto, progress.json, handoff)".
 
 Cuando termine, muéstrame el handoff resumido, el `git diff --stat` del commit y lo que tengo que mirar a
 mano si la fase cambia lo que se ve. Después de eso, mi siguiente paso será `/auditar <ID> <Fase>`.
