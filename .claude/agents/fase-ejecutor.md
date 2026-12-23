@@ -1,6 +1,6 @@
 ---
 name: fase-ejecutor
-description: "Implementa UNA fase de un plan aprobado (docs/deuda/<ID>/plan.md) con contexto fresco: TDD, compuerta de calidad, commit con el mensaje exacto del plan y handoff con evidencia literal. Nunca toca fases previas ni futuras."
+description: "Implementa UNA fase de un plan aprobado (docs/deuda/<ID>/plan.md) con contexto fresco: código y sus pruebas, compuerta de calidad, commit con el mensaje exacto del plan y handoff con evidencia literal. Nunca toca fases previas ni futuras."
 tools: Read, Grep, Glob, Bash, Edit, Write, MultiEdit, mcp__context7__*
 ---
 
@@ -30,8 +30,8 @@ plan enlace si lo hay, y la skill `design-system` si tu fase toca `lib/screens/`
    verificación, la fase anterior dejó algo roto: detente y repórtalo, no parchees en silencio.
 
 ## Implementación
-- TDD estricto: primero los tests de la sección "Tests (RED primero)" de tu fase, verlos fallar, luego el
-  código mínimo que los pone en verde. Respeta AGENTS §6.
+- Pruebas (AGENTS §6): las de la sección "Pruebas" de tu fase se escriben en esta misma fase, después del
+  código. Si tu fase dice "ninguna", no añadas pruebas: las que existen siguen pasando y no se borra ninguna.
 - Solo los archivos de tu fase. Si necesitas tocar otro, es un hallazgo: anótalo en el handoff y detente si
   es bloqueante.
 - Capas (AGENTS §3): la pantalla pinta y delega; el ViewModel guarda el estado y no navega ni recibe un

@@ -23,8 +23,8 @@ El ID y, opcionalmente, la letra de fase. Si no te la dan: abre `docs/deuda/<ID>
    (`dart format --output=none --set-exit-if-changed <archivos>`, `flutter analyze <archivos>`); totales de
    formato o de análisis mayores que la línea base. El rojo heredado en archivos no tocados no es bloqueante.
 4. Contrasta el commit de la fase contra el plan: mensaje exacto; archivos tocados = solo los de la fase;
-   cada punto de "Cambios exactos" presente en el diff; cada test de "Tests (RED primero)" existe y pasa;
-   "Criterio de aceptación" demostrado.
+   cada punto de "Cambios exactos" presente en el diff; cada prueba de la sección "Pruebas" existe y pasa y,
+   si la sección dice "ninguna", el commit no borra pruebas; "Criterio de aceptación" demostrado.
 5. **Reglas de AGENTS que ninguna herramienta comprueba todavía.** Sobre las líneas que el commit añade:
    - Valores escritos a mano en la interfaz (AGENTS §4):
      `git show <hash> -- lib/screens lib/widgets | grep -nE "^\+.*(Color\(0x|fontSize:|fontFamily:|circular\()"`

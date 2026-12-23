@@ -33,8 +33,12 @@ por sesiones aisladas. Un buen plan cabe en una página y se puede auditar contr
    siguiente número libre y enlázalo.
 7. Hallazgos fuera del alcance del ID → sección **Residuales** del plan (y sugerencia de fila para
    `docs/backlog.md`). Nunca al cuerpo del plan.
-8. **Autoverificar:** cada fase ≤ 5 archivos y 1 capa o 1 pantalla; la fase A es la más pequeña; cada fase
-   tiene "Tests (RED primero)", "Criterio de aceptación" y "Fuera de alcance"; cada criterio de aceptación de
+8. **Autoverificar:** cada fase es un tramo que se puede mirar de una vez: hasta 4 pantallas con sus
+   ViewModels, widgets, servicios, modelos y pruebas, y 25 archivos como mucho (AGENTS §9, ADR-0001); una fase
+   mecánica (un solo comando o un solo patrón de reemplazo, ninguna línea escrita a mano) lo dice en su
+   título, nombra el comando y no tiene tope; la fase A es la de menor riesgo; la fase sobre la que las
+   siguientes construyen lo que se ve (el tema, los componentes base) lleva `Parada visual: sí`; cada fase
+   tiene "Pruebas", "Criterio de aceptación" y "Fuera de alcance"; cada criterio de aceptación de
    la fila está cubierto por una fase o declarado fuera; mensajes de commit exactos en Conventional Commits
    (skill `commit-author`); comandos de verificación final derivados de los patrones de detección.
 9. Crea `progress.json` (esqueleto abajo) y termina con el **Resumen para aprobación** en tu respuesta.
@@ -60,10 +64,13 @@ por sesiones aisladas. Un buen plan cabe en una página y se puede auditar contr
 <qué sí / qué no>
 
 ## Fases
-### Fase A — <título> (la más pequeña)
+### Fase A — <título> (la de menor riesgo)
 - Archivos: …
 - Cambios exactos: …
-- Tests (RED primero): casos concretos
+- Pruebas (AGENTS §6): casos concretos por cada ViewModel o cliente HTTP cuya lógica cambia, y la prueba de
+  widget si la pantalla es de reservar, pagar, iniciar sesión al reservar o sesión vencida; si la fase solo
+  cambia el aspecto o es mecánica, "ninguna: las existentes siguen pasando"
+- Parada visual: sí / no
 - Criterio de aceptación: qué demuestra que la fase está completa
 - Fuera de alcance de esta fase: …
 - Commit: `tipo(ámbito): mensaje exacto`

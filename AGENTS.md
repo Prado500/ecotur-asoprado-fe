@@ -60,13 +60,19 @@ Flujo: Vista → ViewModel → Servicio → cliente HTTP.
   ninguna API obsoleta (`flutter analyze` sin `deprecated_member_use`).
 - Formato: `dart format`. Análisis: las reglas de `analysis_options.yaml`.
 
-## 6. Testing (cero "test theater")
+## 6. Testing (pruebas donde hay lógica; cero "test theater")
 - `flutter_test` y `mockito` con dobles generados (`@GenerateMocks`): un doble siempre tiene la forma de la
   clase real. Solo se dobla lo que sale del proceso (los servicios); nunca el ViewModel que se prueba.
-- **ViewModel:** pruebas unitarias de su lógica. Por cada camino feliz, al menos un fallo de la API y un
-  borde (lista vacía, campo ausente, sesión vencida).
-- **Pantalla:** una prueba de widget que la monta con sus dobles y comprueba lo que el usuario puede hacer y
-  los estados de carga, vacío y error.
+- **Se prueba donde hay lógica** (ADR-0001): las pruebas se escriben en la misma fase que el código, después
+  de él. No se exige escribirlas antes.
+- **ViewModel y cliente HTTP:** pruebas unitarias de la lógica que la fase crea o cambia. Por cada camino
+  feliz, al menos un fallo de la API y un borde (lista vacía, campo ausente, sesión vencida).
+- **Pantalla:** prueba de widget solo donde un error cuesta dinero o deja a alguien fuera: reservar, pagar,
+  el inicio de sesión que aparece al reservar y la sesión vencida. Esa prueba monta la pantalla con sus
+  dobles y comprueba lo que el usuario puede hacer y los estados de carga, vacío y error. Las demás
+  pantallas se revisan a mano contra la "Revisión visual" del plan.
+- Una fase que solo cambia el aspecto, o que es mecánica, no añade pruebas: las que existen siguen pasando
+  y no se borra ninguna.
 - Se busca por `Key`, por tipo o por semántica. Un texto solo se afirma cuando el texto es el contrato
   (un mensaje que viene de la API); los rótulos cambian y no deben romper pruebas.
 - Prueba comportamiento, no implementación. Nada de pruebas que solo comprueban que algo "no lanza".
@@ -94,14 +100,19 @@ este archivo. Un paso cuya herramienta falta sale en rojo, nunca en verde.
 - Etapas (subagentes en `.claude/agents/`, comandos en `.claude/commands/`):
   1. `/deuda-verificar <ID>` → `deuda-verificador` confirma o desmiente contra **todo** el repo y corre la
      compuerta como línea base.
-  2. `/deuda-planear <ID>` → `plan-redactor` escribe un plan de una página por fases (≤ 5 archivos, tests RED
-     primero, criterio de aceptación, fuera de alcance). **Se detiene hasta aprobación humana.**
+  2. `/deuda-planear <ID>` → `plan-redactor` escribe un plan corto por fases. Una fase es un tramo que se
+     puede mirar de una vez: hasta 4 pantallas con lo que necesitan y 25 archivos como mucho; una fase
+     mecánica (un solo comando, ninguna línea escrita a mano) no tiene tope (ADR-0001). Cada fase lleva sus
+     pruebas según §6, su criterio de aceptación y su fuera de alcance. **Se detiene hasta aprobación humana.**
   3. `/implementar <ID> <Fase>` → `fase-ejecutor` (contexto fresco) implementa SOLO esa fase, corre la
      compuerta, commitea con el mensaje exacto del plan y escribe el handoff.
   4. `/auditar <ID> [Fase]` → `handoff-auditor` (contexto fresco) contrasta plan ↔ diff ↔ compuerta y escribe
      `gaps.md` (BLOQUEANTE / OPCIONAL). Los bloqueantes vuelven a `/implementar`.
-- El humano aprueba el plan, revisa el diff de cada fase, **mira cada pantalla que cambió** (ningún agente la
-  ve) y decide cuándo se abre el PR.
+  5. `/implementar-item <ID>` encadena 3 y 4, fase tras fase, y se detiene ante un bloqueante, tras una fase
+     que el plan marque como **parada visual** o al terminar el plan. Cada fase conserva su commit y su
+     auditoría.
+- El humano aprueba el plan, **mira cada pantalla que cambió** (ningún agente la ve) en cada parada y al
+  terminar, puede revisar el diff de cada fase por su commit, y decide cuándo se abre el PR.
 
 ## 10. Protocolo Git
 - Commits atómicos, Conventional Commits 1.0.0, en inglés, cuerpo que explica el porqué (skill `commit-author`).
