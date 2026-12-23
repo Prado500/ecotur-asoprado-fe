@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.1 — 23 dic 2026.** Nace este día; la 1.1 pone al día §2 a §5 al abrir FE-24: bitácora `2026-12-23`.
+> **Versión 1.2 — 23 dic 2026.** Nace este día; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla: bitácora `2026-12-23`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -30,18 +30,21 @@ backend y no escribe en él; lo que deba cambiar allí se le lleva a David como 
 diga. El flujo de ítems del cliente (verificar, planear, implementar, auditar) corre en Claude Code, en la
 raíz de este repositorio, con las mismas etapas y los mismos artefactos que el del backend (`AGENTS.md` §9).
 
-## 2. Estado técnico (medido el 23 dic sobre `543598c`; `develop` está en `4a94be3` desde las 12:00 de ese día, sin cambios en `lib/`, `test/` ni `pubspec.yaml`)
+## 2. Estado técnico (medido el 23 dic sobre `543598c`; la compuerta y los números de línea, vueltos a medir ese día sobre la rama de FE-24)
 
 - **Herramientas de David:** Flutter 3.38.9 (canal estable), Dart 3.10.8. Los dos pipelines instalan esa
   misma versión desde el 23 dic (`bbfa20a`), y David confirmó ese día que se queda fijada.
-- **Línea base, corrida por David:** `flutter analyze`, 38 problemas (2 avisos y 36 infos; 28 de las infos
-  son `withOpacity`, obsoleto); `flutter test`, 12 pruebas, todas pasan. `dart tool/check.dart`, corrida por David en Windows ese día: 51 de 53 archivos por formatear, y `COMPUERTA: FAIL` `(backlog FE-24)`.
-- **Tamaño:** 49 archivos Dart y 5 877 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios.
+- **Compuerta:** `dart tool/check.dart` pasa desde FE-24: formato 0, análisis 0 y 12 pruebas (corrida de `/pr` sobre
+  `e5dc963`, en Windows). Antes de FE-24: 51 de 53 archivos por formatear y 38 problemas de análisis. En Linux no se
+  había corrido al cerrar FE-24.
+- **CI y CD:** desde FE-24, el CI de un PR corre solo la compuerta, y el APK se construye en el CD, en una etapa propia
+  (`.azure-pipelines/`). Ninguno de los dos se había visto correr en Azure con ese texto al cerrar FE-24.
+- **Tamaño:** 49 archivos Dart y 7 413 líneas en `lib/` (5 877 antes del formato de FE-24); 12 pantallas, 11 ViewModels, 5 servicios.
 - **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3). Deuda vista: dos pantallas usan
-  `SessionService` directamente (`lib/screens/catalog_screen.dart:33` y `:48`,
-  `lib/screens/admin_user_form_screen.dart:36`).
+  `SessionService` directamente (`lib/screens/catalog_screen.dart:30` y `:46-50`,
+  `lib/screens/admin_user_form_screen.dart:38`).
 - **Interfaz: dos sistemas visuales a la vez.** `lib/theme/` (azul `0xFF13678A`, acento naranja, Montserrat)
-  lo usan la bienvenida y el inicio de sesión; `lib/main.dart:41-70` (verde azulado `0xFF006875`, Inter y
+  lo usan la bienvenida y el inicio de sesión; `lib/main.dart:42-93` (verde azulado `0xFF006875`, Inter y
   Space Grotesk) lo copian a mano las otras 10 pantallas. Fuera de `lib/theme/` y de `lib/main.dart` hay 207
   colores escritos como `Color(0x…)`, 20 tamaños de letra distintos y 11 radios distintos.
 - **Fuentes:** el código pide `'Space Grotesk'` 26 veces y `pubspec.yaml` no la declara (solo Montserrat, en
@@ -52,14 +55,14 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
   `POST /usuarios/reenviar-verificacion`, `GET /servicios/{id}/disponibilidad`, `POST /reservas/`,
   `POST /reservas/{id}/pagos`, `GET /reservas/mias`, `GET /reservas/` ni `GET /reservas/por-estado` (la que
   falta es de la pasarela al servidor). "Reservar Ahora" espera dos segundos y no hace nada
-  (`lib/view_models/details_viewmodel.dart:21-22`).
-- **Contrato viejo:** el alta de un paquete envía `max_capacity` (`lib/view_models/admin_create_package_viewmodel.dart:126`)
+  (`lib/view_models/details_viewmodel.dart:22`).
+- **Contrato viejo:** el alta de un paquete envía `max_capacity` (`lib/view_models/admin_create_package_viewmodel.dart:125`)
   y el modelo lo lee (`lib/models/tourist_service_model.dart:39`); la API lo llama `party_size` y exige además
   `availability_mode`.
 - **Sesión vencida:** una respuesta 401 devuelve su mensaje y la sesión sigue abierta
-  (`lib/abstractions/api_client.dart:134-139`).
-- **Textos que la API no respalda:** "Disponible Hoy" (`lib/screens/details_screen.dart:87`,
-  `lib/widgets/catalog/tourist_card.dart:82`) y la insignia "DESTACADO" (`lib/widgets/catalog/tourist_card.dart:49`).
+  (`lib/abstractions/api_client.dart:167-201`).
+- **Textos que la API no respalda:** "Disponible Hoy" (`lib/screens/details_screen.dart:96`,
+  `lib/widgets/catalog/tourist_card.dart:117`) y la insignia "DESTACADO" (`lib/widgets/catalog/tourist_card.dart:65`).
 - **`.env`:** `pubspec.yaml` lo declara como recurso, así que viaja dentro de cada build; el CD lo crea vacío.
 - **Sin leer todavía:** `lib/screens/auth_screen.dart` y las pantallas de administración, línea a línea (se
   midieron con `grep`); la sesión Mentor las lee al abrir el ítem que las toque.
@@ -84,19 +87,23 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 23 dic | Una revisión visual que no se puede hacer al cerrar un ítem se anota y se hace en la primera ocasión; la de una fase con parada visual no se aplaza. La de FE-24 queda aplazada | `docs/revision-visual-pendiente.md`; `AGENTS.md` §9 |
 | 23 dic | El comentario que le falta al constructor de `ProfileScreen` (opcional de la auditoría D de FE-24) se deja para FE-12 | bitácora `2026-12-23` |
 | 23 dic | Tras FE-24 va FE-12 y, pegado a él y antes de FE-22, FE-25 (los términos en el registro) | §4; bitácora `2026-12-23` |
+| 23 dic | El APK sale del CI y se construye en el CD; el CI de un PR corre solo la compuerta. Sin fila: si falla, se resuelve en el ítem siguiente | `docs/deuda/FE-24/plan.md`, E2; bitácora `2026-12-23` |
+| 23 dic | `develop` no espera al CI para mezclar: David revisa después si la corrida terminó en rojo | bitácora `2026-12-23` (16:47) |
 
 ## 4. Próximo paso
 
-**Lo creado el 23 dic está en `develop`** (PR #26, `c5722d7`, y PR #27, `4a94be3`, con el arreglo del
-despliegue, que publicó bien según David). **Ítem abierto: `(backlog FE-24)`,** por la sesión Mentor de las 12:05
-de ese día, en la rama `item/fe-24`; **verificada (confirmada) ese día, con su adenda, y con un plan de seis fases
-aprobado por David a las 15:30, con E1** (`docs/deuda/FE-24/`). Lo que sigue es `/implementar-item FE-24`, la
-revisión de humo de David, el PR y los pasos de David en Azure que el plan lista. Cada ítem se abre con una sesión
-Mentor nueva (`docs/sesiones/mentor.md`).
+**FE-24 está cerrada en su rama** (`item/fe-24`, subida el 23 dic; el PR a `develop` es de David): seis fases y seis
+auditorías en PASS, la compuerta en verde, y la enmienda E2, que deja el CI solo con la compuerta y lleva el
+APK al CD (`docs/deuda/FE-24/`). Su revisión de humo está aplazada (`docs/revision-visual-pendiente.md`). **Lo
+que sigue es `(backlog FE-12)`, con una sesión Mentor nueva** (`docs/sesiones/mentor.md`, versión 1.1). Lo
+primero que esa sesión le pide a David: el número del PR de FE-24 y si se mezcló; cómo terminó la corrida del
+CI de ese PR (la compuerta en Linux y cuánto tardó); y cómo terminó la del CD tras el merge (el despliegue web
+y la etapa del APK, con su línea "Compilando APK conectado al backend:"). Lo que haya fallado se resuelve
+antes de abrir FE-12 o dentro de ella, por decisión de David del 23 dic (16:50).
 
 **Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
 
-1. `(backlog FE-24)`: la compuerta en verde. Es mecánico y estrena el flujo en este repositorio.
+1. `(backlog FE-24)`: la compuerta en verde. Es mecánico y estrena el flujo en este repositorio. **Hecha el 23 dic.**
 2. `(backlog FE-12)`, con FE-20, FE-06 y el marcador de carga de FE-11: el tema único con la dirección
    "Arrozal", las fuentes empaquetadas y los componentes base.
    **Pegado a FE-12 y antes de FE-22 (David, 23 dic, 16:34):** `(backlog FE-25)`, los términos y condiciones en el
@@ -123,9 +130,9 @@ comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `li
 
 - Los criterios de aceptación de cada fila, salvo lo que confirmó el 23 dic (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
-- La severidad de FE-22 y de FE-23.
-- Si `docs/sesiones/mentor.md` cambia "tras cada auditoría" por "en cada parada": con la corrida encadenada
-  (ADR-0001) la bitácora y las tres líneas fijas de la sesión Mentor van en cada parada.
+- La severidad de FE-22, FE-23, FE-25, FE-26 y FE-27.
+- Si `develop` vuelve a exigir el CI para mezclar cuando se sepa cuánto tarda sin el APK. David decidió el 23 dic
+  no esperarlo; si quitó la regla en GitHub, no consta.
 - **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
   no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
   filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor

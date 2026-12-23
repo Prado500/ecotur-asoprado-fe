@@ -427,3 +427,31 @@ Consultadas el 23 dic con Context7, salvo donde se dice.
      F") está cumplida; los pasos 1 y 2 siguen pendientes y se pueden hacer mientras corren las fases. Si no
      se hacen, el PR lo dice: la corrida espera el permiso (se da con **Permit**), o la dirección sale vacía y
      eso pasa a una fila.
+- **E2 (decisión de David, 23 dic, 16:47 y 16:50; colocada por la sesión Mentor, sin fase y sin auditoría): el
+  APK sale del CI y se construye en el CD.**
+  1. **Sus palabras:** "me es absurdo esperar 10 minutos a que se construya un apk para poder mergear […] sigo
+     creyend que el paso de la construccion del apk deberia ser del cd y no del ci" (16:47); "quiero correjir
+     lo del cd ya, sin fila, y si falla en la proxima fila, entonces ahi se resuelve" (16:50).
+  2. **Qué cambia.** `.azure-pipelines/ci-frontend.yml` queda con un solo trabajo, `Quality_Gate`, que instala
+     Flutter, crea el `.env` vacío, instala dependencias y corre `dart tool/check.dart`: sin grupos de
+     variables, sin `System.PullRequest.TargetBranch`, sin JDK, sin APK y sin artefacto.
+     `.azure-pipelines/cd-frontend.yml` gana una etapa, `Build_APK`, con los mismos pasos del APK que tenía el
+     CI y el grupo que el CD ya elige por rama con `Build.SourceBranchName` (`verificacion.md`, sección 3: esa
+     elección sí funciona al compilar el YAML). La etapa lleva `dependsOn: []`: no espera al despliegue web ni
+     se salta si este falla.
+  3. **Qué sustituye.** El bloque de la fase F (un trabajo por rama destino, con tres grupos) sale del CI; su
+     commit, `df0e500`, queda en la historia. La opción elegida en la tabla del APK del "Análisis del
+     redactor" deja de regir. De "A mano en Azure", los pasos 1 y 2 ya no hacen falta: el CI no usa ningún
+     grupo, y el pipeline del CD ya los usaba.
+  4. **"Verificación final", valores nuevos para el CI:** `flutter test` 0, `check.dart` 2,
+     `Agent.TempDirectory` 2, `TargetBranch` 0, `group:` 0, y `ENTORNO`, `{{ if` y `{{ elseif` 0.
+     `cd-frontend.yml` sale de la lista de lo que no se toca; en él, `grep -c "flutter build apk"` da 1 y
+     `grep -c "dependsOn: \[\]"`, 1. Las demás líneas de esa sección no cambian.
+  5. **Medido por la sesión:** los dos archivos se leen como YAML válido (PyYAML), con un trabajo y cuatro
+     pasos en el CI y dos etapas en el CD, la del APK con seis pasos; y los `grep` del punto anterior. **No
+     medido:** ninguno de los dos pipelines ha corrido en Azure con este texto.
+  6. **Qué se mira.** En la corrida del CI del PR: que el paso de la compuerta termine en `COMPUERTA: PASS` en
+     Linux, y cuánto tarda. Tras el merge, en la corrida del CD: que la etapa del despliegue web publique como
+     antes, y que en la etapa del APK, tras "Compilando APK conectado al backend:", haya una dirección (o
+     `***`). **Si algo de esto falla, se resuelve en el ítem siguiente** (David, 16:50): no pasa a una fila ni
+     reabre este ítem. Deshacerlo es `git revert` del commit de esta enmienda.
