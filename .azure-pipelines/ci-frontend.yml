@@ -17,59 +17,61 @@ pool:
   vmImage: 'ubuntu-latest'
 
 
-variables:
-  ${{ if in(variables['System.PullRequest.TargetBranch'], 'develop', 'refs/heads/develop') }}:
-    ENTORNO: 'VG-ECOTUR-DEV'
-  ${{ elseif in(variables['System.PullRequest.TargetBranch'], 'staging', 'refs/heads/staging') }}:
-    ENTORNO: 'VG-ECOTUR-STG'
-  ${{ elseif in(variables['System.PullRequest.TargetBranch'], 'main', 'refs/heads/main') }}:
-    ENTORNO: 'VG-ECOTUR-MAIN'
-  ${{ else }}:
-    ENTORNO: ''
+# One entry per target branch and the variable group that holds its DEPLOYED_BACKEND.
+# The group name must be known when the pipeline is compiled, and
+# System.PullRequest.TargetBranch has no value until it runs: that is why there is one
+# job per branch, and its condition, which is evaluated at run time, picks the right one.
+parameters:
+  - name: targets
+    type: object
+    default:
+      - branch: develop
+        group: VG-ECOTUR-DEV
+      - branch: staging
+        group: VG-ECOTUR-STG
+      - branch: main
+        group: VG-ECOTUR-MAIN
 
 jobs:
-  - job: Compilar_y_Probar_APK
-    displayName: 'Quality Gate y Generación de APK Dinámico'
+  - ${{ each target in parameters.targets }}:
+      - job: Compilar_y_Probar_APK_${{ target.branch }}
+        displayName: 'Quality Gate y APK (${{ target.branch }})'
+        condition: and(succeeded(), in(variables['System.PullRequest.TargetBranch'], '${{ target.branch }}', 'refs/heads/${{ target.branch }}'))
+        variables:
+          - group: ${{ target.group }}
 
+        steps:
+          - script: |
+              git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1 "$(Agent.TempDirectory)/flutter"
+              echo "##vso[task.prependpath]$(Agent.TempDirectory)/flutter/bin"
+            displayName: 'Instalar Flutter SDK'
 
-    condition: and(succeeded(), ne(variables['System.PullRequest.TargetBranch'], ''))
+          - script: |
+              echo "Generando archivo .env vacío para el entorno CI..."
+              touch .env
+            displayName: 'Setup: Inyectar .env Dummy'
 
-    ${{ if ne(variables.ENTORNO, '') }}:
-      variables:
-        - group: ${{ variables.ENTORNO }}
+          - script: flutter pub get
+            displayName: 'Instalar dependencias'
 
-    steps:
-      - script: |
-          git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1 "$(Agent.TempDirectory)/flutter"
-          echo "##vso[task.prependpath]$(Agent.TempDirectory)/flutter/bin"
-        displayName: 'Instalar Flutter SDK'
+          - script: dart tool/check.dart
+            displayName: 'Quality Gate: formato, análisis y pruebas (tool/check.dart)'
 
-      - script: |
-          echo "Generando archivo .env vacío para el entorno CI..."
-          touch .env
-        displayName: 'Setup: Inyectar .env Dummy'
+          - task: JavaToolInstaller@0
+            displayName: 'Setup: Usar JDK 21 (Gradle 8.14 no admite el JDK 25 de la imagen)'
+            inputs:
+              versionSpec: '21'
+              jdkArchitectureOption: 'x64'
+              jdkSourceOption: 'PreInstalled'
 
-      - script: flutter pub get
-        displayName: 'Instalar dependencias'
+          - script: |
+              echo "Compilando APK conectado al backend: $(DEPLOYED_BACKEND)"
+              flutter build apk --release --dart-define=API_URL=$(DEPLOYED_BACKEND)
+            displayName: 'CI: Construir Instalador Android (APK)'
 
-      - script: dart tool/check.dart
-        displayName: 'Quality Gate: formato, análisis y pruebas (tool/check.dart)'
-
-      - task: JavaToolInstaller@0
-        displayName: 'Setup: Usar JDK 21 (Gradle 8.14 no admite el JDK 25 de la imagen)'
-        inputs:
-          versionSpec: '21'
-          jdkArchitectureOption: 'x64'
-          jdkSourceOption: 'PreInstalled'
-
-      - script: |
-          echo "Compilando APK conectado al backend: $(DEPLOYED_BACKEND)"
-          flutter build apk --release --dart-define=API_URL=$(DEPLOYED_BACKEND)
-        displayName: 'CI: Construir Instalador Android (APK)'
-
-      - task: PublishBuildArtifacts@1
-        displayName: 'Publicar Artefacto Móvil'
-        inputs:
-          PathtoPublish: 'build/app/outputs/flutter-apk/app-release.apk'
-          ArtifactName: 'ecotur-android-apk'
-          publishLocation: 'Container'
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publicar Artefacto Móvil'
+            inputs:
+              PathtoPublish: 'build/app/outputs/flutter-apk/app-release.apk'
+              ArtifactName: 'ecotur-android-apk'
+              publishLocation: 'Container'
