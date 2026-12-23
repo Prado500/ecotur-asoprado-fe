@@ -9,13 +9,14 @@ class ResponsiveHelper {
 
   static bool isTablet(BuildContext context) =>
       MediaQuery.of(context).size.width >= mobileLimit &&
-          MediaQuery.of(context).size.width < desktopLimit;
+      MediaQuery.of(context).size.width < desktopLimit;
 
   static bool isDesktop(BuildContext context) =>
       MediaQuery.of(context).size.width >= desktopLimit;
 
   // Metodo genericos para retornar diseño según el dispositivo
-  static T getValue<T>(BuildContext context, {
+  static T getValue<T>(
+    BuildContext context, {
     required T mobile,
     T? tablet,
     required T desktop,

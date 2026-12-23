@@ -31,7 +31,11 @@ class AdminKanbanViewModel extends ChangeNotifier {
   String? _errorMessage;
   String? _successMessage;
 
-  AdminKanbanViewModel(this._catalogService, this._touristService, this.entityType);
+  AdminKanbanViewModel(
+    this._catalogService,
+    this._touristService,
+    this.entityType,
+  );
 
   List<TouristService> get activePackages => _activePackages;
   List<TouristService> get inactivePackages => _inactivePackages;
@@ -79,7 +83,10 @@ class AdminKanbanViewModel extends ChangeNotifier {
   }
 
   /// Dispatches state mutation commands for Package entities and handles optimistic shifting.
-  Future<void> mutatePackageState(TouristService service, PackageAction action) async {
+  Future<void> mutatePackageState(
+    TouristService service,
+    PackageAction action,
+  ) async {
     _setLoading(true);
     _clearMessages();
 
@@ -129,10 +136,14 @@ class AdminKanbanViewModel extends ChangeNotifier {
     try {
       switch (action) {
         case UserAction.activate:
-          result = await _touristService.updateUser(user.cedula, {'is_active': true});
+          result = await _touristService.updateUser(user.cedula, {
+            'is_active': true,
+          });
           break;
         case UserAction.deactivate:
-          result = await _touristService.updateUser(user.cedula, {'is_active': false});
+          result = await _touristService.updateUser(user.cedula, {
+            'is_active': false,
+          });
           break;
         case UserAction.softDelete:
           result = await _touristService.deleteUser(user.cedula);

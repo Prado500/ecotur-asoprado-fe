@@ -11,7 +11,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
   static const _totalDuration = Duration(milliseconds: 3800);
 
   /// Controla la animación de carga del 0-100%
@@ -27,10 +28,15 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   void initState() {
     super.initState();
 
-    _progressController = AnimationController(vsync: this, duration: _totalDuration)
-      ..addStatusListener(_onProgressStatusChanged);
+    _progressController = AnimationController(
+      vsync: this,
+      duration: _totalDuration,
+    )..addStatusListener(_onProgressStatusChanged);
 
-    _orbitController = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+    _orbitController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2600),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
@@ -52,7 +58,10 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   void _goToLogin() {
     if (_navigated || !mounted) return;
     _navigated = true;
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const AuthScreen()));
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const AuthScreen()),
+    );
   }
 
   @override
@@ -75,7 +84,10 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _OrbitingBrand(orbitController: _orbitController, reduceMotion: _reduceMotion),
+              _OrbitingBrand(
+                orbitController: _orbitController,
+                reduceMotion: _reduceMotion,
+              ),
               const SizedBox(height: 28),
               const Text(
                 'ECOTUR ASOPRADO',
@@ -114,7 +126,10 @@ class _OrbitingBrand extends StatelessWidget {
   final AnimationController orbitController;
   final bool reduceMotion;
 
-  const _OrbitingBrand({required this.orbitController, required this.reduceMotion});
+  const _OrbitingBrand({
+    required this.orbitController,
+    required this.reduceMotion,
+  });
 
   static const double _ringDiameter = 190;
 
@@ -143,7 +158,11 @@ class _OrbitingBrand extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: [
-                BoxShadow(color: AppColors.primary.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12)),
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.25),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
               ],
             ),
             child: ClipOval(
@@ -159,7 +178,9 @@ class _OrbitingBrand extends StatelessWidget {
           // Ruta de vuelo punteada.
           CustomPaint(
             size: const Size(_ringDiameter, _ringDiameter),
-            painter: _DashedRingPainter(color: AppColors.accent.withOpacity(0.45)),
+            painter: _DashedRingPainter(
+              color: AppColors.accent.withOpacity(0.45),
+            ),
           ),
 
           // Avión orbitando — si el usuario pidió reducir movimiento,
@@ -167,9 +188,10 @@ class _OrbitingBrand extends StatelessWidget {
           reduceMotion
               ? const _OrbitPlane(angle: 0)
               : AnimatedBuilder(
-            animation: orbitController,
-            builder: (context, child) => _OrbitPlane(angle: orbitController.value * 2 * math.pi),
-          ),
+                  animation: orbitController,
+                  builder: (context, child) =>
+                      _OrbitPlane(angle: orbitController.value * 2 * math.pi),
+                ),
         ],
       ),
     );
@@ -202,7 +224,9 @@ class _OrbitPlane extends StatelessWidget {
           ],
         ),
         child: Transform.rotate(
-          angle: angle + math.pi / 2, // el avión "mira" en la dirección de su recorrido
+          angle:
+              angle +
+              math.pi / 2, // el avión "mira" en la dirección de su recorrido
           child: const Icon(Icons.flight, color: AppColors.accent, size: 18),
         ),
       ),
@@ -232,7 +256,9 @@ class _ProgressIndicatorSection extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: controller.value,
                   backgroundColor: AppColors.accent.withOpacity(0.15),
-                  valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accent),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.accent,
+                  ),
                 ),
               ),
             ),
@@ -271,7 +297,8 @@ class _DashedRingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     const dashCount = 36;
     const dashSweep = (2 * math.pi) / dashCount;
-    const dashFraction = 0.55; // qué porción de cada segmento se dibuja (vs. espacio en blanco)
+    const dashFraction =
+        0.55; // qué porción de cada segmento se dibuja (vs. espacio en blanco)
 
     for (int i = 0; i < dashCount; i++) {
       final start = i * dashSweep;

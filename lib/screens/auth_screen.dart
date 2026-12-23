@@ -58,14 +58,22 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _onLoginViewModelChange() {
     if (_loginViewModel.errorMessage != null) {
-      UIHelpers.showSnackBar(context, _loginViewModel.errorMessage!, isError: true);
+      UIHelpers.showSnackBar(
+        context,
+        _loginViewModel.errorMessage!,
+        isError: true,
+      );
       _loginViewModel.clearError();
     }
   }
 
   void _onRegisterViewModelChange() {
     if (_registerViewModel.errorMessage != null) {
-      UIHelpers.showSnackBar(context, _registerViewModel.errorMessage!, isError: true);
+      UIHelpers.showSnackBar(
+        context,
+        _registerViewModel.errorMessage!,
+        isError: true,
+      );
       _registerViewModel.clearError();
     }
     if (_registerViewModel.isSuccess) {
@@ -76,7 +84,6 @@ class _AuthScreenState extends State<AuthScreen> {
       );
 
       _registerViewModel.clearForm();
-
 
       setState(() => _mode = AuthMode.login);
     }
@@ -100,12 +107,18 @@ class _AuthScreenState extends State<AuthScreen> {
       final target = (role == 'admin' || role == 'superadmin')
           ? const AdminDashboardScreen()
           : const CatalogScreen();
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => target));
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => target),
+      );
     }
   }
 
   void _handlePassword() {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => const PasswordScreen()));
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PasswordScreen()),
+    );
   }
 
   void _handleRegisterSubmission() {
@@ -121,11 +134,14 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final isDesktopOrTablet =
-        ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isTablet(context);
+        ResponsiveHelper.isDesktop(context) ||
+        ResponsiveHelper.isTablet(context);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      body: isDesktopOrTablet ? _buildDesktopLayout(context) : _buildMobileLayout(context),
+      body: isDesktopOrTablet
+          ? _buildDesktopLayout(context)
+          : _buildMobileLayout(context),
     );
   }
 
@@ -144,7 +160,10 @@ class _AuthScreenState extends State<AuthScreen> {
               height: headerHeight,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColors.accent.withOpacity(0.55), AppColors.accent.withOpacity(0.35)],
+                  colors: [
+                    AppColors.accent.withOpacity(0.55),
+                    AppColors.accent.withOpacity(0.35),
+                  ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -193,7 +212,12 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ),
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(28, (logoSize / 2) + 20, 28, 32),
+                    padding: EdgeInsets.fromLTRB(
+                      28,
+                      (logoSize / 2) + 20,
+                      28,
+                      32,
+                    ),
                     child: _buildAnimatedFormBody(context),
                   ),
                 ),
@@ -214,7 +238,11 @@ class _AuthScreenState extends State<AuthScreen> {
                 shape: BoxShape.circle,
                 color: Colors.white,
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.15), blurRadius: 16, offset: const Offset(0, 6)),
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
                 ],
               ),
               child: ClipOval(
@@ -222,7 +250,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   'assets/images/asoprado_logo.jpeg',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
-                    decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+                    decoration: const BoxDecoration(
+                      gradient: AppColors.heroGradient,
+                    ),
                   ),
                 ),
               ),
@@ -245,7 +275,9 @@ class _AuthScreenState extends State<AuthScreen> {
                 'assets/images/prado_splash.jpeg',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
-                  decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+                  decoration: const BoxDecoration(
+                    gradient: AppColors.heroGradient,
+                  ),
                 ),
               ),
               Container(
@@ -253,7 +285,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Colors.black.withOpacity(0.05), Colors.black.withOpacity(0.35)],
+                    colors: [
+                      Colors.black.withOpacity(0.05),
+                      Colors.black.withOpacity(0.35),
+                    ],
                   ),
                 ),
               ),
@@ -265,7 +300,12 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     const Icon(Icons.explore, color: Colors.white, size: 26),
                     const SizedBox(width: 10),
-                    Text('ECOTUR ASOPRADO', style: AppTextStyles.brandWordmark.copyWith(color: Colors.white)),
+                    Text(
+                      'ECOTUR ASOPRADO',
+                      style: AppTextStyles.brandWordmark.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -348,67 +388,70 @@ class _AuthScreenState extends State<AuthScreen> {
     return Form(
       key: _loginFormKey,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          key: key,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _AuthTabSwitcher(mode: AuthMode.login, onModeSelected: _switchMode),
-            const SizedBox(height: 24),
+      child: Column(
+        key: key,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _AuthTabSwitcher(mode: AuthMode.login, onModeSelected: _switchMode),
+          const SizedBox(height: 24),
 
-            const Text('Bienvenido de nuevo', style: AppTextStyles.displayTitle),
-            const SizedBox(height: 8),
-            const Text('Ingresa tus datos para acceder a tu cuenta.', style: AppTextStyles.subtitle),
-            const SizedBox(height: 28),
+          const Text('Bienvenido de nuevo', style: AppTextStyles.displayTitle),
+          const SizedBox(height: 8),
+          const Text(
+            'Ingresa tus datos para acceder a tu cuenta.',
+            style: AppTextStyles.subtitle,
+          ),
+          const SizedBox(height: 28),
 
-            _buildField(
-              label: 'CORREO ELECTRÓNICO',
-              hint: 'correo@gmail.com',
-              icon: Icons.email_outlined,
-              controller: _loginViewModel.emailController,
-              keyboardType: TextInputType.emailAddress,
-              validator: _Validators.email,
-            ),
-            _buildField(
-              label: 'CONTRASEÑA',
-              hint: '......',
-              icon: Icons.lock_outline,
-              controller: _loginViewModel.passwordController,
-              isPassword: true,
-              bottomSpacing: 8,
-              validator: (val) => val == null || val.isEmpty ? 'Requerido' : null,
-            ),
+          _buildField(
+            label: 'CORREO ELECTRÓNICO',
+            hint: 'correo@gmail.com',
+            icon: Icons.email_outlined,
+            controller: _loginViewModel.emailController,
+            keyboardType: TextInputType.emailAddress,
+            validator: _Validators.email,
+          ),
+          _buildField(
+            label: 'CONTRASEÑA',
+            hint: '......',
+            icon: Icons.lock_outline,
+            controller: _loginViewModel.passwordController,
+            isPassword: true,
+            bottomSpacing: 8,
+            validator: (val) => val == null || val.isEmpty ? 'Requerido' : null,
+          ),
 
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _handlePassword,
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(50, 30),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text(
-                  '¿Olvidaste tu contraseña?',
-                  style: AppTextStyles.subtitle.copyWith(
-                    color: AppColors.accent,
-                    fontWeight: FontWeight.w600,
-                  ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _handlePassword,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(50, 30),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                '¿Olvidaste tu contraseña?',
+                style: AppTextStyles.subtitle.copyWith(
+                  color: AppColors.accent,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+          ),
+          const SizedBox(height: 18),
 
-            ListenableBuilder(
-              listenable: _loginViewModel,
-              builder: (context, _) => _PrimaryButton(
-                isLoading: _loginViewModel.isLoading,
-                onPressed: _handleLoginSubmission,
-                label: 'Iniciar sesión',
-              ),
+          ListenableBuilder(
+            listenable: _loginViewModel,
+            builder: (context, _) => _PrimaryButton(
+              isLoading: _loginViewModel.isLoading,
+              onPressed: _handleLoginSubmission,
+              label: 'Iniciar sesión',
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -422,11 +465,17 @@ class _AuthScreenState extends State<AuthScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _AuthTabSwitcher(mode: AuthMode.register, onModeSelected: _switchMode),
+          _AuthTabSwitcher(
+            mode: AuthMode.register,
+            onModeSelected: _switchMode,
+          ),
           const SizedBox(height: 24),
           const Text('Crea tu cuenta', style: AppTextStyles.displayTitle),
           const SizedBox(height: 14),
-          const Text('Registrate para empezar a explorar Prado-Tolima', style: AppTextStyles.subtitle),
+          const Text(
+            'Registrate para empezar a explorar Prado-Tolima',
+            style: AppTextStyles.subtitle,
+          ),
           const SizedBox(height: 28),
 
           _buildField(
@@ -490,15 +539,22 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: Checkbox(
                       value: _registerViewModel.dataConsent,
                       activeColor: AppColors.accent,
-                      onChanged: (value) => _registerViewModel.setDataConsent(value ?? false),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                      onChanged: (value) =>
+                          _registerViewModel.setDataConsent(value ?? false),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Acepto la política de privacidad y el tratamiento de mis datos personales.',
-                      style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.label, fontSize: 12),
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        color: AppColors.label,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],
@@ -523,7 +579,9 @@ class _AuthScreenState extends State<AuthScreen> {
 
 /// Validadores para los campos de registro
 class _Validators {
-  static final _nameRegex = RegExp(r'^[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+(?:\s[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+)*$');
+  static final _nameRegex = RegExp(
+    r'^[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+(?:\s[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+)*$',
+  );
   static final _cedulaRegex = RegExp(r'^\d{6,10}$');
   static final _phoneRegex = RegExp(r'^3\d{9}$');
   static final _emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
@@ -537,13 +595,15 @@ class _Validators {
 
   static String? cedula(String? val) {
     if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (!_cedulaRegex.hasMatch(val.trim())) return 'Solo numérico (6 a 10 dígitos)';
+    if (!_cedulaRegex.hasMatch(val.trim()))
+      return 'Solo numérico (6 a 10 dígitos)';
     return null;
   }
 
   static String? phone(String? val) {
     if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (!_phoneRegex.hasMatch(val.trim())) return 'Debe iniciar con 3 y tener 10 dígitos';
+    if (!_phoneRegex.hasMatch(val.trim()))
+      return 'Debe iniciar con 3 y tener 10 dígitos';
     return null;
   }
 
@@ -555,8 +615,10 @@ class _Validators {
 
   static String? password(String? val) {
     if (val == null || val.length < 8) return 'Mínimo 8 caracteres';
-    if (!val.contains(RegExp(r'[A-Z]'))) return 'Debe tener al menos una mayúscula';
-    if (!val.contains(RegExp(r'[a-z]'))) return 'Debe tener al menos una minúscula';
+    if (!val.contains(RegExp(r'[A-Z]')))
+      return 'Debe tener al menos una mayúscula';
+    if (!val.contains(RegExp(r'[a-z]')))
+      return 'Debe tener al menos una minúscula';
     if (!val.contains(RegExp(r'[0-9]'))) return 'Debe tener al menos un número';
     return null;
   }
@@ -568,7 +630,11 @@ class _PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String label;
 
-  const _PrimaryButton({required this.isLoading, required this.onPressed, required this.label});
+  const _PrimaryButton({
+    required this.isLoading,
+    required this.onPressed,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -585,22 +651,30 @@ class _PrimaryButton extends StatelessWidget {
         ),
         child: isLoading
             ? const SizedBox(
-          height: 20,
-          width: 20,
-          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-        )
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
             : Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(label, style: AppTextStyles.buttonPrimary),
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward, size: 18, color: Colors.white),
-          ],
-        ),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(label, style: AppTextStyles.buttonPrimary),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.arrow_forward,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
       ),
     );
   }
 }
+
 /// Selector tipo pestañas — comparte estado con la pantalla padre en [mode] indica
 /// cuál pestaña pertenece a cada formulario.
 class _AuthTabSwitcher extends StatelessWidget {
@@ -647,7 +721,11 @@ class _TabPill extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
 
-  const _TabPill({required this.label, required this.isActive, required this.onTap});
+  const _TabPill({
+    required this.label,
+    required this.isActive,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -676,6 +754,7 @@ class _TabPill extends StatelessWidget {
     );
   }
 }
+
 /// Campo tipo píldora/óvalo — mismo componente visual.
 class _PillInput extends StatefulWidget {
   final String hint;
@@ -708,27 +787,50 @@ class _PillInputState extends State<_PillInput> {
       obscureText: widget.isPassword ? _obscure : false,
       keyboardType: widget.keyboardType,
       validator: widget.validator,
-      style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, color: AppColors.textDark),
+      style: const TextStyle(
+        fontFamily: AppTextStyles.fontFamily,
+        fontSize: 14,
+        color: AppColors.textDark,
+      ),
       decoration: InputDecoration(
         prefixIcon: Icon(widget.icon, color: AppColors.muted, size: 20),
         suffixIcon: widget.isPassword
             ? IconButton(
-          icon: Icon(
-            _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-            color: AppColors.muted,
-            size: 20,
-          ),
-          onPressed: () => setState(() => _obscure = !_obscure),
-        )
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: AppColors.muted,
+                  size: 20,
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              )
             : null,
         hintText: widget.hint,
-        hintStyle: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, color: AppColors.muted),
-        errorStyle: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.error),
+        hintStyle: const TextStyle(
+          fontFamily: AppTextStyles.fontFamily,
+          fontSize: 14,
+          color: AppColors.muted,
+        ),
+        errorStyle: const TextStyle(
+          fontFamily: AppTextStyles.fontFamily,
+          fontSize: 11,
+          color: AppColors.error,
+        ),
         filled: true,
         fillColor: AppColors.fillField,
-        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide.none),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 16,
+          horizontal: 20,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: BorderSide.none,
+        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(999),
           borderSide: const BorderSide(color: AppColors.accent, width: 1.4),

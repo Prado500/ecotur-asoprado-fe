@@ -15,8 +15,10 @@ class AuditService {
     try {
       // Build dynamic query parameters
       String queryParams = '?limit=$limit&offset=$offset';
-      if (entityName != null && entityName.isNotEmpty) queryParams += '&entity_name=$entityName';
-      if (entityId != null && entityId.isNotEmpty) queryParams += '&entity_id=$entityId';
+      if (entityName != null && entityName.isNotEmpty)
+        queryParams += '&entity_name=$entityName';
+      if (entityId != null && entityId.isNotEmpty)
+        queryParams += '&entity_id=$entityId';
 
       final response = await _apiClient.get('/auditoria/$queryParams');
 

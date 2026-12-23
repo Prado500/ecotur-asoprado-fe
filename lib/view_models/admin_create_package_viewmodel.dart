@@ -7,7 +7,6 @@ import '../models/tourist_service_model.dart';
 /// Implements an "Eager Uploading" pattern: local files are immediately pushed
 /// to the CDN staging environment, maintaining a unified List<String> of URLs.
 class AdminCreatePackageViewModel extends ChangeNotifier {
-
   final CatalogService _catalogService;
   final TouristService? serviceToEdit;
 
@@ -23,8 +22,8 @@ class AdminCreatePackageViewModel extends ChangeNotifier {
   final ImagePicker _picker = ImagePicker();
 
   String _selectedCategory = 'metalmecanico';
-  bool _isLoading = false;          // Controls the main Save/Update button
-  bool _isUploadingImages = false;  // Controls the Eager Upload UI locks
+  bool _isLoading = false; // Controls the main Save/Update button
+  bool _isUploadingImages = false; // Controls the Eager Upload UI locks
   String? _errorMessage;
   bool _isSuccess = false;
 
@@ -78,7 +77,8 @@ class AdminCreatePackageViewModel extends ChangeNotifier {
 
     try {
       // 4. Staging Delegation
-      final List<String> temporalUrls = await _catalogService.uploadStagingImages(images);
+      final List<String> temporalUrls = await _catalogService
+          .uploadStagingImages(images);
 
       // 5. State Hydration
       _selectedImagesUrls.addAll(temporalUrls);
@@ -86,7 +86,6 @@ class AdminCreatePackageViewModel extends ChangeNotifier {
       for (int i = 0; i < temporalUrls.length; i++) {
         _imageNamesMap[temporalUrls[i]] = images[i].name;
       }
-
     } catch (e) {
       _setError(e.toString().replaceAll('Exception: ', ''));
     } finally {
@@ -131,7 +130,9 @@ class AdminCreatePackageViewModel extends ChangeNotifier {
   /// Executes the creation workflow dispatching a pure JSON payload.
   Future<void> savePackage() async {
     if (_selectedImagesUrls.isEmpty) {
-      _setError('Debes seleccionar al menos una imagen (la portada) para el paquete.');
+      _setError(
+        'Debes seleccionar al menos una imagen (la portada) para el paquete.',
+      );
       return;
     }
 
@@ -148,7 +149,9 @@ class AdminCreatePackageViewModel extends ChangeNotifier {
   Future<void> updatePackage() async {
     if (serviceToEdit == null) return;
     if (_selectedImagesUrls.isEmpty) {
-      _setError('Debes seleccionar al menos una imagen (la portada) para el paquete.');
+      _setError(
+        'Debes seleccionar al menos una imagen (la portada) para el paquete.',
+      );
       return;
     }
 
@@ -159,7 +162,10 @@ class AdminCreatePackageViewModel extends ChangeNotifier {
     // Injects the implicitly defined active status mapping back to the API validation schema
     payload["is_available"] = serviceToEdit!.isAvailable;
 
-    final result = await _catalogService.updateService(serviceToEdit!.id, payload);
+    final result = await _catalogService.updateService(
+      serviceToEdit!.id,
+      payload,
+    );
 
     _handleResponse(result);
   }

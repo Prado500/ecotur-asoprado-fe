@@ -26,7 +26,11 @@ class AdminUserFormViewModel extends ChangeNotifier {
   String _selectedRole = 'tourist'; // Default fallback
 
   /// Injects domain services and evaluates the presence of an injected entity.
-  AdminUserFormViewModel(this._userService, this._sessionService, {this.userToEdit}) {
+  AdminUserFormViewModel(
+    this._userService,
+    this._sessionService, {
+    this.userToEdit,
+  }) {
     if (userToEdit != null) {
       cedulaController.text = userToEdit!.cedula;
       firstNameController.text = userToEdit!.firstName;

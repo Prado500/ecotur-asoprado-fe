@@ -27,7 +27,9 @@ class CatalogService {
 
   /// Dispatches the pure JSON payload to create a new tourist package.
   /// Enforces the new asynchronous staging architecture.
-  Future<Map<String, dynamic>> createService(Map<String, dynamic> serviceData) async {
+  Future<Map<String, dynamic>> createService(
+    Map<String, dynamic> serviceData,
+  ) async {
     return await _apiClient.post('/servicios/', serviceData);
   }
 
@@ -36,7 +38,11 @@ class CatalogService {
   Future<List<String>> uploadStagingImages(List<XFile> images) async {
     try {
       // Delegating to postMultipart with empty fields, as the backend only expects the binary chunks
-      final response = await _apiClient.postMultipart('/servicios/upload-images/', {}, images);
+      final response = await _apiClient.postMultipart(
+        '/servicios/upload-images/',
+        {},
+        images,
+      );
 
       if (response['success']) {
         final List<dynamic> urls = response['data']['image_urls'] ?? [];
@@ -103,7 +109,10 @@ class CatalogService {
   }
 
   /// Dispatches the JSON payload to update an existing tourist package.
-  Future<Map<String, dynamic>> updateService(int serviceId, Map<String, dynamic> serviceData) async {
+  Future<Map<String, dynamic>> updateService(
+    int serviceId,
+    Map<String, dynamic> serviceData,
+  ) async {
     return await _apiClient.put('/servicios/$serviceId', serviceData);
   }
 }

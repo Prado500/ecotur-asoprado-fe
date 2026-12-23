@@ -9,7 +9,8 @@ class CustomInput extends StatefulWidget {
   final TextEditingController controller;
   final bool isPassword;
   final TextInputType keyboardType;
-  final String? Function(String?)? validator; // <-- ¡El superpoder de validación!
+  final String? Function(String?)?
+  validator; // <-- ¡El superpoder de validación!
 
   const CustomInput({
     super.key,
@@ -41,31 +42,49 @@ class _CustomInputState extends State<CustomInput> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-            widget.label,
-            style: AppTextStyles.inputLabel
-        ),
+        Text(widget.label, style: AppTextStyles.inputLabel),
         const SizedBox(height: 8),
-        TextFormField( // <-- Transformado para soportar FormState
+        TextFormField(
+          // <-- Transformado para soportar FormState
           controller: widget.controller,
           obscureText: widget.isPassword ? _obscurePassword : false,
           keyboardType: widget.keyboardType,
           validator: widget.validator, // <-- Inyectamos la regla
-          autovalidateMode: AutovalidateMode.onUserInteraction, // <-- Valida en tiempo real
+          autovalidateMode:
+              AutovalidateMode.onUserInteraction, // <-- Valida en tiempo real
           decoration: InputDecoration(
             hintText: widget.hint,
-            hintStyle: AppTextStyles.inputValue.copyWith(color: Colors.grey[400]),
-            prefixIcon: Icon(widget.icon, color:_isFocused ? AppColors.accent : AppColors.iconInactive),
+            hintStyle: AppTextStyles.inputValue.copyWith(
+              color: Colors.grey[400],
+            ),
+            prefixIcon: Icon(
+              widget.icon,
+              color: _isFocused ? AppColors.accent : AppColors.iconInactive,
+            ),
             suffixIcon: widget.isPassword
                 ? IconButton(
-              icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: AppColors.iconInactive),
-              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-            )
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                      color: AppColors.iconInactive,
+                    ),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
+                  )
                 : null,
-            enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFE2E8F0))),
-            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF006875), width: 2)),
-            errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFBA1A1A))),
-            focusedErrorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFBA1A1A), width: 2)),
+            enabledBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Color(0xFFE2E8F0)),
+            ),
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Color(0xFF006875), width: 2),
+            ),
+            errorBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Color(0xFFBA1A1A)),
+            ),
+            focusedErrorBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Color(0xFFBA1A1A), width: 2),
+            ),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
             filled: false,
           ),

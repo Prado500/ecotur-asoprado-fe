@@ -51,7 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => const AuthScreen()),
-          (Route<dynamic> route) => false,
+      (Route<dynamic> route) => false,
     );
   }
 
@@ -66,7 +66,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           icon: const Icon(Icons.arrow_back, color: Color(0xFF3B494C)),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('MI PERFIL', style: TextStyle(fontFamily: 'Space Grotesk', fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF191C1E))),
+        title: const Text(
+          'MI PERFIL',
+          style: TextStyle(
+            fontFamily: 'Space Grotesk',
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF191C1E),
+          ),
+        ),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -81,26 +89,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4))],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Column(
                 children: [
                   Container(
-                    width: 80, height: 80,
+                    width: 80,
+                    height: 80,
                     decoration: BoxDecoration(
-                        color: const Color(0xFF00E5FF).withOpacity(0.2),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF006875), width: 2)
+                      color: const Color(0xFF00E5FF).withOpacity(0.2),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF006875),
+                        width: 2,
+                      ),
                     ),
-                    child: const Icon(Icons.person, size: 40, color: Color(0xFF006875)),
+                    child: const Icon(
+                      Icons.person,
+                      size: 40,
+                      color: Color(0xFF006875),
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Usuario del Sistema', style: TextStyle(fontFamily: 'Space Grotesk', fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF191C1E))),
+                  const Text(
+                    'Usuario del Sistema',
+                    style: TextStyle(
+                      fontFamily: 'Space Grotesk',
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF191C1E),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(color: const Color(0xFFE0E3E5), borderRadius: BorderRadius.circular(12)),
-                    child: const Text('Configuración y Cuenta', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF3B494C))),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE0E3E5),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      'Configuración y Cuenta',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF3B494C),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -114,10 +157,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: OutlinedButton.icon(
                 onPressed: _handleLogout,
                 icon: const Icon(Icons.logout, color: Color(0xFFBA1A1A)),
-                label: const Text('Cerrar Sesión', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFFBA1A1A))),
+                label: const Text(
+                  'Cerrar Sesión',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFBA1A1A),
+                  ),
+                ),
                 style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFBA1A1A), width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))
+                  side: const BorderSide(color: Color(0xFFBA1A1A), width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),

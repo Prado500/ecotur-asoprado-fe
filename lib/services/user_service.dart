@@ -33,7 +33,10 @@ class UserService {
       });
     } catch (e) {
       debugPrint('CRITICAL ERROR IN TOURIST SERVICE (registerTourist): $e');
-      return {'success': false, 'message': 'Unexpected network error during registration.'};
+      return {
+        'success': false,
+        'message': 'Unexpected network error during registration.',
+      };
     }
   }
 
@@ -45,7 +48,10 @@ class UserService {
       return await _apiClient.get('/usuarios/mi-perfil');
     } catch (e) {
       debugPrint('CRITICAL ERROR IN TOURIST SERVICE (fetchMyProfile): $e');
-      return {'success': false, 'message': 'Unexpected network error loading profile.'};
+      return {
+        'success': false,
+        'message': 'Unexpected network error loading profile.',
+      };
     }
   }
 
@@ -88,7 +94,10 @@ class UserService {
   /// Dispatches a PATCH request to mutate a user's profile or status.
   ///
   /// Utilizes the [cedula] as the primary identifier.
-  Future<Map<String, dynamic>> updateUser(String cedula, Map<String, dynamic> updateData) async {
+  Future<Map<String, dynamic>> updateUser(
+    String cedula,
+    Map<String, dynamic> updateData,
+  ) async {
     return await _apiClient.patch('/usuarios/$cedula', body: updateData);
   }
 
@@ -108,7 +117,9 @@ class UserService {
   ///
   /// Expects a structured [userData] dictionary complying with the backend's
   /// `UserCreateByAdmin` Pydantic schema constraints.
-  Future<Map<String, dynamic>> createAdminUser(Map<String, dynamic> userData) async {
+  Future<Map<String, dynamic>> createAdminUser(
+    Map<String, dynamic> userData,
+  ) async {
     return await _apiClient.post('/usuarios/admin', userData);
   }
 }

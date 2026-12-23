@@ -7,7 +7,8 @@ class RegisterViewModel extends ChangeNotifier {
   final UserService _userService;
 
   // Form Controllers strictly managed by the ViewModel to prevent memory leaks in the View.
-  final TextEditingController cedulaController = TextEditingController(); // <-- Nuevo Controlador
+  final TextEditingController cedulaController =
+      TextEditingController(); // <-- Nuevo Controlador
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
@@ -84,7 +85,7 @@ class RegisterViewModel extends ChangeNotifier {
     _errorMessage = null;
   }
 
-  void clearForm(){
+  void clearForm() {
     // Reset the success status for future registration
     _isSuccess = false;
 
@@ -98,7 +99,6 @@ class RegisterViewModel extends ChangeNotifier {
     setDataConsent(false);
 
     notifyListeners();
-
   }
 
   /// Gracefully destroys the text controllers when the View is popped from the navigation stack.
