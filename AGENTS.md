@@ -113,6 +113,9 @@ este archivo. Un paso cuya herramienta falta sale en rojo, nunca en verde.
      auditoría.
 - El humano aprueba el plan, **mira cada pantalla que cambió** (ningún agente la ve) en cada parada y al
   terminar, puede revisar el diff de cada fase por su commit, y decide cuándo se abre el PR.
+- Una revisión visual que no se pueda hacer al cerrar un ítem se anota en `docs/revision-visual-pendiente.md`, con
+  lo que la desbloquea, y se hace en la primera ocasión en que ya se pueda. La de una fase con `Parada visual: sí`
+  no se aplaza: antes se arregla lo que la bloquea.
 
 ## 10. Protocolo Git
 - Commits atómicos, Conventional Commits 1.0.0, en inglés, cuerpo que explica el porqué (skill `commit-author`).

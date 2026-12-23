@@ -19,6 +19,7 @@ Un hecho tiene un solo dueño; los demás documentos lo citan y no lo repiten.
 | Lo hecho, lo decidido y lo aprendido cada día | `docs/bitacora/AAAA-MM-DD.md` (solo se añade) |
 | Sistema de diseño (dirección visual y sus reglas) | `.claude/skills/design-system/SKILL.md` |
 | Qué se comprueba con código de salida | `tool/check.dart` |
+| Revisiones visuales aplazadas: qué falta mirar, qué lo desbloquea y cuándo se hace | `docs/revision-visual-pendiente.md` |
 | Fecha de entrega, lo que la propuesta compromete, plan y cronograma, contrato de la API | el repositorio del backend (`ecotur-asoprado`: `docs/CONTEXT.md`, `docs/PLAN.md`, `/openapi.json`) |
 
 ## 1. Dos repositorios, un escritor por repositorio
@@ -80,6 +81,8 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 23 dic | Una fase es un tramo de hasta 4 pantallas y 25 archivos; las fases se encadenan con paradas (`/implementar-item`); se prueba donde hay lógica, sin TDD | ADR-0001; `AGENTS.md` §6 y §9 |
 | 23 dic | FE-24: severidad Alta y sus cuatro criterios, confirmados | `(backlog FE-24)`; bitácora `2026-12-23` |
 | 23 dic | Las skills externas de Flutter se instalan a demanda: cuando una fase necesite una, se instala y se sigue. Lo leído de las cinco que David propuso está en la bitácora | bitácora `2026-12-23` (14:40 y 14:54) |
+| 23 dic | Una revisión visual que no se puede hacer al cerrar un ítem se anota y se hace en la primera ocasión; la de una fase con parada visual no se aplaza. La de FE-24 queda aplazada | `docs/revision-visual-pendiente.md`; `AGENTS.md` §9 |
+| 23 dic | El comentario que le falta al constructor de `ProfileScreen` (opcional de la auditoría D de FE-24) se deja para FE-12 | bitácora `2026-12-23` |
 
 ## 4. Próximo paso
 
