@@ -52,7 +52,8 @@ stages:
           - task: AzureStaticWebApp@0
             displayName: 'CD: Publicar en Azure SWA'
             inputs:
-              app_location: '/'
-              output_location: 'build/web'
+              app_location: 'build/web'
+              output_location: ''
+              skip_app_build: true
               skip_api_build: true
               azure_static_web_apps_api_token: $(SWA_DEPLOYMENT_TOKEN)
