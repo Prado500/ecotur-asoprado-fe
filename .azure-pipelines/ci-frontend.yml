@@ -55,6 +55,13 @@ jobs:
       - script: flutter test
         displayName: 'Quality Gate: Ejecutar Pruebas Unitarias'
 
+      - task: JavaToolInstaller@0
+        displayName: 'Setup: Usar JDK 21 (Gradle 8.14 no admite el JDK 25 de la imagen)'
+        inputs:
+          versionSpec: '21'
+          jdkArchitectureOption: 'x64'
+          jdkSourceOption: 'PreInstalled'
+
       - script: |
           echo "Compilando APK conectado al backend: $(DEPLOYED_BACKEND)"
           flutter build apk --release --dart-define=API_URL=$(DEPLOYED_BACKEND)
