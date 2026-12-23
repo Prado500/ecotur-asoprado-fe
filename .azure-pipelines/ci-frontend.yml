@@ -1,6 +1,7 @@
 # ==============================================================================
 # PIPELINE CI: FRONTEND ECOTUR ASOPRADO
-# Propósito: Compuerta de calidad pre-merge (formato, análisis y pruebas) y generación de APK.
+# Propósito: Compuerta de calidad pre-merge (formato, análisis y pruebas).
+# El APK se construye en el pipeline de CD, tras el merge (cd-frontend.yml).
 # Se dispara EXCLUSIVAMENTE cuando se abre un Pull Request hacia ramas principales.
 # ==============================================================================
 
@@ -16,62 +17,23 @@ pr:
 pool:
   vmImage: 'ubuntu-latest'
 
-
-# One entry per target branch and the variable group that holds its DEPLOYED_BACKEND.
-# The group name must be known when the pipeline is compiled, and
-# System.PullRequest.TargetBranch has no value until it runs: that is why there is one
-# job per branch, and its condition, which is evaluated at run time, picks the right one.
-parameters:
-  - name: targets
-    type: object
-    default:
-      - branch: develop
-        group: VG-ECOTUR-DEV
-      - branch: staging
-        group: VG-ECOTUR-STG
-      - branch: main
-        group: VG-ECOTUR-MAIN
-
 jobs:
-  - ${{ each target in parameters.targets }}:
-      - job: Compilar_y_Probar_APK_${{ target.branch }}
-        displayName: 'Quality Gate y APK (${{ target.branch }})'
-        condition: and(succeeded(), in(variables['System.PullRequest.TargetBranch'], '${{ target.branch }}', 'refs/heads/${{ target.branch }}'))
-        variables:
-          - group: ${{ target.group }}
+  - job: Quality_Gate
+    displayName: 'Quality Gate: formato, análisis y pruebas'
 
-        steps:
-          - script: |
-              git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1 "$(Agent.TempDirectory)/flutter"
-              echo "##vso[task.prependpath]$(Agent.TempDirectory)/flutter/bin"
-            displayName: 'Instalar Flutter SDK'
+    steps:
+      - script: |
+          git clone https://github.com/flutter/flutter.git -b 3.38.9 --depth 1 "$(Agent.TempDirectory)/flutter"
+          echo "##vso[task.prependpath]$(Agent.TempDirectory)/flutter/bin"
+        displayName: 'Instalar Flutter SDK'
 
-          - script: |
-              echo "Generando archivo .env vacío para el entorno CI..."
-              touch .env
-            displayName: 'Setup: Inyectar .env Dummy'
+      - script: |
+          echo "Generando archivo .env vacío para el entorno CI..."
+          touch .env
+        displayName: 'Setup: Inyectar .env Dummy'
 
-          - script: flutter pub get
-            displayName: 'Instalar dependencias'
+      - script: flutter pub get
+        displayName: 'Instalar dependencias'
 
-          - script: dart tool/check.dart
-            displayName: 'Quality Gate: formato, análisis y pruebas (tool/check.dart)'
-
-          - task: JavaToolInstaller@0
-            displayName: 'Setup: Usar JDK 21 (Gradle 8.14 no admite el JDK 25 de la imagen)'
-            inputs:
-              versionSpec: '21'
-              jdkArchitectureOption: 'x64'
-              jdkSourceOption: 'PreInstalled'
-
-          - script: |
-              echo "Compilando APK conectado al backend: $(DEPLOYED_BACKEND)"
-              flutter build apk --release --dart-define=API_URL=$(DEPLOYED_BACKEND)
-            displayName: 'CI: Construir Instalador Android (APK)'
-
-          - task: PublishBuildArtifacts@1
-            displayName: 'Publicar Artefacto Móvil'
-            inputs:
-              PathtoPublish: 'build/app/outputs/flutter-apk/app-release.apk'
-              ArtifactName: 'ecotur-android-apk'
-              publishLocation: 'Container'
+      - script: dart tool/check.dart
+        displayName: 'Quality Gate: formato, análisis y pruebas (tool/check.dart)'
