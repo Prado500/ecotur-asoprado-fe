@@ -2,27 +2,49 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/session_service.dart';
 import '../services/user_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_style.dart';
+import '../utils/responsive_helper.dart';
+import '../utils/ui_helpers.dart';
 import '../view_models/login_viewmodel.dart';
 import '../view_models/register_viewmodel.dart';
-import '../utils/ui_helpers.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_style.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_content.dart';
+import '../widgets/common/app_text_field.dart';
 import 'admin_dashboard_screen.dart';
 import 'catalog_screen.dart';
 import 'password_screen.dart';
-import '../utils/responsive_helper.dart';
 
-enum AuthMode { login, register }
+/// The two forms the authentication screen can show.
+enum AuthMode {
+  /// Sign in with an existing account.
+  login,
 
-/// Pantalla unificada de autenticación. La cabecera (logo) se
-/// mantiene fija en pantalla; solo el formulario cambia entre login y
-/// registro mediante un [AnimatedSwitcher].
+  /// Create a new account.
+  register,
+}
+
+/// Sign-in and sign-up in one screen. The photo and the logotype stay in
+/// place; only the form changes between the two modes.
+///
+/// On a phone the photo is a strip at the top and the form sits on a sheet
+/// below it; from 600 px on, the photo takes the left half and the form the
+/// right one.
 class AuthScreen extends StatefulWidget {
+  /// Form shown when the screen opens.
   final AuthMode initialMode;
+
+  /// Sends the sign-in; a test may pass its own.
   final AuthService? authService;
+
+  /// Keeps the session after a sign-in; a test may pass its own.
   final SessionService? sessionService;
+
+  /// Sends the sign-up; a test may pass its own.
   final UserService? userService;
 
+  /// Creates the authentication screen.
   const AuthScreen({
     super.key,
     this.initialMode = AuthMode.login,
@@ -36,6 +58,12 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
+  /// Share of the window height that the photo takes on a phone.
+  static const double _phoneHeaderFraction = 0.25;
+
+  /// Height of the logotype above the form; it is shown whole.
+  static const double _logoHeight = 96;
+
   late AuthMode _mode;
   late final LoginViewModel _loginViewModel;
   late final RegisterViewModel _registerViewModel;
@@ -79,7 +107,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (_registerViewModel.isSuccess) {
       UIHelpers.showSnackBar(
         context,
-        '¡Cuenta creada exitosamente! Revise su correo electrónico e inicie sesión.',
+        '¡Cuenta creada! Revisa tu correo electrónico e inicia sesión.',
         isError: false,
       );
 
@@ -133,128 +161,47 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktopOrTablet =
-        ResponsiveHelper.isDesktop(context) ||
-        ResponsiveHelper.isTablet(context);
-
     return Scaffold(
       backgroundColor: AppColors.surface,
-      body: isDesktopOrTablet
-          ? _buildDesktopLayout(context)
-          : _buildMobileLayout(context),
+      body: ResponsiveHelper.isMobile(context)
+          ? _buildPhoneLayout(context)
+          : _buildWideLayout(context),
     );
   }
 
-  /// Mobile screen: cabecera + logo FIJOS (no se reconstruyen al cambiar de modo)
-  Widget _buildMobileLayout(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final headerHeight = size.height * 0.26;
-    final logoSize = (size.width * 0.28).clamp(90.0, 130.0);
+  /// Phone: the photo is a strip at the top and the form sits on a sheet
+  /// that starts where the strip ends.
+  Widget _buildPhoneLayout(BuildContext context) {
+    final headerHeight =
+        MediaQuery.sizeOf(context).height * _phoneHeaderFraction;
 
     return Stack(
       children: [
-        Column(
-          children: [
-            Container(
-              width: double.infinity,
-              height: headerHeight,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.accent.withValues(alpha: 0.55),
-                    AppColors.accent.withValues(alpha: 0.35),
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                  child: Column(
-                    children: [
-                      const Spacer(),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: const Text(
-                            'ECOTUR ASOPRADO',
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontFamily: AppTextStyles.fontFamily,
-                              fontSize: 26,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: (logoSize / 2) + 16),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Transform.translate(
-                offset: const Offset(0, -28),
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(32),
-                      topRight: Radius.circular(32),
-                    ),
-                  ),
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      28,
-                      (logoSize / 2) + 20,
-                      28,
-                      32,
-                    ),
-                    child: _buildAnimatedFormBody(context),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        // The photo goes on a little below the sheet, so it is the photo
+        // that shows behind the round corners of the sheet.
         Positioned(
-          top: headerHeight - (logoSize / 2),
+          top: 0,
           left: 0,
           right: 0,
-          child: Center(
-            child: Container(
-              width: logoSize,
-              height: logoSize,
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/images/asoprado_logo.jpeg',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    decoration: const BoxDecoration(
-                      gradient: AppColors.heroGradient,
-                    ),
-                  ),
-                ),
+          height: headerHeight + AppSpacing.xl,
+          child: const _BrandPhoto(
+            brand: 'ECOTUR ASOPRADO',
+            brandStyle: AppTextStyles.displaySmall,
+            padding: AppSpacing.md,
+            bottomInset: AppSpacing.xl,
+          ),
+        ),
+        Positioned.fill(
+          top: headerHeight,
+          child: Material(
+            color: AppColors.surface,
+            borderRadius: AppRadii.sheet,
+            clipBehavior: Clip.antiAlias,
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                child: _buildLogoAndForm(context),
               ),
             ),
           ),
@@ -263,62 +210,24 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// Desktop & Tablet Screen: imagen fija; a la derecha formulario
-  Widget _buildDesktopLayout(BuildContext context) {
+  /// From 600 px on: the photo takes the left half and the form the right
+  /// one, at the width of a form.
+  Widget _buildWideLayout(BuildContext context) {
     return Row(
       children: [
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                'assets/images/prado_splash.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  decoration: const BoxDecoration(
-                    gradient: AppColors.heroGradient,
-                  ),
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.05),
-                      Colors.black.withValues(alpha: 0.35),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 40,
-                bottom: 48,
-                right: 40,
-                child: Row(
-                  children: [
-                    const Icon(Icons.explore, color: Colors.white, size: 26),
-                    const SizedBox(width: 10),
-                    Text(
-                      'ECOTUR ASOPRADO',
-                      style: AppTextStyles.brandWordmark.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        const Expanded(
+          child: _BrandPhoto(
+            brand: 'ECOTUR\nASOPRADO',
+            brandStyle: AppTextStyles.displayLarge,
+            padding: AppSpacing.xxl,
           ),
         ),
         Expanded(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 40),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: _buildAnimatedFormBody(context),
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                child: _buildLogoAndForm(context),
               ),
             ),
           ),
@@ -327,8 +236,29 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// Envuelve el formulario activo en un AnimatedSwitcher: al cambiar
-  /// de modo, el contenido anterior se desvanece y el nuevo aparece con fade + leve deslizamiento, en vez de saltar abruptamente.
+  /// The whole logotype and, below it, the form of the current mode.
+  Widget _buildLogoAndForm(BuildContext context) {
+    return AppContent.form(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Image.asset(
+            'assets/images/asoprado_logo.jpeg',
+            height: _logoHeight,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox(height: _logoHeight),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          _buildAnimatedFormBody(context),
+        ],
+      ),
+    );
+  }
+
+  /// Swaps the two forms with a short fade and slide, so the change of mode
+  /// is seen as a change and not as a jump.
   Widget _buildAnimatedFormBody(BuildContext context) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 260),
@@ -350,40 +280,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// Campo con etiqueta + [_PillInput]. Centraliza el patrón
-  /// "Text(label) + SizedBox + _PillInput" que antes se repetía en
-  /// cada campo de ambos formularios.
-  Widget _buildField({
-    required String label,
-    required String hint,
-    required IconData icon,
-    required TextEditingController controller,
-    bool isPassword = false,
-    TextInputType keyboardType = TextInputType.text,
-    String? Function(String?)? validator,
-    double bottomSpacing = 14,
-  }) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomSpacing),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppTextStyles.brandWordmark),
-          const SizedBox(height: 8),
-          _PillInput(
-            hint: hint,
-            icon: icon,
-            controller: controller,
-            isPassword: isPassword,
-            keyboardType: keyboardType,
-            validator: validator,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Formulario Login
+  /// Sign-in form.
   Widget _buildLoginForm(BuildContext context, {required Key key}) {
     return Form(
       key: _loginFormKey,
@@ -394,60 +291,49 @@ class _AuthScreenState extends State<AuthScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _AuthTabSwitcher(mode: AuthMode.login, onModeSelected: _switchMode),
-          const SizedBox(height: 24),
-
-          const Text('Bienvenido de nuevo', style: AppTextStyles.displayTitle),
-          const SizedBox(height: 8),
-          const Text(
+          const SizedBox(height: AppSpacing.xl),
+          const Text('Bienvenido de nuevo', style: AppTextStyles.h1),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
             'Ingresa tus datos para acceder a tu cuenta.',
-            style: AppTextStyles.subtitle,
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
           ),
-          const SizedBox(height: 28),
-
-          _buildField(
-            label: 'CORREO ELECTRÓNICO',
+          const SizedBox(height: AppSpacing.xl),
+          AppTextField(
+            key: const Key('login_email'),
+            label: 'Correo electrónico',
             hint: 'correo@gmail.com',
             icon: Icons.email_outlined,
             controller: _loginViewModel.emailController,
             keyboardType: TextInputType.emailAddress,
             validator: _Validators.email,
           ),
-          _buildField(
-            label: 'CONTRASEÑA',
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
+            key: const Key('login_password'),
+            label: 'Contraseña',
             hint: '......',
-            icon: Icons.lock_outline,
+            icon: Icons.lock_outlined,
             controller: _loginViewModel.passwordController,
             isPassword: true,
-            bottomSpacing: 8,
             validator: (val) => val == null || val.isEmpty ? 'Requerido' : null,
           ),
-
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(
+            child: AppButton.text(
+              label: '¿Olvidaste tu contraseña?',
               onPressed: _handlePassword,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(50, 30),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                '¿Olvidaste tu contraseña?',
-                style: AppTextStyles.subtitle.copyWith(
-                  color: AppColors.accent,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ),
           ),
-          const SizedBox(height: 18),
-
+          const SizedBox(height: AppSpacing.xs),
           ListenableBuilder(
             listenable: _loginViewModel,
-            builder: (context, _) => _PrimaryButton(
+            builder: (context, _) => AppButton.primary(
+              key: const Key('login_submit'),
+              label: 'Iniciar sesión',
               isLoading: _loginViewModel.isLoading,
               onPressed: _handleLoginSubmission,
-              label: 'Iniciar sesión',
+              expand: true,
             ),
           ),
         ],
@@ -455,7 +341,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// Formulario de Registro.
+  /// Sign-up form.
   Widget _buildRegisterForm(BuildContext context, {required Key key}) {
     return Form(
       key: _registerFormKey,
@@ -469,91 +355,84 @@ class _AuthScreenState extends State<AuthScreen> {
             mode: AuthMode.register,
             onModeSelected: _switchMode,
           ),
-          const SizedBox(height: 24),
-          const Text('Crea tu cuenta', style: AppTextStyles.displayTitle),
-          const SizedBox(height: 14),
-          const Text(
-            'Registrate para empezar a explorar Prado-Tolima',
-            style: AppTextStyles.subtitle,
+          const SizedBox(height: AppSpacing.xl),
+          const Text('Crea tu cuenta', style: AppTextStyles.h1),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Regístrate para empezar a explorar Prado-Tolima',
+            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
           ),
-          const SizedBox(height: 28),
-
-          _buildField(
-            label: 'NOMBRE(S)',
+          const SizedBox(height: AppSpacing.xl),
+          AppTextField(
+            label: 'Nombres',
             hint: 'Ej. Juan',
-            icon: Icons.person_outline,
+            icon: Icons.person_outlined,
             controller: _registerViewModel.firstNameController,
             validator: _Validators.name,
           ),
-          _buildField(
-            label: 'APELLIDO(S)',
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
+            label: 'Apellidos',
             hint: 'Ej. Pérez',
-            icon: Icons.person_outline,
+            icon: Icons.person_outlined,
             controller: _registerViewModel.lastNameController,
             validator: _Validators.name,
           ),
-          _buildField(
-            label: 'CÉDULA DE CIUDADANÍA',
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
+            label: 'Cédula de ciudadanía',
             hint: 'Ej. 1234567901',
             icon: Icons.badge_outlined,
             controller: _registerViewModel.cedulaController,
             keyboardType: TextInputType.number,
             validator: _Validators.cedula,
           ),
-          _buildField(
-            label: 'TELÉFONO',
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
+            label: 'Teléfono',
             hint: 'Ej. 3115673216',
             icon: Icons.phone_outlined,
             controller: _registerViewModel.phoneController,
             keyboardType: TextInputType.phone,
             validator: _Validators.phone,
           ),
-          _buildField(
-            label: 'CORREO ELECTRÓNICO',
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
+            label: 'Correo electrónico',
             hint: 'tu@gmail.com',
             icon: Icons.email_outlined,
             controller: _registerViewModel.emailController,
             keyboardType: TextInputType.emailAddress,
             validator: _Validators.email,
           ),
-          _buildField(
-            label: 'CONTRASEÑA',
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
+            label: 'Contraseña',
             hint: 'Crea una contraseña',
-            icon: Icons.lock_outline,
+            icon: Icons.lock_outlined,
             controller: _registerViewModel.passwordController,
             isPassword: true,
             validator: _Validators.password,
-            bottomSpacing: 4,
           ),
-
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.xs),
           ListenableBuilder(
             listenable: _registerViewModel,
             builder: (context, child) {
               return Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Checkbox(
-                      value: _registerViewModel.dataConsent,
-                      activeColor: AppColors.accent,
-                      onChanged: (value) =>
-                          _registerViewModel.setDataConsent(value ?? false),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
+                  // The checkbox keeps the 48 px tap target that Material
+                  // gives it: nothing shrinks it here.
+                  Checkbox(
+                    value: _registerViewModel.dataConsent,
+                    onChanged: (value) =>
+                        _registerViewModel.setDataConsent(value ?? false),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       'Acepto la política de privacidad y el tratamiento de mis datos personales.',
-                      style: TextStyle(
-                        fontFamily: AppTextStyles.fontFamily,
-                        color: AppColors.label,
-                        fontSize: 12,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.inkMuted,
                       ),
                     ),
                   ),
@@ -561,14 +440,14 @@ class _AuthScreenState extends State<AuthScreen> {
               );
             },
           ),
-          const SizedBox(height: 24),
-
+          const SizedBox(height: AppSpacing.md),
           ListenableBuilder(
             listenable: _registerViewModel,
-            builder: (context, _) => _PrimaryButton(
+            builder: (context, _) => AppButton.primary(
+              label: 'Crear mi cuenta',
               isLoading: _registerViewModel.isLoading,
               onPressed: _handleRegisterSubmission,
-              label: 'Crear mi cuenta',
+              expand: true,
             ),
           ),
         ],
@@ -577,7 +456,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 }
 
-/// Validadores para los campos de registro
+/// Rules of the sign-in and sign-up fields.
 class _Validators {
   static final _nameRegex = RegExp(
     r'^[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+(?:\s[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+)*$',
@@ -628,59 +507,117 @@ class _Validators {
   }
 }
 
-/// Botón principal con estado de carga.
-class _PrimaryButton extends StatelessWidget {
-  final bool isLoading;
-  final VoidCallback? onPressed;
-  final String label;
+/// The photo of the sign-in with the veil of the theme and the brand over
+/// it, at the bottom left.
+class _BrandPhoto extends StatelessWidget {
+  /// The brand as it is written over the photo.
+  final String brand;
 
-  const _PrimaryButton({
-    required this.isLoading,
-    required this.onPressed,
-    required this.label,
+  /// Type style of the brand; its colour is replaced by the one that reads
+  /// over the veil.
+  final TextStyle brandStyle;
+
+  /// Space between the brand and the edges of the photo.
+  final double padding;
+
+  /// Extra space below the brand, for the strip of photo that a sheet covers.
+  final double bottomInset;
+
+  const _BrandPhoto({
+    required this.brand,
+    required this.brandStyle,
+    required this.padding,
+    this.bottomInset = 0,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.6),
-          elevation: 0,
-          shape: const StadiumBorder(),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const _CabinPhoto(),
+        const DecoratedBox(
+          decoration: BoxDecoration(gradient: AppColors.photoVeil),
         ),
-        child: isLoading
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              padding,
+              padding,
+              padding,
+              padding + bottomInset,
+            ),
+            // The brand shrinks before it would break a word or overflow.
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.bottomLeft,
+                child: Text(
+                  brand,
+                  style: brandStyle.copyWith(color: AppColors.onForest),
                 ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(label, style: AppTextStyles.buttonPrimary),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.arrow_forward,
-                    size: 18,
-                    color: Colors.white,
-                  ),
-                ],
               ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shows only the cabin by the water out of `prado_splash.jpeg`.
+///
+/// The file is a collage of four photos separated by white bands; painted
+/// whole it would look like a cut collage. The region is scaled to cover the
+/// space it is given. If the file cannot be loaded, plain forest is left.
+class _CabinPhoto extends StatelessWidget {
+  const _CabinPhoto();
+
+  /// Size of the collage file, in pixels.
+  static const Size _collageSize = Size(1200, 800);
+
+  /// Where the cabin photo sits inside the collage, in pixels.
+  static const Rect _cabinRegion = Rect.fromLTRB(604, 8, 1192, 540);
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.forest,
+      child: FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(
+          width: _cabinRegion.width,
+          height: _cabinRegion.height,
+          // The collage is laid out at its real size and shifted so that
+          // only the cabin falls inside this box; the rest is clipped.
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                left: -_cabinRegion.left,
+                top: -_cabinRegion.top,
+                width: _collageSize.width,
+                height: _collageSize.height,
+                child: Image.asset(
+                  'assets/images/prado_splash.jpeg',
+                  fit: BoxFit.fill,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox.shrink(),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Selector tipo pestañas — comparte estado con la pantalla padre en [mode] indica
-/// cuál pestaña pertenece a cada formulario.
+/// Pill selector that switches between sign-in and sign-up. Each form paints
+/// its own, with [mode] saying which pill is the chosen one.
 class _AuthTabSwitcher extends StatelessWidget {
   final AuthMode mode;
   final ValueChanged<AuthMode> onModeSelected;
@@ -690,26 +627,24 @@ class _AuthTabSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.fillField,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(40),
-          topRight: Radius.circular(40),
-        ),
+        color: AppColors.canvas,
+        borderRadius: AppRadii.pill,
+        border: Border.all(color: AppColors.line),
       ),
       child: Row(
         children: [
           Expanded(
             child: _TabPill(
-              label: 'INICIAR SESIÓN',
+              key: const Key('auth_tab_login'),
+              label: 'Iniciar sesión',
               isActive: mode == AuthMode.login,
               onTap: () => onModeSelected(AuthMode.login),
             ),
           ),
           Expanded(
             child: _TabPill(
-              label: 'REGISTRO',
+              label: 'Registro',
               isActive: mode == AuthMode.register,
               onTap: () => onModeSelected(AuthMode.register),
             ),
@@ -720,12 +655,15 @@ class _AuthTabSwitcher extends StatelessWidget {
   }
 }
 
+/// One pill of the selector: filled when chosen, 48 px high, and reachable
+/// with the keyboard.
 class _TabPill extends StatelessWidget {
   final String label;
   final bool isActive;
   final VoidCallback onTap;
 
   const _TabPill({
+    super.key,
     required this.label,
     required this.isActive,
     required this.onTap,
@@ -733,119 +671,31 @@ class _TabPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isActive ? AppColors.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: AppTextStyles.fontFamily,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
-            color: isActive ? Colors.white : AppColors.muted,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Campo tipo píldora/óvalo — mismo componente visual.
-class _PillInput extends StatefulWidget {
-  final String hint;
-  final IconData icon;
-  final TextEditingController controller;
-  final bool isPassword;
-  final TextInputType keyboardType;
-  final String? Function(String?)? validator;
-
-  const _PillInput({
-    required this.hint,
-    required this.icon,
-    required this.controller,
-    this.isPassword = false,
-    this.keyboardType = TextInputType.text,
-    this.validator,
-  });
-
-  @override
-  State<_PillInput> createState() => _PillInputState();
-}
-
-class _PillInputState extends State<_PillInput> {
-  bool _obscure = true;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controller,
-      obscureText: widget.isPassword ? _obscure : false,
-      keyboardType: widget.keyboardType,
-      validator: widget.validator,
-      style: const TextStyle(
-        fontFamily: AppTextStyles.fontFamily,
-        fontSize: 14,
-        color: AppColors.textDark,
-      ),
-      decoration: InputDecoration(
-        prefixIcon: Icon(widget.icon, color: AppColors.muted, size: 20),
-        suffixIcon: widget.isPassword
-            ? IconButton(
-                icon: Icon(
-                  _obscure
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                  color: AppColors.muted,
-                  size: 20,
+    return Semantics(
+      button: true,
+      selected: isActive,
+      child: Material(
+        color: isActive ? AppColors.info : Colors.transparent,
+        borderRadius: AppRadii.pill,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
+            child: Align(
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodySmallStrong.copyWith(
+                    color: isActive ? AppColors.onForest : AppColors.inkMuted,
+                  ),
                 ),
-                onPressed: () => setState(() => _obscure = !_obscure),
-              )
-            : null,
-        hintText: widget.hint,
-        hintStyle: const TextStyle(
-          fontFamily: AppTextStyles.fontFamily,
-          fontSize: 14,
-          color: AppColors.muted,
-        ),
-        errorStyle: const TextStyle(
-          fontFamily: AppTextStyles.fontFamily,
-          fontSize: 11,
-          color: AppColors.error,
-        ),
-        filled: true,
-        fillColor: AppColors.fillField,
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 20,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.4),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -51,9 +51,10 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('INICIAR SESIÓN'), findsOneWidget);
-        expect(find.text('CORREO ELECTRÓNICO'), findsOneWidget);
-        expect(find.text('CONTRASEÑA'), findsOneWidget);
+        expect(find.byKey(const Key('auth_tab_login')), findsOneWidget);
+        expect(find.byKey(const Key('login_email')), findsOneWidget);
+        expect(find.byKey(const Key('login_password')), findsOneWidget);
+        expect(find.byKey(const Key('login_submit')), findsOneWidget);
       },
     );
 

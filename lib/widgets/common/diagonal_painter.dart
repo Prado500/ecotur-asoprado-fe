@@ -5,7 +5,7 @@ class DiagonalLinesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.decorativeLine.withValues(alpha: 0.4)
+      ..color = AppColors.line.withValues(alpha: 0.4)
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 

@@ -33,16 +33,6 @@ flutter:
     - assets/images/asoprado_logo.jpeg
 
   fonts:
-    - family: Montserrat
-      fonts:
-        - asset: assets/fonts/Montserrat/static/Montserrat-Regular.ttf
-        - asset: assets/fonts/Montserrat/static/Montserrat-Bold.ttf
-          weight: 700
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter/static/Inter_18pt-Regular.ttf
-        - asset: assets/fonts/Inter/static/Inter_18pt-SemiBold.ttf
-          weight: 600
     - family: Bricolage Grotesque
       fonts:
         - asset: assets/fonts/bricolage_grotesque/BricolageGrotesque_24pt-Bold.ttf

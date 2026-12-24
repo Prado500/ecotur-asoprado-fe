@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_style.dart';
+import '../theme/app_dimens.dart';
+import '../widgets/common/app_notice.dart';
 
+/// Feedback that any screen can show without drawing it again.
 class UIHelpers {
-  /// Muestra una alerta (SnackBar) estandarizada en toda la aplicación.
+  /// Shows [message] in a floating notice at the bottom of the screen: an
+  /// error by default, a success when [isError] is false.
+  ///
+  /// The notice is an [AppNotice], so it looks the same as the ones painted
+  /// inside a page; on a wide window it keeps the width of a form instead of
+  /// stretching from side to side.
   static void showSnackBar(
     BuildContext context,
     String message, {
@@ -13,17 +19,17 @@ class UIHelpers {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          message,
-          style: AppTextStyles.buttonPrimary.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+        padding: EdgeInsets.zero,
+        content: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+            child: AppNotice(
+              message: message,
+              type: isError ? AppNoticeType.error : AppNoticeType.success,
+            ),
           ),
         ),
-        backgroundColor: isError ? AppColors.error : AppColors.success,
-        behavior: SnackBarBehavior.floating, // Las hace flotantes y modernas
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        margin: const EdgeInsets.all(16),
       ),
     );
   }
