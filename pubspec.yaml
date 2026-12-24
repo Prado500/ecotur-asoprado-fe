@@ -43,3 +43,21 @@ flutter:
         - asset: assets/fonts/Inter/static/Inter_18pt-Regular.ttf
         - asset: assets/fonts/Inter/static/Inter_18pt-SemiBold.ttf
           weight: 600
+    - family: Bricolage Grotesque
+      fonts:
+        - asset: assets/fonts/bricolage_grotesque/BricolageGrotesque_24pt-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/bricolage_grotesque/BricolageGrotesque_24pt-ExtraBold.ttf
+          weight: 800
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/dm_sans/DMSans_18pt-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/dm_sans/DMSans_18pt-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/dm_sans/DMSans_18pt-Bold.ttf
+          weight: 700
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/Roboto-Regular.ttf
+          weight: 400
