@@ -1,15 +1,15 @@
 {
   "plan_file": "docs/deuda/FE-12/plan.md",
-  "current_target": "Fase_B",
+  "current_target": "Fase_C",
   "phases": {
     "Fase_A": { "status": "completed", "commit": "1fd606e", "description": "Empaquetar Bricolage Grotesque, DM Sans y Roboto con sus licencias, y ponerle nombre, descripción y colores a la página web" },
-    "Fase_B": { "status": "pending", "commit": null, "description": "Crear el tema Arrozal y los componentes base, y repintar bienvenida, inicio de sesión y contraseña; parada visual" },
+    "Fase_B": { "status": "completed", "commit": "7cc36e8", "description": "Crear el tema Arrozal y los componentes base, y repintar bienvenida, inicio de sesión y contraseña; parada visual" },
     "Fase_C": { "status": "pending", "commit": null, "description": "Repintar verificación, catálogo, detalle y perfil; fuera DESTACADO y Disponible Hoy" },
     "Fase_D": { "status": "pending", "commit": null, "description": "Repintar panel, tablero y auditoría, con el selector base" },
     "Fase_E": { "status": "pending", "commit": null, "description": "Repintar los formularios de paquete y de usuario" },
     "Fase_F": { "status": "pending", "commit": null, "description": "Borrar las 82 fuentes que ya nadie declara (mecánica: git rm -r) y correr la verificación final" }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase A completada (1fd606e): 13 archivos, las tres familias declaradas con sus licencias, web/ sin restos de la plantilla y el CD con --no-web-resources-cdn; flutter build web --no-web-resources-cdn termina bien (Roboto en FontManifest.json, \"useLocalCanvasKit\":true); compuerta en PASS (formato 0, análisis 0, pruebas 12). Sin residuales. Sigue la fase B, que tiene parada visual.",
+  "last_handoff": "Fase B completada (7cc36e8): 24 archivos; el tema Arrozal en lib/theme y en el ThemeData de main.dart, nueve componentes base en lib/widgets/common, y bienvenida, inicio de sesión y contraseña repintadas con ellos; CustomInput borrado y Montserrat e Inter fuera de pubspec.yaml; las comprobaciones del plan dan 0 en las tres pantallas; compuerta en PASS (formato 0, análisis 0, pruebas 12). PARADA VISUAL: David mira las tres pantallas a 375 y a 1280 px, la red, y las seis filas de docs/revision-visual-pendiente.md, antes de la fase C. Decisiones que el plan no dictaba, en handoff-B.md.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
