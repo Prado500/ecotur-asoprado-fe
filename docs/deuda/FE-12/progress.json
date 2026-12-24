@@ -1,16 +1,16 @@
 {
   "plan_file": "docs/deuda/FE-12/plan.md",
-  "current_target": "Fase_D",
+  "current_target": "Fase_E",
   "phases": {
     "Fase_A": { "status": "completed", "commit": "1fd606e", "description": "Empaquetar Bricolage Grotesque, DM Sans y Roboto con sus licencias, y ponerle nombre, descripción y colores a la página web" },
     "Fase_B": { "status": "completed", "commit": "7cc36e8", "description": "Crear el tema Arrozal y los componentes base, y repintar bienvenida, inicio de sesión y contraseña; parada visual" },
     "Fase_B2": { "status": "completed", "commit": "0298e28", "description": "Rehacer el registro con los términos (FE-25), quitar el zoom del botón base, dejar la casilla en 48 px también en escritorio y pulir bienvenida, inicio de sesión y contraseña; parada visual (E2)" },
     "Fase_C": { "status": "completed", "commit": "0e5fcd6", "description": "Repintar verificación, catálogo, detalle y perfil; fuera DESTACADO y Disponible Hoy" },
-    "Fase_D": { "status": "pending", "commit": null, "description": "Repintar panel, tablero y auditoría, con el selector base" },
+    "Fase_D": { "status": "completed", "commit": "1905d98", "description": "Repintar panel, tablero y auditoría, con el selector base" },
     "Fase_E": { "status": "pending", "commit": null, "description": "Repintar los formularios de paquete y de usuario" },
     "Fase_F": { "status": "pending", "commit": null, "description": "Borrar las 82 fuentes que ya nadie declara (mecánica: git rm -r) y correr la verificación final" }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase C completada (0e5fcd6): 15 archivos; verificación, catálogo, detalle y perfil repintados con los componentes base; nacen AppPhoto, AppNavBar (la usará AdminBottomNavBar en D), AvailabilityLabel y labels.dart (categoryLabel; D y E le añaden funciones); fuera DESTACADO, Disponible Hoy y los dos dibujos de fondo; el mensaje de catalog_service.dart, en español (1 1); pruebas 2 y 3 sin textos. Compuerta en PASS (formato 0, análisis 0, pruebas 34, las mismas). Sin parada visual: C se mira tras F. Decisiones que el plan no dictaba (dos alcanzan a D: la barra inferior agrupa sus destinos en 480 px y AppPhoto no anuncia \"Cargando\" si la foto falta o falla) y lo que David mira, en handoff-C.md.",
+  "last_handoff": "Fase D completada (1905d98): 9 archivos; panel, tablero y auditoría repintados con el tema y los componentes base; nace AppDropdown (rótulo encima, AppTextStyles.body, guarda su valor; E lo usa y no lo puede tocar); AdminBottomNavBar pinta con AppNavBar; labels.dart gana auditActionLabel y auditEntityLabel; fuera StatCard, monospace y los dos HoverZoomWrapper de pantalla (quedan 2 archivos: él y app_card); los dos mensajes de user_service.dart, en español (2 2); pruebas 4, 5 y 6 sin textos. Compuerta en PASS (formato 0, análisis 0, pruebas 34, las mismas). Sin parada visual: D se mira tras F. Para E: quedan 13 find.text( en las pruebas 7 a 9, Space Grotesk y 0xFF006875 solo en sus archivos, y CircularProgressIndicator en sus dos pantallas. Decisiones que el plan no dictaba, medidas con las fuentes reales y lo que David mira, en handoff-D.md.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
