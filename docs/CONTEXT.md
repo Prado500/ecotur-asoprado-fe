@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.5 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), y la 1.5 la deja verificada (§3, §4 y §6): bitácora `2026-12-24`.
+> **Versión 1.6 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), y la 1.6, con el plan aprobado (§2, §3, §4 y §6): bitácora `2026-12-24`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -53,6 +53,9 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
   400 y 700, e Inter, en 400 y 600); los estilos de `lib/theme/app_text_style.dart` piden pesos 500, 600 y 800
   de Montserrat, que no están empaquetados.
 - **Iconos:** 44 de Material, en tres estilos mezclados.
+- **Lo que el cliente web pide fuera de su dominio al arrancar** (medido el 24 dic en el cliente desplegado): dos
+  archivos a `www.gstatic.com/flutter-canvaskit/…`, que son su motor de dibujo, y Roboto a `fonts.gstatic.com`. FE-12
+  quita las tres peticiones.
 - **Lo que el cliente no usa de la API:** llama a 21 de sus 29 rutas. No llama a
   `POST /usuarios/reenviar-verificacion`, `GET /servicios/{id}/disponibilidad`, `POST /reservas/`,
   `POST /reservas/{id}/pagos`, `GET /reservas/mias`, `GET /reservas/` ni `GET /reservas/por-estado` (la que
@@ -96,13 +99,14 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 24 dic | La sesión Mentor mira ella misma cada pantalla que necesite, y le pide capturas a David solo de la que no pueda ver | bitácora `2026-12-24` |
 | 24 dic | Para lo que hay detrás del inicio de sesión, David inicia sesión él mismo en el navegador integrado de la aplicación de Claude y la sesión recorre las pantallas; la sesión no puede preferir que la captura la tome él | §6; bitácora `2026-12-24` (11:24) |
 | 24 dic | FE-12, tras su verificación: ninguna petición a `fonts.gstatic.com` (se empaqueta también Roboto); aviso honesto en la pantalla de contraseña; rótulos según la skill, con las pruebas de pantalla editadas; el porcentaje de la bienvenida se va y "Próximamente" se queda; los componentes de estado se estrenan donde ya hay un estado; entran `web/` y los tres mensajes en inglés; no se oculta ningún control | `(backlog FE-12)`; `docs/deuda/FE-12/verificacion.md`, adenda |
+| 24 dic | FE-12: plan de seis fases aprobado, con E1; el motor de dibujo deja de venir de `www.gstatic.com` dentro de este ítem; y el icono de la aplicación lo dibuja la sesión Mentor (David eligió la opción "Sol y embalse") | `docs/deuda/FE-12/plan.md`, "Enmiendas aprobadas"; bitácora `2026-12-24` |
 
 ## 4. Próximo paso
 
-**FE-12 está abierta desde el 24 dic y verificada (confirmada), con su adenda** (`docs/deuda/FE-12/`): David
-confirmó ese día lo que lleva dentro, su severidad y sus siete criterios, y los ajustó tras la verificación
-(`(backlog FE-12)`, segunda nota del 24 dic). **Lo que sigue es `/deuda-planear FE-12`.** Antes de juzgar su
-plan, la sesión Mentor mira las pantallas de hoy (§6).
+**FE-12 está abierta desde el 24 dic, verificada (confirmada) y con su plan de seis fases aprobado, con la
+enmienda E1** (`docs/deuda/FE-12/`; `(backlog FE-12)`). **Lo que sigue:** David baja las dos familias de fuentes
+a `C:\projects\ecotur-fuentes` (sección "Fuentes" del plan) y lanza `/implementar-item FE-12`, que se detiene
+tras la fase B, la de la parada visual. Antes de soltar esa parada, la sesión Mentor mira las pantallas (§6).
 FE-24 está cerrada y mezclada (PR #28; `develop` está en `1b3a905`): su CI y su CD se vieron en verde el 24 dic
 (§2), y su revisión de humo sigue aplazada hasta la primera parada visual de FE-12
 (`docs/revision-visual-pendiente.md`).
@@ -169,7 +173,8 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
   (fuera del árbol de trabajo; se sobrescriben cada vez), para `git commit -F`.
 - **Qué puede medir la sesión.** Con el SDK de Dart 3.10.8, que puede descargar en su contenedor,
   `dart format` y `dart analyze` de archivos sueltos; y un YAML, con PyYAML. No tiene Flutter: la compuerta la
-  corren David y los agentes.
+  corren David y los agentes. En una página abierta en el navegador integrado, las peticiones que salen de su
+  dominio se leen con las entradas de `performance` de la página; la lista de red de la herramienta no las muestra.
 - **Claude Code.** Los agentes y los comandos de `.claude/` se cargan al abrir la sesión de Claude Code: tras
   cambiarlos hay que cerrarla y abrirla (solo la pestaña del cliente). Un subagente no hereda las skills de la
   sesión: se le nombran en el campo `skills:` de su definición; los cuatro de este repositorio no lo tienen.
