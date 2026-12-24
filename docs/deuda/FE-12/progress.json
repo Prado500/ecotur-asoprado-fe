@@ -1,9 +1,10 @@
 {
   "plan_file": "docs/deuda/FE-12/plan.md",
-  "current_target": "Fase_C",
+  "current_target": "Fase_B2",
   "phases": {
     "Fase_A": { "status": "completed", "commit": "1fd606e", "description": "Empaquetar Bricolage Grotesque, DM Sans y Roboto con sus licencias, y ponerle nombre, descripción y colores a la página web" },
     "Fase_B": { "status": "completed", "commit": "7cc36e8", "description": "Crear el tema Arrozal y los componentes base, y repintar bienvenida, inicio de sesión y contraseña; parada visual" },
+    "Fase_B2": { "status": "pending", "commit": null, "description": "Rehacer el registro con los términos (FE-25), quitar el zoom del botón base, dejar la casilla en 48 px también en escritorio y pulir bienvenida, inicio de sesión y contraseña; parada visual (E2)" },
     "Fase_C": { "status": "pending", "commit": null, "description": "Repintar verificación, catálogo, detalle y perfil; fuera DESTACADO y Disponible Hoy" },
     "Fase_D": { "status": "pending", "commit": null, "description": "Repintar panel, tablero y auditoría, con el selector base" },
     "Fase_E": { "status": "pending", "commit": null, "description": "Repintar los formularios de paquete y de usuario" },

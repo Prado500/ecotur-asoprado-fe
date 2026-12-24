@@ -39,6 +39,8 @@ para hacerlas después sin abrir el plan.
 - **Cómo debe verse:** igual que antes de FE-24. Es una revisión de humo: que todo abra y responda, sin
   comparar colores (la diferencia de `withValues` es menor que un paso de color de 8 bits).
 - **Cuándo:** en la primera parada visual de `(backlog FE-12)`, o antes si David abre la aplicación.
+  **Cambiado por David el 24 dic (15:40):** se hacen tras la fase F de FE-12, junto con la revisión de sus fases C a E:
+  las pantallas de estas filas las reescriben esas fases. La fila 1 la vio la sesión Mentor ese día, ya repintada.
 
 | N.º | Pantalla | Qué mirar | Fase y commit | Qué la desbloquea | Hecha |
 |---|---|---|---|---|---|

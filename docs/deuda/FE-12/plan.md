@@ -649,3 +649,136 @@ git diff --stat 1b3a905 HEAD -- android | tail -1          # 6 files changed, 1 
 `www.gstatic.com` ni a `fonts.gstatic.com` (el 24 dic eran dos y una). La mira la sesión Mentor.
 
 **En la parada, tras B, se mira además** el icono de la pestaña del navegador.
+
+### E2 — La fase B2: el registro rehecho, con los términos, y lo que dejó la parada de B (aprobada por David el 24 dic, 15:40 y 15:47)
+
+**Aprobación de David (24 dic).** A las 15:40, tras la parada visual de B: "ok, acepto todas tus recomendaciones pero hay
+detalles que necesito que se vayan corrijiendo ya"; "el registro necesita que fable le pase por encima […] y le ponga sentido
+comun, mejor ui ux, y que parezca el registro de un grande como airbnb o facebook, o que por lo menos tenga mucho mas sentido
+que un campo de contraseña unico que no verifica que coincidan y encima al final"; "en el splash screen hay un texto de
+recorriendo prado un sendero a la vez. quitalo"; "no me interesa lo que digan los adrs ni los criterios de aceptracion, desde
+que consuma bien el backend, funcione, y se vea profesional, y digno de un trabaj de grado […] la unica limitante real es el
+tiempo". A las 15:47, a la propuesta de la sesión Mentor de hacerlo como fase B2 y con los términos dentro: "dale, con
+terminos y vale el substitulo. eso es lo que necesito".
+
+**Lo que David decidió en la parada de B** (15:40; lo vio la sesión Mentor en `http://localhost:8123`, a 1280 y a 375 px):
+1. El bloqueante de la auditoría de B (la casilla del registro mide 40 px en escritorio) **se corrige, y se corrige en B2**: la
+   fase B no se relanza. El auditor de B2 lo marca `RESUELTO (<hash>)` en `gaps.md`.
+2. **El botón base no crece al pasar el ratón:** un botón de ancho completo sobresalía de su columna. Conserva el cambio de
+   tono que ya da el tema. El zoom queda en `AppCard`.
+3. Los tres cambios de aspecto que el plan no dictaba (sin flecha en el botón de enviar, sin brújula junto a la marca, el ojo
+   que muestra la acción) **se aceptan**.
+4. Las seis filas de `docs/revision-visual-pendiente.md` **no se hacen en una parada intermedia:** se hacen tras la fase F,
+   con la revisión de C a E.
+5. Que ninguna prueba monte el tema de la aplicación (opcional de B) va como nota a la fila FE-13.
+
+**Orden de las fases desde ahora:** A, B, **B2**, C, D, E y F. `progress.json` gana `Fase_B2` y su `current_target` pasa a
+`Fase_B2`; lo edita la sesión Mentor, con esta aprobación. Al terminar B2, `current_target` pasa a `Fase_C`.
+
+**`(backlog FE-25)` entra en B2** y se cierra con este ítem. Su contrato es el bloque de su fila, contrastado por la sesión
+Mentor contra el backend (`origin/develop` en `2353859`): `app/api/routers/user.py:69-79`, `app/schemas/terms.py:4-16`,
+`app/schemas/user.py` (`UserBase`, `UserCreate` y `TouristRegistration`), `app/services/user_service.py:99-109` y
+`app/main.py:38-190`.
+
+### Fase B2 — Rehacer el registro con los términos y pulir las tres pantallas sin cuenta
+**Esta fase es un encargo de diseño, no un dictado.** Dentro del tema y de los componentes base (se les pueden añadir
+parámetros, y se pueden crear componentes nuevos), el ejecutor decide la composición, el orden fino, los textos de ayuda y el
+movimiento, con la skill `design-system` delante y con el criterio de un formulario de registro de un producto grande. Lo que
+sigue son los mínimos y los límites. Donde un mínimo estorbe a un resultado mejor, el ejecutor hace lo mejor, y lo declara en
+el handoff con su razón.
+
+- **Archivos (25 como mucho; 3 pantallas):** `lib/screens/auth_screen.dart`, `lib/screens/splash_screen.dart` y
+  `lib/screens/password_screen.dart`; `lib/view_models/register_viewmodel.dart`; `lib/services/user_service.dart`;
+  `lib/abstractions/api_client.dart`; `lib/main.dart`; lo que haga falta de `lib/theme/`, `lib/utils/` y
+  `lib/widgets/common/`; widgets nuevos del registro en `lib/widgets/auth/`; y en `test/`, las pruebas nuevas, sus dobles
+  generados y `ui_render_test.dart`. **No:** las otras nueve pantallas, los demás ViewModels y servicios, `lib/models/`,
+  `pubspec.yaml`, `web/`, `android/` ni los pipelines. Ningún paquete nuevo.
+- **Contrato de la API** (no se inventa ningún campo):
+  - `GET /usuarios/terminos`, pública, sin token → 200 `{"version": "borrador-1", "text": "1. …\n\n2. …"}`. `text` es texto
+    plano, con una línea en blanco entre párrafos. La versión no se escribe fija en el cliente ni se le enseña al turista.
+  - `POST /usuarios/registro` → 201. Cuerpo: `cedula` (6 a 10 dígitos), `email`, `first_name` y `last_name` (2 a 65, letras y
+    un espacio entre palabras), `phone` (**opcional**; si va, `^3\d{9}$`; si el turista lo deja vacío, la clave no se envía o
+    va en `null`, nunca `""`), `password` (8 o más, con mayúscula, minúscula y número), `data_consent` (`true`) y
+    `accepted_terms_version` (la `version` del texto que el cliente mostró).
+  - Rechazos: **422** `{"detalle": [{"raw_field": "<campo>", "message": "…"}]}` (un campo que falta o no cumple; también
+    `accepted_terms_version` o `data_consent` ausentes o falsos); **409** `{"detail": "…"}` si la versión enviada ya no es la
+    vigente: no se creó la cuenta; el cliente vuelve a pedir los términos, desmarca su casilla y lo dice. Si tras pedirlos la
+    versión es la misma que envió, ese 409 es otro (dos registros a la vez) y se trata como el 400; **400** `{"detail": "…"}`
+    si el correo o la cédula ya están registrados.
+- **Mínimos, registro:**
+  1. Título "Crea tu cuenta" y subtítulo "La necesitas para reservar y pagar tu experiencia." (textos confirmados por David).
+  2. Primero quién es la persona (nombres y apellidos, en una fila desde 600 px; cédula; teléfono, marcado como opcional) y
+     después su acceso (correo, contraseña y **confirmar contraseña**, que comprueba que coinciden).
+  3. Los requisitos de la contraseña se ven mientras se escribe y se van cumpliendo a la vista; no son un error al final.
+  4. Dos casillas, de 48 px de toque **también en escritorio**: "Acepto los términos y condiciones", donde "términos y
+     condiciones" abre el texto que dio la API (hoja o diálogo con desplazamiento y su forma de cerrar; abrirlo no marca la
+     casilla), y la del tratamiento de datos personales, que ya existe. Sin las dos marcadas no se envía.
+  5. Los términos se piden al abrir el registro. Mientras cargan, su marcador; si fallan, el error con "Reintentar" en ese
+     sitio, y no se puede enviar.
+  6. Tras un registro correcto, la pantalla dice que revise su correo y a qué dirección se envió el enlace, con la forma de ir
+     a iniciar sesión; no es un aviso que desaparece. Sin rutas nuevas: es un estado de la misma pantalla.
+  7. Un 422 se pinta en el campo que lo causó (`raw_field`); lo demás, en un aviso junto al botón.
+  8. Autocompletado del navegador en cada campo, pasar al campo siguiente y enviar con Enter, y el botón bloqueado mientras
+     dura la petición.
+  9. El mensaje de `lib/services/user_service.dart:38`, que está en inglés y llega al turista, pasa a español.
+- **Mínimos, lo demás:** la bienvenida pierde "Explorando Prado-Tolima, un sendero a la vez"; el inicio de sesión gana
+  presencia del logotipo y ritmo vertical (`assets/images/asoprado_logo.jpeg` ya no trae margen blanco: lo recortó la sesión
+  Mentor en un commit anterior a esta fase, y mide 920 × 525); el bloque de la pantalla de contraseña no queda pegado arriba
+  con la página vacía; `AppButton` deja de envolver su botón en `HoverZoomWrapper`; y el tema hace que la casilla mida 48 × 48
+  con plataforma de escritorio, con los dos comentarios que hoy afirman lo contrario (`lib/main.dart:95-96` y
+  `lib/screens/auth_screen.dart:423-424`) corregidos.
+- **Límites:** ningún valor escrito a mano (la "Comprobación de los archivos repintados" del plan sigue rigiendo); las reglas
+  de validación, al menos tan estrictas como hoy; `lib/abstractions/api_client.dart` solo gana datos en la respuesta de error
+  (el código de estado y el campo), sin cambiar lo que ya devuelve; MVVM (`AGENTS.md` §3): la pantalla no llama al servicio.
+- **Pruebas (`AGENTS.md` §6; esta fase sí tiene lógica):** unitarias de `RegisterViewModel`: los términos cargan y fallan;
+  registro correcto (envía la versión cargada, y no envía el teléfono si está vacío); sin las dos aceptaciones no llama al
+  servicio; 409 con versión cambiada (vuelve a pedir los términos y desmarca); 422 con campo. Y del cliente HTTP: un 422 con
+  `detalle` y un 409 con `detail` devuelven mensaje, código y campo. Si probar el cliente HTTP pide reestructurarlo, el
+  ejecutor no lo fuerza: lo declara en el handoff. Ninguna prueba se borra.
+- **Parada visual: sí.** La sesión Mentor y David miran bienvenida, inicio de sesión, registro (sus estados: términos cargando,
+  con error y cargados; contraseñas que no coinciden; un rechazo de la API; registro correcto) y contraseña, a 375 y a 1280 px.
+- **Criterio de aceptación:** la comprobación de archivos repintados da 0 en las tres pantallas y en `lib/widgets/auth/`;
+  `grep -rn 'un sendero a la vez' lib` y `grep -rn 'Unexpected network error during registration' lib`, 0 líneas;
+  `grep -rn '/usuarios/terminos' lib/services | wc -l` da 1; `grep -c 'accepted_terms_version' lib/services/user_service.dart`
+  da 1 o más; `grep -c 'HoverZoomWrapper' lib/widgets/common/app_button.dart` da 0; una prueba desechable, fuera del
+  repositorio, mide la casilla en 48 × 48 con `TargetPlatform.windows` a 375 y a 1280 px; `Navigator.push*` en `lib/` sigue
+  en 11, 2 y 6; compuerta en PASS, con las 12 pruebas de antes y las nuevas. **El handoff lista cada texto nuevo que lee el
+  usuario,** para que David lo confirme en la parada, y cada mínimo del que se apartó.
+- **Fuera de alcance de esta fase:** pedir otro enlace de verificación (FE-18), la sesión vencida (FE-01), convertir el inicio
+  de sesión en una ventana sobre la portada (FE-22) y las otras nueve pantallas.
+- **Commit:**
+  ```text
+  feat(auth): rebuild the sign-up form and send the accepted terms
+
+  Sign-up could not create accounts: the API requires the version of the terms
+  the tourist accepted and the client never sent it. The form is rebuilt
+  around what a person expects from one.
+  - It asks who you are first and your access last, confirms the password and
+    shows its rules while you type. The phone is optional, as in the API.
+  - It loads the terms from GET /usuarios/terminos, shows them on request and
+    sends their version; a 409 loads them again and asks once more.
+  - After signing up, the screen says which inbox to check.
+  - API errors carry their status code and field, so a rejected value is
+    flagged where it was typed.
+  - The checkboxes keep their 48 px on a desktop too, the base button no
+    longer grows on hover, and the splash drops its tagline.
+  ```
+
+**Lo que E2 cambia en el resto del plan:**
+- **Criterio (7) y decisión bloqueada 8:** en las tres pantallas de B2 la aplicación ya no "hace lo mismo que antes": el registro
+  cambia por decisión de David. Las pruebas son las 12 de antes más las de B2; desde C, la línea base de pruebas es la que
+  declare el handoff de B2.
+- **Fase D:** `AppDropdown` escribe en `AppTextStyles.body`, como `AppTextField` (opcional de la auditoría de B: un selector
+  de Material hereda la negrita de `titleMedium`).
+- **Parada tras B:** hecha el 24 dic por la sesión Mentor; sus seis filas de humo pasan al final (punto 4 de arriba).
+- **Verificación final, comandos recalculados** (sustituyen a los de E1 y a los del plan que nombran lo mismo):
+  ```bash
+  grep -c '"useLocalCanvasKit":true' build/web/flutter_bootstrap.js   # 1 (la forma de E1 no distinguía: opcional de la auditoría de A)
+  grep -rl 'HoverZoomWrapper' lib | wc -l                               # 2 (él y app_card)
+  git diff --stat 1b3a905 HEAD -- lib/models pubspec.lock tool          # sin salida
+  git diff --name-only 1b3a905 HEAD -- lib/view_models lib/abstractions # register_viewmodel.dart y api_client.dart, y ninguno más
+  git diff --name-only 1b3a905 HEAD -- lib/services                     # catalog_service.dart y user_service.dart, y ninguno más
+  grep -rnE 'DESTACADO|Disponible Hoy|Failed to load|un sendero a la vez' lib test | wc -l   # 0
+  dart tool/check.dart                                                  # COMPUERTA: PASS; pruebas: las 12 de antes más las de B2
+  ```
+  La línea `git diff --numstat 1b3a905 HEAD -- lib/services  # catalog_service 1 1; user_service 2 2` deja de regir.

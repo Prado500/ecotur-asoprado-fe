@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.6 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), y la 1.6, con el plan aprobado (§2, §3, §4 y §6): bitácora `2026-12-24`.
+> **Versión 1.7 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), y la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6): bitácora `2026-12-24`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -100,13 +100,15 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 24 dic | Para lo que hay detrás del inicio de sesión, David inicia sesión él mismo en el navegador integrado de la aplicación de Claude y la sesión recorre las pantallas; la sesión no puede preferir que la captura la tome él | §6; bitácora `2026-12-24` (11:24) |
 | 24 dic | FE-12, tras su verificación: ninguna petición a `fonts.gstatic.com` (se empaqueta también Roboto); aviso honesto en la pantalla de contraseña; rótulos según la skill, con las pruebas de pantalla editadas; el porcentaje de la bienvenida se va y "Próximamente" se queda; los componentes de estado se estrenan donde ya hay un estado; entran `web/` y los tres mensajes en inglés; no se oculta ningún control | `(backlog FE-12)`; `docs/deuda/FE-12/verificacion.md`, adenda |
 | 24 dic | FE-12: plan de seis fases aprobado, con E1; el motor de dibujo deja de venir de `www.gstatic.com` dentro de este ítem; y el icono de la aplicación lo dibuja la sesión Mentor (David eligió la opción "Sol y embalse") | `docs/deuda/FE-12/plan.md`, "Enmiendas aprobadas"; bitácora `2026-12-24` |
+| 24 dic | FE-12 gana la fase B2: el registro se rehace con libertad de diseño y con los términos de FE-25 dentro, que se cierra con este ítem; el botón base no crece al pasar el ratón; las seis filas de humo de FE-24 pasan al final | `docs/deuda/FE-12/plan.md`, E2; bitácora `2026-12-24` (15:40 y 15:47) |
+| 24 dic | Prioridad de David para el cliente, por encima de los criterios de aceptación y de los ADR: que consuma bien el backend, funcione y se vea profesional; el límite es el tiempo | bitácora `2026-12-24` (15:40) |
 
 ## 4. Próximo paso
 
-**FE-12 está abierta desde el 24 dic, verificada (confirmada) y con su plan de seis fases aprobado, con la
-enmienda E1** (`docs/deuda/FE-12/`; `(backlog FE-12)`). **Lo que sigue:** David baja las dos familias de fuentes
-a `C:\projects\ecotur-fuentes` (sección "Fuentes" del plan) y lanza `/implementar-item FE-12`, que se detiene
-tras la fase B, la de la parada visual. Antes de soltar esa parada, la sesión Mentor mira las pantallas (§6).
+**FE-12 está en ejecución** (`docs/deuda/FE-12/`): las fases A y B están hechas y auditadas (`1fd606e` y
+`7cc36e8`), y la parada visual de B la hizo la sesión Mentor el 24 dic. El plan tiene ahora siete fases: por E2, la
+fase B2 rehace el registro, con los términos de `(backlog FE-25)` dentro, y corrige el bloqueante de la auditoría de
+B. **Lo que sigue:** `/implementar-item FE-12`, que ejecuta B2 y se detiene en su parada visual; después, C a F.
 FE-24 está cerrada y mezclada (PR #28; `develop` está en `1b3a905`): su CI y su CD se vieron en verde el 24 dic
 (§2), y su revisión de humo sigue aplazada hasta la primera parada visual de FE-12
 (`docs/revision-visual-pendiente.md`).
@@ -116,7 +118,7 @@ FE-24 está cerrada y mezclada (PR #28; `develop` está en `1b3a905`): su CI y s
 1. `(backlog FE-24)`: la compuerta en verde. Es mecánico y estrena el flujo en este repositorio. **Hecha el 23 dic.**
 2. `(backlog FE-12)`, con FE-20, FE-06 y el marcador de carga de FE-11: el tema único con la dirección
    "Arrozal", las fuentes empaquetadas y los componentes base. **Abierta el 24 dic.**
-   **Pegado a FE-12 y antes de FE-22 (David, 23 dic, 16:34):** `(backlog FE-25)`, los términos y condiciones en el
+   **Dentro de FE-12, en su fase B2 (David, 24 dic, 15:47; antes, pegado a FE-12):** `(backlog FE-25)`, los términos y condiciones en el
    registro, como primera pantalla construida con los componentes base. Mientras tanto, el registro desde el
    cliente no funciona contra `develop`.
 3. `(backlog FE-22)`: la portada pública y el catálogo sin iniciar sesión.
@@ -140,7 +142,7 @@ comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `li
 
 - Los criterios de aceptación de cada fila, salvo los de FE-24 y los de FE-12 (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
-- La severidad de FE-22, FE-23, FE-25, FE-26 y FE-27.
+- La severidad de FE-22, FE-23, FE-25 (que se hace dentro de FE-12), FE-26 y FE-27.
 - **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
   no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
   filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor
@@ -158,7 +160,8 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
   inicia sesión él mismo en ese navegador, una vez por cuenta: la sesión no escribe contraseñas, y David no se
   las pasa por la conversación. Una captura suya se pide solo si no hay otra forma de ver la pantalla. La
   tarjeta de inicio de sesión de la herramienta no sirve con esta página, que Flutter pinta sobre un lienzo. Lo
-  de `item/fe-12` no está desplegado: cómo lo ve la sesión en una parada visual está sin resolver.
+  de `item/fe-12` no está desplegado: en una parada visual, David corre `flutter run -d web-server --web-port 8123`
+  en la raíz del repositorio y la sesión abre `http://localhost:8123` en ese mismo navegador (probado el 24 dic).
 - **Fin de línea.** El árbol de trabajo de David está en CRLF y su `git` normaliza (`core.autocrlf=true`); los
   archivos que escriben los agentes de Claude Code (`docs/deuda/…`) salen en LF. Cada archivo se edita
   conservando el fin de línea que ya tiene. Desde la consola de la sesión, que es Linux, `git status` puede
