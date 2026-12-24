@@ -100,14 +100,6 @@ class _SplashScreenState extends State<SplashScreen>
                   textAlign: TextAlign.center,
                   style: AppTextStyles.h1,
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Explorando Prado-Tolima,\nun sendero a la vez',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.inkMuted,
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.section),
                 _ProgressSection(controller: _progressController),
               ],

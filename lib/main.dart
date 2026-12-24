@@ -92,8 +92,9 @@ ThemeData _buildTheme() {
   );
 
   return ThemeData(
-    // Flutter shrinks buttons, fields and checkboxes on a desktop by default;
-    // the standard density keeps their 48 px on every platform.
+    // Flutter makes buttons and fields more compact on a desktop by default;
+    // the standard density keeps their 48 px on every platform. A checkbox
+    // also needs its own tap target size: see checkboxTheme below.
     visualDensity: VisualDensity.standard,
     scaffoldBackgroundColor: AppColors.canvas,
     colorScheme: const ColorScheme.light(
@@ -179,6 +180,8 @@ ThemeData _buildTheme() {
         vertical: AppSpacing.sm,
       ),
       hintStyle: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+      helperStyle: AppTextStyles.label.copyWith(color: AppColors.inkMuted),
+      helperMaxLines: 2,
       errorStyle: AppTextStyles.label.copyWith(color: AppColors.danger),
       errorMaxLines: 2,
       prefixIconColor: AppColors.inkMuted,
@@ -213,13 +216,27 @@ ThemeData _buildTheme() {
       insetPadding: EdgeInsets.all(AppSpacing.md),
     ),
     checkboxTheme: CheckboxThemeData(
+      // On a desktop Material shrinks the tap target of a checkbox to 40 px,
+      // whatever the density; padded keeps it at 48 px on every platform.
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       fillColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? AppColors.info
             : Colors.transparent,
       ),
       checkColor: const WidgetStatePropertyAll(AppColors.onForest),
-      side: const BorderSide(color: AppColors.inkMuted, width: 2),
+      // A marked box needs no outline of another colour, and a box whose
+      // acceptance is missing is outlined in the colour of an error.
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.error)
+              ? AppColors.danger
+              : states.contains(WidgetState.selected)
+              ? AppColors.info
+              : AppColors.inkMuted,
+          width: 2,
+        ),
+      ),
     ),
     dividerTheme: const DividerThemeData(
       color: AppColors.line,

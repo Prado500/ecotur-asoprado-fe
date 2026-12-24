@@ -9,17 +9,33 @@ import '../models/user_model.dart';
 class UserService {
   final ApiClient _apiClient = ApiClient();
 
+  /// Asks for the terms and conditions a tourist accepts when signing up.
+  ///
+  /// The route is public. A successful result carries, under `data`, the
+  /// `version` of the terms and their plain `text`.
+  Future<Map<String, dynamic>> fetchTerms() async {
+    return _apiClient.get('/usuarios/terminos');
+  }
+
   /// Registers a new tourist by dispatching the payload to the backend.
   ///
-  /// Returns a standardized map containing the operation's success status and message.
+  /// [phone] is optional in the API, which takes none or a valid one: an
+  /// empty one is left out of the payload. [acceptedTermsVersion] is the
+  /// version of the terms the tourist read and accepted; the API rejects a
+  /// sign-up without it, or with one that is no longer the current one.
+  ///
+  /// Returns a standardized map containing the operation's success status and
+  /// message; a rejection also carries its `statusCode` and, when the API
+  /// names the input it rejected, its `field`.
   Future<Map<String, dynamic>> registerTourist({
     required String cedula,
     required String email,
     required String password,
     required String firstName,
     required String lastName,
-    required String phone,
+    String? phone,
     required bool dataConsent,
+    String? acceptedTermsVersion,
   }) async {
     try {
       return await _apiClient.post('/usuarios/registro', {
@@ -28,14 +44,17 @@ class UserService {
         'password': password,
         'first_name': firstName,
         'last_name': lastName,
-        'phone': phone,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
         'data_consent': dataConsent,
+        'accepted_terms_version': ?acceptedTermsVersion,
       });
     } catch (e) {
       debugPrint('CRITICAL ERROR IN TOURIST SERVICE (registerTourist): $e');
       return {
         'success': false,
-        'message': 'Unexpected network error during registration.',
+        'message':
+            'No pudimos crear tu cuenta. Revisa tu conexión e inténtalo de '
+            'nuevo.',
       };
     }
   }

@@ -183,6 +183,11 @@ class ApiClient {
 
   /// Standardizes error responses from the FastAPI backend.
   /// Intelligently parses both standard HTTPExceptions ('detail') and custom Pydantic handlers ('detalle').
+  ///
+  /// Besides the message, every result carries the `statusCode` of the
+  /// response, and a validation error also carries, under `field`, the name of
+  /// the input the API rejected (`raw_field`). With them a ViewModel can tell
+  /// a conflict from a validation error and flag the input where it was typed.
   Map<String, dynamic> _handleApiError(http.Response response) {
     try {
       final data = json.decode(utf8.decode(response.bodyBytes));
@@ -198,7 +203,12 @@ class ApiClient {
         errorMessage =
             firstError['message']?.toString() ??
             'Error de validación en el formulario.';
-        return {'success': false, 'message': errorMessage};
+        return {
+          'success': false,
+          'message': errorMessage,
+          'statusCode': response.statusCode,
+          'field': firstError['raw_field']?.toString(),
+        };
       }
 
       // 2. Standard exception handling (FastAPI HTTPExceptions / IntegrityError)
@@ -215,12 +225,17 @@ class ApiClient {
         }
       }
 
-      return {'success': false, 'message': errorMessage};
+      return {
+        'success': false,
+        'message': errorMessage,
+        'statusCode': response.statusCode,
+      };
     } catch (_) {
       return {
         'success': false,
         'message':
             'Error inesperado del servidor (Código: ${response.statusCode})',
+        'statusCode': response.statusCode,
       };
     }
   }

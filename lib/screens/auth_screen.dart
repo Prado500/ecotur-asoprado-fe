@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/session_service.dart';
@@ -7,8 +8,11 @@ import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
 import '../utils/responsive_helper.dart';
 import '../utils/ui_helpers.dart';
+import '../utils/validators.dart';
 import '../view_models/login_viewmodel.dart';
 import '../view_models/register_viewmodel.dart';
+import '../widgets/auth/register_form.dart';
+import '../widgets/auth/register_success.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_text_field.dart';
@@ -25,12 +29,14 @@ enum AuthMode {
   register,
 }
 
-/// Sign-in and sign-up in one screen. The photo and the logotype stay in
-/// place; only the form changes between the two modes.
+/// Sign-in and sign-up in one screen. The photo, the logotype and the
+/// selector stay in place; only the form below them changes between the two
+/// modes. After a sign-up, the form gives its place to the notice that says
+/// which inbox to check.
 ///
 /// On a phone the photo is a strip at the top and the form sits on a sheet
-/// below it; from 600 px on, the photo takes the left half and the form the
-/// right one.
+/// below it, and both scroll together; from 600 px on, the photo takes the
+/// left half and the form the right one.
 class AuthScreen extends StatefulWidget {
   /// Form shown when the screen opens.
   final AuthMode initialMode;
@@ -41,7 +47,7 @@ class AuthScreen extends StatefulWidget {
   /// Keeps the session after a sign-in; a test may pass its own.
   final SessionService? sessionService;
 
-  /// Sends the sign-up; a test may pass its own.
+  /// Loads the terms and sends the sign-up; a test may pass its own.
   final UserService? userService;
 
   /// Creates the authentication screen.
@@ -61,14 +67,22 @@ class _AuthScreenState extends State<AuthScreen> {
   /// Share of the window height that the photo takes on a phone.
   static const double _phoneHeaderFraction = 0.25;
 
+  /// Share of the window height left above the logotype from 600 px on. The
+  /// block hangs from there instead of being centred, so the selector does
+  /// not move when the short form gives way to the long one; and the share
+  /// is small enough for the sign-in to fit in the window of a laptop.
+  static const double _wideTopInsetFraction = 0.08;
+
   /// Height of the logotype above the form; it is shown whole.
-  static const double _logoHeight = 96;
+  static const double _phoneLogoHeight = 96;
+  static const double _wideLogoHeight = 112;
+
+  static const Duration _formSwitchDuration = Duration(milliseconds: 260);
 
   late AuthMode _mode;
   late final LoginViewModel _loginViewModel;
   late final RegisterViewModel _registerViewModel;
   final _loginFormKey = GlobalKey<FormState>();
-  final _registerFormKey = GlobalKey<FormState>();
 
   @override
   void initState() {
@@ -80,8 +94,8 @@ class _AuthScreenState extends State<AuthScreen> {
       widget.sessionService ?? SessionService(),
     )..addListener(_onLoginViewModelChange);
 
-    _registerViewModel = RegisterViewModel(widget.userService ?? UserService())
-      ..addListener(_onRegisterViewModelChange);
+    _registerViewModel = RegisterViewModel(widget.userService ?? UserService());
+    if (_mode == AuthMode.register) _registerViewModel.loadTerms();
   }
 
   void _onLoginViewModelChange() {
@@ -95,38 +109,18 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  void _onRegisterViewModelChange() {
-    if (_registerViewModel.errorMessage != null) {
-      UIHelpers.showSnackBar(
-        context,
-        _registerViewModel.errorMessage!,
-        isError: true,
-      );
-      _registerViewModel.clearError();
-    }
-    if (_registerViewModel.isSuccess) {
-      UIHelpers.showSnackBar(
-        context,
-        '¡Cuenta creada! Revisa tu correo electrónico e inicia sesión.',
-        isError: false,
-      );
-
-      _registerViewModel.clearForm();
-
-      setState(() => _mode = AuthMode.login);
-    }
-  }
-
   @override
   void dispose() {
     _loginViewModel.removeListener(_onLoginViewModelChange);
     _loginViewModel.dispose();
-    _registerViewModel.removeListener(_onRegisterViewModelChange);
     _registerViewModel.dispose();
     super.dispose();
   }
 
   void _handleLoginSubmission() async {
+    // Enter in the password field also lands here, and it does not know
+    // that the button is disabled while the request runs.
+    if (_loginViewModel.isLoading) return;
     if (!_loginFormKey.currentState!.validate()) return;
     final role = await _loginViewModel.performLogin();
     if (!mounted) return;
@@ -149,14 +143,23 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  void _handleRegisterSubmission() {
-    if (!_registerFormKey.currentState!.validate()) return;
-    _registerViewModel.performRegister();
-  }
-
+  /// Shows the form of [mode]. The terms are asked for when the sign-up
+  /// opens, not before: the sign-in does not need them.
   void _switchMode(AuthMode mode) {
     if (_mode == mode) return;
     setState(() => _mode = mode);
+    if (mode == AuthMode.register) _registerViewModel.loadTerms();
+  }
+
+  /// Goes to the sign-in. After a sign-up it carries the new address over,
+  /// so the person does not type it again, and empties the sign-up form.
+  void _showLogin() {
+    final registeredEmail = _registerViewModel.registeredEmail;
+    if (registeredEmail != null) {
+      _loginViewModel.emailController.text = registeredEmail;
+      _registerViewModel.reset();
+    }
+    _switchMode(AuthMode.login);
   }
 
   @override
@@ -170,49 +173,60 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   /// Phone: the photo is a strip at the top and the form sits on a sheet
-  /// that starts where the strip ends.
+  /// that starts where the strip ends. The whole page scrolls, so a long
+  /// form, or the keyboard, can push the photo out and use the full height.
   Widget _buildPhoneLayout(BuildContext context) {
     final headerHeight =
         MediaQuery.sizeOf(context).height * _phoneHeaderFraction;
 
-    return Stack(
-      children: [
-        // The photo goes on a little below the sheet, so it is the photo
-        // that shows behind the round corners of the sheet.
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: headerHeight + AppSpacing.xl,
-          child: const _BrandPhoto(
-            brand: 'ECOTUR ASOPRADO',
-            brandStyle: AppTextStyles.displaySmall,
-            padding: AppSpacing.md,
-            bottomInset: AppSpacing.xl,
+    return SingleChildScrollView(
+      child: Stack(
+        children: [
+          // The photo goes on a little below the sheet, so it is the photo
+          // that shows behind the round corners of the sheet.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: headerHeight + AppSpacing.xl,
+            child: const _BrandPhoto(
+              brand: 'ECOTUR ASOPRADO',
+              brandStyle: AppTextStyles.displaySmall,
+              padding: AppSpacing.md,
+              bottomInset: AppSpacing.xl,
+            ),
           ),
-        ),
-        Positioned.fill(
-          top: headerHeight,
-          child: Material(
-            color: AppColors.surface,
-            borderRadius: AppRadii.sheet,
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                child: _buildLogoAndForm(context),
+          Padding(
+            padding: EdgeInsets.only(top: headerHeight),
+            child: Material(
+              color: AppColors.surface,
+              borderRadius: AppRadii.sheet,
+              clipBehavior: Clip.antiAlias,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                  child: _buildLogoAndForm(
+                    context,
+                    logoHeight: _phoneLogoHeight,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   /// From 600 px on: the photo takes the left half and the form the right
   /// one, at the width of a form.
   Widget _buildWideLayout(BuildContext context) {
+    final topInset = math.max(
+      AppSpacing.xxl,
+      MediaQuery.sizeOf(context).height * _wideTopInsetFraction,
+    );
+
     return Row(
       children: [
         const Expanded(
@@ -224,10 +238,11 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
         Expanded(
           child: SafeArea(
-            child: Center(
+            child: Align(
+              alignment: Alignment.topCenter,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                child: _buildLogoAndForm(context),
+                padding: EdgeInsets.only(top: topInset, bottom: AppSpacing.xl),
+                child: _buildLogoAndForm(context, logoHeight: _wideLogoHeight),
               ),
             ),
           ),
@@ -236,8 +251,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// The whole logotype and, below it, the form of the current mode.
-  Widget _buildLogoAndForm(BuildContext context) {
+  /// The whole logotype and, below it, the selector and the form of the
+  /// current mode, or the confirmation of a sign-up.
+  Widget _buildLogoAndForm(BuildContext context, {required double logoHeight}) {
     return AppContent.form(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -245,38 +261,77 @@ class _AuthScreenState extends State<AuthScreen> {
         children: [
           Image.asset(
             'assets/images/asoprado_logo.jpeg',
-            height: _logoHeight,
+            height: logoHeight,
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) =>
-                const SizedBox(height: _logoHeight),
+                SizedBox(height: logoHeight),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          _buildAnimatedFormBody(context),
+          const SizedBox(height: AppSpacing.xxl),
+          ListenableBuilder(
+            listenable: _registerViewModel,
+            builder: (context, _) => _buildFormArea(context),
+          ),
         ],
       ),
     );
   }
 
-  /// Swaps the two forms with a short fade and slide, so the change of mode
-  /// is seen as a change and not as a jump.
-  Widget _buildAnimatedFormBody(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 260),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      transitionBuilder: (child, animation) {
-        final offsetAnimation = Tween<Offset>(
-          begin: const Offset(0, 0.03),
-          end: Offset.zero,
-        ).animate(animation);
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(position: offsetAnimation, child: child),
-        );
-      },
-      child: _mode == AuthMode.login
-          ? _buildLoginForm(context, key: const ValueKey('login'))
-          : _buildRegisterForm(context, key: const ValueKey('register')),
+  /// The selector, which stays in place, and under it the form that changes
+  /// with a short fade and slide, so the change of mode is seen as a change
+  /// and not as a jump.
+  Widget _buildFormArea(BuildContext context) {
+    final registeredEmail = _registerViewModel.registeredEmail;
+    final showsConfirmation =
+        _mode == AuthMode.register && registeredEmail != null;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Once the account exists there is nothing left to choose here: the
+        // only way on is the button of the confirmation.
+        if (!showsConfirmation) ...[
+          _AuthTabSwitcher(mode: _mode, onModeSelected: _switchMode),
+          const SizedBox(height: AppSpacing.xl),
+        ],
+        AnimatedSwitcher(
+          duration: _formSwitchDuration,
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          // Both forms hang from the top while one replaces the other; the
+          // default centres them, and the short one would jump down.
+          layoutBuilder: (currentChild, previousChildren) => Stack(
+            alignment: Alignment.topCenter,
+            children: [...previousChildren, ?currentChild],
+          ),
+          transitionBuilder: (child, animation) {
+            final offsetAnimation = Tween<Offset>(
+              begin: const Offset(0, 0.03),
+              end: Offset.zero,
+            ).animate(animation);
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(position: offsetAnimation, child: child),
+            );
+          },
+          child: switch (_mode) {
+            AuthMode.login => _buildLoginForm(
+              context,
+              key: const ValueKey('login'),
+            ),
+            AuthMode.register when registeredEmail != null => RegisterSuccess(
+              key: const ValueKey('register_success'),
+              email: registeredEmail,
+              onGoToLogin: _showLogin,
+            ),
+            AuthMode.register => RegisterForm(
+              key: const ValueKey('register'),
+              viewModel: _registerViewModel,
+              onGoToLogin: _showLogin,
+            ),
+          },
+        ),
+      ],
     );
   }
 
@@ -284,226 +339,64 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _buildLoginForm(BuildContext context, {required Key key}) {
     return Form(
       key: _loginFormKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Column(
-        key: key,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _AuthTabSwitcher(mode: AuthMode.login, onModeSelected: _switchMode),
-          const SizedBox(height: AppSpacing.xl),
-          const Text('Bienvenido de nuevo', style: AppTextStyles.h1),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Ingresa tus datos para acceder a tu cuenta.',
-            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AppTextField(
-            key: const Key('login_email'),
-            label: 'Correo electrónico',
-            hint: 'correo@gmail.com',
-            icon: Icons.email_outlined,
-            controller: _loginViewModel.emailController,
-            keyboardType: TextInputType.emailAddress,
-            validator: _Validators.email,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            key: const Key('login_password'),
-            label: 'Contraseña',
-            hint: '......',
-            icon: Icons.lock_outlined,
-            controller: _loginViewModel.passwordController,
-            isPassword: true,
-            validator: (val) => val == null || val.isEmpty ? 'Requerido' : null,
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: AppButton.text(
-              label: '¿Olvidaste tu contraseña?',
-              onPressed: _handlePassword,
+      child: AutofillGroup(
+        child: Column(
+          key: key,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Bienvenido de nuevo', style: AppTextStyles.h1),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Ingresa tus datos para acceder a tu cuenta.',
+              style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ListenableBuilder(
-            listenable: _loginViewModel,
-            builder: (context, _) => AppButton.primary(
-              key: const Key('login_submit'),
-              label: 'Iniciar sesión',
-              isLoading: _loginViewModel.isLoading,
-              onPressed: _handleLoginSubmission,
-              expand: true,
+            const SizedBox(height: AppSpacing.xl),
+            AppTextField(
+              key: const Key('login_email'),
+              label: 'Correo electrónico',
+              hint: 'nombre@correo.com',
+              icon: Icons.email_outlined,
+              controller: _loginViewModel.emailController,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.username],
+              textInputAction: TextInputAction.next,
+              validator: Validators.email,
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              key: const Key('login_password'),
+              label: 'Contraseña',
+              icon: Icons.lock_outlined,
+              controller: _loginViewModel.passwordController,
+              isPassword: true,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _handleLoginSubmission(),
+              validator: Validators.currentPassword,
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: AppButton.text(
+                label: '¿Olvidaste tu contraseña?',
+                onPressed: _handlePassword,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            ListenableBuilder(
+              listenable: _loginViewModel,
+              builder: (context, _) => AppButton.primary(
+                key: const Key('login_submit'),
+                label: 'Iniciar sesión',
+                isLoading: _loginViewModel.isLoading,
+                onPressed: _handleLoginSubmission,
+                expand: true,
+              ),
+            ),
+          ],
+        ),
       ),
     );
-  }
-
-  /// Sign-up form.
-  Widget _buildRegisterForm(BuildContext context, {required Key key}) {
-    return Form(
-      key: _registerFormKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Column(
-        key: key,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _AuthTabSwitcher(
-            mode: AuthMode.register,
-            onModeSelected: _switchMode,
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          const Text('Crea tu cuenta', style: AppTextStyles.h1),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Regístrate para empezar a explorar Prado-Tolima',
-            style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AppTextField(
-            label: 'Nombres',
-            hint: 'Ej. Juan',
-            icon: Icons.person_outlined,
-            controller: _registerViewModel.firstNameController,
-            validator: _Validators.name,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            label: 'Apellidos',
-            hint: 'Ej. Pérez',
-            icon: Icons.person_outlined,
-            controller: _registerViewModel.lastNameController,
-            validator: _Validators.name,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            label: 'Cédula de ciudadanía',
-            hint: 'Ej. 1234567901',
-            icon: Icons.badge_outlined,
-            controller: _registerViewModel.cedulaController,
-            keyboardType: TextInputType.number,
-            validator: _Validators.cedula,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            label: 'Teléfono',
-            hint: 'Ej. 3115673216',
-            icon: Icons.phone_outlined,
-            controller: _registerViewModel.phoneController,
-            keyboardType: TextInputType.phone,
-            validator: _Validators.phone,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            label: 'Correo electrónico',
-            hint: 'tu@gmail.com',
-            icon: Icons.email_outlined,
-            controller: _registerViewModel.emailController,
-            keyboardType: TextInputType.emailAddress,
-            validator: _Validators.email,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            label: 'Contraseña',
-            hint: 'Crea una contraseña',
-            icon: Icons.lock_outlined,
-            controller: _registerViewModel.passwordController,
-            isPassword: true,
-            validator: _Validators.password,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ListenableBuilder(
-            listenable: _registerViewModel,
-            builder: (context, child) {
-              return Row(
-                children: [
-                  // The checkbox keeps the 48 px tap target that Material
-                  // gives it: nothing shrinks it here.
-                  Checkbox(
-                    value: _registerViewModel.dataConsent,
-                    onChanged: (value) =>
-                        _registerViewModel.setDataConsent(value ?? false),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      'Acepto la política de privacidad y el tratamiento de mis datos personales.',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.inkMuted,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ListenableBuilder(
-            listenable: _registerViewModel,
-            builder: (context, _) => AppButton.primary(
-              label: 'Crear mi cuenta',
-              isLoading: _registerViewModel.isLoading,
-              onPressed: _handleRegisterSubmission,
-              expand: true,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Rules of the sign-in and sign-up fields.
-class _Validators {
-  static final _nameRegex = RegExp(
-    r'^[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+(?:\s[A-Za-zÁÉÍÓÚáéíóúÜüÑñ]+)*$',
-  );
-  static final _cedulaRegex = RegExp(r'^\d{6,10}$');
-  static final _phoneRegex = RegExp(r'^3\d{9}$');
-  static final _emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-
-  static String? name(String? val) {
-    if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (val.trim().length < 2) return 'Mínimo 2 letras';
-    if (!_nameRegex.hasMatch(val.trim())) return 'Solo letras';
-    return null;
-  }
-
-  static String? cedula(String? val) {
-    if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (!_cedulaRegex.hasMatch(val.trim())) {
-      return 'Solo numérico (6 a 10 dígitos)';
-    }
-    return null;
-  }
-
-  static String? phone(String? val) {
-    if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (!_phoneRegex.hasMatch(val.trim())) {
-      return 'Debe iniciar con 3 y tener 10 dígitos';
-    }
-    return null;
-  }
-
-  static String? email(String? val) {
-    if (val == null || val.trim().isEmpty) return 'Requerido';
-    if (!_emailRegex.hasMatch(val.trim())) return 'Correo inválido';
-    return null;
-  }
-
-  static String? password(String? val) {
-    if (val == null || val.length < 8) return 'Mínimo 8 caracteres';
-    if (!val.contains(RegExp(r'[A-Z]'))) {
-      return 'Debe tener al menos una mayúscula';
-    }
-    if (!val.contains(RegExp(r'[a-z]'))) {
-      return 'Debe tener al menos una minúscula';
-    }
-    if (!val.contains(RegExp(r'[0-9]'))) return 'Debe tener al menos un número';
-    return null;
   }
 }
 
@@ -616,8 +509,8 @@ class _CabinPhoto extends StatelessWidget {
   }
 }
 
-/// Pill selector that switches between sign-in and sign-up. Each form paints
-/// its own, with [mode] saying which pill is the chosen one.
+/// Pill selector that switches between sign-in and sign-up; [mode] says
+/// which pill is the chosen one.
 class _AuthTabSwitcher extends StatelessWidget {
   final AuthMode mode;
   final ValueChanged<AuthMode> onModeSelected;
@@ -644,6 +537,7 @@ class _AuthTabSwitcher extends StatelessWidget {
           ),
           Expanded(
             child: _TabPill(
+              key: const Key('auth_tab_register'),
               label: 'Registro',
               isActive: mode == AuthMode.register,
               onTap: () => onModeSelected(AuthMode.register),

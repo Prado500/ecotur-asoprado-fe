@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
-import 'hover_zoom_wrapper.dart';
 
 /// The three looks a button can have.
 enum _AppButtonVariant { primary, secondary, text }
@@ -9,9 +8,10 @@ enum _AppButtonVariant { primary, secondary, text }
 /// The only button of the client. A screen never uses a Material button
 /// directly: it picks one of the three constructors.
 ///
-/// Colours, shape and height come from the theme; this widget adds what
-/// Material does not give: the loading state, the hover effect and the option
-/// of filling the available width.
+/// Colours, shape, height and the change of tone under the pointer come from
+/// the theme; this widget adds what Material does not give: the loading state
+/// and the option of filling the available width. It does not grow under the
+/// pointer: a button as wide as its column would stick out of it.
 class AppButton extends StatelessWidget {
   /// Text of the button.
   final String label;
@@ -97,11 +97,7 @@ class AppButton extends StatelessWidget {
       ),
     };
 
-    final hoverable = HoverZoomWrapper(enabled: isEnabled, child: button);
-
-    return expand
-        ? SizedBox(width: double.infinity, child: hoverable)
-        : hoverable;
+    return expand ? SizedBox(width: double.infinity, child: button) : button;
   }
 
   /// The label, preceded by the spinner while loading or by the icon if the

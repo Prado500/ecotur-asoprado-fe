@@ -21,26 +21,30 @@ class PasswordScreen extends StatelessWidget {
         leading: const AppBackButton(),
         title: const Text('Recuperar contraseña'),
       ),
+      // The notice and its button are the whole page, so they sit in the
+      // middle of it instead of leaving the rest of the page empty below.
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-          child: AppContent.form(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const AppNotice(
-                  title: 'Todavía no puedes recuperar tu contraseña aquí',
-                  message:
-                      'Esta opción aún no está disponible. Si recuerdas tu '
-                      'contraseña, vuelve e inicia sesión.',
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                AppButton.primary(
-                  label: 'Volver al inicio de sesión',
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: AppContent.form(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppNotice(
+                    title: 'Todavía no puedes recuperar tu contraseña aquí',
+                    message:
+                        'Esta opción aún no está disponible. Si recuerdas tu '
+                        'contraseña, vuelve e inicia sesión.',
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  AppButton.primary(
+                    label: 'Volver al inicio de sesión',
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

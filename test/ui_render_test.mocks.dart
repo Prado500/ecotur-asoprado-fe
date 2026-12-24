@@ -4,16 +4,17 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i3;
-import 'dart:ui' as _i8;
+import 'dart:ui' as _i9;
 
+import 'package:cross_file/cross_file.dart' as _i5;
 import 'package:ecotur_app/models/tourist_service_model.dart' as _i4;
-import 'package:ecotur_app/models/user_model.dart' as _i10;
-import 'package:ecotur_app/services/auth_service.dart' as _i5;
+import 'package:ecotur_app/models/user_model.dart' as _i11;
+import 'package:ecotur_app/services/auth_service.dart' as _i6;
 import 'package:ecotur_app/services/catalog_service.dart' as _i2;
-import 'package:ecotur_app/services/session_service.dart' as _i6;
-import 'package:ecotur_app/services/user_service.dart' as _i9;
+import 'package:ecotur_app/services/session_service.dart' as _i7;
+import 'package:ecotur_app/services/user_service.dart' as _i10;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i7;
+import 'package:mockito/src/dummies.dart' as _i8;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -59,6 +60,14 @@ class MockCatalogService extends _i1.Mock implements _i2.CatalogService {
             ),
           )
           as _i3.Future<Map<String, dynamic>>);
+
+  @override
+  _i3.Future<List<String>> uploadStagingImages(List<_i5.XFile>? images) =>
+      (super.noSuchMethod(
+            Invocation.method(#uploadStagingImages, [images]),
+            returnValue: _i3.Future<List<String>>.value(<String>[]),
+          )
+          as _i3.Future<List<String>>);
 
   @override
   _i3.Future<List<_i4.TouristService>> fetchInactiveServices() =>
@@ -137,7 +146,7 @@ class MockCatalogService extends _i1.Mock implements _i2.CatalogService {
 /// A class which mocks [AuthService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthService extends _i1.Mock implements _i5.AuthService {
+class MockAuthService extends _i1.Mock implements _i6.AuthService {
   MockAuthService() {
     _i1.throwOnMissingStub(this);
   }
@@ -166,7 +175,7 @@ class MockAuthService extends _i1.Mock implements _i5.AuthService {
 /// A class which mocks [SessionService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockSessionService extends _i1.Mock implements _i6.SessionService {
+class MockSessionService extends _i1.Mock implements _i7.SessionService {
   MockSessionService() {
     _i1.throwOnMissingStub(this);
   }
@@ -183,7 +192,7 @@ class MockSessionService extends _i1.Mock implements _i6.SessionService {
   String get userRole =>
       (super.noSuchMethod(
             Invocation.getter(#userRole),
-            returnValue: _i7.dummyValue<String>(
+            returnValue: _i8.dummyValue<String>(
               this,
               Invocation.getter(#userRole),
             ),
@@ -222,13 +231,13 @@ class MockSessionService extends _i1.Mock implements _i6.SessionService {
           as _i3.Future<bool>);
 
   @override
-  void addListener(_i8.VoidCallback? listener) => super.noSuchMethod(
+  void addListener(_i9.VoidCallback? listener) => super.noSuchMethod(
     Invocation.method(#addListener, [listener]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void removeListener(_i8.VoidCallback? listener) => super.noSuchMethod(
+  void removeListener(_i9.VoidCallback? listener) => super.noSuchMethod(
     Invocation.method(#removeListener, [listener]),
     returnValueForMissingStub: null,
   );
@@ -249,10 +258,20 @@ class MockSessionService extends _i1.Mock implements _i6.SessionService {
 /// A class which mocks [UserService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUserService extends _i1.Mock implements _i9.UserService {
+class MockUserService extends _i1.Mock implements _i10.UserService {
   MockUserService() {
     _i1.throwOnMissingStub(this);
   }
+
+  @override
+  _i3.Future<Map<String, dynamic>> fetchTerms() =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchTerms, []),
+            returnValue: _i3.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i3.Future<Map<String, dynamic>>);
 
   @override
   _i3.Future<Map<String, dynamic>> registerTourist({
@@ -261,8 +280,9 @@ class MockUserService extends _i1.Mock implements _i9.UserService {
     required String? password,
     required String? firstName,
     required String? lastName,
-    required String? phone,
+    String? phone,
     required bool? dataConsent,
+    String? acceptedTermsVersion,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#registerTourist, [], {
@@ -273,6 +293,7 @@ class MockUserService extends _i1.Mock implements _i9.UserService {
               #lastName: lastName,
               #phone: phone,
               #dataConsent: dataConsent,
+              #acceptedTermsVersion: acceptedTermsVersion,
             }),
             returnValue: _i3.Future<Map<String, dynamic>>.value(
               <String, dynamic>{},
@@ -291,24 +312,24 @@ class MockUserService extends _i1.Mock implements _i9.UserService {
           as _i3.Future<Map<String, dynamic>>);
 
   @override
-  _i3.Future<List<_i10.UserModel>> fetchUsers() =>
+  _i3.Future<List<_i11.UserModel>> fetchUsers() =>
       (super.noSuchMethod(
             Invocation.method(#fetchUsers, []),
-            returnValue: _i3.Future<List<_i10.UserModel>>.value(
-              <_i10.UserModel>[],
+            returnValue: _i3.Future<List<_i11.UserModel>>.value(
+              <_i11.UserModel>[],
             ),
           )
-          as _i3.Future<List<_i10.UserModel>>);
+          as _i3.Future<List<_i11.UserModel>>);
 
   @override
-  _i3.Future<List<_i10.UserModel>> fetchDeletedUsers() =>
+  _i3.Future<List<_i11.UserModel>> fetchDeletedUsers() =>
       (super.noSuchMethod(
             Invocation.method(#fetchDeletedUsers, []),
-            returnValue: _i3.Future<List<_i10.UserModel>>.value(
-              <_i10.UserModel>[],
+            returnValue: _i3.Future<List<_i11.UserModel>>.value(
+              <_i11.UserModel>[],
             ),
           )
-          as _i3.Future<List<_i10.UserModel>>);
+          as _i3.Future<List<_i11.UserModel>>);
 
   @override
   _i3.Future<Map<String, dynamic>> updateUser(
