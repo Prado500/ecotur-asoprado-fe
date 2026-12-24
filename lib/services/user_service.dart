@@ -88,7 +88,7 @@ class UserService {
       throw Exception(response['message']);
     } catch (e) {
       debugPrint('Error in TouristService (fetchUsers): $e');
-      throw Exception('Failed to load the user directory.');
+      throw Exception('No pudimos cargar los usuarios.');
     }
   }
 
@@ -106,7 +106,7 @@ class UserService {
       throw Exception(response['message']);
     } catch (e) {
       debugPrint('Error in TouristService (fetchDeletedUsers): $e');
-      throw Exception('Failed to load deleted users.');
+      throw Exception('No pudimos cargar los usuarios eliminados.');
     }
   }
 

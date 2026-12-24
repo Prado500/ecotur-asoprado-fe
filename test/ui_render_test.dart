@@ -132,9 +132,8 @@ API_URL=http://localhost:8000
       await tester.pumpAndSettle();
 
       // Validate UI Structure
-      expect(find.text('¿Qué haremos hoy?'), findsOneWidget);
-      expect(find.text('Administrar\npaquetes'), findsOneWidget);
-      expect(find.text('Administrar\nusuarios'), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_packages')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_users')), findsOneWidget);
 
       // Verify hydration logic executed
       verify(mockUserService.fetchMyProfile()).called(1);
@@ -168,11 +167,12 @@ API_URL=http://localhost:8000
       await tester.pumpAndSettle();
 
       // Validate Kanban Columns exist
-      expect(find.text('GESTIÓN DE PAQUETES'), findsOneWidget);
-      expect(find.text('Auditar'), findsOneWidget);
-      expect(find.text('Eliminados'), findsOneWidget);
-      expect(find.text('Por Activar'), findsOneWidget);
-      expect(find.text('Activos'), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_auditar')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_eliminados')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_inactivos')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_activos')), findsOneWidget);
+      // The way to the public catalog belongs to the packages board
+      expect(find.byKey(const Key('kanban_public_catalog')), findsOneWidget);
     });
 
     // --- TEST 6: ADMIN KANBAN SCREEN (USERS) ---
@@ -198,11 +198,12 @@ API_URL=http://localhost:8000
       await tester.pumpAndSettle();
 
       // Validate User Kanban Columns exist
-      expect(find.text('GESTIÓN DE USUARIOS'), findsOneWidget);
-      expect(find.text('Auditar'), findsOneWidget);
-      expect(find.text('Eliminados'), findsOneWidget);
-      expect(find.text('Por Activar'), findsOneWidget);
-      expect(find.text('Activos'), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_auditar')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_eliminados')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_inactivos')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_activos')), findsOneWidget);
+      // The users board has no public catalog to open
+      expect(find.byKey(const Key('kanban_public_catalog')), findsNothing);
     });
 
     // --- TEST 7: ADMIN USER FORM SCREEN (BIMODAL) ---

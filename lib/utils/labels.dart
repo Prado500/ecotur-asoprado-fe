@@ -12,3 +12,20 @@ String categoryLabel(String category) => switch (category) {
   'otro' => 'Otro',
   _ => category,
 };
+
+/// What an entry of the audit log did, as the user reads it.
+String auditActionLabel(String action) => switch (action) {
+  'CREATE' => 'Creación',
+  'UPDATE' => 'Actualización',
+  'SOFT_DELETE' => 'Eliminación',
+  'RECOVER' => 'Recuperación',
+  _ => action,
+};
+
+/// What kind of record an entry of the audit log is about, as the user reads
+/// it.
+String auditEntityLabel(String entity) => switch (entity) {
+  'User' => 'Usuario',
+  'TouristService' => 'Paquete',
+  _ => entity,
+};
