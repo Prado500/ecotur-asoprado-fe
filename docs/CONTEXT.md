@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.3 — 23 dic 2026.** Nace este día; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`.
+> **Versión 1.4 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5): bitácora `2026-12-24`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -35,10 +35,12 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 - **Herramientas de David:** Flutter 3.38.9 (canal estable), Dart 3.10.8. Los dos pipelines instalan esa
   misma versión desde el 23 dic (`bbfa20a`), y David confirmó ese día que se queda fijada.
 - **Compuerta:** `dart tool/check.dart` pasa desde FE-24: formato 0, análisis 0 y 12 pruebas (corrida de `/pr` sobre
-  `e5dc963`, en Windows). Antes de FE-24: 51 de 53 archivos por formatear y 38 problemas de análisis. En Linux no se
-  había corrido al cerrar FE-24.
+  `e5dc963`, en Windows). Antes de FE-24: 51 de 53 archivos por formatear y 38 problemas de análisis. En Linux pasó en
+  el CI del PR #28 (corrida `#20261223.8`, 1 min 39 s; captura de David del 24 dic).
 - **CI y CD:** desde FE-24, el CI de un PR corre solo la compuerta, y el APK se construye en el CD, en una etapa propia
-  (`.azure-pipelines/`). Ninguno de los dos se había visto correr en Azure con ese texto al cerrar FE-24.
+  (`.azure-pipelines/`). Vistos el 24 dic, en capturas y un registro de David: el CI, en
+  verde; y el CD de `1b3a905`, en verde en 11 min 5 s, con la dirección de la API de `develop` en el paso que compila el
+  APK. Nadie ha instalado ese APK.
 - **Tamaño:** 49 archivos Dart y 7 413 líneas en `lib/` (5 877 antes del formato de FE-24); 12 pantallas, 11 ViewModels, 5 servicios.
 - **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3). Deuda vista: dos pantallas usan
   `SessionService` directamente (`lib/screens/catalog_screen.dart:30` y `:46-50`,
@@ -89,24 +91,24 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 23 dic | Tras FE-24 va FE-12 y, pegado a él y antes de FE-22, FE-25 (los términos en el registro) | §4; bitácora `2026-12-23` |
 | 23 dic | El APK sale del CI y se construye en el CD; el CI de un PR corre solo la compuerta. Sin fila: si falla, se resuelve en el ítem siguiente | `docs/deuda/FE-24/plan.md`, E2; bitácora `2026-12-23` |
 | 23 dic | `develop` sigue exigiendo el CI para mezclar: David lo decidió a las 17:40, con el CI ya solo con la compuerta (a las 16:47 había decidido no esperarlo) | bitácora `2026-12-23` (16:47 y 17:40) |
+| 24 dic | FE-12 se abre con FE-20, FE-06 y el marcador de carga de FE-11 dentro, y repinta las 12 pantallas; la "versión delgada" de su fila se refiere a las pruebas | `(backlog FE-12)`; bitácora `2026-12-24` |
+| 24 dic | FE-12: severidad Alta y sus siete criterios, confirmados; el ítem quita además los textos "DESTACADO" y "Disponible Hoy" | `(backlog FE-12)`; bitácora `2026-12-24` |
+| 24 dic | La sesión Mentor mira ella misma cada pantalla que necesite, y le pide capturas a David solo de la que no pueda ver | bitácora `2026-12-24` |
 
 ## 4. Próximo paso
 
-**FE-24 está cerrada y mezclada** (PR #28; `develop` está en `83d844e` desde las 17:46 del 23 dic): seis fases
-y seis auditorías en PASS, la compuerta en verde, y la enmienda E2, que deja el CI solo con la compuerta y
-lleva el APK al CD (`docs/deuda/FE-24/`). Su revisión de humo está aplazada
-(`docs/revision-visual-pendiente.md`). **Lo que sigue es `(backlog FE-12)`, con una sesión Mentor nueva**
-(`docs/sesiones/mentor.md`, versión 1.1). Lo primero que esa sesión le pide a David, porque ninguna sesión lo
-vio: cómo terminó la corrida del CI del PR #28 (si la compuerta pasó en Linux y cuánto tardó), y cómo terminó
-la del CD tras el merge (si el despliegue web publicó y qué dice la etapa del APK tras "Compilando APK
-conectado al backend:"). Lo que haya fallado se resuelve antes de abrir FE-12 o dentro de ella, por decisión
-de David del 23 dic (16:50).
+**FE-12 está abierta desde el 24 dic, sin verificar todavía:** David confirmó ese día lo que lleva dentro, su
+severidad y sus siete criterios (`(backlog FE-12)`); la rama `item/fe-12` existe y `docs/deuda/FE-12/`, no. **Lo
+que sigue es `/deuda-verificar FE-12`.** Antes de juzgar su plan, la sesión Mentor mira las pantallas de hoy.
+FE-24 está cerrada y mezclada (PR #28; `develop` está en `1b3a905`): su CI y su CD se vieron en verde el 24 dic
+(§2), y su revisión de humo sigue aplazada hasta la primera parada visual de FE-12
+(`docs/revision-visual-pendiente.md`).
 
 **Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
 
 1. `(backlog FE-24)`: la compuerta en verde. Es mecánico y estrena el flujo en este repositorio. **Hecha el 23 dic.**
 2. `(backlog FE-12)`, con FE-20, FE-06 y el marcador de carga de FE-11: el tema único con la dirección
-   "Arrozal", las fuentes empaquetadas y los componentes base.
+   "Arrozal", las fuentes empaquetadas y los componentes base. **Abierta el 24 dic.**
    **Pegado a FE-12 y antes de FE-22 (David, 23 dic, 16:34):** `(backlog FE-25)`, los términos y condiciones en el
    registro, como primera pantalla construida con los componentes base. Mientras tanto, el registro desde el
    cliente no funciona contra `develop`.
@@ -129,7 +131,7 @@ comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `li
 
 ## 5. Sin decidir por David
 
-- Los criterios de aceptación de cada fila, salvo lo que confirmó el 23 dic (§3); la sesión que abre un ítem
+- Los criterios de aceptación de cada fila, salvo los de FE-24 y los de FE-12 (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
 - La severidad de FE-22, FE-23, FE-25, FE-26 y FE-27.
 - **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
