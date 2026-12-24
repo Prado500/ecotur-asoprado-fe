@@ -782,3 +782,59 @@ el handoff con su razón.
   dart tool/check.dart                                                  # COMPUERTA: PASS; pruebas: las 12 de antes más las de B2
   ```
   La línea `git diff --numstat 1b3a905 HEAD -- lib/services  # catalog_service 1 1; user_service 2 2` deja de regir.
+
+### E3 — Tras la parada visual de B2: quién crea cuentas (aprobada por David el 24 dic, 17:13 y 17:23)
+
+**Aprobación de David (24 dic).** A las 17:13: "sobre O2, ok, solo el admin crea y necesitaré fila en el backend para lo de la
+politica d etratamientos". A las 17:23, al aclarar dos frases que la sesión Mentor había leído mal o a medias: "sobre solo el
+admin crea, si, me referia a solo el superdmin crea; el admin sigue pudiendo editar info de los clientes, pero los clientes solo
+nacen registrandose o de seeds para pruebas (no hay adr con eso, eso lo acabo de dcir yo)"; y, sobre la casilla de datos del
+registro: "no dejes "autoriza el tratamiento de mis datos" porque no me veo corrijiendo maricaditas a puertas de la entrega
+final, que vaya quedando lo que debe quedar como debe quedar".
+
+**Lo decidido:**
+1. **Solo un superadministrador crea cuentas desde el cliente.** Un administrador edita las que existen. Una cuenta de turista
+   nace porque su dueño se registra, o de los datos de prueba.
+2. **La casilla de datos del registro conserva su texto,** "Acepto la política de privacidad y el tratamiento de mis datos
+   personales.": es el que debe quedar. La política que nombra todavía no la sirve la API; mostrarla es `(backlog FE-28)`, que
+   espera a una fila del backend. Ninguna fase toca esa cadena.
+
+**Por qué el punto 1** (opcional 2 de la auditoría de B2; leído por la sesión en el backend, `origin/develop` en `2353859`): un
+administrador que no es superadministrador creaba cuentas por el registro público, que desde BE-74 exige la versión de los
+términos que el dueño de la cuenta aceptó. El cliente no la envía en nombre de otro: "nobody accepts the terms for someone
+else" (`ADR-0037` del backend, citado en `app/schemas/user.py`). `POST /usuarios/admin` es solo de superadministrador y no pide
+esa aceptación.
+
+**Parches a la fase E:**
+- **Archivos:** se añaden `lib/view_models/admin_user_form_viewmodel.dart` y una prueba unitaria nueva de ese ViewModel, con sus
+  dobles si hacen falta. Son 8.
+- **Cambio exacto 5 (nuevo): solo un superadministrador crea cuentas.** En `AdminUserFormScreen`, al crear (no al editar),
+  quien no es superadministrador no ve el formulario: ve un `AppNotice` informativo, con el título "Solo un superadministrador
+  puede crear cuentas" y el texto "Un turista crea la suya desde el registro. Tú puedes editar las cuentas que ya existen.", y
+  la forma de volver. `AdminUserFormViewModel.saveUser` deja de llamar a `registerTourist`: si quien guarda no es
+  superadministrador, no llama a ningún servicio. Editar una cuenta no cambia. El botón "Crear usuario" del tablero se queda
+  donde está (David, 11:39: no se oculta ningún control).
+- **Pruebas:** donde decía "ninguna nueva", ahora: unitarias de `AdminUserFormViewModel.saveUser`: con superadministrador llama
+  a `createAdminUser`; sin serlo, no llama a `createAdminUser` ni a `registerTourist`.
+- **Criterio de aceptación, se añade:** `grep -c 'registerTourist' lib/view_models/admin_user_form_viewmodel.dart` da 0.
+- **Commit:** al mensaje de la fase E se le añade, tras su primer párrafo:
+  ```text
+  - Only a superadmin creates accounts: the form no longer sends an admin
+    through the public sign-up, which would accept the terms in someone
+    else's name.
+  ```
+
+**Parada visual de B2, hecha por la sesión Mentor** (24 dic, 17:14, en `http://localhost:8123`, a 1280 y a 375 px). Visto: la
+bienvenida sin su lema y con el logotipo más grande; el inicio de sesión; y el registro con sus dos grupos, nombres y apellidos
+en fila a 1280 px y en columna a 375, los requisitos de la contraseña a la vista, el error de los términos con "Reintentar" y
+el botón apagado mientras no cargan. **No visto, y queda para la revisión final:** los términos cargados y su hoja, las
+contraseñas que no coinciden, un rechazo de la API y el registro correcto. La API de `develop` no admite peticiones desde
+`http://localhost:8123` (medido: la misma petición a `GET /usuarios/terminos` responde sin CORS y falla con él), y la sesión
+no escribe en una casilla de contraseña.
+
+**Verificación final, comandos recalculados por E3:**
+```bash
+git diff --name-only 1b3a905 HEAD -- lib/view_models lib/abstractions   # admin_user_form_viewmodel.dart, register_viewmodel.dart y api_client.dart, y ninguno más
+grep -c 'registerTourist' lib/view_models/admin_user_form_viewmodel.dart   # 0
+dart tool/check.dart                                                       # COMPUERTA: PASS; pruebas: las 34 de B2 más las de E
+```
