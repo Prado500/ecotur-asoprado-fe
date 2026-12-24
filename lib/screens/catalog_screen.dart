@@ -1,18 +1,34 @@
 import 'package:flutter/material.dart';
+import '../models/tourist_service_model.dart';
 import '../services/catalog_service.dart';
 import '../services/session_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_style.dart';
+import '../utils/responsive_helper.dart';
 import '../view_models/catalog_viewmodel.dart';
-import '../widgets/common/grid_pattern_painter.dart';
-import '../widgets/common/custom_bottom_nav_bar.dart';
 import '../widgets/catalog/tourist_card.dart';
+import '../widgets/common/app_back_button.dart';
+import '../widgets/common/app_content.dart';
+import '../widgets/common/app_empty_state.dart';
+import '../widgets/common/app_error_state.dart';
+import '../widgets/common/app_skeleton.dart';
+import '../widgets/common/custom_bottom_nav_bar.dart';
 
-/// Dumb View representing the tourist catalog.
-/// Dynamically adjusts its entire layout (AppBar and BottomNav) based on the user's authenticated role
-/// to preserve hierarchical navigation flows for Administrators.
+/// The catalog of tourist packages, with its four states: loading, empty,
+/// error and with data.
+///
+/// The bars depend on who looks at it: a tourist gets the brand and the
+/// bottom bar; an administrator, who arrives from the board, gets a title and
+/// the arrow back.
 class CatalogScreen extends StatefulWidget {
+  /// Brings the packages; a test may pass its own.
   final CatalogService? catalogService;
+
+  /// Tells the role of whoever is signed in; a test may pass its own.
   final SessionService? sessionService;
 
+  /// Creates the catalog; a test may pass its own services.
   const CatalogScreen({super.key, this.catalogService, this.sessionService});
 
   @override
@@ -20,6 +36,12 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
+  /// Height of the block that holds the place of a card while they load.
+  static const double _cardSkeletonHeight = 420;
+
+  /// Blocks painted in each column while the catalog loads.
+  static const int _skeletonRows = 2;
+
   late final CatalogViewModel _viewModel;
   late final SessionService _sessionService;
 
@@ -40,6 +62,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.dispose();
   }
 
+  /// Cards per row: one on a phone, two from 600 px and three from 900 px.
+  int _columnsFor(BuildContext context) {
+    if (ResponsiveHelper.isMobile(context)) return 1;
+    return ResponsiveHelper.isDesktop(context) ? 3 : 2;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -50,164 +78,167 @@ class _CatalogScreenState extends State<CatalogScreen> {
             _sessionService.userRole == 'superadmin';
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF7F9FB),
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: CustomPaint(painter: GridPatternPainter()),
-              ),
-              SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildCustomAppBar(isAdmin),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(24, 24, 24, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'SERVICIOS TURÍSTICOS',
-                            style: TextStyle(
-                              fontFamily: 'Space Grotesk',
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF006875),
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Explora nuestra selección de experiencias únicas y descubre la belleza natural y cultural de la región.',
-                            style: TextStyle(
-                              color: Color(0xFF3B494C),
-                              fontSize: 16,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: ListenableBuilder(
-                        listenable: _viewModel,
-                        builder: (context, child) {
-                          if (_viewModel.isLoading) {
-                            return const Center(
-                              child: CircularProgressIndicator(
-                                color: Color(0xFF006875),
-                              ),
-                            );
-                          }
-
-                          if (_viewModel.errorMessage != null) {
-                            return _buildErrorState(_viewModel.errorMessage!);
-                          }
-
-                          if (_viewModel.services.isEmpty) {
-                            return const Center(
-                              child: Text('Aún no hay paquetes disponibles.'),
-                            );
-                          }
-
-                          return ListView.builder(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 8,
-                            ),
-                            itemCount: _viewModel.services.length,
-                            itemBuilder: (context, index) {
-                              return TouristCard(
-                                service: _viewModel.services[index],
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                    // Only add bottom padding if the tourist bottom nav bar is going to be rendered
-                    if (!isAdmin) const SizedBox(height: 80),
-                  ],
-                ),
-              ),
-
-              // Dynamic Role-Aware Bottom Navigation Bar for tourists only
-              if (!isAdmin)
-                const Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: CustomBottomNavBar(currentIndex: 0),
-                ),
-            ],
+          appBar: AppBar(
+            // The menu opens nothing yet: it is painted as before and is not
+            // a button.
+            leading: isAdmin
+                ? const AppBackButton()
+                : const Tooltip(
+                    message: 'Menú',
+                    child: Icon(Icons.menu_outlined, color: AppColors.inkMuted),
+                  ),
+            title: Text(isAdmin ? 'Catálogo público' : 'ECOTUR ASOPRADO'),
+            centerTitle: true,
+            shape: const Border(bottom: BorderSide(color: AppColors.line)),
           ),
+          body: SafeArea(
+            child: ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) => CustomScrollView(
+                slivers: [
+                  const SliverToBoxAdapter(child: _CatalogHeader()),
+                  _buildState(context),
+                ],
+              ),
+            ),
+          ),
+          // The bottom bar belongs to the tourist; an administrator goes back
+          // with the arrow.
+          bottomNavigationBar: isAdmin
+              ? null
+              : const CustomBottomNavBar(currentIndex: 0),
         );
       },
     );
   }
 
-  /// Mutates the AppBar dynamically. Renders a back arrow for Admins to prevent stack trapping.
-  Widget _buildCustomAppBar(bool isAdmin) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.8),
-        border: const Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          isAdmin
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF3B494C)),
-                  onPressed: () => Navigator.pop(context),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                )
-              : Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF2F4F6),
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                  child: const Icon(Icons.menu, color: Color(0xFF00DAF3)),
-                ),
-          Text(
-            isAdmin ? 'CATÁLOGO PÚBLICO' : 'ECOTUR ASOPRADO',
-            style: const TextStyle(
-              fontFamily: 'Space Grotesk',
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-              color: Color(0xFF191C1E),
-            ),
+  /// The part of the page that depends on the request, as a sliver: loading,
+  /// error, empty or the rows of cards.
+  Widget _buildState(BuildContext context) {
+    final columns = _columnsFor(context);
+
+    if (_viewModel.isLoading) {
+      return SliverToBoxAdapter(
+        child: AppContent(child: _buildSkeleton(columns)),
+      );
+    }
+
+    if (_viewModel.errorMessage != null) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: AppContent(
+          child: AppErrorState(
+            message: _viewModel.errorMessage!,
+            onRetry: _viewModel.loadCatalog,
           ),
-          const SizedBox(width: 40),
-        ],
-      ),
+        ),
+      );
+    }
+
+    final services = _viewModel.services;
+    if (services.isEmpty) {
+      return const SliverFillRemaining(
+        hasScrollBody: false,
+        child: AppContent(
+          child: AppEmptyState(message: 'Aún no hay paquetes disponibles.'),
+        ),
+      );
+    }
+
+    // The list builds each row when it scrolls into view.
+    return SliverList.builder(
+      itemCount: (services.length / columns).ceil(),
+      itemBuilder: (context, rowIndex) {
+        final start = rowIndex * columns;
+        final end = (start + columns).clamp(0, services.length);
+        return _CatalogRow(
+          services: services.sublist(start, end),
+          columns: columns,
+        );
+      },
     );
   }
 
-  Widget _buildErrorState(String errorText) {
-    return Center(
+  /// Grey blocks laid out like the cards: as many columns as the cards will
+  /// have. Only the first column is announced to a screen reader.
+  Widget _buildSkeleton(int columns) {
+    const column = AppSkeletonList(
+      itemHeight: _cardSkeletonHeight,
+      count: _skeletonRows,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < columns; index++) ...[
+          if (index > 0) const SizedBox(width: AppSpacing.xl),
+          Expanded(
+            child: index == 0 ? column : const ExcludeSemantics(child: column),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Title of the catalog and the sentence under it.
+class _CatalogHeader extends StatelessWidget {
+  const _CatalogHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppContent(
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: Color(0xFFBA1A1A)),
-            const SizedBox(height: 16),
-            Text(
-              errorText,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF3B494C)),
+            const Text(
+              'Servicios turísticos',
+              key: Key('catalog_title'),
+              style: AppTextStyles.h1,
             ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => _viewModel.loadCatalog(),
-              child: const Text('Reintentar'),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Elige una experiencia en Prado, Tolima, y mira sus detalles.',
+              style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of the catalog: up to [columns] cards of the same height. A row
+/// that is not full keeps the width of its cards and leaves the rest empty.
+class _CatalogRow extends StatelessWidget {
+  final List<TouristService> services;
+  final int columns;
+
+  const _CatalogRow({required this.services, required this.columns});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppContent(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        // The tallest card sets the height of the row.
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var index = 0; index < columns; index++) ...[
+                if (index > 0) const SizedBox(width: AppSpacing.xl),
+                Expanded(
+                  child: index < services.length
+                      ? TouristCard(service: services[index])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

@@ -20,6 +20,10 @@ import 'package:ecotur_app/services/auth_service.dart';
 import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/services/user_service.dart'; // <-- Import corregido
 
+// Import the widgets the screens are expected to paint
+import 'package:ecotur_app/widgets/common/app_empty_state.dart';
+import 'package:ecotur_app/widgets/common/custom_bottom_nav_bar.dart';
+
 import 'ui_render_test.mocks.dart';
 
 // Inject UserService into the Mock generator
@@ -81,8 +85,9 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('SERVICIOS TURÍSTICOS'), findsOneWidget);
-        expect(find.text('ECOTUR ASOPRADO'), findsOneWidget);
+        expect(find.byKey(const Key('catalog_title')), findsOneWidget);
+        expect(find.byType(CustomBottomNavBar), findsOneWidget);
+        expect(find.byType(AppEmptyState), findsOneWidget);
         verify(mockCatalogService.fetchServices()).called(1);
       },
     );
@@ -103,8 +108,8 @@ API_URL=http://localhost:8000
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('VERIFICACIÓN DE SEGURIDAD'), findsOneWidget);
-      expect(find.text('Verificar mi Cuenta'), findsOneWidget);
+      expect(find.byKey(const Key('verification_title')), findsOneWidget);
+      expect(find.byKey(const Key('verification_submit')), findsOneWidget);
     });
 
     // --- TEST 4: ADMIN DASHBOARD HUB ---

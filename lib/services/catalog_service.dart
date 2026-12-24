@@ -21,7 +21,7 @@ class CatalogService {
       }
     } catch (e) {
       debugPrint('Error in CatalogService (fetchServices): $e');
-      throw Exception('Failed to load catalog. Please check your connection.');
+      throw Exception('No pudimos cargar los paquetes.');
     }
   }
 

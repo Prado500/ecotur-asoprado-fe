@@ -1,103 +1,46 @@
 import 'package:flutter/material.dart';
 import '../../screens/profile_screen.dart';
+import 'app_nav_bar.dart';
 
+/// The bottom bar of the tourist: catalog, bookings, map and profile.
+///
+/// It owns the four destinations and what each one does; [AppNavBar] paints
+/// them. Bookings and map have no screen yet, so they are shown and do
+/// nothing.
 class CustomBottomNavBar extends StatelessWidget {
+  /// Position of the section the tourist is in: 0 catalog, 1 bookings, 2 map
+  /// and 3 profile.
   final int currentIndex;
 
+  /// Creates the tourist bar with the destination at [currentIndex] marked.
   const CustomBottomNavBar({super.key, required this.currentIndex});
 
-  Widget _buildNavItem(
-    BuildContext context,
-    IconData icon,
-    String label,
-    int index, {
-    VoidCallback? onTap,
-  }) {
-    final bool isActive = currentIndex == index;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(
-              color: isActive
-                  ? const Color(0xFF006C49).withValues(alpha: 0.1)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              color: isActive
-                  ? const Color(0xFF006C49)
-                  : const Color(0xFF6B7A7D),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontFamily: 'Space Grotesk',
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.0,
-              color: isActive
-                  ? const Color(0xFF006C49)
-                  : const Color(0xFF6B7A7D),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  static const int _profileIndex = 3;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.only(bottom: 24, top: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
-        border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 20,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildNavItem(context, Icons.explore, 'Catálogo', 0),
-          _buildNavItem(
-            context,
-            Icons.confirmation_number_outlined,
-            'Reservas',
-            1,
-          ),
-          _buildNavItem(context, Icons.map_outlined, 'Mapa', 2),
-          _buildNavItem(
-            context,
-            Icons.person_outline,
-            'Perfil',
-            3,
-            onTap: () {
-              if (currentIndex != 3) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProfileScreen(),
-                  ),
-                );
-              }
-            },
-          ),
-        ],
-      ),
+    return AppNavBar(
+      currentIndex: currentIndex,
+      items: [
+        const AppNavItem(icon: Icons.explore_outlined, label: 'Catálogo'),
+        const AppNavItem(
+          icon: Icons.confirmation_number_outlined,
+          label: 'Reservas',
+        ),
+        const AppNavItem(icon: Icons.map_outlined, label: 'Mapa'),
+        AppNavItem(
+          icon: Icons.person_outlined,
+          label: 'Perfil',
+          onTap: () {
+            if (currentIndex != _profileIndex) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ProfileScreen()),
+              );
+            }
+          },
+        ),
+      ],
     );
   }
 }

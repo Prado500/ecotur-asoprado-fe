@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import '../view_models/verification_viewmodel.dart';
-import '../widgets/common/diagonal_painter.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_style.dart';
 import '../utils/ui_helpers.dart';
+import '../view_models/verification_viewmodel.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_card.dart';
+import '../widgets/common/app_content.dart';
 import 'auth_screen.dart';
 
-/// Dumb View rendering the email verification interface.
-/// It intercepts the token from the URL and delegates validation to [VerificationViewModel].
+/// Where the link of the verification e-mail lands: one card that asks the
+/// person to confirm the address and, once the API accepts the token, says
+/// that the account is active and leads to the sign-in.
+///
+/// It only paints: [VerificationViewModel] holds the token and sends it.
 class VerificationScreen extends StatefulWidget {
+  /// Token that came in the link of the e-mail.
   final String token;
+
+  /// Sends the token to the API; a test may pass its own.
   final AuthService? authService;
 
+  /// Creates the screen for [token]; a test may pass its own [authService].
   const VerificationScreen({super.key, required this.token, this.authService});
 
   @override
@@ -23,7 +35,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
   @override
   void initState() {
     super.initState();
-    // Dependency Injection
     _viewModel = VerificationViewModel(
       widget.authService ?? AuthService(),
       widget.token,
@@ -45,58 +56,57 @@ class _VerificationScreenState extends State<VerificationScreen> {
     super.dispose();
   }
 
+  void _goToLogin() {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const AuthScreen()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FB),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 500),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 20,
-                  offset: Offset(0, 4),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: AppContent.form(
+              child: AppCard(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: ListenableBuilder(
+                  listenable: _viewModel,
+                  builder: (context, _) => _viewModel.isSuccess
+                      ? _VerificationStep(
+                          icon: Icons.check_circle_outlined,
+                          iconColor: AppColors.positive,
+                          title: '¡Cuenta activada!',
+                          message:
+                              'Tu correo quedó verificado. Ya puedes iniciar '
+                              'sesión.',
+                          action: AppButton.primary(
+                            label: 'Ir al inicio de sesión',
+                            expand: true,
+                            onPressed: _goToLogin,
+                          ),
+                        )
+                      : _VerificationStep(
+                          icon: Icons.mark_email_read_outlined,
+                          iconColor: AppColors.info,
+                          title: 'Verificación de seguridad',
+                          message:
+                              'Estás a un paso de activar tu cuenta en Ecotur '
+                              'ASOPRADO. Toca el botón para confirmar tu '
+                              'correo.',
+                          action: AppButton.primary(
+                            key: const Key('verification_submit'),
+                            label: 'Verificar mi cuenta',
+                            expand: true,
+                            isLoading: _viewModel.isLoading,
+                            onPressed: _viewModel.performVerification,
+                          ),
+                        ),
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Stack(
-                children: [
-                  Positioned(
-                    bottom: -10,
-                    right: -10,
-                    child: CustomPaint(
-                      size: const Size(120, 120),
-                      painter: DiagonalLinesPainter(),
-                    ),
-                  ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(height: 6, color: const Color(0xFF006875)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(32, 48, 32, 40),
-                    child: ListenableBuilder(
-                      listenable: _viewModel,
-                      builder: (context, child) {
-                        if (_viewModel.isSuccess) {
-                          return _buildSuccessState();
-                        }
-                        return _buildVerificationState();
-                      },
-                    ),
-                  ),
-                ],
               ),
             ),
           ),
@@ -104,126 +114,46 @@ class _VerificationScreenState extends State<VerificationScreen> {
       ),
     );
   }
+}
 
-  Widget _buildVerificationState() {
+/// What the card shows in each of its two moments: an icon, a title, a
+/// sentence and the only button.
+class _VerificationStep extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String message;
+  final Widget action;
+
+  const _VerificationStep({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.message,
+    required this.action,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF006875).withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.mark_email_read_outlined,
-            size: 48,
-            color: Color(0xFF006875),
-          ),
-        ),
-        const SizedBox(height: 24),
+        Icon(icon, size: AppSizes.iconLarge, color: iconColor),
+        const SizedBox(height: AppSpacing.md),
         Text(
-          'VERIFICACIÓN DE SEGURIDAD',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontSize: 22,
-            fontFamily: 'Space Grotesk',
-            fontWeight: FontWeight.bold,
-          ),
+          title,
+          key: const Key('verification_title'),
           textAlign: TextAlign.center,
+          style: AppTextStyles.h2,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.xs),
         Text(
-          'Estás a un paso de activar tu cuenta en Ecotur Asoprado. Haz clic en el botón inferior para validar tu identidad.',
-          style: TextStyle(color: Colors.grey[600], fontSize: 14, height: 1.5),
+          message,
           textAlign: TextAlign.center,
+          style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
         ),
-        const SizedBox(height: 32),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: ElevatedButton(
-            onPressed: _viewModel.isLoading
-                ? null
-                : _viewModel.performVerification,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF006C49),
-              elevation: 0,
-            ),
-            child: _viewModel.isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : const Text(
-                    'Verificar mi Cuenta',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                  ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSuccessState() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF006C49).withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.check_circle_outline,
-            size: 48,
-            color: Color(0xFF006C49),
-          ),
-        ),
-        const SizedBox(height: 24),
-        Text(
-          '¡CUENTA ACTIVADA!',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontSize: 22,
-            fontFamily: 'Space Grotesk',
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF006C49),
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Tu correo electrónico ha sido verificado con éxito. Ya tienes acceso completo a nuestra plataforma.',
-          style: TextStyle(color: Colors.grey[600], fontSize: 14, height: 1.5),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 32),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: OutlinedButton(
-            onPressed: () => Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (context) => const AuthScreen()),
-              (route) => false,
-            ),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF006875), width: 1.5),
-            ),
-            child: const Text(
-              'Ir al Inicio de Sesión',
-              style: TextStyle(
-                color: Color(0xFF006875),
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
+        const SizedBox(height: AppSpacing.xl),
+        action,
       ],
     );
   }

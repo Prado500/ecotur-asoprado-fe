@@ -1,172 +1,147 @@
 import 'package:flutter/material.dart';
 import '../../models/tourist_service_model.dart';
 import '../../screens/details_screen.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_dimens.dart';
+import '../../theme/app_text_style.dart';
+import '../../utils/labels.dart';
+import '../common/app_button.dart';
+import '../common/app_card.dart';
+import '../common/app_photo.dart';
+import 'availability_label.dart';
 
+/// A package in the catalog: its photo with the category over it, its name,
+/// two lines of its description, whether it is available and the way to its
+/// details.
+///
+/// When the catalog gives it more height than it needs (the tallest card of
+/// a row sets the height of the others), the availability and the button stay
+/// at the bottom, so the buttons of a row line up.
 class TouristCard extends StatelessWidget {
+  /// The package the card shows.
   final TouristService service;
 
+  /// Creates the card of [service].
   const TouristCard({super.key, required this.service});
+
+  static const double _photoAspectRatio = 3 / 2;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    final category = categoryLabel(service.category);
+
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(11),
-                ),
-                child: Image.network(
-                  service.primaryImageUrl,
-                  height: 190,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    height: 190,
-                    color: const Color(0xFFE0E3E5),
-                    child: const Icon(
-                      Icons.broken_image,
-                      color: Colors.grey,
-                      size: 48,
-                    ),
-                  ),
+              AspectRatio(
+                aspectRatio: _photoAspectRatio,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AppPhoto(url: service.primaryImageUrl),
+                    if (category.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: _CategoryTag(label: category),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (service.isAvailable)
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF6CF8BB).withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Text(
-                      'DESTACADO',
-                      style: TextStyle(
-                        color: Color(0xFF00714D),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
                 ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  service.name,
-                  style: const TextStyle(
-                    fontFamily: 'Space Grotesk',
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF191C1E),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  service.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF3B494C),
-                    fontSize: 16,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: service.isAvailable
-                            ? const Color(0xFF006C49)
-                            : const Color(0xFF6B7A7D),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
                     Text(
-                      service.isAvailable ? 'Disponible Hoy' : 'Próximamente',
-                      style: TextStyle(
-                        color: service.isAvailable
-                            ? const Color(0xFF006C49)
-                            : const Color(0xFF6B7A7D),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.5,
+                      service.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.h3,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      service.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.inkMuted,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 44,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => DetailsScreen(service: service),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: service.isAvailable
-                          ? const Color(0xFF006875)
-                          : Colors.white,
-                      foregroundColor: service.isAvailable
-                          ? Colors.white
-                          : const Color(0xFF191C1E),
-                      elevation: 0,
-                      side: service.isAvailable
-                          ? BorderSide.none
-                          : const BorderSide(color: Color(0xFFBAC9CC)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AvailabilityLabel(isAvailable: service.isAvailable),
+                const SizedBox(height: AppSpacing.md),
+                AppButton.secondary(
+                  label: 'Ver detalles',
+                  expand: true,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => DetailsScreen(service: service),
                       ),
-                    ),
-                    child: const Text(
-                      'Ver Detalles',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The category of the package, written over its photo on a white tag so it
+/// reads whatever the photo shows.
+class _CategoryTag extends StatelessWidget {
+  final String label;
+
+  const _CategoryTag({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadii.card,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.xxs,
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.labelStrong,
+        ),
       ),
     );
   }
