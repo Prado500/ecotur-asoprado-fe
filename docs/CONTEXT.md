@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.4 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5): bitácora `2026-12-24`.
+> **Versión 1.5 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), y la 1.5 la deja verificada (§3, §4 y §6): bitácora `2026-12-24`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -94,12 +94,15 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 24 dic | FE-12 se abre con FE-20, FE-06 y el marcador de carga de FE-11 dentro, y repinta las 12 pantallas; la "versión delgada" de su fila se refiere a las pruebas | `(backlog FE-12)`; bitácora `2026-12-24` |
 | 24 dic | FE-12: severidad Alta y sus siete criterios, confirmados; el ítem quita además los textos "DESTACADO" y "Disponible Hoy" | `(backlog FE-12)`; bitácora `2026-12-24` |
 | 24 dic | La sesión Mentor mira ella misma cada pantalla que necesite, y le pide capturas a David solo de la que no pueda ver | bitácora `2026-12-24` |
+| 24 dic | Para lo que hay detrás del inicio de sesión, David inicia sesión él mismo en el navegador integrado de la aplicación de Claude y la sesión recorre las pantallas; la sesión no puede preferir que la captura la tome él | §6; bitácora `2026-12-24` (11:24) |
+| 24 dic | FE-12, tras su verificación: ninguna petición a `fonts.gstatic.com` (se empaqueta también Roboto); aviso honesto en la pantalla de contraseña; rótulos según la skill, con las pruebas de pantalla editadas; el porcentaje de la bienvenida se va y "Próximamente" se queda; los componentes de estado se estrenan donde ya hay un estado; entran `web/` y los tres mensajes en inglés; no se oculta ningún control | `(backlog FE-12)`; `docs/deuda/FE-12/verificacion.md`, adenda |
 
 ## 4. Próximo paso
 
-**FE-12 está abierta desde el 24 dic, sin verificar todavía:** David confirmó ese día lo que lleva dentro, su
-severidad y sus siete criterios (`(backlog FE-12)`); la rama `item/fe-12` existe y `docs/deuda/FE-12/`, no. **Lo
-que sigue es `/deuda-verificar FE-12`.** Antes de juzgar su plan, la sesión Mentor mira las pantallas de hoy.
+**FE-12 está abierta desde el 24 dic y verificada (confirmada), con su adenda** (`docs/deuda/FE-12/`): David
+confirmó ese día lo que lleva dentro, su severidad y sus siete criterios, y los ajustó tras la verificación
+(`(backlog FE-12)`, segunda nota del 24 dic). **Lo que sigue es `/deuda-planear FE-12`.** Antes de juzgar su
+plan, la sesión Mentor mira las pantallas de hoy (§6).
 FE-24 está cerrada y mezclada (PR #28; `develop` está en `1b3a905`): su CI y su CD se vieron en verde el 24 dic
 (§2), y su revisión de humo sigue aplazada hasta la primera parada visual de FE-12
 (`docs/revision-visual-pendiente.md`).
@@ -145,9 +148,13 @@ comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `li
 
 Lo que una sesión nueva no puede deducir de los demás documentos y le hace falta desde el primer minuto.
 
-- **El cliente desplegado de `develop`:** `https://nice-tree-0c72d630f.7.azurestaticapps.net`. La sesión puede
-  mirar la bienvenida y el inicio de sesión; lo que hay detrás (no escribe contraseñas) se mira con capturas
-  de David.
+- **El cliente desplegado de `develop`:** `https://nice-tree-0c72d630f.7.azurestaticapps.net`. La sesión lo
+  abre en el navegador integrado de la aplicación de Claude del equipo de David y mira ella las pantallas, a
+  1280 px y a 375 px (así vio la bienvenida y el inicio de sesión el 24 dic). Para lo que hay detrás, David
+  inicia sesión él mismo en ese navegador, una vez por cuenta: la sesión no escribe contraseñas, y David no se
+  las pasa por la conversación. Una captura suya se pide solo si no hay otra forma de ver la pantalla. La
+  tarjeta de inicio de sesión de la herramienta no sirve con esta página, que Flutter pinta sobre un lienzo. Lo
+  de `item/fe-12` no está desplegado: cómo lo ve la sesión en una parada visual está sin resolver.
 - **Fin de línea.** El árbol de trabajo de David está en CRLF y su `git` normaliza (`core.autocrlf=true`); los
   archivos que escriben los agentes de Claude Code (`docs/deuda/…`) salen en LF. Cada archivo se edita
   conservando el fin de línea que ya tiene. Desde la consola de la sesión, que es Linux, `git status` puede
