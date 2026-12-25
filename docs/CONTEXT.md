@@ -114,9 +114,9 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 ## 4. Próximo paso
 
 **FE-12 está hecha y sin mezclar** (rama `item/fe-12`; `docs/deuda/FE-12/`): ocho fases, cuatro enmiendas y la
-verificación final en verde. **Lo que sigue, en este orden:** (1) David abre el PR con `/pr` y lo mezcla; (2) la
-sesión Mentor que cerró FE-12 mide el cliente desplegado y mira las pantallas de administración
-(`docs/revision-visual-pendiente.md`, entrada de FE-12); (3) David abre **otra sesión Mentor para
+verificación final en verde. **Lo que sigue, en este orden:** (1) David abre el PR con `/pr` y lo mezcla; (2) una
+sesión Mentor (la que cerró FE-12, si sigue abierta; si no, la siguiente) mide el cliente desplegado y mira las
+pantallas de administración (`docs/revision-visual-pendiente.md`, entrada de FE-12: ocho filas); (3) David abre **otra sesión Mentor para
 `(backlog FE-29)`,** el rediseño.
 
 **Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,
@@ -160,6 +160,13 @@ de HU-02 en `lib/screens/auth_screen.dart`.
 - **De `(backlog FE-29)`:** qué pantallas entran, qué filas lleva dentro, y quién pone los nombres, los precios
   y las fotos reales de los paquetes.
 - El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.
+- **Tres textos para el backend, que su sesión Mentor no tiene mientras David no se los lleve** (este
+  repositorio no escribe allí): (1) la política de tratamiento de datos: una ruta pública que responda versión
+  y texto, como `GET /usuarios/terminos`, y decidir si se guarda qué versión autorizó cada cuenta
+  `(backlog FE-28)`; (2) un 500 por excepción sin manejar sale sin cabeceras CORS, y el cliente web lo recibe
+  como fallo de red `(backlog FE-01)`; (3) `README.es.md:224` dice `docker-compose exec web alembic upgrade
+  head`, y el servicio de `docker-compose.yml` se llama `api`. El primero se lo dio la sesión el 24 dic; los
+  otros dos, el 25. Si ya los llevó, no consta aquí.
 - **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
   no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
   filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor
@@ -209,3 +216,7 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
 - **Claude Code.** Los agentes y los comandos de `.claude/` se cargan al abrir la sesión de Claude Code: tras
   cambiarlos hay que cerrarla y abrirla (solo la pestaña del cliente). Un subagente no hereda las skills de la
   sesión: se le nombran en el campo `skills:` de su definición; los cuatro de este repositorio no lo tienen.
+  David ejecuta las fases de diseño con el modelo Fable (bitácora `2026-12-24`, 12:10 y 15:40).
+- **Imágenes y otros binarios.** La sesión los escribe en el repositorio con la herramienta de entrega de
+  archivos, no con la consola. Para sobrescribir uno que ya existe, antes hay que traerlo a la sesión y pasar
+  su fecha de modificación; si no, la herramienta lo rechaza (visto el 24 dic con los iconos).

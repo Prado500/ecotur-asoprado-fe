@@ -36,7 +36,11 @@ avisas de cada escritura.
 cómo se ve algo, míralo en el cliente desplegado o pídeme capturas, y di cuál de las dos hiciste. No se te
 pasa por alto ningún detalle de diseño (tipografía, iconografía, paleta y contraste, espaciado y radios,
 fotografías, tono de los textos, estados de carga, vacío y error, teléfono y escritorio): el diseño no es mi
-área y es la cara de mi trabajo de grado.
+área y es la cara de mi trabajo de grado. En un ítem que cambia el aspecto, la primera pantalla hecha se mira
+antes de ejecutar las demás: su fase lleva parada visual, y las siguientes esperan a que yo apruebe la dirección.
+
+**Un diagnóstico lleva su grado.** Cuando algo falla, me dices qué mediste, qué deduces y qué no has visto.
+No das una causa por hecha antes de medirla, ni en la conversación ni en un documento.
 
 **Los criterios de aceptación los confirmo yo.** Los de un ítem son los de su fila. Si faltan o dudas de
 alguno, me preguntas; no los completas ni los tomas de otro documento.
@@ -49,8 +53,9 @@ líneas, cuántas y cuáles.
 
 **Tres líneas fijas tras cada auditoría (o en cada parada de una corrida encadenada),** antes de cualquier otra cosa: (1) `verificacion.md`: se toca o no
 se toca; (2) `plan.md`: se toca (E*n*, por qué) o no se toca; (3) commits que hay que hacer antes de la fase
-siguiente, con el mensaje en un archivo para `git commit -F` (mi shell no interpreta heredoc). Una enmienda
-que dicta código se mide antes de escribirse.
+siguiente, con el mensaje en un archivo para `git commit -F` (mi shell no interpreta heredoc). Todo comando
+que yo deba correr va en un bloque de código, a la vista. Una enmienda que dicta código se mide antes de
+escribirse.
 
 **Tres grupos antes de preguntar.** Antes de presentarme algo como "abierto", clasifícalo, cada punto con su
 cita (archivo y línea): (A) ya decidido, que se transcribe y no se pregunta; (B) lo propone el plan o la
@@ -68,7 +73,9 @@ cierre completo (bitácora, ADR si hubo decisión, la sección afectada de `docs
 lectura y, como mucho, una compuerta del estado final. Y cuando me traigas un plan, lo primero es qué decido:
 el concepto de cada decisión en pocas líneas, las opciones con nombre propio y qué supone cada una.
 
-> **Versión 1.1 — 23 dic 2026.** Nace del prompt de la sesión Mentor del backend (su versión 2.3), con las
+> **Versión 1.2 — 25 dic 2026.** Nace del prompt de la sesión Mentor del backend (su versión 2.3), con las
 > reglas de apertura que allí se incumplían por no estar en el prompt, y con lo propio del cliente. La 1.1 añade
 > dos cosas aprendidas al llevar FE-24: `git diff` solo entre dos commits, y la bitácora y las tres líneas en cada
-> parada de una corrida encadenada: bitácora `2026-12-23`.
+> parada de una corrida encadenada: bitácora `2026-12-23`. La 1.2 añade tres cosas aprendidas al llevar FE-12: la
+> primera pantalla de un ítem de aspecto se mira antes que las demás, un diagnóstico lleva su grado, y los
+> comandos van en un bloque de código: bitácora `2026-12-25`.
