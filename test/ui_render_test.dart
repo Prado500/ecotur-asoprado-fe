@@ -20,6 +20,10 @@ import 'package:ecotur_app/services/auth_service.dart';
 import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/services/user_service.dart'; // <-- Import corregido
 
+// Import the widgets the screens are expected to paint
+import 'package:ecotur_app/widgets/common/app_empty_state.dart';
+import 'package:ecotur_app/widgets/common/custom_bottom_nav_bar.dart';
+
 import 'ui_render_test.mocks.dart';
 
 // Inject UserService into the Mock generator
@@ -51,9 +55,10 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('INICIAR SESIÓN'), findsOneWidget);
-        expect(find.text('CORREO ELECTRÓNICO'), findsOneWidget);
-        expect(find.text('CONTRASEÑA'), findsOneWidget);
+        expect(find.byKey(const Key('auth_tab_login')), findsOneWidget);
+        expect(find.byKey(const Key('login_email')), findsOneWidget);
+        expect(find.byKey(const Key('login_password')), findsOneWidget);
+        expect(find.byKey(const Key('login_submit')), findsOneWidget);
       },
     );
 
@@ -80,8 +85,9 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('SERVICIOS TURÍSTICOS'), findsOneWidget);
-        expect(find.text('ECOTUR ASOPRADO'), findsOneWidget);
+        expect(find.byKey(const Key('catalog_title')), findsOneWidget);
+        expect(find.byType(CustomBottomNavBar), findsOneWidget);
+        expect(find.byType(AppEmptyState), findsOneWidget);
         verify(mockCatalogService.fetchServices()).called(1);
       },
     );
@@ -102,8 +108,8 @@ API_URL=http://localhost:8000
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('VERIFICACIÓN DE SEGURIDAD'), findsOneWidget);
-      expect(find.text('Verificar mi Cuenta'), findsOneWidget);
+      expect(find.byKey(const Key('verification_title')), findsOneWidget);
+      expect(find.byKey(const Key('verification_submit')), findsOneWidget);
     });
 
     // --- TEST 4: ADMIN DASHBOARD HUB ---
@@ -126,9 +132,8 @@ API_URL=http://localhost:8000
       await tester.pumpAndSettle();
 
       // Validate UI Structure
-      expect(find.text('¿Qué haremos hoy?'), findsOneWidget);
-      expect(find.text('Administrar\npaquetes'), findsOneWidget);
-      expect(find.text('Administrar\nusuarios'), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_packages')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_users')), findsOneWidget);
 
       // Verify hydration logic executed
       verify(mockUserService.fetchMyProfile()).called(1);
@@ -162,11 +167,12 @@ API_URL=http://localhost:8000
       await tester.pumpAndSettle();
 
       // Validate Kanban Columns exist
-      expect(find.text('GESTIÓN DE PAQUETES'), findsOneWidget);
-      expect(find.text('Auditar'), findsOneWidget);
-      expect(find.text('Eliminados'), findsOneWidget);
-      expect(find.text('Por Activar'), findsOneWidget);
-      expect(find.text('Activos'), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_auditar')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_eliminados')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_inactivos')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_activos')), findsOneWidget);
+      // The way to the public catalog belongs to the packages board
+      expect(find.byKey(const Key('kanban_public_catalog')), findsOneWidget);
     });
 
     // --- TEST 6: ADMIN KANBAN SCREEN (USERS) ---
@@ -192,11 +198,12 @@ API_URL=http://localhost:8000
       await tester.pumpAndSettle();
 
       // Validate User Kanban Columns exist
-      expect(find.text('GESTIÓN DE USUARIOS'), findsOneWidget);
-      expect(find.text('Auditar'), findsOneWidget);
-      expect(find.text('Eliminados'), findsOneWidget);
-      expect(find.text('Por Activar'), findsOneWidget);
-      expect(find.text('Activos'), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_auditar')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_eliminados')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_inactivos')), findsOneWidget);
+      expect(find.byKey(const Key('kanban_column_activos')), findsOneWidget);
+      // The users board has no public catalog to open
+      expect(find.byKey(const Key('kanban_public_catalog')), findsNothing);
     });
 
     // --- TEST 7: ADMIN USER FORM SCREEN (BIMODAL) ---
@@ -222,17 +229,14 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('NUEVO USUARIO'), findsOneWidget);
-        expect(find.text('CÉDULA DE CIUDADANÍA'), findsOneWidget);
-        expect(find.text('CONTRASEÑA TEMPORAL'), findsOneWidget);
+        // The fields that only a new account asks for
+        expect(find.byKey(const Key('user_form_cedula')), findsOneWidget);
+        expect(find.byKey(const Key('user_form_password')), findsOneWidget);
 
         // Asserts that the Superadmin exclusive role selector was successfully rendered
-        expect(
-          find.text('ROL DEL USUARIO (Exclusivo Superadmin)'),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('user_form_role')), findsOneWidget);
 
-        expect(find.text('CREAR CUENTA'), findsOneWidget);
+        expect(find.byKey(const Key('user_form_submit')), findsOneWidget);
       },
     );
 
@@ -249,12 +253,10 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('CREAR NUEVO PAQUETE'), findsOneWidget);
-        expect(
-          find.text('SELECCIONAR IMÁGENES', skipOffstage: false),
-          findsOneWidget,
-        );
-        expect(find.text('GUARDAR', skipOffstage: false), findsOneWidget);
+        expect(find.byKey(const Key('package_form_upload')), findsOneWidget);
+        expect(find.byKey(const Key('package_form_submit')), findsOneWidget);
+        // A new package starts without images
+        expect(find.byKey(const Key('package_image_label_0')), findsNothing);
       },
     );
 
@@ -289,19 +291,12 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('EDITAR PAQUETE'), findsOneWidget);
-        // Validates the presence of the Read-Only disclaimer
-        expect(
-          find.text('PORTADA PRINCIPAL', skipOffstage: false),
-          findsOneWidget,
-        );
-        expect(find.text('Cargada', skipOffstage: false), findsWidgets);
-        expect(find.text('ACTUALIZAR', skipOffstage: false), findsOneWidget);
-        // Strictly asserts that the upload button is NOT rendered in edit mode
-        expect(
-          find.text('SELECCIONAR IMÁGENES', skipOffstage: false),
-          findsOneWidget,
-        );
+        // The two images the package already has are listed
+        expect(find.byKey(const Key('package_image_label_0')), findsOneWidget);
+        expect(find.byKey(const Key('package_image_label_1')), findsOneWidget);
+        expect(find.byKey(const Key('package_form_submit')), findsOneWidget);
+        // The upload button is painted in edit mode too: images can be added
+        expect(find.byKey(const Key('package_form_upload')), findsOneWidget);
       },
     );
   });

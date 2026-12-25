@@ -1,10 +1,16 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
 import 'auth_screen.dart';
 
+/// First screen of the client: shows the brand while a fixed animation runs
+/// and then moves on to the sign-in.
+///
+/// It asks the API for nothing, so it has no empty or error state.
 class SplashScreen extends StatefulWidget {
+  /// Creates the welcome screen.
   const SplashScreen({super.key});
 
   @override
@@ -15,10 +21,10 @@ class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   static const _totalDuration = Duration(milliseconds: 3800);
 
-  /// Controla la animación de carga del 0-100%
+  /// Drives the progress bar from empty to full.
   late final AnimationController _progressController;
 
-  /// Controla la órbita continua del avión alrededor del círculo.
+  /// Drives the endless orbit of the plane around the ring.
   late final AnimationController _orbitController;
 
   bool _reduceMotion = false;
@@ -74,46 +80,30 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Fondo blanco, como en la referencia.
       backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Center(
-          // Todo el contenido se agrupa y se centra como bloque único,
-          // en lugar de repartirse con un Spacer.
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _OrbitingBrand(
-                orbitController: _orbitController,
-                reduceMotion: _reduceMotion,
-              ),
-              const SizedBox(height: 28),
-              const Text(
-                'ECOTUR ASOPRADO',
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                  letterSpacing: 0.3,
+          // The same centred block on a phone and on a desktop. It scrolls
+          // only if the window is too short to hold it.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _OrbitingBrand(
+                  orbitController: _orbitController,
+                  reduceMotion: _reduceMotion,
                 ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Explorando Prado-Tolima,\nun sendero a la vez',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.label,
-                  height: 1.4,
+                const SizedBox(height: AppSpacing.xxl),
+                const Text(
+                  'ECOTUR ASOPRADO',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.h1,
                 ),
-              ),
-              const SizedBox(height: 48),
-              _ProgressIndicatorSection(controller: _progressController),
-            ],
+                const SizedBox(height: AppSpacing.section),
+                _ProgressSection(controller: _progressController),
+              ],
+            ),
           ),
         ),
       ),
@@ -121,7 +111,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// El círculo de marca (logo de la empresa) con el avión orbitando.
+/// The whole logotype inside the dashed ring, with the plane orbiting it.
 class _OrbitingBrand extends StatelessWidget {
   final AnimationController orbitController;
   final bool reduceMotion;
@@ -131,7 +121,12 @@ class _OrbitingBrand extends StatelessWidget {
     required this.reduceMotion,
   });
 
-  static const double _ringDiameter = 190;
+  /// Box the logotype is fitted into without being cropped.
+  static const double _logoWidth = 200;
+  static const double _logoHeight = 120;
+
+  /// Wide enough for the corners of the logotype box to stay inside the ring.
+  static const double _ringDiameter = 248;
 
   @override
   Widget build(BuildContext context) {
@@ -140,51 +135,22 @@ class _OrbitingBrand extends StatelessWidget {
       height: _ringDiameter,
       child: Stack(
         alignment: Alignment.center,
+        clipBehavior: Clip.none,
         children: [
-          // Halo suave detrás del logo para que "flote" sobre el blanco.
-          Container(
-            width: 176,
-            height: 176,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primary.withValues(alpha: 0.06),
-            ),
+          Image.asset(
+            'assets/images/asoprado_logo.jpeg',
+            width: _logoWidth,
+            height: _logoHeight,
+            fit: BoxFit.contain,
           ),
 
-          // Logo circular de la empresa (imagen real).
-          Container(
-            width: 150,
-            height: 150,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.25),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
-                ),
-              ],
-            ),
-            child: ClipOval(
-              child: Image.asset(
-                'assets/images/asoprado_logo.jpeg',
-                width: 150,
-                height: 150,
-                fit: BoxFit.cover,
-              ),
-            ),
+          // Dashed flight path.
+          const CustomPaint(
+            size: Size(_ringDiameter, _ringDiameter),
+            painter: _DashedRingPainter(color: AppColors.line),
           ),
 
-          // Ruta de vuelo punteada.
-          CustomPaint(
-            size: const Size(_ringDiameter, _ringDiameter),
-            painter: _DashedRingPainter(
-              color: AppColors.accent.withValues(alpha: 0.45),
-            ),
-          ),
-
-          // Avión orbitando — si el usuario pidió reducir movimiento,
-          // se muestra fijo arriba en vez de rotar.
+          // With reduced motion the plane stays still at the top.
           reduceMotion
               ? const _OrbitPlane(angle: 0)
               : AnimatedBuilder(
@@ -198,9 +164,8 @@ class _OrbitingBrand extends StatelessWidget {
   }
 }
 
-/// Posiciona el avión sobre el anillo según [angle], manteniéndolo
-/// siempre "apuntando hacia adelante" en su recorrido (no gira sobre
-/// sí mismo, solo se traslada).
+/// Places the plane on the ring at [angle] and turns it so that it always
+/// faces the way it travels.
 class _OrbitPlane extends StatelessWidget {
   final double angle;
 
@@ -214,101 +179,97 @@ class _OrbitPlane extends StatelessWidget {
 
     return Transform.translate(
       offset: Offset(dx, dy),
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
+      // The white disc hides the dashes of the ring behind the plane.
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
           color: AppColors.surface,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.accent.withValues(alpha: 0.35),
-              blurRadius: 8,
-            ),
-          ],
         ),
-        child: Transform.rotate(
-          angle:
-              angle +
-              math.pi / 2, // el avión "mira" en la dirección de su recorrido
-          child: const Icon(Icons.flight, color: AppColors.accent, size: 18),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xxs),
+          child: Transform.rotate(
+            angle: angle + math.pi / 2,
+            child: const Icon(
+              Icons.flight_outlined,
+              color: AppColors.forest,
+              size: AppSizes.icon,
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Barra de progreso 0→100% + porcentaje en vivo.
-class _ProgressIndicatorSection extends StatelessWidget {
+/// The progress bar and, below it, the text that says the client is loading.
+///
+/// It shows no percentage: the bar follows a fixed animation, not a real
+/// download, and a number would claim a precision the client does not have.
+class _ProgressSection extends StatelessWidget {
   final AnimationController controller;
 
-  const _ProgressIndicatorSection({required this.controller});
+  const _ProgressSection({required this.controller});
+
+  static const double _barWidth = 140;
+  static const double _barHeight = 6;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, child) {
-        final percent = (controller.value * 100).clamp(0, 100).toInt();
-        return Column(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: SizedBox(
-                width: 140,
-                height: 5,
-                child: LinearProgressIndicator(
-                  value: controller.value,
-                  backgroundColor: AppColors.accent.withValues(alpha: 0.15),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.accent,
-                  ),
-                ),
-              ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: _barWidth,
+          child: AnimatedBuilder(
+            animation: controller,
+            builder: (context, child) => LinearProgressIndicator(
+              value: controller.value,
+              minHeight: _barHeight,
+              borderRadius: AppRadii.pill,
+              color: AppColors.forest,
+              backgroundColor: AppColors.line,
             ),
-            const SizedBox(height: 10),
-            Text(
-              'CARGANDO... $percent%',
-              style: const TextStyle(
-                fontFamily: AppTextStyles.fontFamily,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.accentDark,
-                letterSpacing: 0.2,
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Cargando…',
+          style: AppTextStyles.label.copyWith(color: AppColors.inkMuted),
+        ),
+      ],
     );
   }
 }
 
-/// Anillo punteado — la "ruta de vuelo" sobre la que orbita el avión.
+/// Dashed ring: the flight path the plane orbits on.
 class _DashedRingPainter extends CustomPainter {
   final Color color;
 
-  _DashedRingPainter({required this.color});
+  const _DashedRingPainter({required this.color});
+
+  static const double _strokeWidth = 2;
+  static const int _dashCount = 36;
+
+  /// Share of each segment that is drawn; the rest is the gap.
+  static const double _dashFraction = 0.55;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+      ..strokeWidth = _strokeWidth;
 
     final radius = size.width / 2;
     final center = Offset(size.width / 2, size.height / 2);
-    const dashCount = 36;
-    const dashSweep = (2 * math.pi) / dashCount;
-    const dashFraction =
-        0.55; // qué porción de cada segmento se dibuja (vs. espacio en blanco)
+    const dashSweep = (2 * math.pi) / _dashCount;
 
-    for (int i = 0; i < dashCount; i++) {
+    for (int i = 0; i < _dashCount; i++) {
       final start = i * dashSweep;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         start,
-        dashSweep * dashFraction,
+        dashSweep * _dashFraction,
         false,
         paint,
       );

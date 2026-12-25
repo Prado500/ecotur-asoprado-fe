@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Wrapper that provides a highly efficient hardware-accelerated
-/// zoom hover effect for web and desktop environments.
+/// Makes its child grow slightly while the pointer is over it, so that on web
+/// and desktop it is clear that it can be clicked.
+///
+/// The tappable card is the one that uses it: a screen does not wrap its own
+/// controls, and a button only changes its tone.
 class HoverZoomWrapper extends StatefulWidget {
+  /// The control that reacts to the pointer.
   final Widget child;
 
+  /// Wraps [child] with the hover effect.
   const HoverZoomWrapper({super.key, required this.child});
 
   @override
@@ -12,6 +17,9 @@ class HoverZoomWrapper extends StatefulWidget {
 }
 
 class _HoverZoomWrapperState extends State<HoverZoomWrapper> {
+  static const double _hoverScale = 1.03;
+  static const Duration _duration = Duration(milliseconds: 150);
+
   bool _isHovered = false;
 
   @override
@@ -21,8 +29,8 @@ class _HoverZoomWrapperState extends State<HoverZoomWrapper> {
       onExit: (_) => setState(() => _isHovered = false),
       cursor: SystemMouseCursors.click,
       child: AnimatedScale(
-        scale: _isHovered ? 1.03 : 1.0, // zoom to 3% when hoovering
-        duration: const Duration(milliseconds: 150),
+        scale: _isHovered ? _hoverScale : 1.0,
+        duration: _duration,
         curve: Curves.easeInOut,
         child: widget.child,
       ),

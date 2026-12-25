@@ -3,11 +3,23 @@ import '../services/user_service.dart';
 import '../services/session_service.dart';
 import '../models/user_model.dart';
 
-/// ViewModel orchestrating the Bimodal User Edition form presentation state.
+/// Whether the screen may offer the user form to whoever is signed in.
+enum AdminUserFormAccess {
+  /// The role of the session has not been read yet.
+  checking,
+
+  /// The form can be filled in and sent.
+  granted,
+
+  /// Whoever is signed in may not create an account.
+  denied,
+}
+
+/// Holds the state of the form that creates or edits a user account.
 ///
-/// Contextually evaluates the current session claims (Superadmin vs Admin)
-/// to dynamically route payloads to either the administrative provisioning endpoint
-/// or the standard public registration pipeline.
+/// Whoever manages users may edit an account. Only a superadmin creates one:
+/// the account of a tourist is born when its owner signs up, because nobody
+/// accepts the terms and conditions for someone else.
 class AdminUserFormViewModel extends ChangeNotifier {
   final UserService _userService;
   final SessionService _sessionService;
@@ -23,7 +35,9 @@ class AdminUserFormViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   bool _isSuccess = false;
-  String _selectedRole = 'tourist'; // Default fallback
+  String _selectedRole = 'admin';
+  bool _isRoleResolved = false;
+  bool _isDisposed = false;
 
   /// Injects domain services and evaluates the presence of an injected entity.
   AdminUserFormViewModel(
@@ -43,10 +57,43 @@ class AdminUserFormViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isSuccess => _isSuccess;
+
+  /// The role the new account will have. It starts on administrator: a
+  /// superadmin creates administrators and superadmins, never tourists.
   String get selectedRole => _selectedRole;
 
   bool get isEditMode => userToEdit != null;
   bool get isSuperAdmin => _sessionService.userRole == 'superadmin';
+
+  /// What the screen may offer: the form, the notice that says who creates
+  /// accounts, or a placeholder while the role is still unknown.
+  ///
+  /// The session starts as a tourist until its token is read, so a creation
+  /// form is decided only after [loadRole]: before that, a superadmin would be
+  /// told that they may not create accounts. Editing does not depend on the
+  /// role, so it never waits.
+  AdminUserFormAccess get access {
+    if (isEditMode) return AdminUserFormAccess.granted;
+    if (!_isRoleResolved) return AdminUserFormAccess.checking;
+    return isSuperAdmin
+        ? AdminUserFormAccess.granted
+        : AdminUserFormAccess.denied;
+  }
+
+  /// Reads the role of whoever is signed in from the stored session.
+  ///
+  /// The role counts as known even when there is no session or reading it
+  /// fails: in both cases nobody is a superadmin, and the screen must not
+  /// stay waiting.
+  Future<void> loadRole() async {
+    try {
+      await _sessionService.checkExistingSession();
+    } finally {
+      _isRoleResolved = true;
+      // The screen may have been closed while the session was being read.
+      if (!_isDisposed) notifyListeners();
+    }
+  }
 
   /// Mutates the selected hierarchical role during creation mode.
   void setRole(String role) {
@@ -79,30 +126,20 @@ class AdminUserFormViewModel extends ChangeNotifier {
     };
   }
 
-  /// Evaluates RBAC constraints to dispatch the creation request to the appropriate backend endpoint.
+  /// Creates the account with the role chosen in the form.
+  ///
+  /// Only a superadmin creates accounts, through the route that is theirs
+  /// alone. Whoever is not one never gets the form, and if this is called
+  /// anyway it calls no service: the public sign-up would accept the terms in
+  /// the name of the owner of the account.
   Future<void> saveUser() async {
+    if (!isSuperAdmin) return;
+
     _setLoading(true);
     clearError();
 
-    Map<String, dynamic> result;
-
-    if (isSuperAdmin) {
-      // Superadmins bypass public pipelines and provision active accounts directly.
-      final payload = _buildAdminCreationPayload();
-      result = await _userService.createAdminUser(payload);
-    } else {
-      // Standard Admins fall back to the public registration pipeline.
-      // This enforces the 'tourist' role and triggers standard backend email verifications.
-      result = await _userService.registerTourist(
-        cedula: cedulaController.text.trim(),
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
-        firstName: firstNameController.text.trim(),
-        lastName: lastNameController.text.trim(),
-        phone: phoneController.text.trim(),
-        dataConsent: true,
-      );
-    }
+    final payload = _buildAdminCreationPayload();
+    final result = await _userService.createAdminUser(payload);
 
     _handleResponse(result);
   }
@@ -143,6 +180,7 @@ class AdminUserFormViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     cedulaController.dispose();
     firstNameController.dispose();
     lastNameController.dispose();

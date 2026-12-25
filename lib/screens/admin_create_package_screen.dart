@@ -1,19 +1,35 @@
 import 'package:flutter/material.dart';
-import '../services/catalog_service.dart';
 import '../models/tourist_service_model.dart';
+import '../services/catalog_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_style.dart';
+import '../utils/currency_formatter.dart';
+import '../utils/labels.dart';
+import '../utils/responsive_helper.dart';
+import '../utils/ui_helpers.dart';
 import '../view_models/admin_create_package_viewmodel.dart';
 import '../widgets/admin/admin_section_card.dart';
-import '../widgets/admin/admin_form_field.dart';
-import '../utils/ui_helpers.dart';
-import '../utils/currency_formatter.dart';
+import '../widgets/common/app_back_button.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_content.dart';
+import '../widgets/common/app_dropdown.dart';
+import '../widgets/common/app_photo.dart';
+import '../widgets/common/app_text_field.dart';
 
-/// Dumb View rendering the unified package creation/edition layout.
-/// Leverages Eager Uploading: Local files are immediately staged to the CDN,
-/// allowing a single interactive Drag & Drop list for both Create and Edit modes.
+/// The form that creates a package or edits an existing one.
+///
+/// The images are uploaded as soon as they are picked, so the form always
+/// works with a list of addresses: the same list, with the same controls to
+/// sort it and to remove from it, when creating and when editing.
 class AdminCreatePackageScreen extends StatefulWidget {
+  /// Sends the package and its images to the API; a test may pass its own.
   final CatalogService? catalogService;
+
+  /// The package to edit. With null the form creates a new one.
   final TouristService? serviceToEdit;
 
+  /// Creates the package form; with [serviceToEdit] it edits that package.
   const AdminCreatePackageScreen({
     super.key,
     this.catalogService,
@@ -26,6 +42,24 @@ class AdminCreatePackageScreen extends StatefulWidget {
 }
 
 class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
+  /// The categories a package can have, as the API names them.
+  static const List<String> _categories = [
+    'agroturismo',
+    'recreacional',
+    'metalmecanico',
+    'otro',
+  ];
+
+  /// Part of the address of an image that is uploaded but not saved with
+  /// the package yet.
+  static const String _stagingMarker = 'temp-ecotur-images';
+
+  /// Tallest the list of images gets; with more images it scrolls inside.
+  static const double _imageListMaxHeight = 300;
+
+  /// Side of the square preview of each image.
+  static const double _thumbnailSize = 48;
+
   final _formKey = GlobalKey<FormState>();
   late final AdminCreatePackageViewModel _viewModel;
 
@@ -71,468 +105,397 @@ class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
     }
   }
 
+  /// Asks before changing a package that already exists.
   void _showConfirmationDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirmar actualización'),
+        content: const Text(
+          '¿Estás seguro de que deseas guardar los cambios realizados en '
+          'este paquete? Esta acción modificará los datos en el sistema.',
+        ),
+        actions: [
+          AppButton.text(
+            label: 'Cancelar',
+            onPressed: () => Navigator.of(dialogContext).pop(),
           ),
-          title: const Text(
-            'Confirmar Actualización',
-            style: TextStyle(
-              fontFamily: 'Space Grotesk',
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF191C1E),
-            ),
+          AppButton.primary(
+            key: const Key('package_form_confirm'),
+            label: 'Sí, actualizar',
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _viewModel.updatePackage();
+            },
           ),
-          content: const Text(
-            '¿Estás seguro de que deseas guardar los cambios realizados en este paquete? Esta acción modificará los datos en el sistema.',
-            style: TextStyle(color: Color(0xFF3B494C)),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text(
-                'CANCELAR',
-                style: TextStyle(color: Color(0xFF6B7A7D)),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _viewModel.updatePackage();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF006875),
-              ),
-              child: const Text(
-                'SÍ, ACTUALIZAR',
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FB),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF3B494C)),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppBackButton(),
         title: Text(
-          _viewModel.isEditMode ? 'EDITAR PAQUETE' : 'CREAR NUEVO PAQUETE',
-          style: const TextStyle(
-            fontFamily: 'Space Grotesk',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF191C1E),
-          ),
+          _viewModel.isEditMode ? 'Editar paquete' : 'Crear nuevo paquete',
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              AdminSectionCard(
-                title: 'DATOS MAESTROS DEL PAQUETE',
-                dotColor: const Color(0xFF006875),
-                content: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AdminFormField(
-                      label: 'NOMBRE DEL PAQUETE',
-                      hint: 'Ej. Ruta de la Cascada Prado',
-                      controller: _viewModel.nameController,
-                      validator: (value) {
-                        if (value == null || value.trim().length < 20) {
-                          return 'Mínimo 20 caracteres (Ej: Tour Cascada la Encantada)';
-                        }
-                        if (value.trim().length > 65) {
-                          return 'Máximo 65 caracteres permitidos';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8.0),
-                      child: Text(
-                        'CATEGORÍA',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF3B494C),
-                          fontWeight: FontWeight.bold,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: AppContent(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AdminSectionCard(
+                    title: 'Datos del paquete',
+                    content: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppTextField(
+                          label: 'Nombre del paquete',
+                          hint: 'Ej. Ruta de la Cascada Prado',
+                          controller: _viewModel.nameController,
+                          validator: _validateName,
                         ),
-                      ),
-                    ),
-                    ListenableBuilder(
-                      listenable: _viewModel,
-                      builder: (context, child) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: const Color(0xFFBAC9CC)),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              isExpanded: true,
-                              value: _viewModel.selectedCategory,
-                              items:
-                                  [
-                                    'agroturismo',
-                                    'recreacional',
-                                    'metalmecanico',
-                                    'otro',
-                                  ].map((String value) {
-                                    return DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Text(value.toUpperCase()),
-                                    );
-                                  }).toList(),
-                              onChanged: (val) => _viewModel.setCategory(val!),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    AdminFormField(
-                      label: 'DESCRIPCIÓN DEL PAQUETE',
-                      hint: 'Detalle exhaustivo de la experiencia...',
-                      controller: _viewModel.descriptionController,
-                      maxLines: 4,
-                      validator: (value) {
-                        if (value == null || value.trim().length < 20) {
-                          return 'La descripción debe tener al menos 20 caracteres';
-                        }
-                        if (value.trim().length > 1000) {
-                          return 'Máximo 1000 caracteres';
-                        }
-                        return null;
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              AdminSectionCard(
-                title: 'PARÁMETROS DE CAPACIDAD Y SERVICIO',
-                dotColor: const Color(0xFF6834D1),
-                content: AdminFormField(
-                  label: 'CAPACIDAD MÁXIMA DE TURISTAS',
-                  hint: 'Ej. 15',
-                  controller: _viewModel.capacityController,
-                  isNumeric: true,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'Requerido';
-                    final number = int.tryParse(value.trim());
-                    if (number == null || number <= 0 || number > 30) {
-                      return 'La capacidad debe ser entre 1 y 30 personas';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              const SizedBox(height: 24),
-              AdminSectionCard(
-                title: 'FINANZAS Y RECURSOS MULTIMEDIA',
-                dotColor: const Color(0xFF006C49),
-                content: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AdminFormField(
-                      label: 'PRECIO BASE (COP)',
-                      hint: 'Ej. 85.000',
-                      controller: _viewModel.priceController,
-                      isNumeric: true,
-                      inputFormatters: [CurrencyInputFormatter()],
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return 'Requerido';
-                        final cleanValue = value.replaceAll('.', '').trim();
-                        final number = double.tryParse(cleanValue);
-                        if (number == null || number < 40000) {
-                          return 'El precio mínimo permitido es \$40.000 COP';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8.0),
-                      child: Text(
-                        'IMÁGENES DEL PAQUETE',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF3B494C),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    ListenableBuilder(
-                      listenable: _viewModel,
-                      builder: (context, child) {
-                        // ==========================================
-                        // UNIFIED EAGER UPLOADING UI: Interactive Drag & Drop for BOTH modes
-                        // ==========================================
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_viewModel.selectedImagesUrls.isNotEmpty)
-                              SizedBox(
-                                height: 300,
-                                child: ReorderableListView.builder(
-                                  buildDefaultDragHandles: false,
-                                  itemCount:
-                                      _viewModel.selectedImagesUrls.length,
-                                  // Bloquear reordenamiento si se están subiendo imágenes
-                                  onReorder: _viewModel.isUploadingImages
-                                      ? (o, n) {}
-                                      : _viewModel.reorderImages,
-                                  itemBuilder: (context, index) {
-                                    final url =
-                                        _viewModel.selectedImagesUrls[index];
-                                    final fileName = url.split('/').last;
-                                    final isTemporal = url.contains(
-                                      'temp-ecotur-images',
-                                    );
-                                    final realName =
-                                        _viewModel.imageNamesMap[url] ??
-                                        fileName;
-
-                                    return Container(
-                                      key: ValueKey(url),
-                                      margin: const EdgeInsets.only(bottom: 8),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        border: Border.all(
-                                          color: index == 0
-                                              ? const Color(0xFF006C49)
-                                              : const Color(0xFFBAC9CC),
-                                          width: index == 0 ? 2 : 1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: ListTile(
-                                        leading: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            if (!_viewModel.isUploadingImages)
-                                              ReorderableDragStartListener(
-                                                index: index,
-                                                child: const Icon(
-                                                  Icons.drag_indicator,
-                                                  color: Color(0xFF6B7A7D),
-                                                ),
-                                              ),
-                                            const SizedBox(width: 8),
-                                            ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                              child: Image.network(
-                                                url,
-                                                width: 40,
-                                                height: 40,
-                                                fit: BoxFit.cover,
-                                                errorBuilder:
-                                                    (
-                                                      context,
-                                                      error,
-                                                      stackTrace,
-                                                    ) => const Icon(
-                                                      Icons.broken_image,
-                                                      color: Colors.grey,
-                                                    ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        title: Tooltip(
-                                          message: realName,
-                                          child: SelectableText(
-                                            realName,
-                                            maxLines: 1,
-                                            style: TextStyle(
-                                              fontWeight: index == 0
-                                                  ? FontWeight.bold
-                                                  : FontWeight.normal,
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ),
-                                        subtitle: Text(
-                                          index == 0
-                                              ? 'PORTADA PRINCIPAL'
-                                              : (isTemporal
-                                                    ? 'Nueva - Sin Guardar'
-                                                    : 'Cargada'),
-                                          style: TextStyle(
-                                            color: index == 0
-                                                ? const Color(0xFF006C49)
-                                                : const Color(0xFF6B7A7D),
-                                            fontSize: 10,
-                                            fontWeight: index == 0
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                          ),
-                                        ),
-                                        trailing: IconButton(
-                                          icon: Icon(
-                                            Icons.delete_outline,
-                                            color: _viewModel.isUploadingImages
-                                                ? Colors.grey
-                                                : const Color(0xFFBA1A1A),
-                                          ),
-                                          onPressed:
-                                              _viewModel.isUploadingImages
-                                              ? null
-                                              : () => _viewModel.removeImage(
-                                                  index,
-                                                ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppDropdown<String>(
+                          key: const Key('package_form_category'),
+                          label: 'Categoría',
+                          initialValue: _viewModel.selectedCategory,
+                          items: [
+                            for (final category in _categories)
+                              AppDropdownItem(
+                                value: category,
+                                label: categoryLabel(category),
                               ),
-                            const SizedBox(height: 16),
-                            OutlinedButton.icon(
-                              onPressed: _viewModel.isUploadingImages
-                                  ? null
-                                  : _viewModel.pickImages,
-                              icon: _viewModel.isUploadingImages
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        color: Color(0xFF006C49),
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.cloud_upload_outlined,
-                                      color: Color(0xFF006C49),
-                                    ),
-                              label: Text(
-                                _viewModel.isUploadingImages
-                                    ? 'CARGANDO...'
-                                    : 'SELECCIONAR IMÁGENES',
-                                style: const TextStyle(
-                                  color: Color(0xFF006C49),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 48),
-                                side: const BorderSide(
-                                  color: Color(0xFF006C49),
-                                  width: 1.5,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                            ),
                           ],
-                        );
-                      },
+                          onChanged: (category) {
+                            if (category != null) {
+                              _viewModel.setCategory(category);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppTextField(
+                          label: 'Descripción del paquete',
+                          hint: 'Detalle exhaustivo de la experiencia...',
+                          controller: _viewModel.descriptionController,
+                          maxLines: 4,
+                          // The same keyboard as before: Enter does not
+                          // add a line to the description.
+                          keyboardType: TextInputType.text,
+                          validator: _validateDescription,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  AdminSectionCard(
+                    title: 'Capacidad y servicio',
+                    content: AppTextField(
+                      label: 'Capacidad máxima de turistas',
+                      hint: 'Ej. 15',
+                      controller: _viewModel.capacityController,
+                      keyboardType: TextInputType.number,
+                      validator: _validateCapacity,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  AdminSectionCard(
+                    title: 'Precio e imágenes',
+                    content: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppTextField(
+                          label: 'Precio base (COP)',
+                          hint: 'Ej. 85.000',
+                          controller: _viewModel.priceController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [CurrencyInputFormatter()],
+                          validator: _validatePrice,
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        const Text(
+                          'Imágenes del paquete',
+                          style: AppTextStyles.label,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        ListenableBuilder(
+                          listenable: _viewModel,
+                          builder: (context, _) => _buildImages(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 120),
-            ],
+            ),
           ),
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
-          // Explicit use of .withValues() following modern Flutter Guidelines
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
+      bottomNavigationBar: _buildActionBar(context),
+    );
+  }
+
+  /// The images of the package, in the order they will be saved, and the
+  /// button that adds more. The first one is the cover.
+  Widget _buildImages() {
+    final imageCount = _viewModel.selectedImagesUrls.length;
+    final isUploading = _viewModel.isUploadingImages;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (imageCount > 0) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: _imageListMaxHeight),
+            child: ReorderableListView.builder(
+              shrinkWrap: true,
+              buildDefaultDragHandles: false,
+              itemCount: imageCount,
+              // Nothing moves while images are being uploaded.
+              onReorder: isUploading ? (_, _) {} : _viewModel.reorderImages,
+              itemBuilder: (context, index) => _buildImageRow(index),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        AppButton.secondary(
+          key: const Key('package_form_upload'),
+          label: isUploading ? 'Cargando…' : 'Seleccionar imágenes',
+          icon: Icons.cloud_upload_outlined,
+          isLoading: isUploading,
+          expand: true,
+          onPressed: _viewModel.pickImages,
+        ),
+      ],
+    );
+  }
+
+  /// One image: the handle to move it, its preview, its name, what it is
+  /// (the cover, a new one or a saved one) and the control to remove it.
+  ///
+  /// It is a plain row of the section card, with a line between it and the
+  /// next one: a card of its own would be a card inside a card.
+  Widget _buildImageRow(int index) {
+    final url = _viewModel.selectedImagesUrls[index];
+    final name = _viewModel.imageNamesMap[url] ?? url.split('/').last;
+    final isCover = index == 0;
+    final isLast = index == _viewModel.selectedImagesUrls.length - 1;
+    final isUploading = _viewModel.isUploadingImages;
+
+    final status = isCover
+        ? 'Portada principal'
+        : url.contains(_stagingMarker)
+        ? 'Nueva, sin guardar'
+        : 'Cargada';
+
+    return DecoratedBox(
+      key: ValueKey(url),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : const Border(bottom: BorderSide(color: AppColors.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Row(
+          children: [
+            Tooltip(
+              message: 'Mover imagen',
+              // The text is for the mouse and for screen readers. On a touch
+              // screen a tooltip opens with a long press, and that long
+              // press would take the gesture from the drag: a finger that
+              // rests on the handle before moving would not reorder.
+              triggerMode: TooltipTriggerMode.manual,
+              child: ReorderableDragStartListener(
+                index: index,
+                enabled: !isUploading,
+                child: MouseRegion(
+                  cursor: isUploading
+                      ? SystemMouseCursors.basic
+                      : SystemMouseCursors.grab,
+                  child: SizedBox.square(
+                    dimension: AppSizes.touchTarget,
+                    child: Icon(
+                      Icons.drag_indicator_outlined,
+                      color: isUploading
+                          ? AppColors.disabledText
+                          : AppColors.inkMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            ClipRRect(
+              borderRadius: AppRadii.card,
+              child: SizedBox.square(
+                dimension: _thumbnailSize,
+                child: AppPhoto(url: url),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Tooltip(
+                    message: name,
+                    child: SelectableText(
+                      name,
+                      maxLines: 1,
+                      style: isCover
+                          ? AppTextStyles.bodySmallStrong
+                          : AppTextStyles.bodySmall,
+                    ),
+                  ),
+                  // The cover stands out by its words and its weight, not
+                  // only by a colour.
+                  Text(
+                    status,
+                    key: Key('package_image_label_$index'),
+                    style: isCover
+                        ? AppTextStyles.labelStrong
+                        : AppTextStyles.label.copyWith(
+                            color: AppColors.inkMuted,
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Quitar imagen',
+              icon: const Icon(Icons.delete_outlined),
+              color: AppColors.danger,
+              constraints: const BoxConstraints(
+                minWidth: AppSizes.touchTarget,
+                minHeight: AppSizes.touchTarget,
+              ),
+              onPressed: isUploading
+                  ? null
+                  : () => _viewModel.removeImage(index),
             ),
           ],
         ),
-        child: SafeArea(
-          child: Row(
+      ),
+    );
+  }
+
+  /// The bar with the two actions of the form: side by side and as wide as
+  /// the screen on a phone, at the right end from there on. Both wait while
+  /// images are being uploaded.
+  Widget _buildActionBar(BuildContext context) {
+    final isMobile = ResponsiveHelper.isMobile(context);
+
+    final actions = ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) {
+        final isUploading = _viewModel.isUploadingImages;
+
+        final cancel = AppButton.secondary(
+          key: const Key('package_form_cancel'),
+          label: 'Cancelar',
+          onPressed: isUploading ? null : () => Navigator.pop(context),
+        );
+        final submit = AppButton.primary(
+          key: const Key('package_form_submit'),
+          label: _viewModel.isEditMode ? 'Actualizar' : 'Guardar',
+          // On a phone the two buttons share the row: with the icon, the
+          // label would not fit in one line on the narrowest screens.
+          icon: isMobile ? null : Icons.save_outlined,
+          isLoading: _viewModel.isLoading,
+          onPressed: isUploading ? null : _handleSubmit,
+        );
+
+        if (isMobile) {
+          return Row(
             children: [
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: _viewModel,
-                  builder: (context, child) {
-                    return OutlinedButton(
-                      onPressed: _viewModel.isUploadingImages
-                          ? null
-                          : () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        side: const BorderSide(color: Color(0xFFBAC9CC)),
-                      ),
-                      child: const Text(
-                        'CANCELAR',
-                        style: TextStyle(color: Color(0xFF191C1E)),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: _viewModel,
-                  builder: (context, child) {
-                    final bool isLocked =
-                        _viewModel.isLoading || _viewModel.isUploadingImages;
-                    return ElevatedButton.icon(
-                      onPressed: isLocked ? null : _handleSubmit,
-                      icon: _viewModel.isLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.save,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                      label: Text(
-                        _viewModel.isEditMode ? 'ACTUALIZAR' : 'GUARDAR',
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF006C49),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                    );
-                  },
-                ),
-              ),
+              Expanded(child: cancel),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: submit),
             ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            cancel,
+            const SizedBox(width: AppSpacing.md),
+            submit,
+          ],
+        );
+      },
+    );
+
+    return Material(
+      color: AppColors.surface,
+      shape: const Border(top: BorderSide(color: AppColors.line)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          // The column keeps the bar as tall as its buttons: AppContent
+          // alone would take all the height the screen offers.
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [AppContent(child: actions)],
           ),
         ),
       ),
     );
   }
+}
+
+/// Name of the package: 20 to 65 characters.
+String? _validateName(String? value) {
+  if (value == null || value.trim().length < 20) {
+    return 'Mínimo 20 caracteres (Ej: Tour Cascada la Encantada)';
+  }
+  if (value.trim().length > 65) {
+    return 'Máximo 65 caracteres permitidos';
+  }
+  return null;
+}
+
+/// Description of the package: 20 to 1000 characters.
+String? _validateDescription(String? value) {
+  if (value == null || value.trim().length < 20) {
+    return 'La descripción debe tener al menos 20 caracteres';
+  }
+  if (value.trim().length > 1000) {
+    return 'Máximo 1000 caracteres';
+  }
+  return null;
+}
+
+/// Most tourists the package takes: 1 to 30.
+String? _validateCapacity(String? value) {
+  if (value == null || value.isEmpty) return 'Requerido';
+  final number = int.tryParse(value.trim());
+  if (number == null || number <= 0 || number > 30) {
+    return 'La capacidad debe ser entre 1 y 30 personas';
+  }
+  return null;
+}
+
+/// Base price in pesos, typed with dots between thousands: 40.000 or more.
+String? _validatePrice(String? value) {
+  if (value == null || value.isEmpty) return 'Requerido';
+  final cleanValue = value.replaceAll('.', '').trim();
+  final number = double.tryParse(cleanValue);
+  if (number == null || number < 40000) {
+    return 'El precio mínimo permitido es \$40.000 COP';
+  }
+  return null;
 }

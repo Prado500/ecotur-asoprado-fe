@@ -1,21 +1,38 @@
 import 'package:flutter/material.dart';
-import '../services/user_service.dart';
-import '../services/session_service.dart';
 import '../models/user_model.dart';
+import '../services/session_service.dart';
+import '../services/user_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../utils/labels.dart';
+import '../utils/responsive_helper.dart';
+import '../utils/ui_helpers.dart';
 import '../view_models/admin_user_form_viewmodel.dart';
 import '../widgets/admin/admin_section_card.dart';
-import '../widgets/admin/admin_form_field.dart';
-import '../utils/ui_helpers.dart';
+import '../widgets/common/app_back_button.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_content.dart';
+import '../widgets/common/app_dropdown.dart';
+import '../widgets/common/app_notice.dart';
+import '../widgets/common/app_skeleton.dart';
+import '../widgets/common/app_text_field.dart';
 
-/// Dumb View acting as the administrative terminal for User Management.
+/// The form that creates a user account or edits an existing one.
 ///
-/// Adjusts rendering nodes contextually based on the active bimodal state
-/// and the authenticated user's RBAC hierarchical claims.
+/// Whoever manages users may edit an account. Only a superadmin creates one:
+/// anyone else who opens the creation form reads who can do it and how a
+/// tourist gets an account, instead of a form they could not send.
 class AdminUserFormScreen extends StatefulWidget {
+  /// Sends the account to the API; a test may pass its own.
   final UserService? userService;
+
+  /// Tells the role of whoever is signed in; a test may pass its own.
   final SessionService? sessionService;
+
+  /// The account to edit. With null the form creates a new one.
   final UserModel? userToEdit;
 
+  /// Creates the user form; with [userToEdit] it edits that account.
   const AdminUserFormScreen({
     super.key,
     this.userService,
@@ -28,24 +45,28 @@ class AdminUserFormScreen extends StatefulWidget {
 }
 
 class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
+  /// The roles a new account can be given, as the API names them. Tourist is
+  /// not one of them: the account of a tourist is born when its owner signs
+  /// up.
+  static const List<String> _creatableRoles = ['superadmin', 'admin'];
+
+  /// Height of each block painted while the role is being read: about the
+  /// height of a section of the form.
+  static const double _sectionPlaceholderHeight = 240;
+
   final _formKey = GlobalKey<FormState>();
   late final AdminUserFormViewModel _viewModel;
-  late final SessionService _sessionService;
 
   @override
   void initState() {
     super.initState();
-    _sessionService = widget.sessionService ?? SessionService();
-
-    // Asynchronously resolve role claims to adapt UI rendering
-    _sessionService.checkExistingSession();
-
     _viewModel = AdminUserFormViewModel(
       widget.userService ?? UserService(),
-      _sessionService,
+      widget.sessionService ?? SessionService(),
       userToEdit: widget.userToEdit,
     );
     _viewModel.addListener(_onViewModelChange);
+    _viewModel.loadRole();
   }
 
   void _onViewModelChange() {
@@ -57,7 +78,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
     if (_viewModel.isSuccess) {
       final msg = _viewModel.isEditMode
           ? 'Usuario actualizado exitosamente'
-          : 'Cuenta de usuario aprovisionada con éxito';
+          : 'Cuenta de usuario creada con éxito';
       UIHelpers.showSnackBar(context, msg, isError: false);
       if (mounted) Navigator.pop(context, true);
     }
@@ -77,249 +98,288 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Observing SessionService guarantees the UI reacts if role claims shift
     return ListenableBuilder(
-      listenable: _sessionService,
+      listenable: _viewModel,
       builder: (context, _) {
+        final access = _viewModel.access;
+
         return Scaffold(
-          backgroundColor: const Color(0xFFF7F9FB),
           appBar: AppBar(
-            backgroundColor: Colors.white,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Color(0xFF3B494C)),
-              onPressed: () => Navigator.pop(context),
-            ),
+            leading: const AppBackButton(),
             title: Text(
-              _viewModel.isEditMode ? 'EDITAR PERFIL' : 'NUEVO USUARIO',
-              style: const TextStyle(
-                fontFamily: 'Space Grotesk',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF191C1E),
-              ),
+              _viewModel.isEditMode ? 'Editar perfil' : 'Nuevo usuario',
             ),
             centerTitle: true,
           ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  AdminSectionCard(
-                    title: 'INFORMACIÓN PERSONAL',
-                    dotColor: const Color(0xFF006875),
-                    content: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!_viewModel.isEditMode) ...[
-                          AdminFormField(
-                            label: 'CÉDULA DE CIUDADANÍA',
-                            hint: 'Ej. 1005911792',
-                            controller: _viewModel.cedulaController,
-                            isNumeric: true,
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) {
-                                return 'Requerido';
-                              }
-                              if (!RegExp(r'^\d{6,10}$').hasMatch(val.trim())) {
-                                return 'Entre 6 y 10 dígitos numéricos';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                        Row(
-                          children: [
-                            Expanded(
-                              child: AdminFormField(
-                                label: 'NOMBRE(S)',
-                                hint: 'Nombres',
-                                controller: _viewModel.firstNameController,
-                                validator: (val) =>
-                                    val == null || val.trim().isEmpty
-                                    ? 'Requerido'
-                                    : null,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: AdminFormField(
-                                label: 'APELLIDO(S)',
-                                hint: 'Apellidos',
-                                controller: _viewModel.lastNameController,
-                                validator: (val) =>
-                                    val == null || val.trim().isEmpty
-                                    ? 'Requerido'
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        AdminFormField(
-                          label: 'TELÉFONO',
-                          hint: '3120000000',
-                          controller: _viewModel.phoneController,
-                          isNumeric: true,
-                          validator: (val) {
-                            if (val == null || val.trim().isEmpty) {
-                              return 'Requerido';
-                            }
-                            if (!RegExp(r'^3\d{9}$').hasMatch(val.trim())) {
-                              return 'Debe iniciar con 3 y tener 10 dígitos';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  AdminSectionCard(
-                    title: 'SEGURIDAD Y ACCESO',
-                    dotColor: const Color(0xFF6834D1),
-                    content: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AdminFormField(
-                          label: 'CORREO ELECTRÓNICO',
-                          hint: 'usuario@ecotur.com',
-                          controller: _viewModel.emailController,
-                          validator: (val) {
-                            if (val == null || val.trim().isEmpty) {
-                              return 'Requerido';
-                            }
-                            if (!RegExp(
-                              r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                            ).hasMatch(val.trim())) {
-                              return 'Correo inválido';
-                            }
-                            return null;
-                          },
-                        ),
-                        if (!_viewModel.isEditMode) ...[
-                          const SizedBox(height: 16),
-                          AdminFormField(
-                            label: 'CONTRASEÑA TEMPORAL',
-                            hint: 'Mínimo 8 caracteres, 1 mayúscula, 1 número',
-                            controller: _viewModel.passwordController,
-                            validator: (val) {
-                              if (val == null || val.length < 8) {
-                                return 'Mínimo 8 caracteres';
-                              }
-                              if (!val.contains(RegExp(r'[A-Z]'))) {
-                                return 'Falta mayúscula';
-                              }
-                              if (!val.contains(RegExp(r'[0-9]'))) {
-                                return 'Falta número';
-                              }
-                              return null;
-                            },
-                          ),
-
-                          // --- CONDITIONAL RBAC ROLE RENDERING ---
-                          if (_viewModel.isSuperAdmin) ...[
-                            const SizedBox(height: 16),
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 8.0),
-                              child: Text(
-                                'ROL DEL USUARIO (Exclusivo Superadmin)',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF3B494C),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            ListenableBuilder(
-                              listenable: _viewModel,
-                              builder: (context, child) {
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: const Color(0xFFBAC9CC),
-                                    ),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      isExpanded: true,
-                                      value: _viewModel.selectedRole,
-                                      items: ['superadmin', 'admin', 'tourist']
-                                          .map((String value) {
-                                            return DropdownMenuItem<String>(
-                                              value: value,
-                                              child: Text(value.toUpperCase()),
-                                            );
-                                          })
-                                          .toList(),
-                                      onChanged: (val) =>
-                                          _viewModel.setRole(val!),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          body: SafeArea(
+            child: switch (access) {
+              AdminUserFormAccess.checking => _buildChecking(),
+              AdminUserFormAccess.denied => _buildSuperAdminOnly(context),
+              AdminUserFormAccess.granted => _buildForm(context),
+            },
           ),
-          bottomNavigationBar: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-            ),
-            child: SafeArea(
-              child: ListenableBuilder(
-                listenable: _viewModel,
-                builder: (context, child) {
-                  return ElevatedButton.icon(
-                    onPressed: _viewModel.isLoading ? null : _handleSubmit,
-                    icon: _viewModel.isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.save, color: Colors.white, size: 18),
-                    label: Text(
-                      _viewModel.isEditMode
-                          ? 'ACTUALIZAR DATOS'
-                          : 'CREAR CUENTA',
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF006C49),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
+          // Without a form there is nothing to send.
+          bottomNavigationBar: access == AdminUserFormAccess.granted
+              ? _buildSubmitBar(context)
+              : null,
         );
       },
     );
   }
+
+  /// Grey blocks in the place of the form while the role is being read.
+  Widget _buildChecking() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      child: AppContent(
+        child: AppSkeletonList(itemHeight: _sectionPlaceholderHeight, count: 2),
+      ),
+    );
+  }
+
+  /// What someone who is not a superadmin reads instead of the creation
+  /// form, with the way back.
+  Widget _buildSuperAdminOnly(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+        child: AppContent.form(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppNotice(
+                key: Key('user_form_superadmin_only'),
+                title: 'Solo un superadministrador puede crear cuentas',
+                message:
+                    'Un turista crea la suya desde el registro. Tú puedes '
+                    'editar las cuentas que ya existen.',
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              AppButton.primary(
+                key: const Key('user_form_back'),
+                label: 'Volver',
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The two sections of the form. The citizenship card, the password and
+  /// the role are only asked for when the account is new.
+  Widget _buildForm(BuildContext context) {
+    final isEditMode = _viewModel.isEditMode;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      child: AppContent(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AdminSectionCard(
+                title: 'Información personal',
+                content: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!isEditMode) ...[
+                      AppTextField(
+                        key: const Key('user_form_cedula'),
+                        label: 'Cédula de ciudadanía',
+                        hint: 'Ej. 1005911792',
+                        controller: _viewModel.cedulaController,
+                        keyboardType: TextInputType.number,
+                        validator: _validateCedula,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    _buildNames(context),
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      label: 'Teléfono',
+                      hint: '3120000000',
+                      controller: _viewModel.phoneController,
+                      keyboardType: TextInputType.number,
+                      validator: _validatePhone,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              AdminSectionCard(
+                title: 'Seguridad y acceso',
+                content: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppTextField(
+                      label: 'Correo electrónico',
+                      hint: 'usuario@ecotur.com',
+                      controller: _viewModel.emailController,
+                      validator: _validateEmail,
+                    ),
+                    if (!isEditMode) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      // The temporary password stays visible: whoever
+                      // creates the account has to hand it to its owner.
+                      AppTextField(
+                        key: const Key('user_form_password'),
+                        label: 'Contraseña temporal',
+                        hint: 'Mínimo 8 caracteres, 1 mayúscula, 1 número',
+                        controller: _viewModel.passwordController,
+                        validator: _validatePassword,
+                      ),
+                      if (_viewModel.isSuperAdmin) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        AppDropdown<String>(
+                          key: const Key('user_form_role'),
+                          label: 'Rol del usuario (solo superadministrador)',
+                          initialValue: _viewModel.selectedRole,
+                          items: [
+                            for (final role in _creatableRoles)
+                              AppDropdownItem(
+                                value: role,
+                                label: roleLabel(role),
+                              ),
+                          ],
+                          onChanged: (role) {
+                            if (role != null) _viewModel.setRole(role);
+                          },
+                        ),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// First and last names: one below the other on a phone and side by side
+  /// from there on.
+  Widget _buildNames(BuildContext context) {
+    final firstName = AppTextField(
+      label: 'Nombres',
+      hint: 'Nombres',
+      controller: _viewModel.firstNameController,
+      validator: _validateRequired,
+    );
+    final lastName = AppTextField(
+      label: 'Apellidos',
+      hint: 'Apellidos',
+      controller: _viewModel.lastNameController,
+      validator: _validateRequired,
+    );
+
+    if (ResponsiveHelper.isMobile(context)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          firstName,
+          const SizedBox(height: AppSpacing.md),
+          lastName,
+        ],
+      );
+    }
+
+    return Row(
+      // A message under one of the two must not move the other.
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: firstName),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(child: lastName),
+      ],
+    );
+  }
+
+  /// The bar with the only orange button of the screen: as wide as the
+  /// screen on a phone and at the right end from there on.
+  Widget _buildSubmitBar(BuildContext context) {
+    final isMobile = ResponsiveHelper.isMobile(context);
+
+    final submit = AppButton.primary(
+      key: const Key('user_form_submit'),
+      label: _viewModel.isEditMode ? 'Actualizar datos' : 'Crear cuenta',
+      icon: Icons.save_outlined,
+      isLoading: _viewModel.isLoading,
+      expand: isMobile,
+      onPressed: _handleSubmit,
+    );
+
+    return Material(
+      color: AppColors.surface,
+      shape: const Border(top: BorderSide(color: AppColors.line)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          // The column keeps the bar as tall as its button: AppContent alone
+          // would take all the height the screen offers.
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppContent(
+                child: isMobile
+                    ? submit
+                    : Align(alignment: Alignment.centerRight, child: submit),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final _cedulaPattern = RegExp(r'^\d{6,10}$');
+final _phonePattern = RegExp(r'^3\d{9}$');
+final _emailPattern = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+final _upperCasePattern = RegExp(r'[A-Z]');
+final _digitPattern = RegExp(r'[0-9]');
+
+/// A value that only has to be there.
+String? _validateRequired(String? value) {
+  return value == null || value.trim().isEmpty ? 'Requerido' : null;
+}
+
+/// Citizenship card number: 6 to 10 digits.
+String? _validateCedula(String? value) {
+  if (value == null || value.trim().isEmpty) return 'Requerido';
+  if (!_cedulaPattern.hasMatch(value.trim())) {
+    return 'Entre 6 y 10 dígitos numéricos';
+  }
+  return null;
+}
+
+/// Colombian mobile number; this form requires it.
+String? _validatePhone(String? value) {
+  if (value == null || value.trim().isEmpty) return 'Requerido';
+  if (!_phonePattern.hasMatch(value.trim())) {
+    return 'Debe iniciar con 3 y tener 10 dígitos';
+  }
+  return null;
+}
+
+/// Email address.
+String? _validateEmail(String? value) {
+  if (value == null || value.trim().isEmpty) return 'Requerido';
+  if (!_emailPattern.hasMatch(value.trim())) return 'Correo inválido';
+  return null;
+}
+
+/// Temporary password: 8 characters, a capital letter and a number.
+String? _validatePassword(String? value) {
+  if (value == null || value.length < 8) return 'Mínimo 8 caracteres';
+  if (!value.contains(_upperCasePattern)) return 'Falta mayúscula';
+  if (!value.contains(_digitPattern)) return 'Falta número';
+  return null;
 }

@@ -1,60 +1,73 @@
 import 'package:flutter/material.dart';
 
+/// The "Arrozal" palette: every colour of the client, named by what it is
+/// used for and declared once.
+///
+/// The values and their measured contrast come from the `design-system`
+/// skill. A screen never writes a colour by hand: it picks one from here.
 class AppColors {
   AppColors._();
 
-  static const primary = Color(0xFF13678A);
-  static const primaryDark = Color(0xFF0E506B);
+  /// Dark background: cover, footer and the veil over photos.
+  static const forest = Color(0xFF123524);
 
-  static const accent = Color(0xFFD97D48); //Color naranja en texto y boton
-  static const accentDark = Color(0xFFB8440A); // para texto sobre fondo claro
-  static const accentTint = Color(0xFFFCE3D4); // fondo tintado en foco
+  /// Page background.
+  static const canvas = Color(0xFFFBFAF6);
 
-  static const eco = Color(0xFF0D7313);
+  /// Cards, sheets and fields.
+  static const surface = Color(0xFFFFFFFF);
 
-  // Superficies
-  static const surface = Colors.white;
-  static const background = Color(0xFFF4F5F4);
-  static const fillField = Color(0xFFFAFAF9);
-  static const fieldFillTint = Color(
-    0xFFE9F2F5,
-  ); // tinte azul muy sutil, fondo constante de inputs
+  /// Main text.
+  static const ink = Color(0xFF16281F);
 
-  // Bordes
-  static const border = Color(0xFFECECEC);
-  static const borderStrong = Color(0xFFE2E8F0);
+  /// Supporting text.
+  static const inkMuted = Color(0xFF4A5F53);
 
-  // Texto
-  static const textDark = Color(0xFF1A1A1A);
-  static const label = Color(0xFF5A5A5A);
-  static const muted = Color(0xFF8A8A8A);
-  static const iconInactive = Color(0xFFB0B0B0);
+  /// Background of the primary button, and nothing else.
+  static const action = Color(0xFFF26A1B);
 
-  // Estado
-  static const error = Color(0xFFBA1A1A);
-  static const success = Color(0xFF006C49);
+  /// Text over [action].
+  static const onAction = Color(0xFF1A1206);
 
-  // Decoración (CustomPainter: líneas diagonales, grillas de fondo)
-  static const decorativeLine = Color(0xFFBAC9CC);
+  /// Orange when it is text over a light background.
+  static const actionText = Color(0xFFB4470B);
 
-  //  Escena "hero" del login/bienvenida ---
-  /// Degradado dorado → naranja-rojizo profundo, referencia de Colors
-  static const heroTop = Color(0xFFF7A93B);
-  static const heroBottom = Color(0xFFE8590C);
+  /// Links, the selected element and the focus ring.
+  static const info = Color(0xFF1B3FA8);
 
-  static const fieldFillWarm = Color(0xFFFBF3EC);
+  /// Background of an informative notice.
+  static const infoTint = Color(0xFFDDF1FA);
 
-  static const heroGradient = LinearGradient(
-    colors: [Colors.white, heroTop, heroBottom],
-    stops: [0.0, 0.55, 1.0],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
+  /// Available, confirmed, success.
+  static const positive = Color(0xFF1F7A3A);
 
-  // Degradados reutilizables
-  static const accentGradient = LinearGradient(
-    colors: [accent, accentDark],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
+  /// Supporting text over [forest].
+  static const onForestMuted = Color(0xFFBFE3C8);
+
+  /// Errors.
+  static const danger = Color(0xFFB3261E);
+
+  /// Borders and dividers.
+  static const line = Color(0xFFD5DDD6);
+
+  /// Loading placeholders.
+  static const skeleton = Color(0xFFDCE3DC);
+
+  /// Background of what cannot be chosen.
+  static const disabledFill = Color(0xFFEFF1EC);
+
+  /// Text of what cannot be chosen.
+  static const disabledText = Color(0xFF55685C);
+
+  /// Text over [forest], [info], [positive] and [danger]; the lowest of those
+  /// four contrasts is 5.4:1.
+  static const onForest = Color(0xFFFFFFFF);
+
+  /// Veil of [forest] that rises from the bottom of a photo so the text placed
+  /// over it can be read.
+  static const photoVeil = LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: [Color(0xE6123524), Color(0x00123524)],
   );
 }

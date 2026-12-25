@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
 import '../services/session_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_style.dart';
 import '../view_models/profile_viewmodel.dart';
+import '../widgets/common/app_back_button.dart';
+import '../widgets/common/app_button.dart';
+import '../widgets/common/app_card.dart';
+import '../widgets/common/app_content.dart';
 import 'auth_screen.dart';
 
-/// Dumb View rendering the user profile.
-/// Delegates all session and data actions to the [ProfileViewModel].
+/// The profile of whoever is signed in: for now, a card and the way to close
+/// the session.
+///
+/// It delegates the session to [ProfileViewModel] and decides where to go
+/// once it is closed.
 class ProfileScreen extends StatefulWidget {
+  /// Holds the session that this screen closes.
   final SessionService? sessionService;
 
+  /// Creates the profile screen; a test may pass its own [sessionService].
   const ProfileScreen({super.key, this.sessionService});
 
   @override
@@ -52,122 +64,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FB),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF3B494C)),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'MI PERFIL',
-          style: TextStyle(
-            fontFamily: 'Space Grotesk',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF191C1E),
-          ),
-        ),
+        leading: const AppBackButton(),
+        title: const Text('Mi perfil'),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          children: [
-            // --- USER CARD ---
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFF006875),
-                        width: 2,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: AppContent.form(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.person_outlined,
+                        size: AppSizes.iconLarge,
+                        color: AppColors.inkMuted,
                       ),
-                    ),
-                    child: const Icon(
-                      Icons.person,
-                      size: 40,
-                      color: Color(0xFF006875),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Usuario del Sistema',
-                    style: TextStyle(
-                      fontFamily: 'Space Grotesk',
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF191C1E),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE0E3E5),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text(
-                      'Configuración y Cuenta',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF3B494C),
+                      const SizedBox(height: AppSpacing.md),
+                      const Text(
+                        'Usuario del sistema',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.h2,
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            // --- LOGOUT BUTTON ---
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: OutlinedButton.icon(
-                onPressed: _handleLogout,
-                icon: const Icon(Icons.logout, color: Color(0xFFBA1A1A)),
-                label: const Text(
-                  'Cerrar Sesión',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFBA1A1A),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        'Configuración y cuenta',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFFBA1A1A), width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                const SizedBox(height: AppSpacing.xl),
+                AppButton.secondary(
+                  label: 'Cerrar sesión',
+                  icon: Icons.logout_outlined,
+                  isDanger: true,
+                  onPressed: _handleLogout,
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
