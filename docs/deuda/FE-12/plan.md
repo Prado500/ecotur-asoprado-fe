@@ -838,3 +838,57 @@ git diff --name-only 1b3a905 HEAD -- lib/view_models lib/abstractions   # admin_
 grep -c 'registerTourist' lib/view_models/admin_user_form_viewmodel.dart   # 0
 dart tool/check.dart                                                       # COMPUERTA: PASS; pruebas: las 34 de B2 más las de E
 ```
+
+### E4 — La fase Ebis: lo que dejó la auditoría de la fase E (aprobada por David el 25 dic, 08:04)
+
+**Aprobación de David (25 dic).** A las 07:59: "ok, E tiene un bloqueante y F no se ha ejecutado". La sesión Mentor le
+propuso esta enmienda, con sus tres cambios, y a las 08:04 respondió: "apruebo e4".
+
+**Qué pasó.** C, D y E están ejecutadas (`0e5fcd6`, `1905d98` y `c76096a`); las auditorías de C y de D, en PASS; la de E, en
+GAPS, con un bloqueante y seis opcionales. F no se ha ejecutado. Como en E2, el bloqueante no se corrige relanzando la fase:
+se corrige en una fase nueva, y el auditor de esa fase lo marca `RESUELTO (<hash>)` en `gaps.md`.
+
+**Orden de las fases desde ahora:** A, B, B2, C, D, E, **Ebis** y F. `progress.json` gana `Fase_Ebis` y su `current_target`
+pasa a `Fase_Ebis`; lo edita la sesión Mentor. Al terminar Ebis, `current_target` pasa a `Fase_F`.
+
+### Fase Ebis — Devolver el arrastre de las imágenes en táctil y cerrar dos costuras de la fase E
+- **Archivos (5 como mucho; 2 pantallas):** `lib/screens/admin_create_package_screen.dart`,
+  `lib/screens/admin_user_form_screen.dart`, `lib/view_models/admin_user_form_viewmodel.dart`, la prueba unitaria de ese
+  ViewModel y, solo si hace falta, `test/ui_render_test.dart`. Nada más.
+- **Cambios exactos:**
+  1. **El bloqueante de E.** En una pantalla táctil, apoyar el dedo en el asa de una imagen y arrastrar después vuelve a
+     reordenar, como antes de la fase E (hoy sale el texto "Mover imagen" y la fila no se mueve, porque el `Tooltip` del asa
+     se queda con la pulsación larga). "Mover imagen" se conserva al dejar el ratón quieto y para el lector de pantalla. Solo
+     `admin_create_package_screen.dart`.
+  2. **Un superadministrador no crea cuentas de turista** (opcional 2 de la auditoría de E; consecuencia de E3, punto 1: "los
+     clientes solo nacen registrandose o de seeds para pruebas"). Al crear una cuenta, el selector de rol ofrece
+     "Superadministrador" y "Administrador", no "Turista", y empieza en "Administrador". Al editar una cuenta no cambia nada:
+     una cuenta de turista sigue mostrando su rol.
+  3. **Las imágenes del formulario de paquete dejan de ser tarjetas dentro de una tarjeta** (opcional 5 de la auditoría de E;
+     criterio (5) del ítem y lista de "lo que delata una interfaz genérica" de la skill): cada imagen es una fila, con su
+     foto, su texto y sus dos controles, separada de la siguiente por una línea `line`, dentro de la tarjeta de su sección.
+- **Pruebas (`AGENTS.md` §6):** una unitaria más de `AdminUserFormViewModel`: un superadministrador que crea sin tocar el
+  selector envía `role: admin`. Ninguna se borra.
+- **Parada visual:** no; va con la revisión final, tras F.
+- **Criterio de aceptación:** una prueba desechable, fuera del repositorio, como la del auditor de E: con tres imágenes y el
+  asa de la primera arrastrada 1,6 filas hacia abajo, el orden final es el mismo con el dedo apoyado 20, 300, 700 y 1500 ms
+  antes de arrastrar, y con el ratón; "Mover imagen" sigue en la pantalla como texto de ayuda del asa; al crear como
+  superadministrador, el menú del rol no tiene "Turista"; la comprobación de archivos repintados da 0 en las dos pantallas;
+  compuerta en PASS, con las pruebas de la fase E y la nueva.
+- **Fuera de alcance de esta fase:** todo lo demás de los opcionales de C, D y E, que se reparte al cerrar el ítem.
+- **Commit:**
+  ```text
+  fix(admin): keep the image drag on touch and stop offering tourist accounts
+
+  - Resting a finger on the drag handle and then dragging showed a tooltip
+    instead of reordering the images. It reorders again, and the tooltip stays
+    for the mouse and for screen readers.
+  - A superadmin no longer creates tourist accounts: when creating, the role
+    selector starts on administrator and does not offer tourist. A tourist
+    account is born when its owner signs up.
+  - The image rows of the package form are plain rows inside their section
+    card instead of cards inside a card.
+  ```
+
+**Verificación final, lo que E4 cambia:** `dart tool/check.dart` da `COMPUERTA: PASS` con las pruebas de la fase E más la de
+Ebis. Los demás comandos no cambian: Ebis no toca ningún archivo que no estuviera ya en la lista de los cambiados.

@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.8 — 24 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`.
+> **Versión 1.9 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E: bitácora `2026-12-25`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -106,11 +106,13 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 
 ## 4. Próximo paso
 
-**FE-12 está en ejecución** (`docs/deuda/FE-12/`): las fases A, B y B2 están hechas y auditadas (`1fd606e`,
-`7cc36e8` y `0298e28`); B2 rehízo el registro, con los términos de `(backlog FE-25)` dentro, y su parada visual la
-hizo la sesión Mentor el 24 dic. El plan lleva tres enmiendas (E1 a E3). **Lo que sigue:** `/implementar-item
-FE-12`, que ejecuta C, D, E y F sin más paradas; después, la revisión visual final, con las seis filas de FE-24,
-y el PR. Para esa revisión hace falta una API que responda al cliente local (§6).
+**FE-12 está en ejecución** (`docs/deuda/FE-12/`): las fases A, B, B2, C, D y E están hechas (la última,
+`c76096a`); la auditoría de E dejó un bloqueante (en táctil, el arrastre de las imágenes del formulario de paquete)
+y la fase F no se ha ejecutado. El plan lleva cuatro enmiendas: E4, propuesta por la sesión Mentor el 25 dic,
+añade la fase Ebis, que corrige ese bloqueante. **Lo que sigue:** que David apruebe E4 y lance `/implementar-item
+FE-12`, que ejecuta Ebis y F; después, la revisión visual final, con las seis filas de FE-24, y el PR. Para esa
+revisión hace falta una API que responda al cliente local (§6). Los opcionales de las auditorías de C, D y E se
+reparten al cerrar el ítem.
 FE-24 está cerrada y mezclada (PR #28; `develop` está en `1b3a905`): su CI y su CD se vieron en verde el 24 dic
 (§2), y su revisión de humo sigue aplazada hasta la primera parada visual de FE-12
 (`docs/revision-visual-pendiente.md`).

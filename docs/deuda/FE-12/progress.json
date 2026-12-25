@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-12/plan.md",
-  "current_target": "Fase_F",
+  "current_target": "Fase_Ebis",
   "phases": {
     "Fase_A": { "status": "completed", "commit": "1fd606e", "description": "Empaquetar Bricolage Grotesque, DM Sans y Roboto con sus licencias, y ponerle nombre, descripción y colores a la página web" },
     "Fase_B": { "status": "completed", "commit": "7cc36e8", "description": "Crear el tema Arrozal y los componentes base, y repintar bienvenida, inicio de sesión y contraseña; parada visual" },
@@ -8,6 +8,7 @@
     "Fase_C": { "status": "completed", "commit": "0e5fcd6", "description": "Repintar verificación, catálogo, detalle y perfil; fuera DESTACADO y Disponible Hoy" },
     "Fase_D": { "status": "completed", "commit": "1905d98", "description": "Repintar panel, tablero y auditoría, con el selector base" },
     "Fase_E": { "status": "completed", "commit": "c76096a", "description": "Repintar los formularios de paquete y de usuario" },
+    "Fase_Ebis": { "status": "pending", "commit": null, "description": "Devolver el arrastre de las imágenes en táctil (bloqueante de la auditoría de E), quitar Turista del selector de rol al crear y dejar las filas de imágenes sin tarjetas anidadas (E4)" },
     "Fase_F": { "status": "pending", "commit": null, "description": "Borrar las 82 fuentes que ya nadie declara (mecánica: git rm -r) y correr la verificación final" }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
