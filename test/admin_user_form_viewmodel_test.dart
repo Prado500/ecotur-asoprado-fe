@@ -23,15 +23,16 @@ void main() {
     when(sessionService.checkExistingSession()).thenAnswer((_) async => true);
   }
 
-  /// Types a complete new account and picks [role] for it.
-  void fillForm({String role = 'admin'}) {
+  /// Types a complete new account and picks [role] for it. With null the
+  /// role selector is left as it starts.
+  void fillForm({String? role = 'admin'}) {
     viewModel.cedulaController.text = ' 1005911792 ';
     viewModel.firstNameController.text = 'Ana María';
     viewModel.lastNameController.text = 'Pérez';
     viewModel.phoneController.text = '3120000000';
     viewModel.emailController.text = 'ana@correo.com';
     viewModel.passwordController.text = 'Temporal123';
-    viewModel.setRole(role);
+    if (role != null) viewModel.setRole(role);
   }
 
   /// An account that already exists, as the users board hands it over.
@@ -78,6 +79,25 @@ void main() {
         expect(viewModel.isSuccess, isTrue);
         expect(viewModel.isLoading, isFalse);
         expect(viewModel.errorMessage, isNull);
+      },
+    );
+
+    test(
+      'sends the admin role when the superadmin leaves the selector alone',
+      () async {
+        signInAs('superadmin');
+        viewModel = AdminUserFormViewModel(userService, sessionService);
+        fillForm(role: null);
+        when(
+          userService.createAdminUser(any),
+        ).thenAnswer((_) async => {'success': true});
+
+        await viewModel.saveUser();
+
+        final sent =
+            verify(userService.createAdminUser(captureAny)).captured.single
+                as Map<String, dynamic>;
+        expect(sent['role'], 'admin');
       },
     );
 

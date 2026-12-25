@@ -45,8 +45,10 @@ class AdminUserFormScreen extends StatefulWidget {
 }
 
 class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
-  /// The roles an account can have, as the API names them.
-  static const List<String> _roles = ['superadmin', 'admin', 'tourist'];
+  /// The roles a new account can be given, as the API names them. Tourist is
+  /// not one of them: the account of a tourist is born when its owner signs
+  /// up.
+  static const List<String> _creatableRoles = ['superadmin', 'admin'];
 
   /// Height of each block painted while the role is being read: about the
   /// height of a section of the form.
@@ -239,7 +241,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                           label: 'Rol del usuario (solo superadministrador)',
                           initialValue: _viewModel.selectedRole,
                           items: [
-                            for (final role in _roles)
+                            for (final role in _creatableRoles)
                               AppDropdownItem(
                                 value: role,
                                 label: roleLabel(role),

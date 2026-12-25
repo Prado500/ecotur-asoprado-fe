@@ -12,7 +12,6 @@ import '../view_models/admin_create_package_viewmodel.dart';
 import '../widgets/admin/admin_section_card.dart';
 import '../widgets/common/app_back_button.dart';
 import '../widgets/common/app_button.dart';
-import '../widgets/common/app_card.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_dropdown.dart';
 import '../widgets/common/app_photo.dart';
@@ -284,10 +283,14 @@ class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
 
   /// One image: the handle to move it, its preview, its name, what it is
   /// (the cover, a new one or a saved one) and the control to remove it.
+  ///
+  /// It is a plain row of the section card, with a line between it and the
+  /// next one: a card of its own would be a card inside a card.
   Widget _buildImageRow(int index) {
     final url = _viewModel.selectedImagesUrls[index];
     final name = _viewModel.imageNamesMap[url] ?? url.split('/').last;
     final isCover = index == 0;
+    final isLast = index == _viewModel.selectedImagesUrls.length - 1;
     final isUploading = _viewModel.isUploadingImages;
 
     final status = isCover
@@ -296,15 +299,24 @@ class _AdminCreatePackageScreenState extends State<AdminCreatePackageScreen> {
         ? 'Nueva, sin guardar'
         : 'Cargada';
 
-    return Padding(
+    return DecoratedBox(
       key: ValueKey(url),
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.xs),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : const Border(bottom: BorderSide(color: AppColors.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           children: [
             Tooltip(
               message: 'Mover imagen',
+              // The text is for the mouse and for screen readers. On a touch
+              // screen a tooltip opens with a long press, and that long
+              // press would take the gesture from the drag: a finger that
+              // rests on the handle before moving would not reorder.
+              triggerMode: TooltipTriggerMode.manual,
               child: ReorderableDragStartListener(
                 index: index,
                 enabled: !isUploading,

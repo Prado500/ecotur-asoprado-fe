@@ -35,7 +35,7 @@ class AdminUserFormViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   bool _isSuccess = false;
-  String _selectedRole = 'tourist'; // Default fallback
+  String _selectedRole = 'admin';
   bool _isRoleResolved = false;
   bool _isDisposed = false;
 
@@ -57,6 +57,9 @@ class AdminUserFormViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isSuccess => _isSuccess;
+
+  /// The role the new account will have. It starts on administrator: a
+  /// superadmin creates administrators and superadmins, never tourists.
   String get selectedRole => _selectedRole;
 
   bool get isEditMode => userToEdit != null;
