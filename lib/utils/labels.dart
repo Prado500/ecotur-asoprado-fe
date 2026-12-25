@@ -29,3 +29,11 @@ String auditEntityLabel(String entity) => switch (entity) {
   'TouristService' => 'Paquete',
   _ => entity,
 };
+
+/// Name of a user role as the user reads it.
+String roleLabel(String role) => switch (role) {
+  'superadmin' => 'Superadministrador',
+  'admin' => 'Administrador',
+  'tourist' => 'Turista',
+  _ => role,
+};

@@ -229,17 +229,14 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('NUEVO USUARIO'), findsOneWidget);
-        expect(find.text('CÉDULA DE CIUDADANÍA'), findsOneWidget);
-        expect(find.text('CONTRASEÑA TEMPORAL'), findsOneWidget);
+        // The fields that only a new account asks for
+        expect(find.byKey(const Key('user_form_cedula')), findsOneWidget);
+        expect(find.byKey(const Key('user_form_password')), findsOneWidget);
 
         // Asserts that the Superadmin exclusive role selector was successfully rendered
-        expect(
-          find.text('ROL DEL USUARIO (Exclusivo Superadmin)'),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('user_form_role')), findsOneWidget);
 
-        expect(find.text('CREAR CUENTA'), findsOneWidget);
+        expect(find.byKey(const Key('user_form_submit')), findsOneWidget);
       },
     );
 
@@ -256,12 +253,10 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('CREAR NUEVO PAQUETE'), findsOneWidget);
-        expect(
-          find.text('SELECCIONAR IMÁGENES', skipOffstage: false),
-          findsOneWidget,
-        );
-        expect(find.text('GUARDAR', skipOffstage: false), findsOneWidget);
+        expect(find.byKey(const Key('package_form_upload')), findsOneWidget);
+        expect(find.byKey(const Key('package_form_submit')), findsOneWidget);
+        // A new package starts without images
+        expect(find.byKey(const Key('package_image_label_0')), findsNothing);
       },
     );
 
@@ -296,19 +291,12 @@ API_URL=http://localhost:8000
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('EDITAR PAQUETE'), findsOneWidget);
-        // Validates the presence of the Read-Only disclaimer
-        expect(
-          find.text('PORTADA PRINCIPAL', skipOffstage: false),
-          findsOneWidget,
-        );
-        expect(find.text('Cargada', skipOffstage: false), findsWidgets);
-        expect(find.text('ACTUALIZAR', skipOffstage: false), findsOneWidget);
-        // Strictly asserts that the upload button is NOT rendered in edit mode
-        expect(
-          find.text('SELECCIONAR IMÁGENES', skipOffstage: false),
-          findsOneWidget,
-        );
+        // The two images the package already has are listed
+        expect(find.byKey(const Key('package_image_label_0')), findsOneWidget);
+        expect(find.byKey(const Key('package_image_label_1')), findsOneWidget);
+        expect(find.byKey(const Key('package_form_submit')), findsOneWidget);
+        // The upload button is painted in edit mode too: images can be added
+        expect(find.byKey(const Key('package_form_upload')), findsOneWidget);
       },
     );
   });

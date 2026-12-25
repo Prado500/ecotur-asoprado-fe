@@ -1,44 +1,38 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_dimens.dart';
+import '../../theme/app_text_style.dart';
+import '../common/app_card.dart';
 
+/// One section of an administration form: a card with its title, a line and
+/// the fields of the section below.
+///
+/// It is an [AppCard], so the two forms share the surface, the border and
+/// the radius of every other card. The title wraps instead of overflowing on
+/// a narrow phone.
 class AdminSectionCard extends StatelessWidget {
+  /// What the fields of the section have in common.
   final String title;
-  final Color dotColor;
+
+  /// The fields of the section.
   final Widget content;
 
+  /// Creates a section with its [title] above its [content].
   const AdminSectionCard({
     super.key,
     required this.title,
-    required this.dotColor,
     required this.content,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Icon(Icons.circle, size: 8, color: dotColor),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
-          ),
-          const Divider(height: 32, color: Color(0xFFE2E8F0)),
+          Semantics(header: true, child: Text(title, style: AppTextStyles.h3)),
+          const Divider(height: AppSpacing.xxl),
           content,
         ],
       ),
