@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 2.1 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), y la 2.1 anota su merge (§2, §4 y §6): bitácora `2026-12-25`.
+> **Versión 2.2 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -39,8 +39,8 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
   el de FE-12, no la vio la sesión (`develop` exige el CI para mezclar, y David lo mezcló).
 - **CI y CD:** el CI de un PR corre solo la compuerta, y el APK se construye en el CD, en una etapa propia
   (`.azure-pipelines/`). Desde FE-12, el CD construye la web con `--no-web-resources-cdn`
-  (`.azure-pipelines/cd-frontend.yml:50`); la primera corrida así es la del merge del PR #29 (25 dic), y nadie ha
-  anotado todavía su resultado. Nadie ha instalado el APK.
+  (`.azure-pipelines/cd-frontend.yml:50`); la corrida `#20261225.2`, del commit `5eaae73` (25 dic), terminó en
+  verde con sus dos etapas (captura de David; su registro, no visto). Nadie ha instalado el APK.
 - **Tamaño:** 65 archivos Dart y 9 132 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios y 14 archivos
   de componentes base en `lib/widgets/common/`.
 - **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3).
@@ -54,8 +54,8 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
   propios desde `9e6433e`; el de Android no tiene versión adaptativa `(backlog FE-30)`.
 - **Lo que el cliente web pide fuera de su dominio al arrancar:** antes de FE-12, dos archivos a
   `www.gstatic.com/flutter-canvaskit/…`, que son su motor de dibujo, y Roboto a `fonts.gstatic.com` (medido el
-  24 dic en el cliente desplegado). FE-12 quita las tres en el build (ADR-0002). **En el cliente desplegado no
-  se ha vuelto a medir:** se mide tras su merge.
+  24 dic en el cliente desplegado). FE-12 quita las tres en el build (ADR-0002). **Medido el 25 dic en el cliente
+  desplegado** (`5eaae73`): 17 recursos al arrancar, los 17 del propio dominio.
 - **Lo que el cliente usa de la API:** el 23 dic llamaba a 21 de sus 29 rutas; desde FE-12 llama además a
   `GET /usuarios/terminos`, y el recuento no se ha rehecho. No llama a
   `POST /usuarios/reenviar-verificacion`, `GET /servicios/{id}/disponibilidad`, `POST /reservas/`,
@@ -111,15 +111,22 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 25 dic | El cliente local corre en el puerto 3000, que es el que admite el backend local | §6; bitácora `2026-12-25` |
 | 25 dic | El cliente web no pide nada a servidores ajenos al arrancar: las fuentes, Roboto incluida, y el motor de dibujo van dentro del build | ADR-0002 |
 | 25 dic | FE-12 se cierra como está, y el diseño se rehace en un ítem nuevo con libertad para cambiar la estructura: "quiero construir desde 0 si hace falta el palacio" | `(backlog FE-29)`; bitácora `2026-12-25` (10:31 y 10:37) |
+| 25 dic | FE-29 se abre como un solo ítem que rehace todas las pantallas, empezando por el camino del turista, con la paleta y las fuentes de "Arrozal" y con tres sitios de referencia (Airbnb, FR Hotel y Santa Rita), de los que se toma la mecánica y no el aspecto; van dentro FE-13, FE-18, FE-21, FE-22 y FE-26 | `(backlog FE-29)`; bitácora `2026-12-25` (12:14 y 15:25) |
+| 25 dic | Se quita del cliente lo que el backend no tiene ni va a tener ("Mapa"), y lo que el backend ya permite gana pantalla funcional; la pantalla de contraseña y su enlace se quedan | `(backlog FE-29)`; bitácora `2026-12-25` (12:14 y 15:25) |
+| 25 dic | El diseño de FE-29 va como encargo directo al ejecutor, sin maqueta; las imágenes de la demostración las consigue la sesión Mentor | bitácora `2026-12-25` (15:25) |
+| 25 dic | En FE-29 mandan dos criterios: coherencia visual y que funcione de punta a punta con el backend; si el ejecutor se aparta de otro criterio y el resultado se ve igual o mejor, y es coherente, vale | `(backlog FE-29)`; bitácora `2026-12-25` (15:34) |
 
 ## 4. Próximo paso
 
-**FE-12 está hecha y mezclada** (PR #29, 25 dic; `develop` en `e436359`; `docs/deuda/FE-12/`): ocho fases,
-cuatro enmiendas y la verificación final en verde. **Lo que sigue, en este orden:** (1) cuando el CD de ese
-merge termine, una sesión Mentor mide el cliente desplegado y mira las pantallas de administración
-(`docs/revision-visual-pendiente.md`, entrada de FE-12: ocho filas; ninguna está hecha); (2) **otra sesión
-Mentor abre `(backlog FE-29)`,** el rediseño. David decidió el 25 dic (11:40) pasar ya a esa sesión: las ocho
-filas las hace ella al abrir, o las deja anotadas como siguen.
+**FE-29 está abierta** (25 dic; su fila de `docs/backlog.md` lleva el alcance, las referencias y los criterios;
+`docs/deuda/FE-29/` no existe todavía). FE-12 está hecha y mezclada (PR #29; `develop` en `e436359`). **Lo que
+sigue, en este orden:** (1) David confirma la severidad y lanza `/deuda-verificar FE-29`; (2) con la verificación
+delante, la sesión Mentor escribe en su adenda el encargo de diseño (los patrones de los tres sitios, los mínimos,
+los límites y cómo trata el auditor un criterio de forma del que el ejecutor se aparta); (3) `/deuda-planear FE-29`,
+con parada visual en su primera fase de pantallas. **Pendiente aparte:** las filas 3 (en parte) a 8 de la entrada
+de FE-12 en `docs/revision-visual-pendiente.md`, que esperan los inicios de sesión de David en el navegador
+integrado; y las imágenes y los textos de los paquetes de la demostración, que consigue la sesión (el conector de
+Unsplash no se pudo conectar el 25 dic; la consola del equipo de David sí alcanza `unsplash.com`).
 
 **Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,
 funcionando y sin desbordes, y juzgó que "visualmente se ve horrible". FE-12 tenía prohibido cambiar la
@@ -133,13 +140,14 @@ y el contenido de FE-23); David lo confirma al abrirla. **La entrega es el 11 de
 1. `(backlog FE-24)`: la compuerta en verde. **Hecha el 23 dic.**
 2. `(backlog FE-12)`, con FE-20, FE-06, el marcador de carga de FE-11 y FE-25: el tema único, las fuentes
    empaquetadas, los componentes base y el registro con los términos. **Hecha y mezclada el 25 dic (PR #29).**
-3. `(backlog FE-29)`: el rediseño, pantalla a pantalla, con libertad de estructura. **Siguiente,** por decisión
-   de David del 25 dic. Antes iba aquí `(backlog FE-22)`, la portada pública y el catálogo sin iniciar sesión,
-   que la sesión propone meter dentro.
-4. `(backlog FE-13)`, camino del turista: el detalle con sus fechas, reservar (el inicio de sesión aparece
-   ahí), pagar y "Mis reservas"; con FE-01 (sesión vencida) y FE-18 (pedir otro enlace de verificación).
-5. `(backlog FE-21)` y el camino del administrador de FE-13: el alta y la edición de un paquete con el
-   contrato actual, el listado de reservas y las cuentas por estado.
+3. `(backlog FE-29)`: el rediseño de todas las pantallas, con libertad de estructura, empezando por el camino
+   del turista. **Abierta el 25 dic.** Lleva dentro `(backlog FE-22)`, `(backlog FE-26)` y los puntos 4 y 5 de
+   esta lista, por decisión de David de ese día.
+4. **Dentro de FE-29 desde el 25 dic:** `(backlog FE-13)`, camino del turista: el detalle con sus fechas,
+   reservar (el inicio de sesión aparece ahí), pagar y "Mis reservas"; con FE-18 (pedir otro enlace de
+   verificación). FE-01 (sesión vencida): sin decidir si entra.
+5. **Dentro de FE-29 desde el 25 dic:** `(backlog FE-21)` y el camino del administrador de FE-13: el alta y la
+   edición de un paquete con el contrato actual, el listado de reservas y las cuentas por estado.
 6. Lo demás del kanban y de la auditoría (FE-10, FE-15, FE-16, FE-19 y las filas chicas), `(backlog FE-23)` si
    no entró en FE-29, y `(backlog FE-30)`.
 
@@ -159,8 +167,10 @@ de HU-02 en `lib/screens/auth_screen.dart`.
 - Los criterios de aceptación de cada fila, salvo los de FE-24 y los de FE-12 (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
 - La severidad de FE-22, FE-23, FE-25 (hecha dentro de FE-12), FE-26, FE-27, FE-28, FE-29 y FE-30.
-- **De `(backlog FE-29)`:** qué pantallas entran, qué filas lleva dentro, y quién pone los nombres, los precios
-  y las fotos reales de los paquetes.
+- **De `(backlog FE-29)`:** la severidad; si la sesión vencida `(backlog FE-01)` entra; y cuántos paquetes de
+  demostración hay y con qué textos (las fotos las consigue la sesión Mentor, y los textos se los propone).
+- **La recuperación de contraseña:** David dijo el 25 dic (15:25) que "sí se tendrá", y por eso su pantalla se
+  queda; el backend no tiene fila que la haga entrar (su backlog, BE-11 y BE-52). Cuándo y con qué ruta, sin decidir.
 - El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.
 - **Tres textos para el backend, que su sesión Mentor no tiene mientras David no se los lleve** (este
   repositorio no escribe allí): (1) la política de tratamiento de datos: una ruta pública que responda versión
