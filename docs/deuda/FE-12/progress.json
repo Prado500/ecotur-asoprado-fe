@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-12/plan.md",
-  "current_target": "Fase_Ebis",
+  "current_target": "Fase_F",
   "phases": {
     "Fase_A": { "status": "completed", "commit": "1fd606e", "description": "Empaquetar Bricolage Grotesque, DM Sans y Roboto con sus licencias, y ponerle nombre, descripción y colores a la página web" },
     "Fase_B": { "status": "completed", "commit": "7cc36e8", "description": "Crear el tema Arrozal y los componentes base, y repintar bienvenida, inicio de sesión y contraseña; parada visual" },
@@ -8,10 +8,10 @@
     "Fase_C": { "status": "completed", "commit": "0e5fcd6", "description": "Repintar verificación, catálogo, detalle y perfil; fuera DESTACADO y Disponible Hoy" },
     "Fase_D": { "status": "completed", "commit": "1905d98", "description": "Repintar panel, tablero y auditoría, con el selector base" },
     "Fase_E": { "status": "completed", "commit": "c76096a", "description": "Repintar los formularios de paquete y de usuario" },
-    "Fase_Ebis": { "status": "pending", "commit": null, "description": "Devolver el arrastre de las imágenes en táctil (bloqueante de la auditoría de E), quitar Turista del selector de rol al crear y dejar las filas de imágenes sin tarjetas anidadas (E4)" },
+    "Fase_Ebis": { "status": "completed", "commit": "c670c9e", "description": "Devolver el arrastre de las imágenes en táctil (bloqueante de la auditoría de E), quitar Turista del selector de rol al crear y dejar las filas de imágenes sin tarjetas anidadas (E4)" },
     "Fase_F": { "status": "pending", "commit": null, "description": "Borrar las 82 fuentes que ya nadie declara (mecánica: git rm -r) y correr la verificación final" }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase E completada (c76096a): 8 archivos; los formularios de paquete y de usuario repintados con el tema y los componentes base (AppTextField, AppDropdown, AppCard, AppPhoto, AppButton, AppContent); AdminFormField borrado y AdminSectionCard sobre AppCard, sin dotColor; labels.dart gana roleLabel; E3: solo un superadministrador crea cuentas (AdminUserFormViewModel.saveUser no llama a ningún servicio si no lo es y ya no nombra registerTourist; quien no lo es ve el aviso y la forma de volver; mientras se lee el rol, bloques grises); pruebas 7, 8 y 9 sin textos (find.text( = 0) y 9 unitarias nuevas del ViewModel. Compuerta en PASS (formato 0, análisis 0, pruebas 43: las 34 de B2 más 9). Sin parada visual: C, D y E se miran tras F. Para F: solo git rm -r de las tres carpetas de fuentes; Space Grotesk, 0xFF006875 y CircularProgressIndicator ya dan las cifras de la Verificación final. Decisiones que el plan no dictaba, medidas con las fuentes reales y lo que David mira, en handoff-E.md.",
+  "last_handoff": "Fase Ebis completada (c670c9e): 4 archivos; el asa de cada imagen lleva su Tooltip con triggerMode manual, así que en táctil apoyar el dedo y arrastrar después vuelve a reordenar (prueba desechable: mismo orden con 20, 300, 700 y 1500 ms y con el ratón, a 375 y a 1280 px; el formulario de e1bc984, al lado, no mueve nada con 700 y 1500 ms) y \"Mover imagen\" sigue al dejar el ratón quieto y para el lector de pantalla; al crear, el selector de rol ofrece Superadministrador y Administrador y empieza en Administrador (AdminUserFormViewModel arranca en admin); cada imagen es una fila con una línea line debajo, salvo la última, sin AppCard. Una prueba unitaria nueva. Compuerta en PASS (formato 0, análisis 0, pruebas 44: las 43 de E más 1). Sin parada visual: C, D, E y Ebis se miran tras F. Para F: solo git rm -r de las tres carpetas de fuentes. Medidas, lo que David mira y residuales, en handoff-Ebis.md.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
