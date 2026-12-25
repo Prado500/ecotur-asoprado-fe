@@ -71,9 +71,9 @@ FE-12, que mira las mismas pantallas.
 
 | N.º | Qué | Qué mirar | Fase y commit | Hecha |
 |---|---|---|---|---|
-| 1 | Red al arrancar | Ninguna petición a `www.gstatic.com` ni a `fonts.gstatic.com` (entradas de `performance` de la página) | A `1fd606e` y E1 del plan | — |
-| 2 | Pestaña del navegador | El icono propio y el título "Ecotur ASOPRADO" | `9e6433e` | — |
-| 3 | Registro y verificación contra `develop` | Los términos cargan; una cuenta de prueba se registra y se verifica. Una vez más desde Brave: el 25 dic, en local, la verificación falló en Brave y funcionó en Chrome | B2 `0298e28` | — |
+| 1 | Red al arrancar | Ninguna petición a `www.gstatic.com` ni a `fonts.gstatic.com` (entradas de `performance` de la página) | A `1fd606e` y E1 del plan | 25 dic: hecha por la sesión Mentor en el cliente desplegado (`5eaae73`): 17 recursos al arrancar, todos del propio dominio; ninguna petición a `www.gstatic.com` ni a `fonts.gstatic.com` |
+| 2 | Pestaña del navegador | El icono propio y el título "Ecotur ASOPRADO" | `9e6433e` | 25 dic: el título es "Ecotur ASOPRADO" y los enlaces de icono apuntan a `/favicon.png` y `/icons/Icon-192.png` del propio dominio (sesión Mentor, cliente desplegado). El icono pintado en la pestaña, sin ver en lo desplegado |
+| 3 | Registro y verificación contra `develop` | Los términos cargan; una cuenta de prueba se registra y se verifica. Una vez más desde Brave: el 25 dic, en local, la verificación falló en Brave y funcionó en Chrome | B2 `0298e28` | En parte. 25 dic: los términos cargan (`GET /usuarios/terminos`, 200) y su hoja se abre (sesión Mentor, cliente desplegado). Registrar y verificar una cuenta, y la prueba en Brave, sin hacer |
 | 4 | Catálogo, detalle y perfil | Lo que David vio en local el 25 dic, ahora desplegado: tres tarjetas por fila en escritorio y una en teléfono; las fotos del detalle se deslizan; "Cerrar sesión" vuelve al inicio | C `0e5fcd6` | — |
 | 5 | Panel y tablero (superadministrador) | Las cuatro columnas a la vez en escritorio, las hojas de acciones y el saludo | D `1905d98` | — |
 | 6 | Auditoría | Los filtros, "Ver cambios", y los estados de carga y de lista vacía | D `1905d98` | — |
