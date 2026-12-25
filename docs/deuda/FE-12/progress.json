@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-12/plan.md",
-  "current_target": "Fase_F",
+  "current_target": null,
   "phases": {
     "Fase_A": { "status": "completed", "commit": "1fd606e", "description": "Empaquetar Bricolage Grotesque, DM Sans y Roboto con sus licencias, y ponerle nombre, descripción y colores a la página web" },
     "Fase_B": { "status": "completed", "commit": "7cc36e8", "description": "Crear el tema Arrozal y los componentes base, y repintar bienvenida, inicio de sesión y contraseña; parada visual" },
@@ -9,9 +9,9 @@
     "Fase_D": { "status": "completed", "commit": "1905d98", "description": "Repintar panel, tablero y auditoría, con el selector base" },
     "Fase_E": { "status": "completed", "commit": "c76096a", "description": "Repintar los formularios de paquete y de usuario" },
     "Fase_Ebis": { "status": "completed", "commit": "c670c9e", "description": "Devolver el arrastre de las imágenes en táctil (bloqueante de la auditoría de E), quitar Turista del selector de rol al crear y dejar las filas de imágenes sin tarjetas anidadas (E4)" },
-    "Fase_F": { "status": "pending", "commit": null, "description": "Borrar las 82 fuentes que ya nadie declara (mecánica: git rm -r) y correr la verificación final" }
+    "Fase_F": { "status": "completed", "commit": "3189469", "description": "Borrar las 82 fuentes que ya nadie declara (mecánica: git rm -r) y correr la verificación final" }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase Ebis completada (c670c9e): 4 archivos; el asa de cada imagen lleva su Tooltip con triggerMode manual, así que en táctil apoyar el dedo y arrastrar después vuelve a reordenar (prueba desechable: mismo orden con 20, 300, 700 y 1500 ms y con el ratón, a 375 y a 1280 px; el formulario de e1bc984, al lado, no mueve nada con 700 y 1500 ms) y \"Mover imagen\" sigue al dejar el ratón quieto y para el lector de pantalla; al crear, el selector de rol ofrece Superadministrador y Administrador y empieza en Administrador (AdminUserFormViewModel arranca en admin); cada imagen es una fila con una línea line debajo, salvo la última, sin AppCard. Una prueba unitaria nueva. Compuerta en PASS (formato 0, análisis 0, pruebas 44: las 43 de E más 1). Sin parada visual: C, D, E y Ebis se miran tras F. Para F: solo git rm -r de las tres carpetas de fuentes. Medidas, lo que David mira y residuales, en handoff-Ebis.md.",
+  "last_handoff": "Fase F completada (3189469): git rm -r de assets/fonts/Inter, Montserrat y Space_Grotesk, 82 archivos borrados (56, 20 y 6; 28.471.260 bytes) y ninguno más; quedan 9 en assets/fonts. Compuerta en PASS (formato 0, análisis 0, pruebas 44: las 43 de E más la de Ebis). Verificación final del plan, con los comandos de E1 a E4: todas las cifras son las esperadas (tabla en handoff-F.md); flutter build web --no-web-resources-cdn termina bien y su FontManifest nombra Roboto. No quedan fases. Sigue lo que solo David puede hacer: la revisión visual de C, D, E y Ebis a 375 y a 1280 px, los estados del registro que la parada de B2 no vio, las seis filas de docs/revision-visual-pendiente.md y la pestaña de red (criterio 3). Lista completa, en handoff-F.md.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
