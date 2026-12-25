@@ -44,9 +44,38 @@ para hacerlas después sin abrir el plan.
 
 | N.º | Pantalla | Qué mirar | Fase y commit | Qué la desbloquea | Hecha |
 |---|---|---|---|---|---|
-| 1 | Bienvenida | Abre, se ven el logotipo y su anillo, y pasa al inicio de sesión | B `b3d4bf7` | Nada: se puede ya | — |
-| 2 | Inicio de sesión y registro | Abre; en el registro, enviar vacío, una cédula de 3 dígitos y una contraseña sin mayúscula muestran su mensaje; un inicio de sesión válido entra | D `7184c62` | Nada: los mensajes los pinta el cliente, sin llamar a la API | — |
-| 3 | Detalle de un paquete | Abre desde el catálogo, las fotos se deslizan y se ve la barra inferior | B `b3d4bf7` | Nada: el catálogo carga (la capacidad sale en 0 hasta `(backlog FE-21)`) | — |
-| 4 | Perfil | Abre, y "Cerrar Sesión" vuelve al inicio de sesión | D `7184c62` | Nada: se puede ya | — |
+| 1 | Bienvenida | Abre, se ven el logotipo y su anillo, y pasa al inicio de sesión | B `b3d4bf7` | Nada: se puede ya | 24 dic: vista por la sesión Mentor, ya repintada por FE-12 (cliente local, a 1280 y a 375 px) |
+| 2 | Inicio de sesión y registro | Abre; en el registro, enviar vacío, una cédula de 3 dígitos y una contraseña sin mayúscula muestran su mensaje; un inicio de sesión válido entra | D `7184c62` | Nada: los mensajes los pinta el cliente, sin llamar a la API | En parte. 24 dic: abre, a los dos anchos (sesión Mentor, cliente local). 25 dic: un inicio de sesión válido entra (David, cliente y backend locales). Los tres mensajes, sin anotar |
+| 3 | Detalle de un paquete | Abre desde el catálogo, las fotos se deslizan y se ve la barra inferior | B `b3d4bf7` | Nada: el catálogo carga (la capacidad sale en 0 hasta `(backlog FE-21)`) | En parte. 25 dic: abre desde el catálogo y se ve la barra inferior, a escritorio y a 400 px (David, cliente y backend locales). Deslizar las fotos, sin anotar |
+| 4 | Perfil | Abre, y "Cerrar Sesión" vuelve al inicio de sesión | D `7184c62` | Nada: se puede ya | En parte. 25 dic: abre, a 400 px (David, cliente y backend locales). "Cerrar sesión", sin anotar |
 | 5 | Auditoría (administrador) | Carga la lista; elegir "Paquetes" y filtrar cambia la lista, y el selector conserva lo elegido; volver a "Todas" funciona. Estados de carga y de lista vacía (filtra por un ID que no exista) y de error (con la API apagada) | C `d3d3118` | Nada: se puede ya | — |
 | 6 | Alta de paquete y de usuario (administrador) | Enviar el formulario vacío muestra los mensajes; al elegir una imagen PNG, su subida termina bien. Guardar el paquete contra `develop` puede responder 422 por `(backlog FE-21)`: no es de este ítem (E1 del plan) | C `d3d3118` | Nada: guardar el paquete no es parte de esta revisión | — |
+
+Lo que le queda a esta tabla (lo que falta de las filas 2 a 4, y las filas 5 y 6) se hace con la entrada de
+FE-12, que mira las mismas pantallas.
+
+### FE-12 — Las pantallas de administración y las medidas en el cliente desplegado (aplazadas el 25 dic)
+
+- **Por qué se aplazó:** decisión de David (25 dic, 10:37): "hacemos pr ya". La revisión de las fases C, D y E
+  iba al terminar la fase F (`docs/deuda/FE-12/plan.md`). David hizo ese día la del turista en su navegador,
+  con el cliente y el backend locales; la de administración no se hizo.
+- **Por qué la sesión Mentor no la hizo en local:** su navegador no deja que la página local llame al backend
+  local (`docs/CONTEXT.md` §6). El cliente desplegado sí le carga datos.
+- **Encaje en la regla:** no es el caso de su punto 2, porque el cambio no es mecánico. Vale por decisión de
+  David y porque tiene fecha: se hace el día del merge, sobre `develop` desplegado.
+- **Qué hace falta:** el PR de FE-12 mezclado y su CD en verde. David inicia sesión él mismo en el navegador
+  integrado de la aplicación de Claude, una vez como turista y otra como superadministrador; la sesión Mentor
+  recorre y mira, a 1280 px y a 375 px.
+- **Cómo debe verse:** sin desbordes ni textos cortados, con un solo botón naranja por pantalla, y lo que dice
+  cada fila. Lo que se vea feo sin estar roto se anota en `(backlog FE-29)`, que rehace el diseño.
+
+| N.º | Qué | Qué mirar | Fase y commit | Hecha |
+|---|---|---|---|---|
+| 1 | Red al arrancar | Ninguna petición a `www.gstatic.com` ni a `fonts.gstatic.com` (entradas de `performance` de la página) | A `1fd606e` y E1 del plan | — |
+| 2 | Pestaña del navegador | El icono propio y el título "Ecotur ASOPRADO" | `9e6433e` | — |
+| 3 | Registro y verificación contra `develop` | Los términos cargan; una cuenta de prueba se registra y se verifica. Una vez más desde Brave: el 25 dic, en local, la verificación falló en Brave y funcionó en Chrome | B2 `0298e28` | — |
+| 4 | Catálogo, detalle y perfil | Lo que David vio en local el 25 dic, ahora desplegado: tres tarjetas por fila en escritorio y una en teléfono; las fotos del detalle se deslizan; "Cerrar sesión" vuelve al inicio | C `0e5fcd6` | — |
+| 5 | Panel y tablero (superadministrador) | Las cuatro columnas a la vez en escritorio, las hojas de acciones y el saludo | D `1905d98` | — |
+| 6 | Auditoría | Los filtros, "Ver cambios", y los estados de carga y de lista vacía | D `1905d98` | — |
+| 7 | Formulario de paquete | Las imágenes van como filas, sin tarjeta dentro de tarjeta; arrastrar una la reordena; enviar vacío muestra los mensajes. Guardar puede responder 422 por `(backlog FE-21)` | E `c76096a` y Ebis `c670c9e` | — |
+| 8 | Formulario de usuario | Al crear, el selector de rol no ofrece "Turista"; con un administrador que no es superadministrador, sale el aviso en lugar del formulario | E `c76096a` y Ebis `c670c9e` | — |

@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 1.9 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E: bitácora `2026-12-25`.
+> **Versión 2.0 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, y la 2.0 cierra FE-12 (§2 a §6): bitácora `2026-12-25`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -30,47 +30,50 @@ backend y no escribe en él; lo que deba cambiar allí se le lleva a David como 
 diga. El flujo de ítems del cliente (verificar, planear, implementar, auditar) corre en Claude Code, en la
 raíz de este repositorio, con las mismas etapas y los mismos artefactos que el del backend (`AGENTS.md` §9).
 
-## 2. Estado técnico (medido el 23 dic sobre `543598c`; la compuerta y los números de línea, vueltos a medir ese día sobre la rama de FE-24)
+## 2. Estado técnico (medido el 25 dic sobre `ccc7df0`, al cerrar FE-12)
 
 - **Herramientas de David:** Flutter 3.38.9 (canal estable), Dart 3.10.8. Los dos pipelines instalan esa
   misma versión desde el 23 dic (`bbfa20a`), y David confirmó ese día que se queda fijada.
-- **Compuerta:** `dart tool/check.dart` pasa desde FE-24: formato 0, análisis 0 y 12 pruebas (corrida de `/pr` sobre
-  `e5dc963`, en Windows). Antes de FE-24: 51 de 53 archivos por formatear y 38 problemas de análisis. En Linux pasó en
-  el CI del PR #28 (corrida `#20261223.8`, 1 min 39 s; captura de David del 24 dic).
-- **CI y CD:** desde FE-24, el CI de un PR corre solo la compuerta, y el APK se construye en el CD, en una etapa propia
-  (`.azure-pipelines/`). Vistos el 24 dic, en capturas y un registro de David: el CI, en
-  verde; y el CD de `1b3a905`, en verde en 11 min 5 s, con la dirección de la API de `develop` en el paso que compila el
-  APK. Nadie ha instalado ese APK.
-- **Tamaño:** 49 archivos Dart y 7 413 líneas en `lib/` (5 877 antes del formato de FE-24); 12 pantallas, 11 ViewModels, 5 servicios.
-- **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3). Deuda vista: dos pantallas usan
-  `SessionService` directamente (`lib/screens/catalog_screen.dart:30` y `:46-50`,
-  `lib/screens/admin_user_form_screen.dart:38`).
-- **Interfaz: dos sistemas visuales a la vez.** `lib/theme/` (azul `0xFF13678A`, acento naranja, Montserrat)
-  lo usan la bienvenida y el inicio de sesión; `lib/main.dart:42-93` (verde azulado `0xFF006875`, Inter y
-  Space Grotesk) lo copian a mano las otras 10 pantallas. Fuera de `lib/theme/` y de `lib/main.dart` hay 207
-  colores escritos como `Color(0x…)`, 20 tamaños de letra distintos y 11 radios distintos.
-- **Fuentes:** el código pide `'Space Grotesk'` 26 veces y `pubspec.yaml` no la declara (solo Montserrat, en
-  400 y 700, e Inter, en 400 y 600); los estilos de `lib/theme/app_text_style.dart` piden pesos 500, 600 y 800
-  de Montserrat, que no están empaquetados.
-- **Iconos:** 44 de Material, en tres estilos mezclados.
-- **Lo que el cliente web pide fuera de su dominio al arrancar** (medido el 24 dic en el cliente desplegado): dos
-  archivos a `www.gstatic.com/flutter-canvaskit/…`, que son su motor de dibujo, y Roboto a `fonts.gstatic.com`. FE-12
-  quita las tres peticiones.
-- **Lo que el cliente no usa de la API:** llama a 21 de sus 29 rutas. No llama a
+- **Compuerta:** `dart tool/check.dart` pasa: formato 0, análisis 0 y 44 pruebas (corrida del auditor de la fase F
+  de FE-12 sobre `ba7830c`); eran 12 antes de FE-12. En Linux pasó en el CI del PR #28; el CI de FE-12 corre al
+  abrir su PR.
+- **CI y CD:** el CI de un PR corre solo la compuerta, y el APK se construye en el CD, en una etapa propia
+  (`.azure-pipelines/`). Desde FE-12, el CD construye la web con `--no-web-resources-cdn`
+  (`.azure-pipelines/cd-frontend.yml:50`); esa corrida no ha ocurrido todavía. Nadie ha instalado el APK.
+- **Tamaño:** 65 archivos Dart y 9 132 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios y 14 archivos
+  de componentes base en `lib/widgets/common/`.
+- **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3).
+- **Interfaz: un solo tema, "Arrozal".** `lib/theme/` lleva los colores, la letra, los radios y los espaciados,
+  y `lib/main.dart` arma el tema con ellos; en `lib/screens/` y `lib/widgets/` no queda ningún color, tamaño,
+  familia, radio ni espaciado escrito a mano (verificación final de FE-12). FE-12 repintó las 12 pantallas **sin
+  cambiar su estructura ni su navegación;** el juicio de David sobre el resultado, y lo que sigue, están en §4.
+- **Fuentes:** Bricolage Grotesque (700 y 800), DM Sans (400, 500 y 700) y Roboto (400), empaquetadas en
+  `assets/fonts/` (seis archivos de fuente y sus tres licencias) y declaradas en `pubspec.yaml`. Por qué va Roboto: ADR-0002.
+- **Iconos:** todos de Material, en su variante `_outlined`. Los de la aplicación (pestaña, web y Android) son
+  propios desde `9e6433e`; el de Android no tiene versión adaptativa `(backlog FE-30)`.
+- **Lo que el cliente web pide fuera de su dominio al arrancar:** antes de FE-12, dos archivos a
+  `www.gstatic.com/flutter-canvaskit/…`, que son su motor de dibujo, y Roboto a `fonts.gstatic.com` (medido el
+  24 dic en el cliente desplegado). FE-12 quita las tres en el build (ADR-0002). **En el cliente desplegado no
+  se ha vuelto a medir:** se mide tras su merge.
+- **Lo que el cliente usa de la API:** el 23 dic llamaba a 21 de sus 29 rutas; desde FE-12 llama además a
+  `GET /usuarios/terminos`, y el recuento no se ha rehecho. No llama a
   `POST /usuarios/reenviar-verificacion`, `GET /servicios/{id}/disponibilidad`, `POST /reservas/`,
-  `POST /reservas/{id}/pagos`, `GET /reservas/mias`, `GET /reservas/` ni `GET /reservas/por-estado` (la que
-  falta es de la pasarela al servidor). "Reservar Ahora" espera dos segundos y no hace nada
-  (`lib/view_models/details_viewmodel.dart:22`).
+  `POST /reservas/{id}/pagos`, `GET /reservas/mias`, `GET /reservas/` ni `GET /reservas/por-estado`.
+  "Reservar ahora" espera dos segundos y no hace nada (`lib/view_models/details_viewmodel.dart:22`).
+- **El registro funciona con el contrato actual** (FE-25, dentro de FE-12): David lo vio de punta a punta el
+  25 dic con el cliente y el backend locales (registro, correo, verificación e inicio de sesión). Contra
+  `develop` desplegado no se ha probado.
 - **Contrato viejo:** el alta de un paquete envía `max_capacity` (`lib/view_models/admin_create_package_viewmodel.dart:125`)
   y el modelo lo lee (`lib/models/tourist_service_model.dart:39`); la API lo llama `party_size` y exige además
-  `availability_mode`.
+  `availability_mode`. Por eso el detalle dice "Máx. 0 personas" `(backlog FE-21)`.
+- **Quién crea cuentas:** solo un superadministrador, y nunca de turista (ADR-0003).
 - **Sesión vencida:** una respuesta 401 devuelve su mensaje y la sesión sigue abierta
-  (`lib/abstractions/api_client.dart:167-201`).
-- **Textos que la API no respalda:** "Disponible Hoy" (`lib/screens/details_screen.dart:96`,
-  `lib/widgets/catalog/tourist_card.dart:117`) y la insignia "DESTACADO" (`lib/widgets/catalog/tourist_card.dart:65`).
+  (`lib/abstractions/api_client.dart`, `_handleApiError`).
+- **Un fallo de red y un 500 sin manejar se leen igual:** "Falla de conexión a la red. Verifique su internet."
+  (`lib/abstractions/api_client.dart:175-181`; `(backlog FE-01)`).
 - **`.env`:** `pubspec.yaml` lo declara como recurso, así que viaja dentro de cada build; el CD lo crea vacío.
-- **Sin leer todavía:** `lib/screens/auth_screen.dart` y las pantallas de administración, línea a línea (se
-  midieron con `grep`); la sesión Mentor las lee al abrir el ítem que las toque.
+- **Sin mirar todavía por nadie:** el panel, el tablero, la auditoría y los dos formularios de administración,
+  ya repintados (`docs/revision-visual-pendiente.md`).
 
 ## 3. Decisiones (índice)
 
@@ -102,51 +105,61 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 24 dic | FE-12: plan de seis fases aprobado, con E1; el motor de dibujo deja de venir de `www.gstatic.com` dentro de este ítem; y el icono de la aplicación lo dibuja la sesión Mentor (David eligió la opción "Sol y embalse") | `docs/deuda/FE-12/plan.md`, "Enmiendas aprobadas"; bitácora `2026-12-24` |
 | 24 dic | FE-12 gana la fase B2: el registro se rehace con libertad de diseño y con los términos de FE-25 dentro, que se cierra con este ítem; el botón base no crece al pasar el ratón; las seis filas de humo de FE-24 pasan al final | `docs/deuda/FE-12/plan.md`, E2; bitácora `2026-12-24` (15:40 y 15:47) |
 | 24 dic | Prioridad de David para el cliente, por encima de los criterios de aceptación y de los ADR: que consuma bien el backend, funcione y se vea profesional; el límite es el tiempo | bitácora `2026-12-24` (15:40) |
-| 24 dic | Solo un superadministrador crea cuentas desde el cliente; un administrador edita las que existen, y una cuenta de turista nace porque su dueño se registra o de los datos de prueba. El cliente no envía la aceptación de los términos en nombre de otra persona. La casilla de datos del registro conserva su texto, y la política que nombra se muestra cuando el backend la sirva `(backlog FE-28)` | `docs/deuda/FE-12/plan.md`, E3; bitácora `2026-12-24` (16:56, 17:13 y 17:23) |
+| 24 dic | Solo un superadministrador crea cuentas desde el cliente; un administrador edita las que existen, y una cuenta de turista nace porque su dueño se registra o de los datos de prueba. El cliente no envía la aceptación de los términos en nombre de otra persona. La casilla de datos del registro conserva su texto, y la política que nombra se muestra cuando el backend la sirva `(backlog FE-28)` | `docs/deuda/FE-12/plan.md`, E3; ADR-0003; bitácora `2026-12-24` (16:56, 17:13 y 17:23) |
+| 25 dic | FE-12 gana la fase Ebis: el arrastre táctil de las imágenes del paquete, el selector de rol sin "Turista" y las filas de imagen sin tarjeta dentro de tarjeta | `docs/deuda/FE-12/plan.md`, E4; bitácora `2026-12-25` (08:04) |
+| 25 dic | El cliente local corre en el puerto 3000, que es el que admite el backend local | §6; bitácora `2026-12-25` |
+| 25 dic | El cliente web no pide nada a servidores ajenos al arrancar: las fuentes, Roboto incluida, y el motor de dibujo van dentro del build | ADR-0002 |
+| 25 dic | FE-12 se cierra como está, y el diseño se rehace en un ítem nuevo con libertad para cambiar la estructura: "quiero construir desde 0 si hace falta el palacio" | `(backlog FE-29)`; bitácora `2026-12-25` (10:31 y 10:37) |
 
 ## 4. Próximo paso
 
-**FE-12 está en ejecución** (`docs/deuda/FE-12/`): las fases A, B, B2, C, D y E están hechas (la última,
-`c76096a`); la auditoría de E dejó un bloqueante (en táctil, el arrastre de las imágenes del formulario de paquete)
-y la fase F no se ha ejecutado. El plan lleva cuatro enmiendas: E4, propuesta por la sesión Mentor el 25 dic,
-añade la fase Ebis, que corrige ese bloqueante. **Lo que sigue:** que David apruebe E4 y lance `/implementar-item
-FE-12`, que ejecuta Ebis y F; después, la revisión visual final, con las seis filas de FE-24, y el PR. Para esa
-revisión hace falta una API que responda al cliente local (§6). Los opcionales de las auditorías de C, D y E se
-reparten al cerrar el ítem.
-FE-24 está cerrada y mezclada (PR #28; `develop` está en `1b3a905`): su CI y su CD se vieron en verde el 24 dic
-(§2), y su revisión de humo sigue aplazada hasta la primera parada visual de FE-12
-(`docs/revision-visual-pendiente.md`).
+**FE-12 está hecha y sin mezclar** (rama `item/fe-12`; `docs/deuda/FE-12/`): ocho fases, cuatro enmiendas y la
+verificación final en verde. **Lo que sigue, en este orden:** (1) David abre el PR con `/pr` y lo mezcla; (2) la
+sesión Mentor que cerró FE-12 mide el cliente desplegado y mira las pantallas de administración
+(`docs/revision-visual-pendiente.md`, entrada de FE-12); (3) David abre **otra sesión Mentor para
+`(backlog FE-29)`,** el rediseño.
 
-**Orden propuesto por la sesión Mentor del 23 dic; David lo confirma al abrir cada ítem:**
+**Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,
+funcionando y sin desbordes, y juzgó que "visualmente se ve horrible". FE-12 tenía prohibido cambiar la
+estructura y la navegación. Decidió cerrar FE-12 como está y rehacer el diseño en un ítem nuevo, "desde 0 si
+hace falta". Su vara: "que cualquiera lo vea y diga uy qe bien se ve, se nota que lo hicieron ingenieros de
+verdad, no la IA". La fila FE-29 dice qué propone la sesión que lleve dentro (FE-22, FE-26, la lectura de FE-21
+y el contenido de FE-23); David lo confirma al abrirla. **La entrega es el 11 de enero de 2027** (ADR-0001).
 
-1. `(backlog FE-24)`: la compuerta en verde. Es mecánico y estrena el flujo en este repositorio. **Hecha el 23 dic.**
-2. `(backlog FE-12)`, con FE-20, FE-06 y el marcador de carga de FE-11: el tema único con la dirección
-   "Arrozal", las fuentes empaquetadas y los componentes base. **Abierta el 24 dic.**
-   **Dentro de FE-12, en su fase B2 (David, 24 dic, 15:47; antes, pegado a FE-12):** `(backlog FE-25)`, los términos y condiciones en el
-   registro, como primera pantalla construida con los componentes base. Mientras tanto, el registro desde el
-   cliente no funciona contra `develop`.
-3. `(backlog FE-22)`: la portada pública y el catálogo sin iniciar sesión.
+**Orden; David lo confirma al abrir cada ítem:**
+
+1. `(backlog FE-24)`: la compuerta en verde. **Hecha el 23 dic.**
+2. `(backlog FE-12)`, con FE-20, FE-06, el marcador de carga de FE-11 y FE-25: el tema único, las fuentes
+   empaquetadas, los componentes base y el registro con los términos. **Hecha el 25 dic; sin mezclar.**
+3. `(backlog FE-29)`: el rediseño, pantalla a pantalla, con libertad de estructura. **Siguiente,** por decisión
+   de David del 25 dic. Antes iba aquí `(backlog FE-22)`, la portada pública y el catálogo sin iniciar sesión,
+   que la sesión propone meter dentro.
 4. `(backlog FE-13)`, camino del turista: el detalle con sus fechas, reservar (el inicio de sesión aparece
    ahí), pagar y "Mis reservas"; con FE-01 (sesión vencida) y FE-18 (pedir otro enlace de verificación).
 5. `(backlog FE-21)` y el camino del administrador de FE-13: el alta y la edición de un paquete con el
    contrato actual, el listado de reservas y las cuentas por estado.
-6. Lo demás del kanban y de la auditoría (FE-10, FE-15, FE-16, FE-19 y las filas chicas), y `(backlog FE-23)`.
+6. Lo demás del kanban y de la auditoría (FE-10, FE-15, FE-16, FE-19 y las filas chicas), `(backlog FE-23)` si
+   no entró en FE-29, y `(backlog FE-30)`.
 
 7. **Cierre contra el documento de requisitos:** una pasada historia por historia, criterio por criterio,
    con su evidencia (pantalla, ruta y prueba), antes de dar el cliente por terminado.
 
-**David aceptó este orden el 23 dic (09:31),** y con él cambia su decisión del 19 nov de que FE-18 iba primero.
-Preguntó si cubre todo el documento de requisitos, y la respuesta es que no: cubre lo que el cliente puede
-hacer con la API de hoy. **Lo que el orden no cubre:** lo que cuatro historias piden y la API no hace (§5);
-la antelación configurable de HU-07, que espera a la fila BE-92 del backend; y el apartado visible de términos
-y tratamiento de datos de RNF-01, que espera a la fila BE-74 del backend y no tiene fila aquí. **Sin
-comprobar todavía contra el código:** los criterios de HU-01 y de HU-02 en `lib/screens/auth_screen.dart`.
+**David aceptó el orden de 1 a 7 el 23 dic (09:31),** y con él cambió su decisión del 19 nov de que FE-18 iba
+primero; el 25 dic puso FE-29 en el tercer lugar. Preguntó si cubre todo el documento de requisitos, y la
+respuesta es que no: cubre lo que el cliente puede hacer con la API de hoy. **Lo que el orden no cubre:** lo
+que cuatro historias piden y la API no hace (§5); la antelación configurable de HU-07, que espera a la fila
+BE-92 del backend; y el texto de la política de datos de RNF-01, que espera al backend `(backlog FE-28)` (los
+términos ya se muestran en el registro). **Sin comprobar todavía contra el código:** los criterios de HU-01 y
+de HU-02 en `lib/screens/auth_screen.dart`.
 
 ## 5. Sin decidir por David
 
 - Los criterios de aceptación de cada fila, salvo los de FE-24 y los de FE-12 (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
-- La severidad de FE-22, FE-23, FE-25 (que se hace dentro de FE-12), FE-26, FE-27 y FE-28.
+- La severidad de FE-22, FE-23, FE-25 (hecha dentro de FE-12), FE-26, FE-27, FE-28, FE-29 y FE-30.
+- **De `(backlog FE-29)`:** qué pantallas entran, qué filas lleva dentro, y quién pone los nombres, los precios
+  y las fotos reales de los paquetes.
+- El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.
 - **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
   no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
   filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor
@@ -166,9 +179,17 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
   tarjeta de inicio de sesión de la herramienta no sirve con esta página, que Flutter pinta sobre un lienzo. Lo
   de `item/fe-12` no está desplegado: en una parada visual, David corre `flutter run -d web-server --web-port 8123`
   en la raíz del repositorio y la sesión abre `http://localhost:8123` en ese mismo navegador (probado el 24 dic).
-  **La API de `develop` no admite peticiones desde ese origen** (medido el 24 dic: CORS): con el cliente local
-  apuntando a ella no carga nada que venga de la API. Qué API usa el `.env` local de David y desde qué origen
-  le responde, la sesión no lo sabe: se le pregunta antes de una revisión que necesite datos.
+  **Límite medido el 25 dic:** en ese navegador, una página de `localhost:3000` no consigue llamar a otro puerto
+  local (`localhost:8000`, el backend local de David), aunque el navegador sí abre esa dirección y en el
+  navegador de David la misma página carga sus datos. Así que **el cliente local con el backend local no se
+  puede revisar con datos desde la sesión;** lo que no pide datos, sí. El cliente desplegado de `develop` sí
+  carga sus datos en ese navegador (medido: `GET /usuarios/terminos` responde 200 desde su origen). La API de
+  `develop` no admite el origen `http://localhost:3000` ni el `:8123` (medido los días 24 y 25). David corre el
+  cliente local en el puerto 3000, que es el que admite su backend local (`cors_origins`, por defecto).
+  **Brave (25 dic):** en el Brave de David, con el cliente y el backend locales, la verificación de correo
+  falla: la petición previa recibe 400 de la capa de CORS del backend; el mismo enlace, en Chrome, verifica.
+  La causa no se conoce. Para probar en local, Chrome. Y el backend local necesita su PostgreSQL encendido
+  (`docker-compose.yml` del backend, servicio `db`): sin él, los términos cargan y todo lo demás da 500.
 - **Fin de línea.** El árbol de trabajo de David está en CRLF y su `git` normaliza (`core.autocrlf=true`); los
   archivos que escriben los agentes de Claude Code (`docs/deuda/…`) salen en LF. Cada archivo se edita
   conservando el fin de línea que ya tiene. Desde la consola de la sesión, que es Linux, `git status` puede
