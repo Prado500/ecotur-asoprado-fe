@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 2.0 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, y la 2.0 cierra FE-12 (§2 a §6): bitácora `2026-12-25`.
+> **Versión 2.1 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), y la 2.1 anota su merge (§2, §4 y §6): bitácora `2026-12-25`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -35,11 +35,12 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 - **Herramientas de David:** Flutter 3.38.9 (canal estable), Dart 3.10.8. Los dos pipelines instalan esa
   misma versión desde el 23 dic (`bbfa20a`), y David confirmó ese día que se queda fijada.
 - **Compuerta:** `dart tool/check.dart` pasa: formato 0, análisis 0 y 44 pruebas (corrida del auditor de la fase F
-  de FE-12 sobre `ba7830c`); eran 12 antes de FE-12. En Linux pasó en el CI del PR #28; el CI de FE-12 corre al
-  abrir su PR.
+  de FE-12 sobre `ba7830c`); eran 12 antes de FE-12. En Linux pasó en el CI del PR #28; la corrida del CI del PR #29,
+  el de FE-12, no la vio la sesión (`develop` exige el CI para mezclar, y David lo mezcló).
 - **CI y CD:** el CI de un PR corre solo la compuerta, y el APK se construye en el CD, en una etapa propia
   (`.azure-pipelines/`). Desde FE-12, el CD construye la web con `--no-web-resources-cdn`
-  (`.azure-pipelines/cd-frontend.yml:50`); esa corrida no ha ocurrido todavía. Nadie ha instalado el APK.
+  (`.azure-pipelines/cd-frontend.yml:50`); la primera corrida así es la del merge del PR #29 (25 dic), y nadie ha
+  anotado todavía su resultado. Nadie ha instalado el APK.
 - **Tamaño:** 65 archivos Dart y 9 132 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios y 14 archivos
   de componentes base en `lib/widgets/common/`.
 - **Arquitectura:** MVVM con inyección por constructor (`AGENTS.md` §3).
@@ -113,11 +114,12 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 
 ## 4. Próximo paso
 
-**FE-12 está hecha y sin mezclar** (rama `item/fe-12`; `docs/deuda/FE-12/`): ocho fases, cuatro enmiendas y la
-verificación final en verde. **Lo que sigue, en este orden:** (1) David abre el PR con `/pr` y lo mezcla; (2) una
-sesión Mentor (la que cerró FE-12, si sigue abierta; si no, la siguiente) mide el cliente desplegado y mira las
-pantallas de administración (`docs/revision-visual-pendiente.md`, entrada de FE-12: ocho filas); (3) David abre **otra sesión Mentor para
-`(backlog FE-29)`,** el rediseño.
+**FE-12 está hecha y mezclada** (PR #29, 25 dic; `develop` en `e436359`; `docs/deuda/FE-12/`): ocho fases,
+cuatro enmiendas y la verificación final en verde. **Lo que sigue, en este orden:** (1) cuando el CD de ese
+merge termine, una sesión Mentor mide el cliente desplegado y mira las pantallas de administración
+(`docs/revision-visual-pendiente.md`, entrada de FE-12: ocho filas; ninguna está hecha); (2) **otra sesión
+Mentor abre `(backlog FE-29)`,** el rediseño. David decidió el 25 dic (11:40) pasar ya a esa sesión: las ocho
+filas las hace ella al abrir, o las deja anotadas como siguen.
 
 **Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,
 funcionando y sin desbordes, y juzgó que "visualmente se ve horrible". FE-12 tenía prohibido cambiar la
@@ -130,7 +132,7 @@ y el contenido de FE-23); David lo confirma al abrirla. **La entrega es el 11 de
 
 1. `(backlog FE-24)`: la compuerta en verde. **Hecha el 23 dic.**
 2. `(backlog FE-12)`, con FE-20, FE-06, el marcador de carga de FE-11 y FE-25: el tema único, las fuentes
-   empaquetadas, los componentes base y el registro con los términos. **Hecha el 25 dic; sin mezclar.**
+   empaquetadas, los componentes base y el registro con los términos. **Hecha y mezclada el 25 dic (PR #29).**
 3. `(backlog FE-29)`: el rediseño, pantalla a pantalla, con libertad de estructura. **Siguiente,** por decisión
    de David del 25 dic. Antes iba aquí `(backlog FE-22)`, la portada pública y el catálogo sin iniciar sesión,
    que la sesión propone meter dentro.
@@ -203,6 +205,10 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
   marcar como modificados archivos que en el Windows de David salen limpios: se comprueba con
   `git archive HEAD <archivo>` y una comparación sin retornos de carro, nunca con `git diff` sobre el árbol de
   trabajo.
+- **Pull o cambio de rama con el cliente corriendo.** El 25 dic, al traer el merge de FE-12, git preguntó una y
+  otra vez "Deletion of directory 'assets/fonts' failed. Should I try again?". Responder `n` bastó: el árbol
+  quedó limpio y con las fuentes nuevas. Algún programa tenía la carpeta abierta; cuál, no se midió
+  (`flutter run` seguía corriendo). Antes de un pull o de cambiar de rama, detener `flutter run`.
 - **Siete archivos generados** (`linux/flutter/generated_plugin*`,
   `macos/Flutter/GeneratedPluginRegistrant.swift` y `windows/flutter/generated_plugin*`): correr la compuerta
   puede dejarlos como modificados sin que cambie su contenido. Se limpian con `git add` de esos archivos, que
