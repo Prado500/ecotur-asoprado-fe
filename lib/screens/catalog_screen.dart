@@ -1,34 +1,34 @@
 import 'package:flutter/material.dart';
-import '../models/tourist_service_model.dart';
 import '../services/catalog_service.dart';
 import '../services/session_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
+import '../utils/labels.dart';
 import '../utils/responsive_helper.dart';
 import '../view_models/catalog_viewmodel.dart';
 import '../widgets/catalog/tourist_card.dart';
-import '../widgets/common/app_back_button.dart';
+import '../widgets/common/app_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_empty_state.dart';
 import '../widgets/common/app_error_state.dart';
-import '../widgets/common/app_skeleton.dart';
-import '../widgets/common/custom_bottom_nav_bar.dart';
+import '../widgets/common/app_pill_selector.dart';
+import '../widgets/common/app_shell.dart';
 
-/// The catalog of tourist packages, with its four states: loading, empty,
-/// error and with data.
+/// The public cover of the client: what Ecotur ASOPRADO is, over a photo,
+/// and under it the catalog of packages with its four states: loading,
+/// empty, error and with data.
 ///
-/// The bars depend on who looks at it: a tourist gets the brand and the
-/// bottom bar; an administrator, who arrives from the board, gets a title and
-/// the arrow back.
+/// Anyone can open it, with or without a session. "Experiencias", in the bar
+/// and above the cards, leaves only the packages of a category.
 class CatalogScreen extends StatefulWidget {
   /// Brings the packages; a test may pass its own.
   final CatalogService? catalogService;
 
-  /// Tells the role of whoever is signed in; a test may pass its own.
+  /// The session the frame shows in the bar; a test may pass its own.
   final SessionService? sessionService;
 
-  /// Creates the catalog; a test may pass its own services.
+  /// Creates the cover; a test may pass its own services.
   const CatalogScreen({super.key, this.catalogService, this.sessionService});
 
   @override
@@ -36,23 +36,21 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
-  /// Height of the block that holds the place of a card while they load.
-  static const double _cardSkeletonHeight = 420;
-
-  /// Blocks painted in each column while the catalog loads.
+  /// Rows of placeholders painted while the catalog loads.
   static const int _skeletonRows = 2;
 
+  /// How long the page takes to scroll down to the catalog.
+  static const Duration _scrollDuration = Duration(milliseconds: 300);
+
+  /// Marks where the catalog starts, to scroll down to it.
+  final GlobalKey _catalogKey = GlobalKey();
+
   late final CatalogViewModel _viewModel;
-  late final SessionService _sessionService;
 
   @override
   void initState() {
     super.initState();
-    final service = widget.catalogService ?? CatalogService();
-    _sessionService = widget.sessionService ?? SessionService.shared;
-    _viewModel = CatalogViewModel(service);
-
-    _sessionService.checkExistingSession();
+    _viewModel = CatalogViewModel(widget.catalogService ?? CatalogService());
     _viewModel.loadCatalog();
   }
 
@@ -68,47 +66,49 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return ResponsiveHelper.isDesktop(context) ? 3 : 2;
   }
 
+  /// Brings the start of the catalog to the top of the window. The movement
+  /// shows that the page went down and not somewhere else; whoever asked
+  /// the system for less motion gets there at once.
+  void _scrollToCatalog() {
+    final target = _catalogKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : _scrollDuration,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  /// What "Experiencias" does in the bar: filters and goes to the cards.
+  void _showCategory(String? category) {
+    _viewModel.selectCategory(category);
+    _scrollToCatalog();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _sessionService,
-      builder: (context, _) {
-        final isAdmin =
-            _sessionService.userRole == 'admin' ||
-            _sessionService.userRole == 'superadmin';
-
-        return Scaffold(
-          appBar: AppBar(
-            // The menu opens nothing yet: it is painted as before and is not
-            // a button.
-            leading: isAdmin
-                ? const AppBackButton()
-                : const Tooltip(
-                    message: 'Menú',
-                    child: Icon(Icons.menu_outlined, color: AppColors.inkMuted),
-                  ),
-            title: Text(isAdmin ? 'Catálogo público' : 'ECOTUR ASOPRADO'),
-            centerTitle: true,
-            shape: const Border(bottom: BorderSide(color: AppColors.line)),
-          ),
-          body: SafeArea(
-            child: ListenableBuilder(
-              listenable: _viewModel,
-              builder: (context, _) => CustomScrollView(
-                slivers: [
-                  const SliverToBoxAdapter(child: _CatalogHeader()),
-                  _buildState(context),
-                ],
-              ),
+      listenable: _viewModel,
+      builder: (context, _) => AppShell(
+        sessionService: widget.sessionService,
+        categories: _viewModel.categories,
+        onCategorySelected: _showCategory,
+        slivers: [
+          SliverToBoxAdapter(child: _CoverHero(onExplore: _scrollToCatalog)),
+          SliverToBoxAdapter(
+            key: _catalogKey,
+            child: _CatalogHeader(
+              categories: _viewModel.categories,
+              selectedCategory: _viewModel.selectedCategory,
+              onCategorySelected: _viewModel.selectCategory,
             ),
           ),
-          // The bottom bar belongs to the tourist; an administrator goes back
-          // with the arrow.
-          bottomNavigationBar: isAdmin
-              ? null
-              : const CustomBottomNavBar(currentIndex: 0),
-        );
-      },
+          _buildState(context),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.section)),
+        ],
+      ),
     );
   }
 
@@ -118,14 +118,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final columns = _columnsFor(context);
 
     if (_viewModel.isLoading) {
-      return SliverToBoxAdapter(
-        child: AppContent(child: _buildSkeleton(columns)),
+      return SliverList.builder(
+        itemCount: _skeletonRows,
+        itemBuilder: (context, rowIndex) => _CatalogRow(
+          columns: columns,
+          // A screen reader hears "loading" once, not once per card.
+          cards: [
+            for (var index = 0; index < columns; index++)
+              rowIndex == 0 && index == 0
+                  ? const TouristCardSkeleton()
+                  : const ExcludeSemantics(child: TouristCardSkeleton()),
+          ],
+        ),
       );
     }
 
     if (_viewModel.errorMessage != null) {
-      return SliverFillRemaining(
-        hasScrollBody: false,
+      return SliverToBoxAdapter(
         child: AppContent(
           child: AppErrorState(
             message: _viewModel.errorMessage!,
@@ -135,12 +144,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
       );
     }
 
-    final services = _viewModel.services;
+    final services = _viewModel.visibleServices;
     if (services.isEmpty) {
-      return const SliverFillRemaining(
-        hasScrollBody: false,
+      return SliverToBoxAdapter(
         child: AppContent(
-          child: AppEmptyState(message: 'Aún no hay paquetes disponibles.'),
+          child: AppEmptyState(
+            message: _viewModel.selectedCategory == null
+                ? 'Aún no hay paquetes disponibles.'
+                : 'No hay paquetes en esta categoría.',
+          ),
         ),
       );
     }
@@ -152,58 +164,185 @@ class _CatalogScreenState extends State<CatalogScreen> {
         final start = rowIndex * columns;
         final end = (start + columns).clamp(0, services.length);
         return _CatalogRow(
-          services: services.sublist(start, end),
           columns: columns,
+          cards: [
+            for (final service in services.sublist(start, end))
+              TouristCard(
+                service: service,
+                isComingSoon: _viewModel.isComingSoon(service),
+              ),
+          ],
         );
       },
     );
   }
+}
 
-  /// Grey blocks laid out like the cards: as many columns as the cards will
-  /// have. Only the first column is announced to a screen reader.
-  Widget _buildSkeleton(int columns) {
-    const column = AppSkeletonList(
-      itemHeight: _cardSkeletonHeight,
-      count: _skeletonRows,
+/// The first thing anyone sees: the cover photo from edge to edge, under the
+/// veil of the theme, with what the client is and the way down to the
+/// packages written over it.
+///
+/// On a short phone the title climbs up to the bright sky of the photo,
+/// where the veil that rises from the bottom is almost gone: there the
+/// white text measured 1.9:1. The even veil under it brings the lowest
+/// contrast under the title and the sentence to 4.7:1, measured over this
+/// photo at window sizes from 320 × 568 to 1920 × 1080.
+class _CoverHero extends StatelessWidget {
+  const _CoverHero({required this.onExplore});
+
+  /// Takes the person down to the catalog.
+  final VoidCallback onExplore;
+
+  static const String _photo = 'assets/images/portada-01.jpg';
+
+  /// Part of the window height the cover takes, so the start of the catalog
+  /// shows under it in the first view.
+  static const double _heightFactor = 0.6;
+  static const double _minHeight = 360;
+  static const double _maxHeight = 560;
+
+  /// Widest the title gets: on a desktop it fits in one line.
+  static const double _titleMaxWidth = 800;
+
+  /// Widest the sentence under the title gets, so its lines stay easy to
+  /// read on a desktop.
+  static const double _textMaxWidth = 640;
+
+  /// The last two words are joined by a no-break space, so a narrow window
+  /// never leaves "espera" alone on its line.
+  static const String _title = 'Prado, Tolima, te\u00A0espera';
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = ResponsiveHelper.isDesktop(context);
+    final height = (MediaQuery.sizeOf(context).height * _heightFactor).clamp(
+      _minHeight,
+      _maxHeight,
     );
+    final titleStyle = isDesktop
+        ? AppTextStyles.displayLarge
+        : AppTextStyles.displaySmall;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Stack(
       children: [
-        for (var index = 0; index < columns; index++) ...[
-          if (index > 0) const SizedBox(width: AppSpacing.xl),
-          Expanded(
-            child: index == 0 ? column : const ExcludeSemantics(child: column),
+        // The dark green stays behind while the photo is decoded, so the
+        // text can be read from the first frame.
+        const Positioned.fill(child: ColoredBox(color: AppColors.forest)),
+        const Positioned.fill(
+          child: ExcludeSemantics(
+            child: Image(image: AssetImage(_photo), fit: BoxFit.cover),
           ),
-        ],
+        ),
+        const Positioned.fill(child: ColoredBox(color: AppColors.photoScrim)),
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: AppColors.photoVeil),
+          ),
+        ),
+        // The text rests on the bottom, where the veil is darkest. With a
+        // larger system font the cover grows instead of cutting it.
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height),
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: AppContent(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _titleMaxWidth,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          _title,
+                          style: titleStyle.copyWith(color: AppColors.onForest),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _textMaxWidth,
+                      ),
+                      child: Text(
+                        'Ecotur ASOPRADO reúne los paquetes turísticos de '
+                        'ASOPRADO. Elige una experiencia y conoce sus '
+                        'detalles.',
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.onForest,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    AppButton.primary(
+                      label: 'Ver experiencias',
+                      icon: Icons.arrow_downward_outlined,
+                      onPressed: onExplore,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-/// Title of the catalog and the sentence under it.
+/// Where the catalog starts: its title and, when the packages are there,
+/// the categories that filter them.
 class _CatalogHeader extends StatelessWidget {
-  const _CatalogHeader();
+  const _CatalogHeader({
+    required this.categories,
+    required this.selectedCategory,
+    required this.onCategorySelected,
+  });
+
+  final List<String> categories;
+  final String? selectedCategory;
+  final ValueChanged<String?> onCategorySelected;
 
   @override
   Widget build(BuildContext context) {
     return AppContent(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+        padding: const EdgeInsets.only(
+          top: AppSpacing.section,
+          bottom: AppSpacing.xl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Servicios turísticos',
-              key: Key('catalog_title'),
-              style: AppTextStyles.h1,
+            Semantics(
+              header: true,
+              child: const Text(
+                'Experiencias',
+                key: Key('catalog_title'),
+                style: AppTextStyles.h2,
+              ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Elige una experiencia en Prado, Tolima, y mira sus detalles.',
-              style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
-            ),
+            if (categories.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppPillSelector<String?>(
+                selected: selectedCategory,
+                onSelected: onCategorySelected,
+                options: [
+                  const AppPillOption(value: null, label: 'Todas'),
+                  for (final category in categories)
+                    AppPillOption(
+                      value: category,
+                      label: categoryLabel(category),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -214,10 +353,13 @@ class _CatalogHeader extends StatelessWidget {
 /// One row of the catalog: up to [columns] cards of the same height. A row
 /// that is not full keeps the width of its cards and leaves the rest empty.
 class _CatalogRow extends StatelessWidget {
-  final List<TouristService> services;
-  final int columns;
+  const _CatalogRow({required this.cards, required this.columns});
 
-  const _CatalogRow({required this.services, required this.columns});
+  /// The cards of the row, or their placeholders while they load.
+  final List<Widget> cards;
+
+  /// How many cards a full row holds.
+  final int columns;
 
   @override
   Widget build(BuildContext context) {
@@ -232,8 +374,8 @@ class _CatalogRow extends StatelessWidget {
               for (var index = 0; index < columns; index++) ...[
                 if (index > 0) const SizedBox(width: AppSpacing.xl),
                 Expanded(
-                  child: index < services.length
-                      ? TouristCard(service: services[index])
+                  child: index < cards.length
+                      ? cards[index]
                       : const SizedBox.shrink(),
                 ),
               ],

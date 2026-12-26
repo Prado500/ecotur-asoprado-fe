@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Import application screens
 import 'package:ecotur_app/screens/auth_screen.dart';
@@ -25,7 +26,7 @@ import 'package:ecotur_app/theme/app_theme.dart';
 
 // Import the widgets the screens are expected to paint
 import 'package:ecotur_app/widgets/common/app_empty_state.dart';
-import 'package:ecotur_app/widgets/common/custom_bottom_nav_bar.dart';
+import 'package:ecotur_app/widgets/common/app_shell.dart';
 
 import 'ui_render_test.mocks.dart';
 
@@ -66,32 +67,31 @@ API_URL=http://localhost:8000
       },
     );
 
-    // --- TEST 2: CATALOG SCREEN (TOURIST VIEW) ---
+    // --- TEST 2: PUBLIC COVER WITH THE CATALOG (NO SESSION) ---
     testWidgets(
-      'Should render the Catalog screen for Tourists with BottomNav',
+      'Should render the public cover inside the shared frame without a session',
       (WidgetTester tester) async {
         final mockCatalogService = MockCatalogService();
-        final mockSessionService = MockSessionService();
+        // The real session over empty storage: nobody is signed in. A
+        // generated double would never tell the frame that it changed.
+        SharedPreferences.setMockInitialValues({});
+        final session = SessionService();
 
         when(mockCatalogService.fetchServices()).thenAnswer((_) async => []);
-        when(
-          mockSessionService.checkExistingSession(),
-        ).thenAnswer((_) async => false);
-        when(mockSessionService.userRole).thenReturn('tourist');
 
         await tester.pumpWidget(
           MaterialApp(
             theme: buildAppTheme(),
             home: CatalogScreen(
               catalogService: mockCatalogService,
-              sessionService: mockSessionService,
+              sessionService: session,
             ),
           ),
         );
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('catalog_title')), findsOneWidget);
-        expect(find.byType(CustomBottomNavBar), findsOneWidget);
+        expect(find.byType(AppShell), findsOneWidget);
         expect(find.byType(AppEmptyState), findsOneWidget);
         verify(mockCatalogService.fetchServices()).called(1);
       },

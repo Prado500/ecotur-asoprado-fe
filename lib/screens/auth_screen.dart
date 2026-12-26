@@ -126,12 +126,9 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (role != null) {
       // go() replaces the stack and the address, which may still be the one
-      // of the verification link, token included.
-      context.go(
-        (role == 'admin' || role == 'superadmin')
-            ? AppRoutes.admin
-            : AppRoutes.home,
-      );
+      // of the verification link, token included. Each role lands where it
+      // lands when the application starts.
+      context.go(AppRoutes.initialLocation(role));
     }
   }
 

@@ -18,7 +18,8 @@ import 'services/user_service.dart';
 /// written by hand. The addresses are text the person reads in the browser,
 /// so they are in Spanish.
 abstract final class AppRoutes {
-  /// The entry of the client: for now, the catalog.
+  /// The entry of the client: the public cover with the catalog. Anyone can
+  /// open it, with or without a session.
   static const String home = '/';
 
   /// Sign-in and sign-up.
@@ -51,9 +52,12 @@ abstract final class AppRoutes {
   ///
   /// It is a pure function, so which screen an address leads to for each
   /// kind of session is tested without mounting a screen. An address that
-  /// needs a session, or a role the person lacks, opens the entry. An
-  /// address that has no route is not its business: the router sends it to
-  /// the entry on its own.
+  /// needs a session, or a role the person lacks, opens the entry, which
+  /// asks for nothing. An address that has no route is not its business:
+  /// the router sends it to the entry on its own.
+  ///
+  /// The guard runs when an address is asked for, not when a page is closed:
+  /// a route must never ask for more than the routes declared under it.
   static String? redirect(
     Uri location, {
     required bool isAuthenticated,
@@ -62,10 +66,6 @@ abstract final class AppRoutes {
     final isAdmin = isAuthenticated && _isAdminRole(role);
     final path = location.path;
 
-    if (path == home) {
-      if (!isAuthenticated) return login;
-      return isAdmin ? admin : null;
-    }
     if (path == emailVerification) {
       final token = location.queryParameters[tokenParameter];
       return (token == null || token.isEmpty) ? home : null;
@@ -79,12 +79,14 @@ abstract final class AppRoutes {
     return null;
   }
 
-  /// Where the application starts for a session with [role] when the
-  /// browser opens it without an address of its own.
+  /// Where a session with [role] lands: when the application opens without
+  /// an address of its own, and right after signing in.
   ///
-  /// For now it is the entry for everyone: [redirect] already sends each
-  /// session from there to its place.
-  static String initialLocation(String role) => home;
+  /// An administrator lands on the administrator home, and can open the
+  /// cover from there; a tourist and a visitor without a session, whose
+  /// role is the tourist's, land on the cover.
+  static String initialLocation(String role) =>
+      _isAdminRole(role) ? admin : home;
 
   static bool _isAdminRole(String role) =>
       role == 'admin' || role == 'superadmin';

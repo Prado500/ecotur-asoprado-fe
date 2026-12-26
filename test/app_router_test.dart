@@ -24,26 +24,27 @@ bool hasRoute(GoRouter router, String location) {
 
 void main() {
   group('AppRoutes.redirect', () {
+    // The entry is the public cover: nobody is sent away from it.
     group('the entry', () {
-      test('sends a visitor without a session to the sign-in', () {
-        expect(redirectFor(AppRoutes.home), AppRoutes.login);
+      test('stays for a visitor without a session', () {
+        expect(redirectFor(AppRoutes.home), isNull);
       });
 
       test('stays for a tourist', () {
         expect(redirectFor(AppRoutes.home, signedIn: true), isNull);
       });
 
-      test('sends an administrator to the administrator home', () {
+      test('stays for an administrator', () {
         expect(
           redirectFor(AppRoutes.home, signedIn: true, role: 'admin'),
-          AppRoutes.admin,
+          isNull,
         );
       });
 
-      test('sends a superadministrator to the administrator home', () {
+      test('stays for a superadministrator', () {
         expect(
           redirectFor(AppRoutes.home, signedIn: true, role: 'superadmin'),
-          AppRoutes.admin,
+          isNull,
         );
       });
     });
@@ -104,6 +105,27 @@ void main() {
     test('leaves alone an address that asks for nothing', () {
       expect(redirectFor(AppRoutes.login), isNull);
       expect(redirectFor(AppRoutes.passwordRecovery), isNull);
+    });
+  });
+
+  group('AppRoutes.initialLocation', () {
+    test('is the administrator home for an administrator', () {
+      expect(AppRoutes.initialLocation('admin'), AppRoutes.admin);
+    });
+
+    test('is the administrator home for a superadministrator', () {
+      expect(AppRoutes.initialLocation('superadmin'), AppRoutes.admin);
+    });
+
+    test('is the cover for a tourist', () {
+      expect(AppRoutes.initialLocation('tourist'), AppRoutes.home);
+    });
+
+    test('is the cover with the role of a session nobody opened', () {
+      expect(
+        AppRoutes.initialLocation(SessionService().userRole),
+        AppRoutes.home,
+      );
     });
   });
 

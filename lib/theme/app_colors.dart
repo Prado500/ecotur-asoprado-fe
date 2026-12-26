@@ -70,4 +70,11 @@ class AppColors {
     end: Alignment.topCenter,
     colors: [Color(0xE6123524), Color(0x00123524)],
   );
+
+  /// Even veil of [forest] laid over a whole photo, under [photoVeil], when
+  /// the text over the photo reaches its upper half, where [photoVeil] is
+  /// almost gone. On this veil alone, [onForest] text keeps 3.0:1 even over
+  /// a white photo; the contrast over a real photo is measured where it is
+  /// used.
+  static const photoScrim = Color(0x80123524);
 }

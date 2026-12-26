@@ -19,6 +19,8 @@ OutlineInputBorder _fieldBorder(Color color, {double width = 1}) {
 /// does not give. It is public so that a test can mount a screen with the
 /// same theme the application uses.
 ThemeData buildAppTheme() {
+  // How far a menu is lifted from the page: enough for its shadow to be seen.
+  const double menuElevation = 3;
   const buttonMinimumSize = Size(AppSizes.touchTarget, AppSizes.touchTarget);
   const buttonPadding = EdgeInsets.symmetric(
     horizontal: AppSpacing.xl,
@@ -176,6 +178,34 @@ ThemeData buildAppTheme() {
       color: AppColors.line,
       thickness: 1,
       space: 1,
+    ),
+    // A menu floats over the page, so it is one of the few things with a
+    // shadow; its corners are the ones of a dialog.
+    menuTheme: const MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.surface),
+        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+        elevation: WidgetStatePropertyAll(menuElevation),
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: AppRadii.field,
+            side: BorderSide(color: AppColors.line),
+          ),
+        ),
+      ),
+    ),
+    menuButtonTheme: MenuButtonThemeData(
+      style: MenuItemButton.styleFrom(
+        foregroundColor: AppColors.ink,
+        iconColor: AppColors.inkMuted,
+        iconSize: AppSizes.icon,
+        textStyle: AppTextStyles.body,
+        minimumSize: buttonMinimumSize,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      ),
     ),
   );
 }
