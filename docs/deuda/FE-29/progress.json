@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_D",
+  "current_target": "Fase_E",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -18,8 +18,8 @@
       "description": "Datos con el contrato de hoy: party_size y disponibilidad en el paquete, modelo y servicio de reservas, formato de precios y fechas."
     },
     "Fase_D": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "0cc15af",
       "description": "Direcciones con go_router 17.5.0 en lib/app_router.dart, guarda por sesión en una función pura, tema público y sin bienvenida (ADR-0005)."
     },
     "Fase_E": {
@@ -64,6 +64,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase C completada (73f8696): TouristService lee party_size (partySize), el modo de disponibilidad, sus franjas y la antelación; nacen reservation_model.dart (Reservation, ReservationStatusCounts, PaymentCheckout y ReservationFilters, el tipo de los filtros del listado), ReservationService (cinco llamadas) y CatalogService.fetchAvailability; formatCop, date_formatter.dart y los rótulos de estado y de grupo de una reserva. Los 14 archivos del plan, con test/ui_render_test.mocks.dart regenerado (12 líneas: fetchAvailability). Compuerta en PASS (formato 0, análisis 0, 91 pruebas: 59 y 32 nuevas). Ninguna pantalla usa todavía lo nuevo; los dos servicios no tienen prueba en el repositorio (el plan no la pide). expiresAt es opcional: el contrato no dice si puede llegar nulo. Sigue la fase D.",
+  "last_handoff": "Fase D completada (0cc15af): entra go_router 17.5.0 (un solo paquete nuevo en pubspec.lock); lib/app_router.dart es el único que arma el enrutador (AppRoutes con ocho direcciones y las funciones puras redirect e initialLocation, AppServices con la sesión, buildAppRouter con onException hacia /); EcoturApp monta MaterialApp.router con buildAppTheme() (lib/theme/app_theme.dart); las siete llamadas que reemplazaban y las cinco que apilaban una pantalla con dirección pasan a context.go y context.push; SplashScreen se borró. Los 15 archivos del plan, ninguno más. Compuerta en PASS (formato 0, análisis 0, 107 pruebas: 91 y 16 nuevas en test/app_router_test.dart). Hallazgo, no bloqueante: un pop (el botón atrás de Android) sobre /ingresar deja a la vista el catálogo de hoy sin sesión, porque la guarda no se reevalúa al cerrar una página; E hace pública esa dirección. Sigue la fase E (parada visual).",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
