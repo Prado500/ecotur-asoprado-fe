@@ -20,6 +20,9 @@ import 'package:ecotur_app/services/auth_service.dart';
 import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/services/user_service.dart'; // <-- Import corregido
 
+// Import the theme the application mounts
+import 'package:ecotur_app/theme/app_theme.dart';
+
 // Import the widgets the screens are expected to paint
 import 'package:ecotur_app/widgets/common/app_empty_state.dart';
 import 'package:ecotur_app/widgets/common/custom_bottom_nav_bar.dart';
@@ -47,6 +50,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AuthScreen(
               authService: mockAuthService,
               sessionService: mockSessionService,
@@ -77,6 +81,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: CatalogScreen(
               catalogService: mockCatalogService,
               sessionService: mockSessionService,
@@ -100,6 +105,7 @@ API_URL=http://localhost:8000
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildAppTheme(),
           home: VerificationScreen(
             token: "dummy_jwt_token",
             authService: mockAuthService,
@@ -127,7 +133,10 @@ API_URL=http://localhost:8000
       );
 
       await tester.pumpWidget(
-        MaterialApp(home: AdminDashboardScreen(userService: mockUserService)),
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: AdminDashboardScreen(userService: mockUserService),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -157,6 +166,7 @@ API_URL=http://localhost:8000
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildAppTheme(),
           home: AdminKanbanScreen(
             entityType: 'paquetes',
             catalogService: mockCatalogService,
@@ -188,6 +198,7 @@ API_URL=http://localhost:8000
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildAppTheme(),
           home: AdminKanbanScreen(
             entityType: 'usuarios',
             catalogService: mockCatalogService,
@@ -221,6 +232,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AdminUserFormScreen(
               userService: mockUserService,
               sessionService: mockSessionService,
@@ -248,6 +260,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AdminCreatePackageScreen(catalogService: mockCatalogService),
           ),
         );
@@ -283,6 +296,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AdminCreatePackageScreen(
               catalogService: mockCatalogService,
               serviceToEdit: dummyService,

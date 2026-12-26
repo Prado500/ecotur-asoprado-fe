@@ -1,0 +1,211 @@
+import 'package:go_router/go_router.dart';
+import 'screens/admin_dashboard_screen.dart';
+import 'screens/admin_kanban_screen.dart';
+import 'screens/auth_screen.dart';
+import 'screens/catalog_screen.dart';
+import 'screens/password_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/verification_screen.dart';
+import 'services/auth_service.dart';
+import 'services/catalog_service.dart';
+import 'services/session_service.dart';
+import 'services/user_service.dart';
+
+/// The addresses of the client and the rule that says which of them a
+/// session may open (ADR-0005).
+///
+/// A screen navigates with one of these constants, never with an address
+/// written by hand. The addresses are text the person reads in the browser,
+/// so they are in Spanish.
+abstract final class AppRoutes {
+  /// The entry of the client: for now, the catalog.
+  static const String home = '/';
+
+  /// Sign-in and sign-up.
+  static const String login = '/ingresar';
+
+  /// The notice about recovering a password.
+  static const String passwordRecovery = '/recuperar-contrasena';
+
+  /// Where the link of the verification e-mail lands. The backend writes
+  /// this address in the e-mail, so it cannot change here alone.
+  static const String emailVerification = '/usuarios/verificar-email';
+
+  /// Name of the query parameter that carries the token of that link.
+  static const String tokenParameter = 'token';
+
+  /// The profile of whoever is signed in.
+  static const String profile = '/perfil';
+
+  /// The home of the administrator.
+  static const String admin = '/admin';
+
+  /// The board of packages.
+  static const String adminPackages = '/admin/paquetes';
+
+  /// The board of users.
+  static const String adminUsers = '/admin/usuarios';
+
+  /// The address to open instead of [location], or `null` when [location]
+  /// can be opened as it is.
+  ///
+  /// It is a pure function, so which screen an address leads to for each
+  /// kind of session is tested without mounting a screen. An address that
+  /// needs a session, or a role the person lacks, opens the entry. An
+  /// address that has no route is not its business: the router sends it to
+  /// the entry on its own.
+  static String? redirect(
+    Uri location, {
+    required bool isAuthenticated,
+    required String role,
+  }) {
+    final isAdmin = isAuthenticated && _isAdminRole(role);
+    final path = location.path;
+
+    if (path == home) {
+      if (!isAuthenticated) return login;
+      return isAdmin ? admin : null;
+    }
+    if (path == emailVerification) {
+      final token = location.queryParameters[tokenParameter];
+      return (token == null || token.isEmpty) ? home : null;
+    }
+    if (path == profile) {
+      return isAuthenticated ? null : home;
+    }
+    if (path == admin || path.startsWith('$admin/')) {
+      return isAdmin ? null : home;
+    }
+    return null;
+  }
+
+  /// Where the application starts for a session with [role] when the
+  /// browser opens it without an address of its own.
+  ///
+  /// For now it is the entry for everyone: [redirect] already sends each
+  /// session from there to its place.
+  static String initialLocation(String role) => home;
+
+  static bool _isAdminRole(String role) =>
+      role == 'admin' || role == 'superadmin';
+}
+
+/// The services the route table hands to the screens it mounts.
+///
+/// Every one is optional: left out, each screen builds its own, as it does
+/// when it is mounted alone. A test passes its doubles here to mount the
+/// whole application with them and with a session of its own.
+class AppServices {
+  /// Creates the set; whatever is left out falls back to the real service.
+  const AppServices({
+    this.authService,
+    this.catalogService,
+    this.userService,
+    SessionService? session,
+  }) : _session = session;
+
+  /// Signs in and verifies an e-mail address.
+  final AuthService? authService;
+
+  /// Brings and changes the packages.
+  final CatalogService? catalogService;
+
+  /// Brings and changes the accounts.
+  final UserService? userService;
+
+  final SessionService? _session;
+
+  /// The session every screen of the table gets: the one passed in or, if
+  /// none was, the only session of the running application (ADR-0004).
+  SessionService get session => _session ?? SessionService.shared;
+}
+
+/// Path of a child route: [address] without the address of its [parent], so
+/// that every address is written once, in [AppRoutes].
+String _childPath(String parent, String address) =>
+    address.substring(parent == AppRoutes.home ? 1 : parent.length + 1);
+
+/// Builds the router of the client. This is the only place that does.
+///
+/// An address other than the entry and the administrator home is a child
+/// route: opening it leaves its parent below, so going back has somewhere to
+/// go. The addresses keep the `#` that Flutter uses by default, because the
+/// verification e-mail already links to one.
+///
+/// The router does not listen to the session: whoever changes it also
+/// navigates, so the guard only runs when an address is asked for.
+GoRouter buildAppRouter(AppServices services) {
+  final session = services.session;
+
+  return GoRouter(
+    initialLocation: AppRoutes.initialLocation(session.userRole),
+    redirect: (context, state) => AppRoutes.redirect(
+      state.uri,
+      isAuthenticated: session.isAuthenticated,
+      role: session.userRole,
+    ),
+    // An address without a route opens the entry instead of an error page.
+    onException: (context, state, router) => router.go(AppRoutes.home),
+    routes: [
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => CatalogScreen(
+          catalogService: services.catalogService,
+          sessionService: session,
+        ),
+        routes: [
+          GoRoute(
+            path: _childPath(AppRoutes.home, AppRoutes.login),
+            builder: (context, state) => AuthScreen(
+              authService: services.authService,
+              sessionService: session,
+              userService: services.userService,
+            ),
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.home, AppRoutes.passwordRecovery),
+            builder: (context, state) => const PasswordScreen(),
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.home, AppRoutes.emailVerification),
+            // The guard only lets this address through with a token.
+            builder: (context, state) {
+              final query = state.uri.queryParameters;
+              return VerificationScreen(
+                token: query[AppRoutes.tokenParameter] ?? '',
+                authService: services.authService,
+              );
+            },
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.home, AppRoutes.profile),
+            builder: (context, state) => ProfileScreen(sessionService: session),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) =>
+            AdminDashboardScreen(userService: services.userService),
+        routes: [
+          GoRoute(
+            path: _childPath(AppRoutes.admin, AppRoutes.adminPackages),
+            builder: (context, state) => AdminKanbanScreen(
+              entityType: 'paquetes',
+              catalogService: services.catalogService,
+              userService: services.userService,
+            ),
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.admin, AppRoutes.adminUsers),
+            builder: (context, state) => AdminKanbanScreen(
+              entityType: 'usuarios',
+              catalogService: services.catalogService,
+              userService: services.userService,
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}

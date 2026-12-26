@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../app_router.dart';
 import '../services/auth_service.dart';
 import '../services/session_service.dart';
 import '../services/user_service.dart';
@@ -16,9 +18,6 @@ import '../widgets/auth/register_success.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_text_field.dart';
-import 'admin_dashboard_screen.dart';
-import 'catalog_screen.dart';
-import 'password_screen.dart';
 
 /// The two forms the authentication screen can show.
 enum AuthMode {
@@ -126,21 +125,18 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!mounted) return;
 
     if (role != null) {
-      final target = (role == 'admin' || role == 'superadmin')
-          ? const AdminDashboardScreen()
-          : const CatalogScreen();
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => target),
+      // go() replaces the stack and the address, which may still be the one
+      // of the verification link, token included.
+      context.go(
+        (role == 'admin' || role == 'superadmin')
+            ? AppRoutes.admin
+            : AppRoutes.home,
       );
     }
   }
 
   void _handlePassword() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const PasswordScreen()),
-    );
+    context.push(AppRoutes.passwordRecovery);
   }
 
   /// Shows the form of [mode]. The terms are asked for when the sign-up

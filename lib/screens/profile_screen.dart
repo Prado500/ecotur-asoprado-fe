@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../app_router.dart';
 import '../services/session_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
@@ -8,7 +10,6 @@ import '../widgets/common/app_back_button.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_card.dart';
 import '../widgets/common/app_content.dart';
-import 'auth_screen.dart';
 
 /// The profile of whoever is signed in: for now, a card and the way to close
 /// the session.
@@ -55,12 +56,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // Security check to prevent Context exceptions
     if (!mounted) return;
 
-    // Purge the navigation stack and redirect to Login
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const AuthScreen()),
-      (Route<dynamic> route) => false,
-    );
+    // go() replaces the whole stack: nothing of the closed session stays
+    // below the sign-in.
+    context.go(AppRoutes.login);
   }
 
   @override

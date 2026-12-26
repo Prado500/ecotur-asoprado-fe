@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../app_router.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
@@ -8,7 +10,6 @@ import '../view_models/verification_viewmodel.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_card.dart';
 import '../widgets/common/app_content.dart';
-import 'auth_screen.dart';
 
 /// Where the link of the verification e-mail lands: one card that asks the
 /// person to confirm the address and, once the API accepts the token, says
@@ -56,12 +57,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
     super.dispose();
   }
 
+  /// Leaves with go(), which replaces the stack and the address: the token
+  /// of the link does not stay in the address bar.
   void _goToLogin() {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const AuthScreen()),
-      (route) => false,
-    );
+    context.go(AppRoutes.login);
   }
 
   @override

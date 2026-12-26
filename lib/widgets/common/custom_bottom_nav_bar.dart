@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../screens/profile_screen.dart';
+import 'package:go_router/go_router.dart';
+import '../../app_router.dart';
 import 'app_nav_bar.dart';
 
 /// The bottom bar of the tourist: catalog, bookings, map and profile.
@@ -33,10 +34,8 @@ class CustomBottomNavBar extends StatelessWidget {
           label: 'Perfil',
           onTap: () {
             if (currentIndex != _profileIndex) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const ProfileScreen()),
-              );
+              // Put on top of the catalog, so its arrow comes back here.
+              context.push(AppRoutes.profile);
             }
           },
         ),
