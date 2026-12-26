@@ -49,7 +49,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   void initState() {
     super.initState();
     final service = widget.catalogService ?? CatalogService();
-    _sessionService = widget.sessionService ?? SessionService();
+    _sessionService = widget.sessionService ?? SessionService.shared;
     _viewModel = CatalogViewModel(service);
 
     _sessionService.checkExistingSession();

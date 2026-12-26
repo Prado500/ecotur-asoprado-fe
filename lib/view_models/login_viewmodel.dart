@@ -26,13 +26,13 @@ class LoginViewModel extends ChangeNotifier {
     final password = passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
-      _setError('Please enter your email and password.');
+      _setError('Escribe tu correo y tu contraseña.');
       return null;
     }
 
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     if (!emailRegex.hasMatch(email)) {
-      _setError('Please enter a valid email address.');
+      _setError('Escribe un correo válido.');
       return null;
     }
 

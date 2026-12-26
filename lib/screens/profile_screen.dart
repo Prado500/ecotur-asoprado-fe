@@ -33,7 +33,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     // Dependency injection: a test may pass its own session service.
-    _viewModel = ProfileViewModel(widget.sessionService ?? SessionService());
+    _viewModel = ProfileViewModel(
+      widget.sessionService ?? SessionService.shared,
+    );
 
     // Fire-and-forget invocation for future profile data hydration
     _viewModel.loadUserProfile();

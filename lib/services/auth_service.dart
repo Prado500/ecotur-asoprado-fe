@@ -19,7 +19,7 @@ class AuthService {
       debugPrint('CRITICAL ERROR IN AUTH SERVICE (login): $e');
       return {
         'success': false,
-        'message': 'Unexpected network error during login.',
+        'message': 'No pudimos iniciar sesión. Inténtalo de nuevo.',
       };
     }
   }
@@ -32,7 +32,7 @@ class AuthService {
       debugPrint('CRITICAL ERROR IN AUTH SERVICE (verifyEmail): $e');
       return {
         'success': false,
-        'message': 'Unexpected network error during verification.',
+        'message': 'No pudimos verificar tu correo. Inténtalo de nuevo.',
       };
     }
   }

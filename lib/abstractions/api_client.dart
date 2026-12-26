@@ -1,14 +1,24 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:cross_file/cross_file.dart';
+import '../services/session_service.dart';
 
 /// Centralized HTTP client abstraction.
 /// Handles base URL resolution, JWT token injection, and standard error parsing.
+///
+/// It never touches the stored token: it asks the session for it on every
+/// request and, when the API rejects it, tells the session to close (ADR-0004).
 class ApiClient {
-  static const String _tokenKey = 'jwt_token';
+  /// Creates a client that sends the token of [session].
+  ///
+  /// Without one it uses the shared session of the application; a test passes
+  /// its own.
+  ApiClient({SessionService? session})
+    : _session = session ?? SessionService.shared;
+
+  final SessionService _session;
 
   /// Resolves the base URL dynamically based on the environment (CI/CD or local).
   String get _baseUrl {
@@ -37,8 +47,7 @@ class ApiClient {
     List<XFile> files,
   ) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString(_tokenKey);
+      final token = await _session.readToken();
 
       final uri = Uri.parse('$_baseUrl$endpoint');
       var request = http.MultipartRequest('POST', uri);
@@ -80,6 +89,7 @@ class ApiClient {
 
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
+      await _closeSessionIfRejected(response, carriedToken: token != null);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decodedData = response.bodyBytes.isNotEmpty
@@ -122,14 +132,22 @@ class ApiClient {
   }
 
   /// Internal method to handle the actual HTTP request and response parsing.
+  ///
+  /// Asking and reading fail apart. When asking fails no response arrived,
+  /// and the result carries no `statusCode`: the client cannot know why (a
+  /// 500 without CORS headers reaches a browser the same way), so the message
+  /// states no cause. When a response arrived and could not be read, the
+  /// result carries its `statusCode`.
   Future<Map<String, dynamic>> _request(
     String method,
     String endpoint, {
     Map<String, dynamic>? body,
   }) async {
+    final String? token;
+    final http.Response response;
+
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString(_tokenKey);
+      token = await _session.readToken();
 
       final headers = {
         'Content-Type': 'application/json; charset=UTF-8',
@@ -138,7 +156,6 @@ class ApiClient {
       };
 
       final uri = Uri.parse('$_baseUrl$endpoint');
-      http.Response response;
 
       if (method == 'POST') {
         response = await http.post(
@@ -163,22 +180,58 @@ class ApiClient {
       } else {
         response = await http.get(uri, headers: headers);
       }
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final decodedData = response.bodyBytes.isNotEmpty
-            ? json.decode(utf8.decode(response.bodyBytes))
-            : {};
-        return {'success': true, 'data': decodedData};
-      } else {
-        return _handleApiError(response);
-      }
     } catch (e) {
       debugPrint('HTTP Client Error: $e');
       return {
         'success': false,
-        'message': 'Falla de conexión a la red. Verifique su internet.',
+        'message':
+            'No recibimos respuesta del servidor. Inténtalo de nuevo en un '
+            'momento.',
       };
     }
+
+    await _closeSessionIfRejected(response, carriedToken: token != null);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      try {
+        final decodedData = response.bodyBytes.isNotEmpty
+            ? json.decode(utf8.decode(response.bodyBytes))
+            : {};
+        return {'success': true, 'data': decodedData};
+      } catch (e) {
+        debugPrint('HTTP Client Error reading the response: $e');
+        return _unreadableResponse(response);
+      }
+    }
+    return _handleApiError(response);
+  }
+
+  /// Ends the session when the API answers 401 to a request that carried the
+  /// token: the API no longer accepts it, and every later request would fail
+  /// the same way.
+  ///
+  /// A 401 to a request without a token (a wrong password) changes nothing.
+  Future<void> _closeSessionIfRejected(
+    http.Response response, {
+    required bool carriedToken,
+  }) async {
+    if (response.statusCode == 401 && carriedToken) {
+      await _session.expire();
+    }
+  }
+
+  /// The result for a response that arrived and whose body could not be read.
+  ///
+  /// It carries the status code, in the message too, because that is all the
+  /// client knows about it.
+  Map<String, dynamic> _unreadableResponse(http.Response response) {
+    return {
+      'success': false,
+      'message':
+          'El servidor respondió (código ${response.statusCode}), pero no '
+          'pudimos leer su respuesta.',
+      'statusCode': response.statusCode,
+    };
   }
 
   /// Standardizes error responses from the FastAPI backend.
@@ -231,12 +284,7 @@ class ApiClient {
         'statusCode': response.statusCode,
       };
     } catch (_) {
-      return {
-        'success': false,
-        'message':
-            'Error inesperado del servidor (Código: ${response.statusCode})',
-        'statusCode': response.statusCode,
-      };
+      return _unreadableResponse(response);
     }
   }
 }

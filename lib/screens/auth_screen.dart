@@ -91,7 +91,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
     _loginViewModel = LoginViewModel(
       widget.authService ?? AuthService(),
-      widget.sessionService ?? SessionService(),
+      widget.sessionService ?? SessionService.shared,
     )..addListener(_onLoginViewModelChange);
 
     _registerViewModel = RegisterViewModel(widget.userService ?? UserService());

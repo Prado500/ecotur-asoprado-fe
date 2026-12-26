@@ -200,6 +200,14 @@ class MockSessionService extends _i1.Mock implements _i7.SessionService {
           as String);
 
   @override
+  bool get sessionExpired =>
+      (super.noSuchMethod(
+            Invocation.getter(#sessionExpired),
+            returnValue: false,
+          )
+          as bool);
+
+  @override
   bool get hasListeners =>
       (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
           as bool);
@@ -229,6 +237,29 @@ class MockSessionService extends _i1.Mock implements _i7.SessionService {
             returnValue: _i3.Future<bool>.value(false),
           )
           as _i3.Future<bool>);
+
+  @override
+  _i3.Future<String?> readToken() =>
+      (super.noSuchMethod(
+            Invocation.method(#readToken, []),
+            returnValue: _i3.Future<String?>.value(),
+          )
+          as _i3.Future<String?>);
+
+  @override
+  _i3.Future<void> expire() =>
+      (super.noSuchMethod(
+            Invocation.method(#expire, []),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
+  void acknowledgeExpiry() => super.noSuchMethod(
+    Invocation.method(#acknowledgeExpiry, []),
+    returnValueForMissingStub: null,
+  );
 
   @override
   void addListener(_i9.VoidCallback? listener) => super.noSuchMethod(

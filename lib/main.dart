@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'screens/verification_screen.dart';
+import 'services/session_service.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_dimens.dart';
 import 'theme/app_text_style.dart';
@@ -18,6 +19,10 @@ Future<void> main() async {
       "Se asumirá el uso de variables de entorno inyectadas por compilación (--dart-define).",
     );
   }
+
+  // The one session is restored before the first frame, so no screen has to
+  // guess whether someone is signed in (ADR-0004).
+  await SessionService.shared.checkExistingSession();
 
   runApp(const EcoturApp());
 }
