@@ -30,6 +30,28 @@ String auditEntityLabel(String entity) => switch (entity) {
   _ => entity,
 };
 
+/// State of a reservation as the user reads it.
+///
+/// These are the four states the API sends; `pending` is a reservation that
+/// still waits for its payment.
+String reservationStatusLabel(String status) => switch (status) {
+  'pending' => 'Pendiente de pago',
+  'confirmed' => 'Confirmada',
+  'cancelled' => 'Cancelada',
+  'expired' => 'Vencida',
+  _ => status,
+};
+
+/// Name of one of the groups in which the API lists a tourist's own
+/// reservations, as the user reads it.
+String reservationGroupLabel(String group) => switch (group) {
+  'upcoming' => 'Próximas',
+  'past' => 'Pasadas',
+  'cancelled' => 'Canceladas',
+  'expired' => 'Vencidas',
+  _ => group,
+};
+
 /// Name of a user role as the user reads it.
 String roleLabel(String role) => switch (role) {
   'superadmin' => 'Superadministrador',

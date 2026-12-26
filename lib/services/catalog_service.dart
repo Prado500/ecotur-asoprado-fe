@@ -2,6 +2,7 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter/foundation.dart';
 import '../abstractions/api_client.dart';
 import '../models/tourist_service_model.dart';
+import '../utils/date_formatter.dart';
 
 /// Domain Service responsible for tourist package operations.
 /// Interacts directly with the [ApiClient] abstraction enforcing pure JSON contracts for entity mutations.
@@ -22,6 +23,40 @@ class CatalogService {
     } catch (e) {
       debugPrint('Error in CatalogService (fetchServices): $e');
       throw Exception('No pudimos cargar los paquetes.');
+    }
+  }
+
+  /// The days on which the package [serviceId] can be booked, between [from]
+  /// and [to].
+  ///
+  /// Each one is a calendar day at local midnight, so it equals
+  /// `DateTime(year, month, day)`. An empty list is an answer: the API says
+  /// that no day of the range can be booked. Anything that is not a list of
+  /// days throws, so a failure is never taken for "no days".
+  Future<List<DateTime>> fetchAvailability(
+    int serviceId,
+    DateTime from,
+    DateTime to,
+  ) async {
+    try {
+      final endpoint = Uri(
+        path: '/servicios/$serviceId/disponibilidad',
+        queryParameters: {
+          'date_from': formatApiDate(from),
+          'date_to': formatApiDate(to),
+        },
+      ).toString();
+      final response = await _apiClient.get(endpoint);
+
+      if (response['success']) {
+        final days = response['data'] as List;
+        return days.map((day) => DateTime.parse(day.toString())).toList();
+      } else {
+        throw Exception(response['message']);
+      }
+    } catch (e) {
+      debugPrint('Error in CatalogService (fetchAvailability): $e');
+      throw Exception('No pudimos cargar las fechas disponibles.');
     }
   }
 

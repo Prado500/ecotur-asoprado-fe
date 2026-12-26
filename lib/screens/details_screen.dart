@@ -251,7 +251,7 @@ class _PackageInfo extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xxs),
                   Flexible(
                     child: Text(
-                      'Máx. ${service.maxCapacity} personas',
+                      'Máx. ${service.partySize} personas',
                       style: AppTextStyles.bodySmallStrong.copyWith(
                         color: AppColors.inkMuted,
                       ),

@@ -50,6 +50,18 @@ class MockCatalogService extends _i1.Mock implements _i2.CatalogService {
           as _i3.Future<List<_i4.TouristService>>);
 
   @override
+  _i3.Future<List<DateTime>> fetchAvailability(
+    int? serviceId,
+    DateTime? from,
+    DateTime? to,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchAvailability, [serviceId, from, to]),
+            returnValue: _i3.Future<List<DateTime>>.value(<DateTime>[]),
+          )
+          as _i3.Future<List<DateTime>>);
+
+  @override
   _i3.Future<Map<String, dynamic>> createService(
     Map<String, dynamic>? serviceData,
   ) =>

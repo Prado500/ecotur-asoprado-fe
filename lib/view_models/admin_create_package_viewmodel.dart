@@ -33,7 +33,7 @@ class AdminCreatePackageViewModel extends ChangeNotifier {
       nameController.text = serviceToEdit!.name;
       descriptionController.text = serviceToEdit!.description;
       priceController.text = serviceToEdit!.basePrice.toStringAsFixed(0);
-      capacityController.text = serviceToEdit!.maxCapacity.toString();
+      capacityController.text = serviceToEdit!.partySize.toString();
       _selectedCategory = serviceToEdit!.category.toLowerCase();
       // Hydrate the baseline state with existing permanent CDN URLs
       _selectedImagesUrls.addAll(serviceToEdit!.imageUrls);

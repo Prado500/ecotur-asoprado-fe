@@ -273,7 +273,7 @@ API_URL=http://localhost:8000
           description: 'Descripción',
           category: 'recreacional',
           basePrice: 50000,
-          maxCapacity: 10,
+          partySize: 10,
           isAvailable: true,
           imageUrls: [
             'https://azure.com/img1.jpg',
