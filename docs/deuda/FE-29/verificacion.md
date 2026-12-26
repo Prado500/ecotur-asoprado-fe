@@ -689,3 +689,37 @@ propuesta de ese plan y no rige: se reescribe.
 - **Sin confirmar por David:** los tres ADR, que con sesión abierta el turista vea la portada y el administrador
   su panel, que se vayan los 11 avisos flotantes (también los de éxito), que "Opciones adicionales" pase a "Mi
   cuenta" y "V 0.2.0" se vaya, y el borrado de archivos. El plan los vuelve a preguntar.
+
+### 7. BE-97: el contrato nuevo de los listados de cuentas, y lo que David decidió (10:43)
+
+**Decidido por David (10:42):** el tablero de usuarios adopta el contrato de BE-97 entero ("ok, va entero"): pide
+las cuentas por páginas, con "Ver más", y tiene una búsqueda real por nombre o correo. Antes de planear, David
+mezcla BE-97 en `develop` ("voy a mezclar be-97 en develop y vuelvo a ti").
+
+**Contrato** (backend, solo lectura: `docs/deuda/BE-97/plan.md:398-406` y `app/schemas/user.py:228-242`; ADR-0039
+del backend). El 26 dic a las 10:36 `develop` todavía no lo tenía: estaba en la rama `item/be97`.
+
+| Ruta | Envía | Responde |
+|---|---|---|
+| `GET /usuarios/` y `GET /usuarios/admin/eliminados` (administrador) | `search` (un fragmento del nombre completo o del correo, sin mirar mayúsculas ni acentos; hasta 150 caracteres; vacío no filtra), `role` (un solo rol), `limit` (20 si no se envía; 100 como mucho) y `offset`; todos opcionales y combinables | la lista de cuentas, como hoy (`cedula`, `email`, `first_name`, `last_name`, `phone`, `id`, `role`, `is_active`, `created_at`). **No trae el total:** si llegan menos de `limit`, no hay más. 422 si el rol no existe, si `search` pasa de 150 caracteres o si la página está fuera de rango |
+
+- **"Todos los roles" es no enviar `role`:** `role=` vacío responde 422. `search` vacío sí se admite.
+- **Un administrador ya no recibe administradores, superadministradores ni su propia cuenta;** con `role=admin`
+  recibe 200 y `[]`. Un superadministrador recibe todas.
+- La búsqueda se vuelve a pedir al escribir, tras una pausa corta, con `offset` otra vez en 0.
+
+**Consecuencias (no se preguntan):**
+- El cliente pide hoy los dos listados sin parámetros (`lib/services/user_service.dart:83` y `:101`): con BE-97
+  recibiría 20 cuentas y callaría las demás.
+- **Las columnas "Por activar" y "Activos" salen de una sola lista,** repartida en el cliente por `is_active`; la
+  API no filtra por ese campo. Una página trae cuentas de las dos columnas, y sin total ningún contador puede
+  afirmar cuántas hay: solo cuántas se han cargado.
+- La búsqueda de **usuarios** que `(backlog FE-10)` dejaba para después entra en este ítem. La de paquetes sigue en
+  esa fila: no se miró si la API la ofrece.
+- La comprobación contra `develop` del tablero de usuarios pide que BE-97 esté desplegada.
+
+**Propuesto por la sesión, sin confirmar por David:**
+- el filtro por rol en el tablero de usuarios, que la API ofrece y la historia HU-11 pide (fila FE-10);
+- que "Crear usuario" no se ofrezca a quien no puede crear: hoy un administrador que no es superadministrador ve
+  el botón naranja y, al pulsarlo, el aviso "Solo un superadministrador puede crear cuentas" (visto en el cliente
+  desplegado, 26 dic, 10:36).
