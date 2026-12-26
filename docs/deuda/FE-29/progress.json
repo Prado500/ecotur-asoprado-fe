@@ -1,0 +1,69 @@
+{
+  "plan_file": "docs/deuda/FE-29/plan.md",
+  "current_target": "Fase_A",
+  "phases": {
+    "Fase_A": {
+      "status": "pending",
+      "commit": null,
+      "description": "Pantalla de carga en web/index.html, sin código Dart (la de menor riesgo)."
+    },
+    "Fase_B": {
+      "status": "pending",
+      "commit": null,
+      "description": "Una sola sesión (SessionService.shared), el cliente HTTP le pide el token y un 401 la cierra; mensajes en español, y el de red distingue \"no llegó respuesta\" de \"llegó y no se pudo leer\" sin afirmar una causa (ADR-0004)."
+    },
+    "Fase_C": {
+      "status": "pending",
+      "commit": null,
+      "description": "Datos con el contrato de hoy: party_size y disponibilidad en el paquete, modelo y servicio de reservas, formato de precios y fechas."
+    },
+    "Fase_D": {
+      "status": "pending",
+      "commit": null,
+      "description": "Direcciones con go_router 17.5.0 en lib/app_router.dart, guarda por sesión en una función pura, tema público y sin bienvenida (ADR-0005)."
+    },
+    "Fase_E": {
+      "status": "pending",
+      "commit": null,
+      "description": "Marco común (AppShell) y portada pública con el catálogo y \"Experiencias\". Parada visual: sí."
+    },
+    "Fase_F": {
+      "status": "pending",
+      "commit": null,
+      "description": "Detalle de un paquete con dirección propia, fotos (mosaico, página y carrusel) y calendario de fechas. Parada visual: sí."
+    },
+    "Fase_G": {
+      "status": "pending",
+      "commit": null,
+      "description": "Confirmar una reserva y pagar en dos toques: url_launcher, panel de pago y pruebas de pantalla de reservar y pagar (ADR-0006)."
+    },
+    "Fase_H": {
+      "status": "pending",
+      "commit": null,
+      "description": "Inicio de sesión sobre la página, verificación con reenvío y aviso de sesión terminada; pruebas de pantalla de las dos."
+    },
+    "Fase_I": {
+      "status": "pending",
+      "commit": null,
+      "description": "Mis reservas (cuatro grupos, pagar una pendiente) y perfil con datos reales, edición y eliminación; la contraseña, en el marco."
+    },
+    "Fase_J": {
+      "status": "pending",
+      "commit": null,
+      "description": "Administración: marco común, panel con las cuentas por estado y listado de reservas con filtros."
+    },
+    "Fase_K": {
+      "status": "pending",
+      "commit": null,
+      "description": "Formulario de paquete con el contrato de hoy: party_size, modo de disponibilidad, franjas, antelación, reservas que quedaron fuera y la lista de fotos entera."
+    },
+    "Fase_L": {
+      "status": "pending",
+      "commit": null,
+      "description": "Tablero sin lupa, con el de usuarios por páginas (\"Ver más\") y con búsqueda por nombre o correo contra la API (BE-97); formulario de usuario y auditoría con sus seis acciones; se van los avisos flotantes y las barras inferiores."
+    }
+  },
+  "allowed_statuses": ["pending", "partial", "completed"],
+  "last_handoff": "Estado inicial. Plan revisado el 26 dic con la segunda adenda de la verificación, puntos 1 a 8 (BE-97 en la fase L; mensajes de red en la fase B); espera la aprobación de David.",
+  "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
+}

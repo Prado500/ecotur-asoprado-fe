@@ -738,3 +738,29 @@ del backend). El 26 dic a las 10:36 `develop` todavía no lo tenía: estaba en l
    ("va tu recomendacion"): o cabe entero o lleva puntos suspensivos (`lib/screens/admin_kanban_screen.dart:581-585`).
    **El nombre de archivo de una foto en el formulario de paquete no entra:** es lo que `(backlog FE-07)` quita.
 4. David borró `docs/adr/0005-direcciones-con-rutas-con-nombre.md`, la primera redacción del ADR-0005.
+
+### 9. BE-97: dos datos del contrato que el plan preguntó (leídos en el backend el 26 dic, 11:37, solo lectura)
+
+- **Un `offset` igual o mayor que el número de cuentas responde 200 y `[]`,** no 422. El 422 de "página fuera de
+  rango" es solo para lo que el esquema rechaza: `limit` menor que 1 o mayor que 100, y `offset` negativo o mayor
+  que 2^63 - 1 (`app/schemas/reservation.py:102-103`, de donde hereda `UserDirectoryQuery`;
+  `docs/deuda/BE-97/plan.md:182` y `:251-252`, que lo prueba: el `offset` más grande que se admite responde 200 y
+  `[]`). Con 20 cuentas justas, la página llega llena, "Ver más" pide `offset` 20, llega `[]` y "Ver más" se retira.
+- **Las cuentas llegan de la más nueva a la más antigua** (`User.id.desc()`,
+  `app/repositories/user_repository.py:137`; `docs/deuda/BE-97/plan.md:184`).
+- **Sin leer:** qué hace con `search`, `limit` y `offset` una API que todavía no tiene BE-97. El 26 dic a las 11:36
+  la API desplegada de `develop` seguía sin declarar esos parámetros en `GET /usuarios/`, 44 minutos después del
+  merge; el pipeline de despliegue del backend se dispara con `develop` (`.azure-pipelines/cd-pipeline.yml:1-6`) y
+  no se miró cómo terminó.
+
+### 10. Decidido por David sobre el plan con BE-97 dentro (11:48), y BE-97 ya desplegada
+
+1. **El filtro por rol en el tablero de usuarios: sí** ("1.) si"). Se aplica como lo describe el punto 6 de "Lo
+   que David confirma al aprobar" del plan, con lo que la sesión recomendó y David aceptó: se ofrece solo a un
+   superadministrador.
+2. **"Crear usuario" no se ofrece a quien no puede crear: sí** ("2.) si"). Se aplica como lo describe el punto 7
+   de esa misma sección.
+3. **BE-97 ya está en la API desplegada de `develop`** (medido el 26 dic a las 11:49 y a las 11:50, después de que
+   David la detuviera y la volviera a arrancar): `GET /usuarios/` y `GET /usuarios/admin/eliminados` declaran
+   `limit` (20; 100 como mucho), `offset`, `search` y `role`. Lo que el punto 9 dejaba "sin leer" ya no hace falta
+   para probar contra `develop`.
