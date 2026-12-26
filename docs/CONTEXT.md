@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 2.4 — 26 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), y la 2.4, con su plan aprobado (§2 a §5): bitácora `2026-12-26`.
+> **Versión 2.5 — 26 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -131,10 +131,12 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 
 **FE-29 tiene su plan aprobado** (26 dic, 11:59; `docs/deuda/FE-29/plan.md`, doce fases, de A a L, con su sección
 "Enmiendas aprobadas"; la verificación lleva dos adendas de la sesión Mentor: lo decidido, el contrato y el
-encargo de diseño). FE-12 está hecha y mezclada (PR #29). **Lo que sigue, en este orden:** (1) `/implementar FE-29
-A` y `/auditar`, fase a fase; (2) **tras la fase E y tras la F, parada visual:** David mira antes de seguir; (3)
-antes de la fase E, `assets/images/portada-01.jpg` tiene que estar en un commit (la sesión Mentor la dejó el 26
-dic). **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
+encargo de diseño). FE-12 está hecha y mezclada (PR #29). **Hechas y auditadas el 26 dic, en la rama `item/fe-29`:** las fases A a E (0
+bloqueantes). **Parada visual tras E, el mismo día:** David pidió que cada paquete destaque más; lo que decidió
+está en el punto 11 de la segunda adenda de la verificación. **Lo que sigue, en este orden:** (1) el planificador
+añade una fase de retoque de la portada y del catálogo antes de la F, con parada visual; (2) `/implementar-item
+FE-29`, que para en cada parada visual (tras el retoque y tras la F) y ante un bloqueante; (3) la sesión Mentor
+reescribe los seis textos de la demostración. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
 de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
 **Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,
@@ -183,6 +185,10 @@ de HU-02 en `lib/screens/auth_screen.dart`.
   cédula (`performed_by`) y no con su nombre, y el cliente no puede resolverlo: un administrador corriente solo
   lista turistas. David quiere ver el nombre; mientras tanto se muestra la cédula
   (`docs/deuda/FE-29/verificacion.md`, segunda adenda, punto 3).
+- **Un sexto texto para el backend (26 dic), sin llevar:** David quiere que el detalle de un paquete diga qué
+  incluye, dónde empieza (el punto de encuentro), sus paradas, cada una con su foto y unas líneas, y preguntas
+  frecuentes. La API da un solo texto (`description`, 1000 caracteres) y de cada foto solo su dirección: hacen
+  falta campos nuevos. Hasta entonces el cliente presenta la descripción por párrafos y los datos que sí hay.
 - **La recuperación de contraseña:** David dijo el 25 dic (15:25) que "sí se tendrá", y por eso su pantalla se
   queda; el backend no tiene fila que la haga entrar (su backlog, BE-11 y BE-52). Cuándo y con qué ruta, sin decidir.
 - El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.

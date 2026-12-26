@@ -764,3 +764,43 @@ del backend). El 26 dic a las 10:36 `develop` todavía no lo tenía: estaba en l
    David la detuviera y la volviera a arrancar): `GET /usuarios/` y `GET /usuarios/admin/eliminados` declaran
    `limit` (20; 100 como mucho), `offset`, `search` y `role`. Lo que el punto 9 dejaba "sin leer" ya no hace falta
    para probar contra `develop`.
+
+### 11. Parada visual tras la fase E: lo que David decidió (26 dic, 14:44 y 14:54)
+
+David miró la portada y el catálogo con datos (cliente y backend locales; 14 capturas) y la sesión Mentor, lo que
+no pide datos (navegador integrado, a 1280 y a 375 px). Su juicio: "ya no se ve hecho con IA, pero alguien podria
+decir que se ve muy pobrecito"; Airbnb tiene miles de paquetes y Ecotur seis, "y por eso es necesario que destqaque
+mas cada paquete". **De ahí sale una fase de retoque antes de la F, con su propia parada visual.**
+
+1. **El catálogo pasa a una composición editorial** ("vamos con editorial"): el primer paquete de la lista, ancho,
+   con su foto grande y un par de líneas de su descripción; los demás, de a dos por fila en escritorio, con fotos
+   más altas que las de hoy y una línea de su descripción. En teléfono, uno por fila. "El primero" es el primero
+   de lo que se está mostrando, en el orden en que la API lo da (con una categoría elegida, el primero de esa).
+2. **La foto de la portada respira** ("dejala respirar un poco"): un degradado solo detrás del texto en lugar del
+   velo parejo sobre toda la foto (`AppColors.photoScrim`, `lib/screens/catalog_screen.dart:236`). El contraste
+   del título y de la frase sobre la foto se vuelve a medir como lo midió la auditoría de E (el píxel más claro
+   bajo el texto, en varios tamaños de ventana): 4,5:1 como mínimo.
+3. **El marcador de carga se anima y "sin foto" tiene su propio aspecto** ("de acuerdo con tu propuesta"): un
+   brillo que lo recorre, quieto si el sistema pide menos movimiento y sin impedir que una prueba de pantalla
+   termine; y una tarjeta de un paquete sin fotos se distingue a la vista de una que está cargando, sin icono de
+   imagen rota. Hoy `AppSkeleton` es un bloque quieto a propósito (`lib/widgets/common/app_skeleton.dart`), y una
+   tarjeta sin foto pinta ese mismo bloque. La skill `design-system` (tabla de colores y su línea 55) dice que el
+   marcador no se mueve: esa línea la pone al día David en un PR.
+4. **La frase de la portada** pasa a "Conoce los paquetes turísticos de ASOPRADO y elige tu experiencia."
+   ("apruebo tu corrrección"); la anterior repetía "ASOPRADO".
+5. **En teléfono, sin sesión, el icono de la cuenta es el de persona** ("si, vamos por el icono de persona"), el
+   mismo que con sesión; sigue abriendo el inicio de sesión y sigue llamándose "Iniciar sesión" para el lector de
+   pantalla. Cierra la desviación de forma 1 de la fase E.
+6. **El contenido del detalle va con el backend** ("con el backend"). David echa en falta qué incluye el paquete,
+   a dónde llegar, preguntas frecuentes y un recorrido "como un road map con fotos". La API da de un paquete un
+   solo texto, `description`, de 1000 caracteres como mucho (`app/schemas/service.py:81`), y de cada foto, su
+   dirección y si es la principal: esos campos no existen (texto para el backend, en `docs/CONTEXT.md` §5).
+   Mientras tanto, **la fase F presenta bien lo que hay:** la descripción por párrafos, sin un solo bloque de
+   texto, y una franja de datos que la API sí da (el precio, para cuántas personas es, la categoría y con cuántos
+   días de antelación se reserva, `min_lead_days`). La sesión Mentor reescribe los seis textos de la demostración
+   con más narrativa, dentro de los 1000 caracteres.
+
+**Visto y no decidido:** los nombres de los paquetes salen con cada palabra en mayúscula ("Ruta Del Arroz Por El
+Distrito De Riego"); lo hace el backend al guardar (`app/schemas/service.py:101-106`) y ya es texto para él. La
+desviación de forma 2 de E ("Experiencias" despliega las categorías solo en la portada y con el catálogo cargado)
+no la objetó.
