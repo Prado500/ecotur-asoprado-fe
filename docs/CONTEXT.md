@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 2.2 — 25 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`.
+> **Versión 2.3 — 26 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5): bitácora `2026-12-26`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -73,6 +73,9 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 - **Un fallo de red y un 500 sin manejar se leen igual:** "Falla de conexión a la red. Verifique su internet."
   (`lib/abstractions/api_client.dart:175-181`; `(backlog FE-01)`).
 - **`.env`:** `pubspec.yaml` lo declara como recurso, así que viaja dentro de cada build; el CD lo crea vacío.
+- **Contenido de la demostración:** seis paquetes con cinco fotos cada uno, cargados el 26 dic en el backend local
+  de David (ids 83 a 88) y en `develop` (ids 8 a 13). Las fotos (de archivo, de Unsplash), sus créditos, los textos
+  y el guion que los carga están en `C:\projects\ecotur-fotos`, fuera del repositorio.
 - **Sin mirar todavía por nadie:** el panel, el tablero, la auditoría y los dos formularios de administración,
   ya repintados (`docs/revision-visual-pendiente.md`).
 
@@ -115,18 +118,16 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 25 dic | Se quita del cliente lo que el backend no tiene ni va a tener ("Mapa"), y lo que el backend ya permite gana pantalla funcional; la pantalla de contraseña y su enlace se quedan | `(backlog FE-29)`; bitácora `2026-12-25` (12:14 y 15:25) |
 | 25 dic | El diseño de FE-29 va como encargo directo al ejecutor, sin maqueta; las imágenes de la demostración las consigue la sesión Mentor | bitácora `2026-12-25` (15:25) |
 | 25 dic | En FE-29 mandan dos criterios: coherencia visual y que funcione de punta a punta con el backend; si el ejecutor se aparta de otro criterio y el resultado se ve igual o mejor, y es coherente, vale | `(backlog FE-29)`; bitácora `2026-12-25` (15:34) |
+| 26 dic | FE-29, tras su verificación: severidad Alta; la sesión vencida (FE-01) va dentro; la bienvenida se va; la lupa del tablero se quita; las pantallas públicas tienen dirección propia. Por consecuencia, el perfil deja editar y eliminar la propia cuenta y FE-16 va dentro. Entran el paquete `url_launcher` y una pantalla de carga en `web/index.html` (09:10) | `(backlog FE-29)`; `docs/deuda/FE-29/verificacion.md`, adenda; bitácora `2026-12-26` |
 
 ## 4. Próximo paso
 
-**FE-29 está abierta** (25 dic; su fila de `docs/backlog.md` lleva el alcance, las referencias y los criterios;
-`docs/deuda/FE-29/` no existe todavía). FE-12 está hecha y mezclada (PR #29; `develop` en `e436359`). **Lo que
-sigue, en este orden:** (1) David confirma la severidad y lanza `/deuda-verificar FE-29`; (2) con la verificación
-delante, la sesión Mentor escribe en su adenda el encargo de diseño (los patrones de los tres sitios, los mínimos,
-los límites y cómo trata el auditor un criterio de forma del que el ejecutor se aparta); (3) `/deuda-planear FE-29`,
-con parada visual en su primera fase de pantallas. **Pendiente aparte:** las filas 3 (en parte) a 8 de la entrada
-de FE-12 en `docs/revision-visual-pendiente.md`, que esperan los inicios de sesión de David en el navegador
-integrado; y las imágenes y los textos de los paquetes de la demostración, que consigue la sesión (el conector de
-Unsplash no se pudo conectar el 25 dic; la consola del equipo de David sí alcanza `unsplash.com`).
+**FE-29 está verificada** (26 dic; `docs/deuda/FE-29/verificacion.md`, confirmada, con la adenda de la sesión
+Mentor: lo decidido, el contrato y el encargo de diseño). FE-12 está hecha y mezclada (PR #29). **Lo que sigue, en
+este orden:** (1) `/deuda-planear FE-29`, con una fase de base antes de las pantallas y parada visual en la
+primera fase de pantallas; (2) la sesión Mentor contrasta el plan y le lleva a David qué decide. **Pendiente
+aparte:** las filas 3 (en parte) a 8 de la entrada de FE-12 en `docs/revision-visual-pendiente.md`, que esperan
+los inicios de sesión de David en el navegador integrado.
 
 **Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,
 funcionando y sin desbordes, y juzgó que "visualmente se ve horrible". FE-12 tenía prohibido cambiar la
@@ -167,8 +168,9 @@ de HU-02 en `lib/screens/auth_screen.dart`.
 - Los criterios de aceptación de cada fila, salvo los de FE-24 y los de FE-12 (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
 - La severidad de FE-22, FE-23, FE-25 (hecha dentro de FE-12), FE-26, FE-27, FE-28, FE-29 y FE-30.
-- **De `(backlog FE-29)`:** la severidad; si la sesión vencida `(backlog FE-01)` entra; y cuántos paquetes de
-  demostración hay y con qué textos (las fotos las consigue la sesión Mentor, y los textos se los propone).
+- **Un cuarto texto para el backend (26 dic), sin llevar:** la dirección de pago de Wompi no lleva `redirect-url`,
+  así que la pasarela no devuelve al turista a la aplicación (fila FE-13); y el nombre de un paquete se guarda con
+  cada palabra en mayúscula ("Ruta Del Arroz Por El Distrito De Riego").
 - **La recuperación de contraseña:** David dijo el 25 dic (15:25) que "sí se tendrá", y por eso su pantalla se
   queda; el backend no tiene fila que la haga entrar (su backlog, BE-11 y BE-52). Cuándo y con qué ruta, sin decidir.
 - El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.

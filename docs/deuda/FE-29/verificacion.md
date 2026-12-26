@@ -1,0 +1,595 @@
+# Verificación — FE-29: rediseño de todas las pantallas, con libertad de estructura
+
+**Veredicto:** confirmada
+**Fuente del ítem:** docs/backlog.md (línea 48, fila FE-29; lleva dentro FE-13, línea 32; FE-18, línea 37; FE-21, línea 40; FE-22, línea 41; FE-26, línea 45; y el contenido de FE-23, línea 42)
+**Fecha:** 2026-12-25
+
+## Qué describe el ítem
+Las 12 pantallas que FE-12 repintó funcionan y no se ven profesionales; su diseño se rehace, con libertad para
+cambiar la estructura, la navegación y los ViewModels, con la paleta y las fuentes de "Arrozal". El ítem alcanza
+13 pantallas (7 del turista y 6 de administración; la de contraseña se conserva), quita lo que el backend no tiene
+ni va a tener ("Mapa") y da pantalla a lo que la API ya permite: reservar, pagar, mis reservas, el perfil, el
+reenvío de la verificación, el listado de reservas y las cuentas por estado. La fila trae trece criterios y una
+regla de precedencia de David (mandan la coherencia visual y que funcione de punta a punta; ceden los de forma:
+2, 3 y 5).
+
+**Por qué "confirmada" y no "parcial":** ninguno de los trece criterios se cumple entero hoy. Hay dos piezas de
+partida: del (11), el tema "Arrozal" y cero valores escritos a mano según el criterio (1) de FE-12; del (12), la
+compuerta en `PASS`. Lo demás (la entrada pública, la navegación, "Experiencias", los datos reales, el mosaico,
+reservar, pagar, mis reservas, el perfil, el reenvío, el listado, las cuentas) no existe en `lib/` ni en `test/`.
+
+## Evidencia en el código
+
+### A. Lo que la fila da por visto, contrastado
+| Lo que dice la fila | Evidencia | Estado |
+|---|---|---|
+| Tras la bienvenida abre el inicio de sesión (`splash_screen.dart:55`) | `lib/screens/splash_screen.dart:64-71` (`_goToLogin` → `Navigator.pushReplacement(… const AuthScreen())`); la ruta por defecto es la bienvenida, `lib/main.dart:66-67` | Confirmado; la línea se movió de 55 a 67 |
+| El catálogo solo se alcanza desde ahí | `lib/screens/auth_screen.dart:128-135` (tras un inicio de sesión válido) y `lib/screens/admin_kanban_screen.dart:136-141` ("Catálogo público") | Confirmado: son las dos únicas entradas |
+| En escritorio, la barra inferior de teléfono | `lib/screens/catalog_screen.dart:107-109` la pone a cualquier ancho; `lib/widgets/common/app_nav_bar.dart:38-64` no mira el ancho (solo agrupa en 480 px, `:49`) | Confirmado |
+| …y el menú de tres rayas | `lib/screens/catalog_screen.dart:82-89`: un `Icon(Icons.menu_outlined)` dentro de un `Tooltip`, sin acción | Confirmado; además no es un botón |
+| La cabecera con el nombre en texto, sin logotipo | `lib/screens/catalog_screen.dart:90` (`'ECOTUR ASOPRADO'`); el logotipo solo se usa en `splash_screen.dart:141` y `auth_screen.dart:263` | Confirmado |
+| La tarjeta del catálogo sin precio | `lib/widgets/catalog/tourist_card.dart:67-112`: nombre, descripción, disponibilidad y "Ver detalles"; ni `basePrice` ni personas | Confirmado |
+| El nombre del paquete se corta a dos líneas | `lib/widgets/catalog/tourist_card.dart:73` (`maxLines: 2`) | Confirmado |
+| El detalle con media página vacía | `lib/screens/details_screen.dart:144-166` (dos columnas iguales: foto 4/3 y datos) y `:92-109, 183-189` (el botón vive en una barra inferior, con un `Spacer` a su izquierda) | Estructura compatible; lo visual no se comprueba leyendo |
+| "Máx. 0 personas" (FE-21) | `lib/screens/details_screen.dart:254` pinta `maxCapacity`; `lib/models/tourist_service_model.dart:39` lee `json['max_capacity'] ?? 0` | Confirmado |
+| El precio sin separador (FE-13) | `lib/screens/details_screen.dart:240` (`basePrice.toStringAsFixed(0)`) | Confirmado |
+| El perfil sin datos (FE-26) | `lib/view_models/profile_viewmodel.dart:19-28` (espera 500 ms, no llama a nada); `lib/screens/profile_screen.dart:91-103` ("Usuario del sistema", texto fijo) | Confirmado |
+| La dirección conserva `#/usuarios/verificar-email?token=…` | `lib/main.dart:50-68` solo lee la dirección al arrancar; los 21 `MaterialPageRoute(` de `lib/` se crean sin `settings` (por ejemplo `verification_screen.dart:59-65` y `auth_screen.dart:132-135`), y no hay `RouteSettings`, `pushNamed` ni estrategia de URL | Compatible con el código; deducido, no observado en un navegador |
+| El error del inicio de sesión y de la verificación sale flotando | `lib/screens/auth_screen.dart:101-110`, `lib/screens/verification_screen.dart:45-50`, vía `lib/utils/ui_helpers.dart:13-35` | Confirmado |
+| …mientras el registro lo pinta sobre su botón | `lib/widgets/auth/register_form.dart:172-182` (`AppNotice` con `Key('register_error')`) | Confirmado |
+| El título "Verificación de seguridad" | `lib/screens/verification_screen.dart:96` | Confirmado |
+| La línea bajo la barra superior, pantalla a pantalla | Con línea: `catalog_screen.dart:92`, `details_screen.dart:74`. Sin línea: `profile_screen.dart:67`, `password_screen.dart:20`, `admin_kanban_screen.dart:270`, `admin_create_package_screen.dart:139`, `admin_user_form_screen.dart:107`, `audit_log_screen.dart:119` | Confirmado: 2 con y 6 sin |
+| "Mapa" (`custom_bottom_nav_bar.dart:30`) | `lib/widgets/common/custom_bottom_nav_bar.dart:30` | Confirmado, en esa línea |
+| "Reservar ahora" espera dos segundos y no hace nada | `lib/view_models/details_viewmodel.dart:17-26`; lo dispara `lib/screens/details_screen.dart:171-178` | Confirmado |
+| El alta envía `max_capacity` | `lib/view_models/admin_create_package_viewmodel.dart:118-128` (`:125`); ni `party_size` ni `availability_mode` en `lib/` | Confirmado |
+| La misma foto repetida y recuadros grises (FE-23) | Es contenido de la base de datos. En el código: sin dirección, `lib/widgets/common/app_photo.dart:25-27` pinta el marcador gris | No comprobable en el repositorio |
+
+### B. Los trece criterios, uno por uno, contra el código de hoy
+1. **Entrada pública: no existe.** `lib/main.dart:66-67` abre la bienvenida y esta, el inicio de sesión
+   (`splash_screen.dart:64-71`). No hay portada. La sesión guardada no se restaura al arrancar:
+   `checkExistingSession` solo se llama en `catalog_screen.dart:55` y `admin_user_form_viewmodel.dart:90`.
+2. **Navegación: no existe.** Barra inferior a cualquier ancho en `catalog_screen.dart:107-109`,
+   `admin_dashboard_screen.dart:149` y `admin_kanban_screen.dart:308`; ninguna barra superior con logotipo; "Mapa"
+   está (`custom_bottom_nav_bar.dart:30`). La zona de toque de 48 px sí tiene constante (`AppSizes.touchTarget`,
+   `lib/theme/app_dimens.dart:64`).
+3. **"Experiencias": no existe.** Nada filtra por categoría: `lib/view_models/catalog_viewmodel.dart:26-39` solo
+   carga la lista. Las cuatro categorías están escritas en `lib/utils/labels.dart:8-14` y en
+   `lib/screens/admin_create_package_screen.dart:46-51`.
+4. **Datos reales: no se cumple.** Tarjeta sin precio ni personas (`tourist_card.dart`); el detalle lee
+   `max_capacity` (`tourist_service_model.dart:39`); el precio va sin separador (`details_screen.dart:240`). El
+   modelo no tiene `party_size`, `availability_mode`, `availability_windows` ni `min_lead_days`
+   (`tourist_service_model.dart:2-9`).
+5. **Fotos del detalle: no existe.** Solo hay un carrusel (`lib/widgets/catalog/image_carousel.dart:94-101`) con
+   puntos (`:113-143`) y avance automático cada 5 s (`:34, 56-69`); ni mosaico, ni "Mostrar todas las fotos", ni
+   contador. Sin fotos pinta el marcador gris de carga (`image_carousel.dart:96-100`, `app_photo.dart:25-27`), no
+   un estado propio.
+6. **Reservar y pagar: no existe.** Ninguna llamada a `/disponibilidad`, `/reservas/` ni `/pagos` en `lib/` ni en
+   `test/`. El detalle no pide nada a la API (`details_screen.dart:18-21`). `pubspec.yaml` no trae ningún paquete
+   que abra una dirección externa (`checkout_url`).
+7. **Mis reservas: no existe.** "Reservas" es un destino pintado sin acción (`custom_bottom_nav_bar.dart:26-29`).
+8. **Cuenta: no se cumple.** El perfil no llama a `GET /usuarios/mi-perfil`, aunque el servicio ya tiene el método
+   (`lib/services/user_service.dart:65-67`; hoy solo lo usa `admin_dashboard_viewmodel.dart:25`). Nada llama a
+   `POST /usuarios/reenviar-verificacion`. Los errores del inicio de sesión y de la verificación flotan (tabla A).
+9. **Administración: no se cumple.** El alta y la edición envían el contrato viejo
+   (`admin_create_package_viewmodel.dart:118-128`). No hay listado de reservas ni cuentas por estado: el panel son
+   un saludo y tres tarjetas (`lib/screens/admin_dashboard_screen.dart:157-179`).
+10. **Nada muerto: no se cumple.** Controles que hoy no llevan a nada: el icono de menú (`catalog_screen.dart:86-89`);
+    "Reservas" y "Mapa" (`custom_bottom_nav_bar.dart:26-30`); "Ajustes" (`admin_bottom_nav_bar.dart:74`); la lupa de
+    cada columna del tablero, que responde "Módulo de búsqueda en construcción." (`admin_kanban_screen.dart:157-164,
+    441-452`); "Reservar ahora" (`details_viewmodel.dart:17-26`). "Opciones adicionales" abre el perfil
+    (`admin_dashboard_screen.dart:109-114, 172-178`). Se quedan por decisión de David: "¿Olvidaste tu contraseña?"
+    (`auth_screen.dart:378-384`) y la casilla de la política de datos (`register_form.dart:162-170`).
+11. **Sistema de diseño: cumplido en parte.** Los patrones del criterio (1) de FE-12 dan 0 líneas en
+    `lib/screens/` y `lib/widgets/` (y 2 `Colors.transparent`); todos los iconos son `_outlined`. Los cuatro
+    estados: solo el catálogo los pinta (`catalog_screen.dart:117-160`). El tablero y la auditoría pintan un error
+    como lista vacía más un aviso flotante (`admin_kanban_viewmodel.dart:78-79`, `audit_log_screen.dart:69-74,
+    220-227`); el panel cae a "Hola, ADMIN" (`admin_dashboard_viewmodel.dart:31-34`); el perfil no tiene estados.
+    `AppErrorState` se usa en una sola pantalla (`catalog_screen.dart:130`) y en `register_form.dart:310`.
+12. **Compuerta y pruebas: la compuerta pasa hoy** (línea base). No existe ninguna de las cuatro pruebas de
+    pantalla que pide (reservar, pagar, el inicio de sesión al reservar, la sesión vencida) ni lo que probarían.
+    Sesión vencida: `lib/abstractions/api_client.dart:191-241` devuelve el mensaje de un 401 y no hace nada más
+    (ningún `401` ni `navigatorKey` en `lib/`).
+13. **Mirado:** es de proceso; no se comprueba en el código.
+
+### C. Rutas de la API
+- **Las 22 que el cliente llama hoy** (`grep -rn "_apiClient\." lib/services`): `GET /auditoria/`
+  (`audit_service.dart:25`); `POST /usuarios/login`, `GET /usuarios/verificar-email` (`auth_service.dart:14, 30`);
+  `GET /servicios/`, `POST /servicios/`, `POST /servicios/upload-images/`, `GET /servicios/admin/inactivos`,
+  `GET /servicios/admin/eliminados`, `PATCH /servicios/{id}/activar`, `…/desactivar`, `…/recuperar`,
+  `DELETE /servicios/{id}`, `PUT /servicios/{id}` (`catalog_service.dart:14, 33, 41, 63, 79, 93, 98, 103, 108, 116`);
+  `GET /usuarios/terminos`, `POST /usuarios/registro`, `GET /usuarios/mi-perfil`, `GET /usuarios/`,
+  `GET /usuarios/admin/eliminados`, `PATCH /usuarios/{cedula}`, `DELETE /usuarios/{cedula}`,
+  `PATCH /usuarios/{cedula}/recuperar`, `POST /usuarios/admin` (`user_service.dart:17, 41, 67, 83, 101, 120, 125,
+  132, 142`).
+- **Las 7 que la fila nombra y el cliente no llama** (0 líneas en `lib/` y en `test/`):
+  `GET /servicios/{id}/disponibilidad`, `POST /reservas/`, `POST /reservas/{id}/pagos`, `GET /reservas/mias`,
+  `GET /reservas/`, `GET /reservas/por-estado` y `POST /usuarios/reenviar-verificacion`.
+- **La que el cliente llama y la pantalla que el criterio (8) nombra no usa:** `GET /usuarios/mi-perfil`.
+
+### D. Pantalla por pantalla: ViewModel, servicio, rutas y medidas escritas en el archivo
+Ninguna lleva un color, un tamaño de letra, un peso, una familia ni un radio escrito a mano (AGENTS §4; los
+patrones dan 0). Lo que sí llevan son medidas de composición propias, como constantes con nombre; el rediseño las
+mueve todas.
+
+| Pantalla de hoy | ViewModel | Servicios | Rutas que llama | Medidas propias |
+|---|---|---|---|---|
+| Bienvenida `splash_screen.dart` | ninguno | ninguno | ninguna | 200, 120 y 248 px (`:125-129`); 140 y 6 px (`:213-214`); trazo 2, 36 rayas, 0,55 (`:250-254`); 3800 y 2600 ms (`:22, 44`) |
+| Inicio de sesión y registro `auth_screen.dart`, `widgets/auth/*` | `LoginViewModel`, `RegisterViewModel` | `AuthService`, `SessionService`, `UserService` | `POST /usuarios/login`, `GET /usuarios/terminos`, `POST /usuarios/registro` | 0,25 y 0,08 (`:68, 74`); 96 y 112 px (`:77-78`); 260 ms (`:80`); el recorte del collage, 1200×800 y 604-8-1192-540 (`:472-475`); `register_form.dart:43` (400 px); `terms_sheet.dart:19` (0,85) |
+| Contraseña `password_screen.dart` | ninguno | ninguno | ninguna | ninguna |
+| Verificación `verification_screen.dart` | `VerificationViewModel` | `AuthService` | `GET /usuarios/verificar-email` | ninguna |
+| Catálogo `catalog_screen.dart`, `tourist_card.dart`, `availability_label.dart` | `CatalogViewModel` | `CatalogService`, `SessionService` | `GET /servicios/` | 420 px y 2 filas (`:40-43`); `tourist_card.dart:27` (3/2); `availability_label.dart:18` (8 px) |
+| Detalle `details_screen.dart`, `image_carousel.dart` | `DetailsViewModel` | ninguno | ninguna | 350 px y 4/3 (`:35-38`); `image_carousel.dart:34-40` (5 s, 500 ms, 1/3, 8 y 24 px) |
+| Perfil `profile_screen.dart` | `ProfileViewModel` | `SessionService` | ninguna | ninguna |
+| Panel `admin_dashboard_screen.dart` | `AdminDashboardViewModel` | `UserService` | `GET /usuarios/mi-perfil` | 56 y 136 px (`:37-40`); 800 ms (`:43`); "V 0.2.0" escrito a mano (`:254`) |
+| Tablero `admin_kanban_screen.dart` | `AdminKanbanViewModel` | `CatalogService`, `UserService` | las tres listas de paquetes y sus cuatro cambios de estado; `GET /usuarios/`, `GET /usuarios/admin/eliminados`, `PATCH`, `DELETE` y `…/recuperar` de usuario (`admin_kanban_viewmodel.dart:60-62, 69-70, 104-113, 139-152`) | 280 y 120 px (`:55-59`) |
+| Formulario de paquete `admin_create_package_screen.dart` | `AdminCreatePackageViewModel` | `CatalogService` | `POST /servicios/upload-images/`, `POST /servicios/`, `PUT /servicios/{id}` | 300 y 48 px (`:58-61`) |
+| Formulario de usuario `admin_user_form_screen.dart` | `AdminUserFormViewModel` | `UserService`, `SessionService` | `POST /usuarios/admin`, `PATCH /usuarios/{cedula}` | 240 px (`:55`) |
+| Auditoría `audit_log_screen.dart` | `AuditViewModel` | `AuditService` | `GET /auditoria/` | 200 y 104 px, 5 bloques (`:38-44`) |
+
+Compartido: `lib/widgets/common/hover_zoom_wrapper.dart:20-21` (1,03 y 150 ms) y `app_button.dart:71` (trazo 2).
+
+## Ficheros afectados (mapa completo)
+**Pantallas que existen y el ítem rehace (11 de 12; la de contraseña se conserva):**
+- `lib/screens/splash_screen.dart` — hoy es la entrada y lleva al inicio de sesión; la fila no la cuenta entre las 13.
+- `lib/screens/auth_screen.dart` y `lib/widgets/auth/` (`register_form.dart`, `register_success.dart`,
+  `consent_checkbox.dart`, `password_requirements.dart`, `terms_sheet.dart`) — inicio de sesión y registro; el
+  error flotante; hoy es una pantalla entera y el criterio (6) la pide "al reservar".
+- `lib/screens/verification_screen.dart`, `lib/view_models/verification_viewmodel.dart` — título, error flotante,
+  reenvío.
+- `lib/screens/catalog_screen.dart`, `lib/view_models/catalog_viewmodel.dart`, `lib/widgets/catalog/tourist_card.dart`,
+  `availability_label.dart` — portada, "Experiencias", tarjeta con precio y personas.
+- `lib/screens/details_screen.dart`, `lib/view_models/details_viewmodel.dart`,
+  `lib/widgets/catalog/image_carousel.dart` — fotos, fechas, reservar.
+- `lib/screens/profile_screen.dart`, `lib/view_models/profile_viewmodel.dart` — datos de la cuenta.
+- `lib/screens/admin_dashboard_screen.dart`, `lib/view_models/admin_dashboard_viewmodel.dart` — cuentas por estado.
+- `lib/screens/admin_kanban_screen.dart`, `lib/view_models/admin_kanban_viewmodel.dart` — rediseño; la lupa.
+- `lib/screens/admin_create_package_screen.dart`, `lib/view_models/admin_create_package_viewmodel.dart` — contrato
+  actual.
+- `lib/screens/admin_user_form_screen.dart`, `lib/view_models/admin_user_form_viewmodel.dart` — rediseño.
+- `lib/screens/audit_log_screen.dart`, `lib/view_models/audit_viewmodel.dart` — rediseño.
+- `lib/screens/password_screen.dart` — se conserva con su aviso; la alcanza la barra nueva solo si cambia el marco.
+
+**Navegación y arranque:**
+- `lib/main.dart` — ruta por defecto (`:66-67`), la única ruta con nombre (`:56-64`) y el tema, privado (`:87`).
+- `lib/widgets/common/custom_bottom_nav_bar.dart`, `lib/widgets/admin/admin_bottom_nav_bar.dart`,
+  `lib/widgets/common/app_nav_bar.dart` — las barras inferiores.
+- `lib/utils/responsive_helper.dart` — los dos cortes de ancho (600 y 900).
+- `lib/utils/ui_helpers.dart` — el aviso flotante, con 11 llamadas en 7 pantallas.
+
+**Datos:**
+- `lib/models/tourist_service_model.dart` — `max_capacity`; faltan los campos del contrato actual.
+- `lib/models/user_model.dart` — ya tiene los campos del perfil (`:2-10`).
+- `lib/services/catalog_service.dart` — falta la disponibilidad; `lib/services/user_service.dart` — falta el
+  reenvío (o en `auth_service.dart`, junto a la verificación); `lib/services/session_service.dart` — sesión.
+- `lib/abstractions/api_client.dart` — solo si entra la sesión vencida (FE-01).
+- `lib/utils/labels.dart` — categorías; aquí cabrían los cuatro estados de una reserva.
+- `lib/utils/currency_formatter.dart` — pone los puntos al escribir un precio; para mostrarlo no hay nada.
+
+**No existen y el ítem los pide (nombres sin decidir; los pone el plan):** modelo y servicio de reservas (ninguno de
+los 5 servicios ni de los 3 modelos trata reservas); pantallas y ViewModels de confirmar y pagar, de mis reservas
+y del listado de reservas del administrador; la barra superior; el mosaico y la página de todas las fotos; el
+selector de fecha.
+
+**Tema y componentes base (se reutilizan; se amplían si falta un valor):** `lib/theme/app_colors.dart`,
+`app_dimens.dart`, `app_text_style.dart`; los 14 archivos de `lib/widgets/common/`; `lib/widgets/admin/admin_section_card.dart`.
+
+**Recursos:** `assets/images/asoprado_logo.jpeg` (920×525, JPEG, fondo blanco: sin transparencia);
+`assets/images/prado_splash.jpeg` (collage 1200×800, recortado por código en `auth_screen.dart:463-510`; origen
+sin aclarar, `docs/CONTEXT.md` §5); `pubspec.yaml` (recursos y paquetes).
+
+**Pruebas que congelan lo que cambia:**
+- `test/ui_render_test.dart:89` — exige `CustomBottomNavBar` en el catálogo del turista; `:58-61`, `:111-112`,
+  `:135-136`, `:170-175`, `:201-206`, `:233-239`, `:256-259`, `:295-299` — claves de las pantallas que se rehacen;
+  las 9 montan `MaterialApp` sin `theme:` (`:49, 79, 102, 130, 159, 190, 223, 250, 285`).
+- `test/admin_create_package_viewmodel_test.dart:30` y `test/ui_render_test.dart:276` — construyen `TouristService`
+  con `maxCapacity`.
+- `test/ui_render_test.mocks.dart` — se regenera si cambia la forma de un servicio doblado.
+- `test/register_viewmodel_test.dart`, `test/admin_user_form_viewmodel_test.dart`, `test/api_client_test.dart` —
+  no tocan lo que cambia, salvo que cambie su ViewModel o `ApiClient`.
+
+## Rincones no mencionados por la fuente
+**De código:**
+1. **La sesión no es una sola.** Cada pantalla crea su `SessionService()` (`auth_screen.dart:94`,
+   `catalog_screen.dart:52`, `profile_screen.dart:36`, `admin_user_form_screen.dart:65`); `isAuthenticated` no lo
+   lee nadie fuera del servicio; el vencimiento del token no se lee (`session_service.dart:51-65` solo saca el
+   rol). Los criterios (1), (2) y (6) piden saber en cualquier pantalla si hay sesión y volver a la reserva tras
+   iniciarla: es un cambio en cómo se guarda el estado (AGENTS §8).
+2. **El cliente HTTP lee el token por su cuenta** (`api_client.dart:11, 40-41, 131-132`), contra AGENTS §3 ("la
+   sesión es de un servicio"). Pesa si entra FE-01.
+3. **El tema es privado de `lib/main.dart`** (`_buildTheme`, `:87`): una prueba de pantalla no puede montarlo sin
+   montar la aplicación entera. La nota del 24 dic de la fila FE-13 exige que las pruebas de reservar y pagar lo
+   monten.
+4. **El detalle recibe el paquete en memoria** (`details_screen.dart:24`, `tourist_card.dart:103-108`) y la API no
+   tiene ruta pública de un solo paquete (fila FE-29): recargar la página en el detalle vuelve a la entrada, y
+   volver "a la reserva" tras el inicio de sesión, o desde la pasarela, no tiene dirección a la que volver.
+5. **"Disponible" y "Próximamente" salen de `is_available`** (`availability_label.dart:36`,
+   `details_screen.dart:174-177`), y la fila FE-13 dice que "PRÓXIMAMENTE" es un calendario vacío (`[]`).
+6. **La verificación promete acceso ante cualquier 200** (`verification_screen.dart:83-86`): es FE-16, que no está
+   dentro de FE-29, en una pantalla que FE-29 rehace.
+7. **Errores flotantes también en administración:** `admin_create_package_screen.dart:78`,
+   `admin_user_form_screen.dart:74`, `admin_dashboard_screen.dart:78`, `admin_kanban_screen.dart:80`,
+   `audit_log_screen.dart:71`. El criterio (8) habla de "su formulario" dentro de "cuenta".
+8. **Mensajes en inglés:** `auth_service.dart:22, 35`, `user_service.dart:72`, `login_viewmodel.dart:29, 35` (los
+   dos últimos están en FE-01).
+9. **Dos ViewModels avisan tras cerrarse su pantalla** (`details_viewmodel.dart:22-25`,
+   `profile_viewmodel.dart:24-27`; ningún ViewModel guarda si fue desechado). Ya anotado en FE-13 y FE-26.
+10. **El formulario de paquete limita por su cuenta** lo que la API ya valida (`admin_create_package_screen.dart:460-501`:
+    nombre 20-65, capacidad 1-30, precio desde 40.000) y parte de "metalmecanico" como categoría inicial
+    (`admin_create_package_viewmodel.dart:24`).
+11. **Mientras corría esta verificación entró un commit de documentos que no es de este agente** (un tramo nuevo de
+    `docs/bitacora/2026-12-25.md`, de las 16:10: las 31 fotos de la demostración, bajadas a `C:\projects\ecotur-fotos`,
+    fuera del repositorio). No toca `lib/`, `test/`, `tool/` ni `pubspec.yaml`: la línea base sigue valiendo.
+
+**Contrato: lo que las filas transcriben y lo que no.** El planificador transcribe el contrato de la fila
+(`.claude/agents/plan-redactor.md`, paso 5) y no inventa campos. Faltan en las filas FE-29, FE-13, FE-18, FE-21 y
+FE-26: el nombre del campo con el identificador de la reserva (hace falta para `/reservas/{id}/pagos`); la forma de
+cada día de la disponibilidad; los campos de una fila de `GET /reservas/mias` y de `GET /reservas/`; los nombres de
+los dos rangos del listado y del período de las cuentas; la forma de la respuesta de `GET /reservas/por-estado`; los
+valores de `availability_mode`; y cómo se llaman y qué forma tienen las franjas (la fila FE-21 dice "en
+`date_ranges`, las franjas"). **Leído por este agente en el backend local, solo lectura** (`C:\projects\ecotur-asoprado`,
+rama `item/be97`; `git diff --name-only origin/develop` no lista ni `app/schemas/reservation.py` ni
+`app/schemas/service.py`; su `origin/develop` local no se refrescó), para medir el hueco y no para sustituir a la
+fila: `ReservationResponse` lleva `id`, `service_id`, `cedula`, `reservation_date`, `status`, `total_amount`,
+`party_size_snapshot`, `expires_at` (`app/schemas/reservation.py:60-67`); la disponibilidad responde
+`list[date]` (`app/api/routers/service.py:64`); `OwnReservationResponse` añade `service_name` y `created_at`
+(`reservation.py:140-148`) y la del administrador, `cedula` y `tourist_deleted_at` (`:196-197`); los filtros son
+`cedula`, `service_id`, `status`, `date_from`, `date_to`, `created_from`, `created_to` (`:167-173`); las cuentas
+responden `pending`, `confirmed`, `cancelled`, `expired` (`:235-238`) con `created_from` y `created_to` (`:211-212`);
+`availability_mode` vale `always` o `date_ranges` (`app/models/service.py:34-35`); las franjas se llaman
+`availability_windows`, con `start_date` y `end_date` (`app/schemas/service.py:32-44, 138`), y `min_lead_days` es
+opcional al crear (`:146-151`); el pago responde además `reference` y `status` (`app/schemas/payment.py:26-30`).
+El listado de paquetes sigue trayendo `is_available` (`app/schemas/service.py:175`).
+
+**Lo que el backend permite, el cliente no ofrece y los trece criterios no nombran** (la regla de David del 25 dic,
+12:14, es que eso gana pantalla): un turista puede editar su propia cuenta (`PATCH /usuarios/{cedula}`) y borrarla
+(`DELETE /usuarios/{cedula}`), según `app/api/routers/user.py:214-243` de su `origin/develop` local; el cliente solo
+las usa desde el tablero (`user_service.dart:120, 125`). Y el formulario de paquete no tiene dónde elegir el modo
+de disponibilidad, las franjas ni la antelación.
+
+**Lo que la fila deja ambiguo o sin decidir** (no lo completa este agente):
+- **(12) supone la sesión vencida,** y la fila dice que FE-01 está sin decidir. Hoy no hay comportamiento que
+  probar.
+- **(6) "ir a la pasarela":** no hay paquete que abra una dirección externa; añadir uno lo decide David (AGENTS §2).
+  La fila FE-13 pide además decir a qué ruta vuelve el turista y "estamos confirmando tu pago"; el criterio no lo
+  nombra.
+- **Qué obliga de las filas que van dentro.** FE-13, FE-18, FE-21, FE-22 y FE-26 no traen criterios propios
+  confirmados; sus notas piden cosas que los trece no nombran (el 409 y el 404 de "Pagar", `expires_at` en hora
+  local, `reservations_left_outside` tras editar, el reenvío también desde el inicio de sesión de una cuenta por
+  verificar). No consta si son criterio o contexto.
+- **(9) "sin 422":** se cumple enviando `availability_mode` fijo; no dice si el administrador elige el modo, las
+  franjas y la antelación.
+- **(8) "junto a su formulario":** no dice si alcanza a los formularios de administración.
+- **(10):** la lupa del tablero es FE-10, que no está dentro; no dice si se quita o se hace. Tampoco qué pasa con
+  "Ajustes" y "Opciones adicionales".
+- **(3):** no hay ruta de categorías; "las de la API que tienen algún paquete activo" solo sale de `GET /servicios/`.
+- **(4) "personas":** `party_size` es lo que cubre el paquete; el texto ("Máx.", "para N") no está dicho.
+- **La bienvenida:** no está entre las 13 ni entre las conservadas.
+- **Con sesión abierta al arrancar:** el (1) solo habla de "sin sesión".
+- **La severidad,** sin confirmar.
+
+## Patrones de detección (copiables)
+Desde la raíz del repositorio. Entre corchetes, lo que da hoy.
+```bash
+# (1) la bienvenida lleva al inicio de sesión [1]
+grep -n "AuthScreen()" lib/screens/splash_screen.dart
+# (2) barras inferiores y menú [13: 12 en lib y 1 en test]
+grep -rnE "bottomNavigationBar|CustomBottomNavBar|AdminBottomNavBar|Icons\.menu" lib test --include=*.dart | grep -v "\.mocks\.dart"
+# (2) "Mapa" [1]
+grep -rnE "Mapa|map_outlined" lib test
+# (2) el logotipo fuera de la bienvenida y del inicio de sesión [2 líneas, las dos ahí]
+grep -rn "asoprado_logo" lib
+# (4) contrato viejo [8: 6 en lib y 2 en test]  y contrato actual [0]
+grep -rnE "max_capacity|maxCapacity" lib test
+grep -rnE "party_size|partySize|availability_mode|availability_windows|min_lead_days" lib test
+# (4) precio y personas en la tarjeta [0]; precio sin separador [1]
+grep -nE "basePrice|maxCapacity|partySize" lib/widgets/catalog/tourist_card.dart
+grep -rn "toStringAsFixed" lib/screens lib/widgets
+# (5) mosaico y todas las fotos [0]
+grep -rnE "Mosaic|Gallery|Mostrar todas" lib
+# (6) (7) (8) (9) rutas sin consumir [0]
+grep -rnEi "/reservas|disponibilidad|/pagos|checkout_url|reenviar-verificacion|por-estado" lib test
+# (6) (8) esperas que hacen de petición [2]
+grep -rn "Future.delayed" lib
+# (8) perfil con texto fijo y quién llama a mi-perfil [4]
+grep -rnE "Usuario del sistema|fetchMyProfile\(\)" lib
+# (8) avisos flotantes [12: 11 llamadas en 7 pantallas y 1 comentario en app_notice.dart]
+grep -rn "UIHelpers.showSnackBar" lib/screens lib/widgets
+grep -rn "Verificación de seguridad" lib   # [1]
+# (10) destinos pintados sin acción [4: Ajustes, Catálogo, Reservas, Mapa]
+grep -rnE "const AppNavItem\(icon|const AppNavItem\($" lib
+# (10) [4]
+grep -rnE "en construcción|Opciones adicionales|'Ajustes'|'Reservas'" lib
+# (11) criterio (1) de FE-12 [0, 0 y 0]
+grep -rnE "Color\(0x|fontSize:|fontFamily:|BorderRadius\.circular\(|Radius\.circular\(" lib/screens lib/widgets
+grep -rnE "\bColors\." lib/screens lib/widgets | grep -v "Colors\.transparent"
+grep -rnoE "Icons\.[a-z_0-9]+" lib | grep -v "_outlined"
+# (11) estado de error con reintento en pantallas [1]
+grep -rn "AppErrorState(" lib/screens
+# (11) medidas de composición propias [39]
+grep -rnE "static const (double|int) _[a-zA-Z]+ = [0-9]" lib/screens lib/widgets
+# (12) pruebas [44]; pruebas de pantalla sin tema [9 MaterialApp y 0 theme:]
+grep -rnE "^\s*(test|testWidgets)\(" test | grep -v mocks
+grep -rnE "MaterialApp\(|theme:" test | grep -v mocks
+# (12) sesión vencida [0]
+grep -rnE "\b401\b|navigatorKey" lib
+# sesión: instancias sueltas [4] y lectores de isAuthenticated fuera del servicio [0]
+grep -rnE "\bSessionService\(\)" lib
+grep -rn "isAuthenticated" lib | grep -v "lib/services/session_service.dart"
+# navegación: rutas creadas sin settings [21, 2 de ellas en main.dart] y con nombre [0]
+grep -rn "MaterialPageRoute(" lib
+grep -rnE "RouteSettings\(|pushNamed|UrlStrategy" lib
+# paquetes para abrir una dirección o dar formato [0]
+grep -nE "url_launcher|intl:" pubspec.yaml
+# mensajes en inglés [5]
+grep -rnE "'(Unexpected|Please)[^']*'" lib
+# rutas que el cliente llama [22]
+grep -rn "_apiClient\." lib/services
+```
+
+## Línea base (`dart tool/check.dart`, AGENTS §7)
+- Base develop: `5eaae73` (refrescado: `git fetch origin` terminó bien)
+- Precondición cumplida: `git merge-base HEAD origin/develop` es igual a `git rev-parse origin/develop`. La rama
+  `develop` local lleva además tres commits que solo tocan `docs/` (el tercero entró durante la verificación).
+- Comando: `dart tool/check.dart`, desde la raíz, con el árbol limpio; código de salida 0.
+```
+==================== RESUMEN ====================
+format    PASS  (0 files need formatting)
+analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+tests     PASS  (44 passed, 0 failed)
+=================================================
+COMPUERTA: PASS
+```
+- La compuerta pasa antes de tocar nada. Tras correrla, `git status` no marcó ninguno de los siete archivos
+  generados.
+- Medido además: 65 archivos Dart y 9 132 líneas en `lib/`; 12 pantallas, 11 ViewModels, 5 servicios, 3 modelos y
+  14 archivos en `lib/widgets/common/`.
+
+## Conclusión para el planificador
+- **Qué resuelve el plan:** los trece criterios de la fila, empezando por el camino del turista, sobre una base que
+  hoy no existe y que casi todos comparten: una sesión única y consultable, el marco de navegación (barra superior
+  en escritorio), el modelo de paquete con el contrato actual, y un servicio y un modelo de reservas. Sin esa base,
+  (1), (2), (4) y (6) no se pueden montar; conviene que vaya antes de la primera fase de pantallas.
+- **Qué no debe tocar:** la paleta y las fuentes de "Arrozal" (un valor que falte se añade a `lib/theme/`, una vez);
+  la pantalla de contraseña y su enlace; la casilla de la política de datos (FE-28); FE-10, FE-15, FE-16, FE-19 y
+  FE-27, que no están dentro aunque sus pantallas se rehagan; el número de versión de `pubspec.yaml`.
+- **Riesgos:** (a) el tamaño: 13 pantallas, 7 rutas nuevas y tres pantallas que no existen, con fases de 4 pantallas
+  y 25 archivos (ADR-0001) y la entrega el 11 de enero; (b) el orden: la parada visual de la primera fase del
+  turista necesita paquetes con cinco fotos o más, y el formulario que los crea responde 422 contra `develop` hasta
+  que se haga el camino del administrador; (c) las 9 pruebas de pantalla congelan claves y la barra inferior
+  (`test/ui_render_test.dart:89`): el plan dice cuáles se editan, y ninguna se borra sin decirlo (AGENTS §6);
+  (d) el logotipo es un JPEG de fondo blanco: sobre `canvas` o `forest` se ve su caja.
+- **Decisiones que el plan necesita y no puede tomar solo (ADR o respuesta de David):** cómo se comparte la sesión;
+  un paquete para abrir `checkout_url`; a qué dirección vuelve el turista desde la pasarela con el `Navigator` de
+  hoy; y cómo declara el plan una desviación de los criterios de forma (2), (3) y (5) para que el auditor la anote
+  como opcional.
+- **Criterios por confirmar antes de planear:** los trece están en la fila. David no los confirmó uno a uno:
+  respondió con su regla de precedencia (15:34) y confirmó cómo la leyó la sesión Mentor (15:43). Faltan la
+  severidad y si entra FE-01, que el (12) supone. Además quedan ambiguos los puntos de "Lo que la fila deja
+  ambiguo o sin decidir" (qué obliga de las filas que van dentro, el alcance de (8), (9) y (10), la bienvenida,
+  y si editar y borrar la propia cuenta ganan pantalla). Este agente no los completa.
+- **Contrato:** el plan transcribe de la fila; hoy a las filas les faltan campos y nombres que el plan va a
+  necesitar (lista en "Contrato"). Que la sesión Mentor los lleve a la fila, o a la adenda de esta verificación,
+  antes de `/deuda-planear`.
+
+---
+
+## Adenda de la sesión Mentor (26 dic 2026)
+
+Escrita con las respuestas de David del 26 dic (09:03; bitácora `2026-12-26`). Dice qué quedó decidido sobre lo que
+esta verificación dejó abierto, transcribe el contrato que a las filas les falta y lleva el encargo de diseño. Donde
+esta adenda y el cuerpo de la verificación no coincidan, vale la adenda. Lo marcado **(propuesta)** es de la sesión
+Mentor: el plan puede contradecirlo, diciendo por qué.
+
+### 1. Decidido por David
+
+Del 25 dic, ya en la fila FE-29: un solo ítem, que empieza por el camino del turista; la paleta y las fuentes de
+"Arrozal"; se va lo que el backend no tiene ni va a tener, y lo que el backend ya permite gana pantalla funcional;
+la pantalla de contraseña y su enlace se quedan; el diseño va como encargo directo, sin maqueta; mandan dos
+criterios, (I) coherencia visual y (II) que funcione de punta a punta con el backend, y ceden los de forma, (2),
+(3) y (5).
+
+Del 26 dic (09:03), sobre lo que esta verificación dejó sin decidir:
+
+1. **Severidad: Alta.**
+2. **La sesión vencida `(backlog FE-01)` va dentro.** Una respuesta 401 cierra la sesión y lleva a la entrada con un
+   aviso. Con ello, el criterio (12) conserva sus cuatro pruebas de pantalla.
+3. **La bienvenida se va.** El cliente abre directo en la portada.
+4. **La lupa del tablero se quita.** `(backlog FE-10)` sigue con su fila y no entra.
+5. **Las pantallas públicas tienen dirección propia** ("si, con dirección"): la portada, el paquete y mis reservas
+   se pueden recargar y enlazar. Con el `Navigator` que hay, sin paquete nuevo. Lleva ADR (`AGENTS.md` §8).
+
+Del 26 dic (09:10), tras la respuesta de la sesión a sus dos preguntas ("doy mi si al punto 5, y tambien mi si al
+punto 7"):
+
+6. **Entra el paquete `url_launcher`,** para abrir `checkout_url` (`AGENTS.md` §2). Es el único paquete nuevo del
+   ítem. Lo que queda pendiente es del backend y no frena al cliente: que la pasarela devuelva al turista a la
+   aplicación (punto 3, "Volver de la pasarela").
+7. **`web/index.html` lleva una pantalla de carga.** Antes del primer cuadro de Flutter el navegador muestra una
+   página en blanco. Medido el 26 dic en el cliente desplegado: `web/index.html` solo lleva el `<script>` de arranque
+   (38 líneas), el fondo de `body` es transparente, y antes de pintar se descargan `canvaskit.wasm` (5 575 KB) y
+   `main.dart.js` (2 768 KB en el build local del 25 dic). Son unas líneas de HTML y CSS en ese archivo, con el fondo
+   `canvas`, el icono de `web/icons/` y un indicador, que se retiran con el primer cuadro; sin código Dart. No
+   acorta la descarga: cambia lo que se ve mientras dura. Sustituye a la bienvenida, que se va (punto 3 de arriba).
+
+### 2. Consecuencias de lo decidido (no se preguntan)
+
+- **De "lo que el backend ya permite gana pantalla":** el perfil deja editar los propios datos
+  (`PATCH /usuarios/{cedula}`) y eliminar la propia cuenta (`DELETE /usuarios/{cedula}`), esta con confirmación. Y el
+  formulario de paquete deja elegir el modo de disponibilidad, las franjas y la antelación mínima.
+- **De (I), coherencia:** un error se pinta junto a su formulario en todas las pantallas, también en las de
+  administración (los 11 avisos flotantes de hoy). El criterio (8) no se limita a "cuenta".
+- **De "nada muerto":** "Ajustes" se va (`lib/widgets/admin/admin_bottom_nav_bar.dart:74`). "Opciones adicionales"
+  se nombra por lo que abre **(propuesta:** "Mi cuenta").
+- **De la skill, regla 9 (los textos dicen lo que el sistema sabe):** los cinco mensajes en inglés pasan a español;
+  el mensaje de red deja de tratar de usted; la verificación muestra el `message` de la API en lugar de prometer
+  acceso ante cualquier 200, que es lo que pide `(backlog FE-16)`: su pantalla se rehace aquí y ese texto va dentro.
+- **"Disponible" deja de salir de `is_available`.** Ese campo es la marca de paquete activo
+  (backend, `app/services/tourist_services_service.py:180-190`), y en `GET /servicios/` vale siempre `true`.
+  "Próximamente" es un calendario vacío (David, 7 dic; fila FE-13): lo dice la disponibilidad, no ese campo.
+- **De FE-01 y del perfil juntos:** cambiar el propio correo deja sin valor el token en uso (fila FE-01). Tras
+  guardar un correo nuevo, el cliente cierra la sesión y pide iniciarla otra vez, diciéndolo.
+- **Con sesión abierta al arrancar (propuesta):** un turista ve la portada con su cuenta en la barra; un
+  administrador, su panel.
+
+### 3. Qué obliga de las filas que van dentro
+
+Las notas de función de FE-13, FE-18 y FE-21 obligan, porque son (II); las demás son contexto.
+
+- **Reservar** (`POST /reservas/`): 400 y 422 piden corregir lo enviado; 409 dice que el estado no lo permite ahora,
+  y el texto no promete cuándo se podrá. `expires_at` llega en UTC y se muestra en hora local.
+- **Pagar** (`POST /reservas/{id}/pagos`): un botón "Pagar" en cada reserva `pending` viva propia; muestra `amount`
+  y la hora local de `expires_at`; el 201 y el 200 se tratan igual; lleva a `checkout_url` tal como viene, sin
+  leerla ni cambiarla; 409 es que ya no se puede pagar, y 404, que no es suya.
+- **Volver de la pasarela:** la página de Wompi no vuelve sola a la aplicación, porque la dirección no lleva
+  `redirect-url` (fila FE-13; `grep -rn redirect app` en el backend no halla nada). **(propuesta)** `checkout_url`
+  se abre en una pestaña nueva (en Android, en el navegador); la aplicación se queda en la reserva diciendo
+  "Estamos confirmando tu pago" y lee su estado de `GET /reservas/mias`. Nunca se da por pagada una reserva por
+  volver. Tras un rechazo se vuelve a ofrecer "Pagar" mientras la reserva no venza. Que Wompi devuelva al turista
+  a la aplicación es del backend: David se lo lleva como texto.
+- **Mis reservas** (`GET /reservas/mias`): cuatro grupos, `upcoming` (el de por defecto), `past`, `cancelled` y
+  `expired`; el estado que llega es el real.
+- **El listado del administrador** (`GET /reservas/`): un filtro que no se usa no se envía (vacío responde 422, y
+  `cedula` vacía responde `[]`). Cada fila dice si la cuenta del turista está en la papelera.
+- **Tras editar un paquete** (`PUT /servicios/{id}`), el administrador puede leer `reservations_left_outside`.
+- **Pedir otro enlace de verificación** (`POST /usuarios/reenviar-verificacion`): en la pantalla que abre el enlace,
+  cuando caducó, y en el inicio de sesión de una cuenta por verificar. Pide el correo y muestra el `message`, que
+  es el mismo en todos los casos.
+- **Las pruebas de pantalla de reservar, pagar, el inicio de sesión al reservar y la sesión vencida montan la
+  aplicación con su tema** (David, 24 dic; fila FE-13). Hoy el tema es privado de `lib/main.dart:87`.
+
+### 4. Lo que el plan necesita y cómo queda
+
+- **Una sola sesión (propuesta; ADR).** Una instancia de `SessionService` creada al arrancar, pasada por constructor
+  como ya se pasan los servicios (`AGENTS.md` §3), y que avisa de sus cambios para que la barra la escuche. El
+  cliente HTTP deja de leer el token por su cuenta (`lib/abstractions/api_client.dart:11, 40-41, 131-132`). No se
+  añade un gestor de estado.
+- **Direcciones (decidido; ADR).** Rutas con nombre sobre el `Navigator` de hoy. Como mínimo: la portada, un paquete
+  por su `id`, mis reservas y la verificación, que ya tiene la suya. No hay ruta pública de un solo paquete: al
+  abrir un paquete por su dirección, el cliente carga `GET /servicios/` y busca el `id`; si no está, lo dice. Tras
+  verificar o iniciar sesión, la dirección deja de llevar el token.
+- **Cómo se declara una desviación de forma (decidido por David, 25 dic, 15:43).** El plan lleva este texto: "Los
+  criterios (2), (3) y (5) son de forma. Si una fase se aparta de uno, su handoff lo declara bajo el título
+  'Desviaciones de forma': qué hizo en su lugar y por qué. El auditor la anota como [OPCIONAL] y David la juzga en
+  la parada visual. Una desviación sin declarar es un punto del plan omitido."
+- **Una base antes de las pantallas** (conclusión de esta verificación, que la sesión comparte): la sesión única,
+  el marco de navegación con sus direcciones, el modelo de paquete con el contrato de hoy, y el modelo y el servicio
+  de reservas. Después, el camino del turista; después, el del administrador.
+- **Parada visual:** la primera fase de pantallas, que la sesión propone que sea la portada con el catálogo y el
+  detalle de un paquete, lleva `Parada visual: sí`. Las siguientes esperan a que David apruebe la dirección.
+- **Pruebas que congelan lo que cambia:** el plan dice cuáles de `test/ui_render_test.dart` se editan; ninguna se
+  borra sin decirlo (`AGENTS.md` §6).
+- **Sin paquete para dar formato (propuesta):** el separador de miles se escribe en `lib/utils/currency_formatter.dart`.
+
+### 5. Contrato (leído en el backend el 25 y el 26 dic, solo lectura)
+
+Árbol local del backend en la rama `item/be97`; `app/schemas/service.py`, `app/schemas/user.py` y los dos routers
+citados son iguales a los de su `origin/develop` local (`767b47b`). `app/schemas/reservation.py` y
+`app/schemas/payment.py` no se compararon contra `origin/develop`. Las fechas son `AAAA-MM-DD`; las horas, UTC.
+
+| Ruta | Envía | Responde |
+|---|---|---|
+| `GET /servicios/` (pública) | — | lista de `id`, `name`, `description`, `category`, `base_price`, `party_size`, `is_available`, `availability_mode` (`always` o `date_ranges`), `availability_windows` (`start_date`, `end_date`), `min_lead_days`, `images` (`id`, `image_url`, `is_primary`) |
+| `GET /servicios/{id}/disponibilidad` (pública) | `date_from` y `date_to`, los dos obligatorios | lista de fechas reservables; `[]` si no hay ninguna |
+| `POST /reservas/` (turista) | `service_id`, `reservation_date` | 201: `id`, `service_id`, `cedula`, `reservation_date`, `status`, `total_amount`, `party_size_snapshot`, `expires_at` |
+| `POST /reservas/{id}/pagos` (turista) | — | 201 o 200, el mismo cuerpo: `reference`, `status`, `amount`, `expires_at`, `checkout_url` |
+| `GET /reservas/mias` (turista) | `group` (`upcoming`, `past`, `cancelled`, `expired`), `limit` (20; de 1 a 100), `offset` | lista de `id`, `service_id`, `service_name`, `reservation_date`, `status`, `total_amount`, `party_size_snapshot`, `expires_at`, `created_at` |
+| `GET /reservas/` (administrador) | `cedula`, `service_id`, `status` (`pending`, `confirmed`, `cancelled`, `expired`, `live`), `date_from`, `date_to`, `created_from`, `created_to`, `limit`, `offset`; todos opcionales | las filas de `mias` más `cedula` y `tourist_deleted_at` |
+| `GET /reservas/por-estado` (administrador) | `created_from`, `created_to`, opcionales | `pending`, `confirmed`, `cancelled`, `expired` (cuatro enteros) |
+| `GET /usuarios/mi-perfil` (con sesión) | — | `cedula`, `email`, `first_name`, `last_name`, `phone`, `id`, `role`, `is_active`, `created_at` |
+| `PATCH /usuarios/{cedula}` (con sesión) | los campos que cambian: `email`, `first_name`, `last_name`, `phone` | la cuenta, como `mi-perfil` |
+| `DELETE /usuarios/{cedula}` (con sesión) | — | `success`, `message` |
+| `POST /usuarios/reenviar-verificacion` (pública) | `email` | siempre 200: `success`, `message` |
+| `POST /servicios/` y `PUT /servicios/{id}` (administrador) | además de lo de hoy: `party_size` (de 1 a 30) en lugar de `max_capacity`, `availability_mode` (obligatorio al crear), `availability_windows` (al menos una con `date_ranges`, ninguna con `always`), `min_lead_days` (de 1 a 365; 1 si no se envía) | el paquete; `PUT` añade `reservations_left_outside` (`id`, `cedula`, `reservation_date`, `status`) |
+
+Líneas: `app/schemas/service.py:72-158, 160-180, 207-237`; `app/schemas/reservation.py:26-38, 60-67, 82-83, 102-113,
+140-148, 167-173, 196-197, 211-212, 235-238`; `app/schemas/payment.py:26-30`; `app/schemas/user.py:170-187, 201-218`;
+`app/api/routers/service.py:51-90`; `app/api/routers/reservation.py:45-200`; `app/api/routers/user.py:144-150, 201-243`;
+`app/models/service.py:18-21, 34-35`; `app/models/reservation.py:53-56, 73-77`. El plan no inventa un campo: lo que
+no esté aquí ni en las filas, lo pregunta.
+
+### 6. Encargo de diseño
+
+**La vara, en palabras de David (25 dic):** "que cualquiera lo vea y diga uy qe bien se ve, se nota que lo hicieron
+ingenieros de verdad, no la IA"; "no me importa preservar las paredes de una casa mal hecha"; "si fable rompe un
+criterio y se ve bien o mejor de lo que permitia el criterio, gana la creatividad de fable, siempre que haya
+consistencia y coherencia visual para que todo no parezca un bunch de legos".
+
+Esto es un encargo, no un dictado: fija lo que la persona tiene que poder hacer, los datos y los límites, y deja
+libre la composición. El ejecutor es quien diseña.
+
+**Las tres referencias de David y qué le gusta de cada una.** Se toma su mecánica y su composición; no su letra,
+sus colores, sus fotos ni sus textos.
+
+- `https://www.airbnb.com/` (un anuncio cualquiera): el mosaico de fotos de cada paquete, una grande y cuatro
+  chicas, con "Mostrar todas las fotos" y una página que las enseña todas ("ese me lo quiero copiar entero"); en
+  teléfono, un carrusel con contador. La tarjeta de reserva fija al lado del contenido y, en teléfono, una barra
+  inferior con el precio y el botón. Y la sencillez de confirmar y pagar: el resumen de lo que se reserva a un lado
+  y un solo camino al pago.
+- `https://frhotel.co/habitacionesysuits/` y el detalle de una habitación: limpieza, fotos grandes a sangre con el
+  texto encima, tarjetas que son una foto con su nombre, dos datos y "Ver detalles"; un carrusel con flechas y
+  miniaturas; un pie oscuro con el contacto.
+- `https://www.santaritareservanatural.com/en/pages/camping.html`: la barra superior con el logotipo sobre una placa
+  clara y el menú "Experiencias", que despliega las categorías y lleva a cada una; la tarjeta "planea tu visita"
+  con el precio y la fecha.
+
+**Lo que no se toma de ellas:** letra manuscrita, emoji, fotos inclinadas, botones flotantes de redes, mayúsculas
+sostenidas con mucho espacio entre letras, reseñas, favoritos, buscador por destino o selector de personas (la API
+no los tiene: una reserva es un paquete y una fecha, y las personas las fija el paquete).
+
+**Marco común (lo que hace que no parezca "legos").**
+
+- Una sola barra en toda la aplicación, pública y con sesión: el logotipo de ASOPRADO, "Experiencias" y la cuenta
+  ("Iniciar sesión" sin sesión; con sesión, el acceso a "Mis reservas", al perfil y a cerrar sesión). En escritorio
+  va arriba; en teléfono, lo que el ejecutor resuelva, sin "Mapa" y sin destinos pintados que no hacen nada. El
+  administrador navega con el mismo marco, con sus propios destinos.
+- El logotipo es un JPEG con fondo blanco (920×525): sobre `canvas` o sobre `forest` se le ve la caja.
+  **(propuesta)** va sobre una placa blanca, como en Santa Rita; nunca recortado.
+- Un mismo ancho máximo, una misma escala de títulos, los mismos componentes base (`lib/widgets/common/`) y un mismo
+  pie. Lo que una pantalla necesita y no existe se crea una vez, como componente.
+- Cada pantalla que carga datos pinta cargando, vacío, error con reintento y con datos (`AGENTS.md` §4).
+
+**Pantalla por pantalla: qué tiene que poder hacer la persona.**
+
+1. **Portada con el catálogo** (pública): entender en la primera vista qué es Ecotur-ASOPRADO y ver los paquetes.
+   Tarjeta: foto, nombre completo, precio con separador de miles y para cuántas personas es. "Experiencias" filtra
+   por las categorías que tengan paquetes activos. "Próximamente" solo donde no hay fechas.
+2. **Detalle de un paquete** (público, con dirección propia): ver todas sus fotos (mosaico y página de fotos con
+   cinco o más; otra composición digna con una a cuatro; un estado propio sin ninguna), su descripción entera, el
+   precio y las personas; elegir una fecha entre las que da la disponibilidad; reservar.
+3. **Iniciar sesión y registrarse:** aparecen al pulsar "Reservar" o "Iniciar sesión", sin sacar a la persona de
+   donde estaba, y al terminar la devuelven a su reserva. El registro conserva lo que ya hace (términos, casilla de
+   datos, requisitos de la contraseña). El enlace a la pantalla de contraseña se queda.
+4. **Verificación del correo:** confirmar la cuenta, leer lo que la API responde y pedir otro enlace si caducó.
+5. **Confirmar y pagar:** ver el resumen (paquete, fecha, personas, total), confirmar, ir a la pasarela y, al
+   volver, saber en qué estado está su pago.
+6. **Mis reservas:** ver las próximas, las pasadas, las canceladas y las vencidas, cada una con su estado ("Pendiente
+   de pago", "Confirmada", "Cancelada", "Vencida"), y pagar una pendiente antes de que venza.
+7. **Perfil:** ver sus datos, editarlos, cerrar sesión y eliminar su cuenta.
+8. **Panel del administrador:** ver cuántas reservas hay en cada estado y llegar a paquetes, usuarios, reservas y
+   auditoría.
+9. **Tablero** de paquetes y de usuarios: lo que hoy hace, sin la lupa.
+10. **Formulario de paquete:** crear y editar con el contrato de hoy, eligiendo cuándo se puede reservar; ordenar
+    las fotos; tras editar, ver qué reservas quedaron fuera.
+11. **Formulario de usuario:** lo que hoy hace (ADR-0003).
+12. **Listado de reservas:** filtrar por turista, paquete, estado y fechas, y ver de quién es cada una.
+13. **Auditoría:** lo que hoy hace, con sus cuatro estados.
+
+La pantalla de contraseña se conserva con su aviso; solo cambia el marco que la rodea.
+
+**Lo que no cede.** La paleta y las fuentes de "Arrozal" y las reglas de la skill `design-system`; cero valores
+escritos a mano en `lib/screens/` y `lib/widgets/` (un valor que falte se añade a `lib/theme/`, una vez); el naranja
+`action` es de la acción principal, una por pantalla; el contraste de un par nuevo se mide; las leyes de capas de
+`AGENTS.md` §3; ningún texto promete lo que la API no afirma; ningún control lleva a algo que no existe; teléfono y
+escritorio, los dos (375 y 1280 px).
+
+**Lo que es libre.** La composición de cada pantalla, la estructura de widgets, la navegación, los ViewModels, las
+animaciones con motivo y los textos, dentro del tono de la skill. Si el ejecutor ve una solución mejor que la que
+piden los criterios (2), (3) o (5), la hace y la declara (punto 4).
+
+**Contenido para juzgarlo.** Seis paquetes de demostración, cada uno con cinco fotos, están cargados en el backend
+local de David (ids 83 a 88) y en `develop` (ids 8 a 13), desde `C:\projects\ecotur-fotos` (fuera del repositorio;
+fotos de archivo de Unsplash con sus créditos, y textos inventados por la sesión Mentor). Dos categorías tienen
+paquetes: agroturismo y recreacional. En el backend local quedan además los paquetes de prueba anteriores, con una
+foto o ninguna: sirven para mirar esos estados. Para la portada hay una foto apaisada en esa misma carpeta
+(`portada-01.jpg`, 1600×1067); si el plan la usa, la sesión Mentor la deja en `assets/images/` en un commit propio
+antes de la fase. `assets/images/prado_splash.jpeg`, cuyo origen no está aclarado, se retira si deja de usarse.
