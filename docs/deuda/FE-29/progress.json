@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_C",
+  "current_target": "Fase_D",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -13,8 +13,8 @@
       "description": "Una sola sesión (SessionService.shared), el cliente HTTP le pide el token y un 401 la cierra; mensajes en español, y el de red distingue \"no llegó respuesta\" de \"llegó y no se pudo leer\" sin afirmar una causa (ADR-0004)."
     },
     "Fase_C": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "73f8696",
       "description": "Datos con el contrato de hoy: party_size y disponibilidad en el paquete, modelo y servicio de reservas, formato de precios y fechas."
     },
     "Fase_D": {
@@ -64,6 +64,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase B completada (5eee978): SessionService.shared es la única sesión, main la restaura antes del primer cuadro, ApiClient le pide el token y un 401 a una petición con token la cierra con sessionExpired; el try de _request se parte en pedir y leer, y los textos en inglés pasan a español. 13 archivos: los 12 del plan y test/ui_render_test.mocks.dart, regenerado porque cambió la forma de SessionService. Compuerta en PASS (formato 0, análisis 0, 59 pruebas: 44 y 15 nuevas). Nadie escucha todavía sessionExpired (fase H). Sigue la fase C.",
+  "last_handoff": "Fase C completada (73f8696): TouristService lee party_size (partySize), el modo de disponibilidad, sus franjas y la antelación; nacen reservation_model.dart (Reservation, ReservationStatusCounts, PaymentCheckout y ReservationFilters, el tipo de los filtros del listado), ReservationService (cinco llamadas) y CatalogService.fetchAvailability; formatCop, date_formatter.dart y los rótulos de estado y de grupo de una reserva. Los 14 archivos del plan, con test/ui_render_test.mocks.dart regenerado (12 líneas: fetchAvailability). Compuerta en PASS (formato 0, análisis 0, 91 pruebas: 59 y 32 nuevas). Ninguna pantalla usa todavía lo nuevo; los dos servicios no tienen prueba en el repositorio (el plan no la pide). expiresAt es opcional: el contrato no dice si puede llegar nulo. Sigue la fase D.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
