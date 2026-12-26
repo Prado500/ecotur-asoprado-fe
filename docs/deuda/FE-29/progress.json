@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_E",
+  "current_target": "Fase_F",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -23,8 +23,8 @@
       "description": "Direcciones con go_router 17.5.0 en lib/app_router.dart, guarda por sesión en una función pura, tema público y sin bienvenida (ADR-0005)."
     },
     "Fase_E": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "cada1d9",
       "description": "Marco común (AppShell) y portada pública con el catálogo y \"Experiencias\". Parada visual: sí."
     },
     "Fase_F": {
@@ -64,6 +64,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase D completada (0cc15af): entra go_router 17.5.0 (un solo paquete nuevo en pubspec.lock); lib/app_router.dart es el único que arma el enrutador (AppRoutes con ocho direcciones y las funciones puras redirect e initialLocation, AppServices con la sesión, buildAppRouter con onException hacia /); EcoturApp monta MaterialApp.router con buildAppTheme() (lib/theme/app_theme.dart); las siete llamadas que reemplazaban y las cinco que apilaban una pantalla con dirección pasan a context.go y context.push; SplashScreen se borró. Los 15 archivos del plan, ninguno más. Compuerta en PASS (formato 0, análisis 0, 107 pruebas: 91 y 16 nuevas en test/app_router_test.dart). Hallazgo, no bloqueante: un pop (el botón atrás de Android) sobre /ingresar deja a la vista el catálogo de hoy sin sesión, porque la guarda no se reevalúa al cerrar una página; E hace pública esa dirección. Sigue la fase E (parada visual).",
+  "last_handoff": "Fase E completada (cada1d9): AppShell (barra fija con el logotipo en su placa, \"Experiencias\" y la cuenta; pie en forest) y ShellViewModel sobre la sesión; \"/\" es la portada pública para todos (AppRoutes.redirect ya no la cambia; AppRoutes.initialLocation lleva al administrador a /admin al arrancar y al iniciar sesión); portada con portada-01.jpg a sangre bajo el velo del tema y un velo parejo nuevo (AppColors.photoScrim); tarjeta con foto, nombre entero, formatCop y personas; \"Experiencias\" como menú en la barra y como píldoras sobre las tarjetas; \"Próximamente\" solo donde la disponibilidad respondió []; CustomBottomNavBar se borró. 19 archivos: los nombrados por el plan, dos de lib/theme y dos widgets nuevos en lib/widgets/common (app_logo.dart y app_pill_selector.dart). Compuerta en PASS (formato 0, análisis 0, 130 pruebas: 107 y 23 nuevas). PARADA VISUAL: David mira el marco, la portada, el catálogo y la pantalla de carga de la fase A (handoff-E.md, \"Qué mirar a mano\"). Desviaciones de forma declaradas: en teléfono la cuenta es un icono, y fuera de la portada \"Experiencias\" lleva a la portada. Sigue la fase F tras la parada.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
