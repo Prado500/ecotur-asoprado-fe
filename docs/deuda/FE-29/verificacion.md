@@ -723,3 +723,18 @@ del backend). El 26 dic a las 10:36 `develop` todavía no lo tenía: estaba en l
 - que "Crear usuario" no se ofrezca a quien no puede crear: hoy un administrador que no es superadministrador ve
   el botón naranja y, al pulsarlo, el aviso "Solo un superadministrador puede crear cuentas" (visto en el cliente
   desplegado, 26 dic, 10:36).
+
+### 8. Decidido por David al leer el plan revisado (11:18)
+
+1. **Los mensajes de red: sí** ("tienes el si"). Se aplica el punto 5 de esta adenda como lo desarrolla el plan
+   revisado en su punto 6 de "Lo que David confirma al aprobar", en la fase B y nada más: el `try` del cliente
+   HTTP se parte en pedir y leer; si no llegó respuesta, "No recibimos respuesta del servidor. Inténtalo de nuevo
+   en un momento."; si llegó y no se pudo leer, "El servidor respondió (código 502), pero no pudimos leer su
+   respuesta.", con el código que llegue; y el registro deja de decir "Revisa tu conexión". Son los textos que
+   propuso el redactor y que David vio antes de decir que sí.
+2. **Los rótulos de la auditoría: "Activación" y "Desactivación"** ("si, quiero que se traduzcan activacion y
+   desactivacion").
+3. **El nombre del paquete en su tarjeta del tablero entra en la misma regla que las tarjetas de usuario**
+   ("va tu recomendacion"): o cabe entero o lleva puntos suspensivos (`lib/screens/admin_kanban_screen.dart:581-585`).
+   **El nombre de archivo de una foto en el formulario de paquete no entra:** es lo que `(backlog FE-07)` quita.
+4. David borró `docs/adr/0005-direcciones-con-rutas-con-nombre.md`, la primera redacción del ADR-0005.
