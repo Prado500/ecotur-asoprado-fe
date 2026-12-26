@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_F",
+  "current_target": "Fase_E2",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -26,6 +26,11 @@
       "status": "completed",
       "commit": "cada1d9",
       "description": "Marco común (AppShell) y portada pública con el catálogo y \"Experiencias\". Parada visual: sí."
+    },
+    "Fase_E2": {
+      "status": "pending",
+      "commit": null,
+      "description": "Retoque de la portada y del catálogo tras la parada visual de E: catálogo en composición editorial, degradado solo detrás del texto de la portada (4,5:1 medido otra vez), marcador de carga con un brillo que se detiene solo, aspecto propio sin foto, frase nueva e icono de persona en teléfono sin sesión. Parada visual: sí."
     },
     "Fase_F": {
       "status": "pending",

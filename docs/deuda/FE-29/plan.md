@@ -4,16 +4,19 @@
 - **Qué es esto:** el plan del 26 dic (09:35), revisado dos veces con la segunda adenda de la verificación: con sus puntos 1 a 6
   y, ahora, con el 7 y el 8. Siguen sus doce fases, su orden, sus dos paradas visuales y sus textos; cambiaron las direcciones
   (`go_router`), el pago (dos toques), cuatro mínimos y el contrato, y en esta revisión, el tablero de usuarios (BE-97, fase L) y
-  los mensajes de red (fase B).
-- **Qué se hará:** doce fases, un commit cada una. A pone una pantalla de carga en `web/index.html`. B, C y D son la base, sin
+  los mensajes de red (fase B). **Tercera revisión (26 dic, tras la parada visual de E; segunda adenda, punto 11):** entra la
+  fase E2, de retoque de la portada y del catálogo, con su propia parada, y la fase F gana dos mínimos. Las fases A a E, ya
+  hechas, no cambian. Con ella son trece fases y tres paradas.
+- **Qué se hará:** trece fases, un commit cada una. A pone una pantalla de carga en `web/index.html`. B, C y D son la base, sin
   pantallas nuevas: una sola sesión que un 401 cierra, los datos con el contrato de hoy (paquete, reservas, disponibilidad) y
-  direcciones propias con `go_router`, sin bienvenida. E hace el marco común y la portada con el catálogo; F, el detalle con sus
-  fotos y fechas. **Tras E y tras F se para y miras.** G confirma y paga en dos toques; H trae el inicio de sesión sobre la página,
+  direcciones propias con `go_router`, sin bienvenida. E hace el marco común y la portada con el catálogo; E2 las retoca tras
+  la parada de E; F, el detalle con sus fotos y fechas. **Tras E, tras E2 y tras F se para y miras.** G confirma y paga en dos
+  toques; H trae el inicio de sesión sobre la página,
   la verificación y la sesión vencida; I, mis reservas y el perfil. J, K y L son la administración: marco, panel y listado;
   formulario de paquete; tablero, formulario de usuario y auditoría.
 - **Por qué:** las pantallas funcionan y no se ven profesionales, y el cliente no reserva, no paga ni muestra una reserva.
 - **Riesgo principal:** el tamaño (13 pantallas, 7 rutas nuevas, entrega el 11 de enero) y que ningún agente ve una pantalla. Lo
-  acotan las dos paradas, que fijan la dirección visual antes de las otras diez pantallas. Se suma un enrutador nuevo, sin ensayar:
+  acotan las tres paradas, que fijan la dirección visual antes de las otras diez pantallas. Se suma un enrutador nuevo, sin ensayar:
   desde D conviven pantallas con dirección y pantallas viejas que se apilan como hoy, hasta que cada una pasa por su fase.
 - **Entre fases la aplicación queda a medias** (pantallas nuevas junto a viejas; en F, "Reservar" pintado y sin acción hasta G).
 - **Lo que haces antes de E:** la sesión Mentor deja `assets/images/portada-01.jpg` en un commit propio. Sin ella, E no arranca.
@@ -79,12 +82,12 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
   al pulsar "Reservar" o "Iniciar sesión", no antes. **Fase: D (sin bienvenida, direcciones), E (la portada es la entrada) y H (el
   inicio de sesión aparece sobre la página).**
 - (2) **navegación:** en escritorio, barra superior con el logotipo, "Experiencias" y la cuenta, sin barra inferior ni menú de
-  tres rayas; en teléfono, sin desbordes y con zonas de toque de 48 px; "Mapa" no aparece. **Fase: E (turista), J (administración)
+  tres rayas; en teléfono, sin desbordes y con zonas de toque de 48 px; "Mapa" no aparece. **Fase: E y E2 (turista), J (administración)
   y L (se van las últimas barras inferiores). De forma.**
 - (3) **"Experiencias":** lista las categorías de la API que tienen algún paquete activo, y elegir una deja solo sus paquetes.
   **Fase: E. De forma.**
 - (4) **catálogo y detalle con datos reales:** la tarjeta muestra foto, nombre, precio con separador de miles y personas, y el
-  detalle deja de decir "Máx. 0 personas". **Fase: C (modelo y formato), E (tarjeta) y F (detalle).**
+  detalle deja de decir "Máx. 0 personas". **Fase: C (modelo y formato), E y E2 (tarjeta) y F (detalle).**
 - (5) **fotos del detalle:** mosaico con cinco fotos o más y "Mostrar todas las fotos"; carrusel con menos; un estado propio sin
   fotos; en teléfono, carrusel con contador. **Fase: F. De forma.**
 - (6) **reservar y pagar:** elegir una fecha de las que da `GET /servicios/{id}/disponibilidad`, confirmar (`POST /reservas/`) e
@@ -105,7 +108,7 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
   pantalla en reservar, pagar, el inicio de sesión al reservar y la sesión vencida (`AGENTS.md` §6). **Fase: todas; reservar y
   pagar en G; el inicio de sesión al reservar y la sesión vencida en H.**
 - (13) **mirado:** cada pantalla, a 375 px y a 1280 px, por la sesión Mentor y por David; la primera fase de pantallas lleva
-  parada visual. **Fase: paradas tras E y tras F; lo demás, al terminar L ("Revisión visual"). Ningún agente lo cumple.**
+  parada visual. **Fase: paradas tras E, tras E2 y tras F; lo demás, al terminar L ("Revisión visual"). Ningún agente lo cumple.**
 
 **Lo que el plan cubre a medias o no puede demostrar:**
 - **(9), "contra `develop` sin 422":** el plan lo demuestra con pruebas del cuerpo que se envía; contra `develop` lo prueba David
@@ -122,7 +125,7 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
 - **(1), con sesión abierta al arrancar:** el criterio solo habla de "sin sesión". Se aplica la propuesta de la adenda, sin
   confirmar.
 - **(13):** con el cliente y el backend locales, la sesión Mentor no puede mirar pantallas con datos (`docs/CONTEXT.md` §6). En las
-  dos paradas mira David; la sesión Mentor, lo que no pide datos y, tras el merge, el cliente desplegado.
+  tres paradas mira David; la sesión Mentor, lo que no pide datos y, tras el merge, el cliente desplegado.
 
 ## Lo que David confirma al aprobar
 
@@ -634,13 +637,161 @@ sale del tema.
     availability route says; is_available only marks it as active.
   ```
 
+### Fase E2 — Retocar la portada y el catálogo para que cada paquete destaque
+**Encargo de diseño,** como E (decisión bloqueada 2; segunda adenda de la verificación, punto 11, apartados 1 a 5: léelo entero
+antes de empezar, con `handoff-E.md` y el bloque "Auditoría Fase E" de `gaps.md`). Sale de la parada visual de E: a David la
+portada y el catálogo le parecieron pobres, y con seis paquetes cada uno tiene que destacar. No es la enmienda 2 de
+"Enmiendas aprobadas", que es de la fase L.
+- **Leído para esta fase** (26 dic, sobre `b147784`): el velo parejo `AppColors.photoScrim` se usa solo en
+  `catalog_screen.dart:236`; `AppColors.photoVeil`, además, en `auth_screen.dart:426` y en `image_carousel.dart:109`. La foto de
+  una tarjeta es 3:2 (`tourist_card.dart:14`) y van tres por fila desde 900 px (`catalog_screen.dart:64-67`): a 1280 px mide
+  unos 357 × 238 px. `AppSkeleton` lo usan siete archivos (la tarjeta, `AppPhoto`, el formulario de registro y cuatro pantallas
+  de la administración) y `AppPhoto`, tres (la tarjeta, el carrusel del detalle y el formulario de paquete). Una foto sin
+  dirección o que falla pinta hoy el mismo bloque gris que una que carga (`app_photo.dart:25-38`). `Icons.login_outlined`
+  aparece una vez (`app_top_bar.dart:213`). Las nueve pruebas de `test/ui_render_test.dart` esperan con `pumpAndSettle`, que
+  falla si a los 10 minutos de reloj de prueba sigue quedando un cuadro por pintar. Línea base: formato 0, análisis 0, 130
+  pruebas.
+- **Archivos (previstos 8, y hasta 12; 1 pantalla):** `lib/screens/catalog_screen.dart`, `lib/widgets/catalog/tourist_card.dart`,
+  `lib/widgets/common/app_skeleton.dart`, `lib/widgets/common/app_photo.dart`, `lib/widgets/common/app_top_bar.dart`,
+  `lib/theme/app_colors.dart`, y nuevos `test/app_skeleton_test.dart` y `test/app_photo_test.dart`. Solo si hacen falta: otros
+  dos archivos de `lib/theme/`, y `lib/view_models/catalog_viewmodel.dart` con `test/catalog_viewmodel_test.dart` (límites).
+  Widgets nuevos: en `lib/widgets/catalog/` y `lib/widgets/common/`.
+- **Mínimos:**
+  1. **El catálogo, en composición editorial** (punto 11.1). El primer paquete de la lista va ancho (todo el ancho del
+     contenido), con su foto grande y hasta dos renglones de su descripción. Los demás van de a dos por fila en escritorio
+     (desde 900 px), con la foto más alta que la de hoy (a 1280 px, más de 238 px de alto) y un renglón de su descripción. En
+     teléfono (menos de 600 px), uno por fila. "El primero" es el primero de lo que se está mostrando, en el orden en que la
+     API lo da: con una categoría elegida, el primero de esa; con un solo paquete a la vista, solo va el ancho. Toda tarjeta,
+     ancha o no, conserva lo del criterio (4): foto, nombre entero, precio con `formatCop` y para cuántas personas es; y
+     "Próximamente" solo donde la disponibilidad respondió `[]`. La descripción es el texto de la API tal como llega, cortado
+     a esos renglones con puntos suspensivos; vacía, no se pinta. Los estados vacío y de error no cambian (`AppEmptyState`,
+     `AppErrorState` con reintento). Cómo se ve el primero en teléfono y qué pasa entre 600 y 899 px lo decide el ejecutor y
+     lo declara.
+  2. **La foto de la portada respira** (punto 11.2). El velo parejo sobre toda la foto se va: `AppColors.photoScrim` sale de
+     la portada y del tema (no tiene otro uso). En su lugar, un degradado de `forest` solo detrás del texto, que termina en
+     transparente y deja foto sin velo. **El contraste se vuelve a medir como lo midió la auditoría de E** (`gaps.md`, quinto
+     hallazgo): sobre `portada-01.jpg`, con el recorte de `BoxFit.cover` y la posición real del título y de la frase nueva
+     con las fuentes del repositorio, tomando el píxel más claro que queda bajo el texto, en 14 tamaños de ventana o más, de
+     320 × 568 a 1920 × 1080, entre ellos 320 × 568, 360 × 640 y 375 × 667 (donde el título subía al cielo de la foto y
+     quedaba en 1,9:1 sin el velo parejo). **El título y la frase dan 4,5:1 como mínimo en todos.** El handoff trae la tabla
+     (tamaño, título, frase), dice qué parte de la foto queda sin velo y dónde está el guion, que no entra en el
+     repositorio. Qué degradado (dirección, alcance, opacidad) y dónde descansa el texto son del ejecutor.
+  3. **El marcador de carga se anima, y "sin foto" tiene su propio aspecto** (punto 11.3).
+     - `AppSkeleton` lleva un brillo que lo recorre. Con "reducir movimiento" pedido al sistema
+       (`MediaQuery.disableAnimationsOf`, como ya hace `catalog_screen.dart:77`) no se mueve: es el bloque quieto de hoy.
+     - **No impide que una prueba termine, porque el brillo se detiene solo.** Recorre el bloque un número fijo de veces (una
+       constante con nombre) y después se queda quieto, como el bloque de hoy. El tope lo pone el propio controlador de la
+       animación (`AnimationController.repeat(count:)` lo hace; "Referencias"), sin `Timer` ni `Future.delayed`, y nada en
+       `lib/` pregunta si corre dentro de una prueba. Así toda prueba de pantalla que espere con `pumpAndSettle`, las nueve de
+       hoy y las de G y H, termina sin saber que el marcador existe.
+     - `AppPhoto` distingue tres casos: mientras la foto descarga, el marcador de carga; **sin dirección, o si la descarga
+       falla, un aspecto propio** (`Key('photo_missing')`), que se distingue a la vista del marcador, no se mueve, no lleva
+       icono de imagen rota y un lector de pantalla no lo anuncia como carga. Vale donde ya se usa `AppPhoto` (la tarjeta, el
+       carrusel del detalle de hoy y el formulario de paquete), sin tocar esos dos últimos archivos.
+     - El estado de carga del catálogo toma la forma de la composición nueva (uno ancho y, en escritorio, filas de a dos).
+  4. **La frase de la portada** (punto 11.4) pasa a ser, letra a letra: "Conoce los paquetes turísticos de ASOPRADO y elige
+     tu experiencia." Va en una constante con nombre de `_CoverHero`, en un solo renglón (como `_title`). El título, "Prado,
+     Tolima, te espera", y el botón, "Ver experiencias", no cambian.
+  5. **En teléfono y sin sesión, la cuenta es el icono de persona** (punto 11.5): por debajo de 900 px,
+     `Icons.person_outlined`, el mismo que con sesión, en lugar de `Icons.login_outlined`. Sigue abriendo `/ingresar` (no un
+     menú) y sigue llamándose "Iniciar sesión" para el lector de pantalla y en el texto de ayuda. Desde 900 px no cambia
+     nada: el botón "Iniciar sesión". Cierra la desviación de forma 1 de la fase E.
+- **Lecturas del redactor, que David confirma al aprobar esta fase** (el punto 11 no las trae): (a) que el brillo se detenga
+  solo tras unas pasadas: en una carga larga el marcador acaba quieto; la otra forma es que cada prueba pida "reducir
+  movimiento", y obliga a tocar las pruebas de hoy y a recordarlo en las de G y H; (b) que una foto que falla al descargar
+  pinte lo mismo que "sin foto", como hoy, que ya comparten aspecto; (c) que "fotos más altas que las de hoy" se compruebe a
+  1280 px contra los 238 px de hoy; (d) que "un par de líneas" sean dos renglones como mucho.
+- **Límites:**
+  - `AppColors.photoVeil` conserva su valor: lo usan el inicio de sesión y el carrusel. El degradado de la portada es un
+    valor del tema con nombre por uso (`lib/theme/app_colors.dart`), no un `LinearGradient` escrito en la pantalla; es de
+    `forest` y está para que el texto se lea, no de adorno. Si no va de abajo hacia arriba, como dice hoy la skill
+    `design-system` ("un velo de `forest` de abajo hacia arriba"), el handoff lo declara. Los comentarios que citan las
+    medidas viejas (`1.9:1` y `4.7:1`, `catalog_screen.dart:185-189`) se ponen al día con las nuevas.
+  - La portada sigue dejando asomar el inicio del catálogo en la primera vista, y sigue habiendo un solo botón naranja.
+  - Ningún color, tamaño ni radio a mano: los colores del brillo y del aspecto "sin foto" salen de `lib/theme/`, y el
+    contraste de un par nuevo con texto o icono encima se mide. Si "sin foto" lleva un icono, es `_outlined`; si lleva un
+    texto, dice lo que el cliente sabe (una foto que no descargó no es un paquete sin fotos).
+  - Nada dice que el primer paquete es "destacado" ni "recomendado": va primero porque la API lo da primero.
+  - Ningún paquete nuevo, tampoco uno de brillos: `pubspec.yaml` y `pubspec.lock` no cambian.
+  - **Cuál es el primero es composición:** sale de `CatalogViewModel.visibleServices`, que ya da la lista en el orden de la
+    API y con la categoría aplicada. `CatalogViewModel` no cambia; si el ejecutor necesita en él un dato nuevo, lo añade con
+    sus pruebas y lo declara. La vista sigue sin llamar a un servicio (`AGENTS.md` §3).
+  - La tarjeta sigue abriendo el detalle de hoy, y lo hace en un solo sitio, `tourist_card.dart`: si la tarjeta ancha es otro
+    widget, navega por ahí. La fase F cambia esa navegación en ese archivo y no nombra otro.
+  - No se tocan `AppShell`, `AppFooter`, `ShellViewModel`, `lib/app_router.dart`, "Experiencias" (el menú de la barra y las
+    píldoras), los textos de los estados vacío y de error, `details_screen.dart`, `image_carousel.dart` ni ninguna pantalla
+    de la administración: a esas el brillo les llega por `AppSkeleton`, sin cambiar sus archivos.
+- **Pruebas** (`AGENTS.md` §6: se prueba donde hay lógica, y las dos piezas comunes ganan la de cuándo se mueven y qué pintan):
+  - `test/app_skeleton_test.dart` (nuevo; pruebas de widget del componente, con `buildAppTheme()`): (1) sin "reducir
+    movimiento", recién montado se está moviendo; (2) con `MediaQueryData(disableAnimations: true)`, tras el primer cuadro no
+    queda ninguno pedido y el bloque está pintado; (3) se detiene solo: `pumpAndSettle()` vuelve tras más de un cuadro, no
+    queda ninguno pedido y el marcador sigue en pantalla. "Se mueve" y "está quieto" se afirman con lo que dice el motor de
+    pruebas (`tester.binding.hasScheduledFrame`), no con un detalle interno del widget.
+  - `test/app_photo_test.dart` (nuevo): (4) sin dirección pinta `Key('photo_missing')` y ningún `AppSkeleton`, y no queda
+    ningún cuadro pedido; (5) con una dirección cuya descarga falla (en las pruebas una foto de red siempre falla), una vez
+    que falló pinta `Key('photo_missing')` y ningún `AppSkeleton`.
+  - **Las 130 de hoy siguen pasando sin tocar una espera:** `test/ui_render_test.dart` no se edita, y sus nueve
+    `pumpAndSettle` son la comprobación de que una pantalla con el marcador nuevo termina. Si una se cuelga, se arregla el
+    marcador, no la prueba.
+  - `CatalogViewModel` no cambia de lógica: sin pruebas nuevas. El catálogo no es una pantalla de las de `AGENTS.md` §6
+    (reservar, pagar, iniciar sesión al reservar, sesión vencida): la composición, el degradado, la frase y el icono se
+    miran a mano en la parada.
+- **Parada visual: sí.** David vuelve a mirar la portada y el catálogo antes de que F construya sobre la tarjeta, la foto y
+  el marcador.
+- **Criterio de aceptación:** la comprobación de interfaz da 0 en `lib/screens/catalog_screen.dart` y en los archivos de
+  `lib/widgets/catalog/` que la fase toque o cree; en los tres de `lib/widgets/common/` que toca,
+  `grep -nE 'Color\(0x|\bColors\.|fontSize:|fontFamily:|circular\(|FontWeight\.|broken_image' lib/widgets/common/app_skeleton.dart
+  lib/widgets/common/app_photo.dart lib/widgets/common/app_top_bar.dart | grep -v 'Colors\.transparent'`, 0 líneas (hoy 0);
+  `grep -rn 'photoScrim' lib | wc -l` da 0 (hoy 2); `grep -rn 'login_outlined' lib | wc -l` da 0 (hoy 1);
+  `grep -c 'Iniciar sesión' lib/widgets/common/app_top_bar.dart` da 1 o más;
+  `grep -c 'Conoce los paquetes turísticos de ASOPRADO y elige tu experiencia\.' lib/screens/catalog_screen.dart` da 1 y
+  `grep -rn 'reúne los paquetes' lib | wc -l` da 0 (hoy 1); `grep -rn "Key('photo_missing')" lib | wc -l` da 1 o más;
+  `grep -rnE 'FLUTTER_TEST|Platform\.environment' lib | wc -l` da 0 y
+  `grep -nE 'Timer\(|Timer\.periodic\(|Future\.delayed\(' lib/widgets/common/app_skeleton.dart`, 0 líneas;
+  `grep -rn 'MaterialPageRoute(' lib | wc -l` sigue en 6; `grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l` da 14 o
+  más (las 9 de hoy y las 5 de la fase); `git diff --stat <hash>~1 <hash> -- test/ui_render_test.dart pubspec.yaml pubspec.lock
+  lib/app_router.dart lib/screens/details_screen.dart lib/screens/auth_screen.dart lib/widgets/catalog/image_carousel.dart
+  lib/widgets/common/app_shell.dart lib/widgets/common/app_footer.dart lib/view_models/shell_viewmodel.dart` no da salida;
+  compuerta en PASS. El handoff trae la tabla de contraste (4,5:1 o más en cada fila), cuántas veces pasa el brillo y cuánto
+  dura, la medida de la foto de una tarjeta a 1280 px, los textos nuevos y las desviaciones de forma.
+- **Fuera de alcance de esta fase:** el detalle, su estado sin fotos y su contenido (F; lo que la API no da es del backend,
+  punto 11.6); los nombres de los paquetes con cada palabra en mayúscula (los guarda así el backend); la desviación de forma
+  2 de E ("Experiencias" fuera de la portada), que David no objetó; "Experiencias" cortada a 320 px (tercer hallazgo de la
+  auditoría de E); lo que la skill `design-system` dice del marcador (Residual 12, de David); y reescribir las descripciones
+  de los seis paquetes de la demostración (contenido, de la sesión Mentor).
+- **Commit:**
+  ```text
+  feat(ui): make each package stand out on the cover and the catalog
+
+  At the visual stop the cover and the catalog looked plain: six packages
+  in a grid of small cards, a photo darkened from edge to edge, and a grey
+  block that looked the same while a photo loaded and when there was none.
+  - The catalog is laid out like an editorial page. The first package the
+    API lists goes wide, with a large photo and two lines of its
+    description; the others go two per row on a desktop, with taller
+    photos and one line of it.
+  - The cover photo keeps a veil only behind its text instead of an even
+    one over the whole photo. The title and the sentence were measured
+    again over the photo and keep 4.5:1 or more.
+  - A loading placeholder carries a shine that crosses it a fixed number
+    of times and then rests, so a widget test can still settle; it stays
+    still when the system asks for less motion. A photo that is missing
+    or fails gets its own look instead of the placeholder.
+  - The cover sentence no longer repeats ASOPRADO, and on a phone the
+    account is the person icon with and without a session.
+
+  The package page is rebuilt in the next commit.
+  ```
+
 ### Fase F — Rehacer el detalle de un paquete, con sus fotos y sus fechas
-**Encargo de diseño** (adenda, punto 6: pantalla 2 y lo que David toma de Airbnb y de FR Hotel).
-- **Archivos (previstos 15; 2 pantallas):** `lib/screens/details_screen.dart`, `lib/view_models/details_viewmodel.dart`,
+**Encargo de diseño** (adenda, punto 6: pantalla 2 y lo que David toma de Airbnb y de FR Hotel; segunda adenda, punto 11.6:
+presentar bien lo que la API da).
+- **Archivos (previstos 15, y 16 con `labels.dart`; 2 pantallas):** `lib/screens/details_screen.dart`, `lib/view_models/details_viewmodel.dart`,
   `lib/widgets/catalog/image_carousel.dart`, `lib/widgets/catalog/availability_label.dart` (se borra); nuevos `lib/widgets/catalog/photo_mosaic.dart`, `lib/widgets/catalog/booking_card.dart`,
   `lib/screens/photo_gallery_screen.dart` y `lib/widgets/common/app_calendar.dart`; `lib/widgets/catalog/tourist_card.dart` (cómo
   navega), `lib/app_router.dart`, `lib/theme/` (lo que falte), `test/details_viewmodel_test.dart` (nuevo) y
-  `test/app_router_test.dart`. Widgets nuevos: en `lib/widgets/catalog/` y `lib/widgets/common/`.
+  `test/app_router_test.dart`; y `lib/utils/labels.dart`, solo si el texto de la antelación va ahí (límites). Widgets nuevos:
+  en `lib/widgets/catalog/` y `lib/widgets/common/`.
 - **Mínimos:**
   1. **Dirección propia, `/paquetes/<id>`** (ruta hija de `/`, con el `id` restringido a dígitos: `paquetes/:id(\d+)`). La tarjeta
      navega con `context.go` y lleva el paquete en `extra`; sin él (recarga, enlace), el ViewModel carga `GET /servicios/` y busca
@@ -650,7 +801,13 @@ sale del tema.
      todas (`/paquetes/<id>/fotos`, ruta hija); con una a cuatro, una composición propia; sin ninguna, un estado propio, que no
      es el marcador de carga; en teléfono, un carrusel con contador ("2 / 5"), sin avance automático. Cuántas fotos piden qué
      composición es una función pura, probada.
-  3. **Datos:** nombre, categoría, descripción entera, precio con `formatCop` y para cuántas personas es. Nada dice "Máx. 0".
+  3. **Datos** (segunda adenda, punto 11.6: mientras la API no dé más, la fase presenta bien lo que hay): el nombre; **una
+     franja de datos** con los cuatro que la API sí da: el precio (`formatCop`), para cuántas personas es (`partySize`), la
+     categoría (`categoryLabel`) y con cuántos días de antelación se reserva (`minLeadDays`, el `min_lead_days` del
+     contrato); y **la descripción entera, por párrafos:** un párrafo por cada salto de línea que traiga `description`, sin
+     párrafos vacíos; un texto con saltos nunca se pinta como un solo bloque. El cliente no decide dónde acaba un párrafo: un
+     texto sin saltos es uno. Un dato que no llegó no se pinta (`partySize` o `minLeadDays` menor que 1, categoría vacía).
+     Nada dice "Máx. 0".
   4. **Reservar:** una tarjeta fija junto al contenido en escritorio; en teléfono, una barra inferior con el precio y el botón.
      Dentro, `AppCalendar`: un mes a la vez, con sus nombres en español, donde solo se pueden elegir los días que devolvió la
      disponibilidad. Estados de las fechas: cargando, error con reintento, "Próximamente" si la lista llega vacía, y con fechas.
@@ -658,16 +815,29 @@ sale del tema.
      acción la pone G.
 - **Límites:** `AppCalendar` no usa el selector de fechas de Material (saldría en inglés sin un paquete de idiomas) y sirve
   también para K. El detalle usa `AppShell`. `DetailsScreen` deja de recibir el paquete como parámetro obligatorio.
+  La franja no dice si el precio es por persona o por el paquete (el contrato no lo dice; la tarjeta ya los pinta separados),
+  y el texto de la antelación dice solo cuántos días: no promete que haya fecha. El detalle no abre ningún apartado para lo
+  que la API no da (qué incluye, dónde empieza, las paradas, preguntas frecuentes). Cómo se parte la descripción y cómo se
+  dice la antelación son dos funciones puras: en `details_viewmodel.dart` o en `lib/utils/labels.dart`.
 - **Pruebas:** `DetailsViewModel`: por dirección, el `id` está (con datos), no está (no disponible) y la API falla (error, y el
   reintento funciona); con el paquete en memoria no pide el catálogo; disponibilidad con fechas, vacía y con fallo; elegir un día
   ofrecido lo guarda y elegir uno que no está no cambia nada; la función de las fotos con 0, 1, 4, 5 y 10. En `app_router_test.dart`:
   `/paquetes/8` y `/paquetes/8/fotos` tienen ruta y no piden sesión; `/paquetes/abc` no tiene ruta.
+  **La descripción por párrafos:** dos párrafos separados por un salto de línea dan dos, en su orden; con renglones vacíos
+  entre ellos no sale ninguno vacío; un texto sin saltos da uno, entero; una descripción vacía no da ninguno. **La
+  antelación:** 1 día va en singular, varios en plural, y un valor menor que 1 no da texto.
 - **Parada visual: sí.** Es la pantalla que David pidió copiar, y la última antes de que entre el dinero.
 - **Criterio de aceptación:** la comprobación de interfaz da 0; `grep -rnE 'toStringAsFixed|isAvailable|AvailabilityLabel'
   lib/screens lib/widgets`, 0 líneas; `grep -rn 'Mostrar todas las fotos' lib | wc -l` da 1 o más; `grep -rn 'Future.delayed'
   lib/view_models/details_viewmodel.dart`, 0 líneas; `grep -c 'MaterialPageRoute(' lib/widgets/catalog/tourist_card.dart` da 0;
-  compuerta en PASS. El handoff lista los textos nuevos y las desviaciones de forma.
-- **Fuera de alcance de esta fase:** lo que pasa al pulsar "Reservar" (G) y decir por qué un día está cerrado.
+  `grep -rn 'minLeadDays' lib/screens/details_screen.dart lib/view_models/details_viewmodel.dart lib/widgets/catalog
+  lib/utils/labels.dart | wc -l` da 1 o más (hoy 0); las pruebas de los párrafos y de la antelación existen y pasan;
+  compuerta en PASS. El handoff lista los textos nuevos (el de la antelación entre ellos), dónde viven las dos funciones y
+  las desviaciones de forma.
+- **Fuera de alcance de esta fase:** lo que pasa al pulsar "Reservar" (G) y decir por qué un día está cerrado. Y lo que David
+  echa en falta en el detalle y la API no da (qué incluye, dónde empieza, las paradas con su foto, preguntas frecuentes): pide
+  campos nuevos y es el sexto texto para el backend de `docs/CONTEXT.md` §5. Reescribir las seis descripciones de la
+  demostración es contenido, de la sesión Mentor.
 - **Commit:**
   ```text
   feat(catalog): rebuild the package page with its photos and dates
@@ -977,7 +1147,7 @@ punto 1.3: pagar son dos toques).
 **Encargo de diseño** (adenda, punto 6: pantallas 9, 11 y 13; segunda adenda, puntos 1.5 y 1.6: las seis acciones de la auditoría
 y las tarjetas de usuario; punto 7: BE-97 en el tablero de usuarios; punto 8.3: el nombre del paquete en su tarjeta).
 
-**Esta fase se ejecuta con E1, E2 y E3 de "Enmiendas aprobadas" (al final de este plan): el filtro por rol, solo para el
+**Esta fase se ejecuta con las enmiendas 1, 2 y 3 de "Enmiendas aprobadas" (al final de este plan): el filtro por rol, solo para el
 superadministrador, y "Crear usuario" solo a quien puede crear. Donde esta fase diga otra cosa, mandan ellas.**
 - **Archivos (previstos 20; 3 pantallas, y el tablero tiene dos direcciones):** `lib/screens/admin_kanban_screen.dart`,
   `lib/view_models/admin_kanban_viewmodel.dart`, `lib/services/user_service.dart` (los dos listados de cuentas),
@@ -1061,7 +1231,7 @@ superadministrador, y "Crear usuario" solo a quien puede crear. Donde esta fase 
   "'(CREATE|UPDATE|SOFT_DELETE|RECOVER|ACTIVATE|DEACTIVATE)' =>" lib/utils/labels.dart` da 6; `grep -oE
   "['\"](search|limit|offset)['\"]" lib/services/user_service.dart | tr -d "'\"" | sort -u | wc -l` da 3; `grep -c
   'queryParameters' lib/services/user_service.dart` da 1 o más; `grep -cE "['\"]role['\"]" lib/services/user_service.dart` da 1 o
-  más (E1 de "Enmiendas aprobadas"; antes de aprobarse, 0); `grep -rn "_apiClient\." lib/services | wc -l` da 29; la comprobación de interfaz da
+  más (enmienda 1 de "Enmiendas aprobadas"; antes de aprobarse, 0); `grep -rn "_apiClient\." lib/services | wc -l` da 29; la comprobación de interfaz da
   0; la "Verificación final" da sus números; compuerta en PASS. El handoff dice cómo quedó cada texto de las tarjetas (el
   nombre y el correo del usuario y el nombre del paquete: entero o con puntos suspensivos), dónde quedó el "Ver más" de las dos
   columnas vivas y qué dice el número de una columna.
@@ -1090,7 +1260,8 @@ superadministrador, y "Crear usuario" solo a quien puede crear. Donde esta fase 
 
 ## Verificación final
 Base: `5eaae73`. Tras la fase L. Los números cuentan el texto que este plan dicta (las cadenas de la fase B, "Estamos confirmando
-tu pago", "Mostrar todas las fotos" y el aviso de la sesión terminada); ningún comentario dictado contiene un patrón que deba dar 0.
+tu pago", "Mostrar todas las fotos", el aviso de la sesión terminada y la frase de la portada de la fase E2); ningún comentario
+dictado contiene un patrón que deba dar 0.
 ```bash
 dart tool/check.dart                       # COMPUERTA: PASS, código 0, 0 issues; las 44 de la línea base y las de este plan
 D="lib/screens lib/widgets"
@@ -1137,7 +1308,7 @@ grep -rnE 'import .*(screens|widgets)/|BuildContext|Navigator\.|go_router' lib/v
 grep -rl 'package:go_router' lib/services lib/models lib/abstractions lib/utils lib/theme | wc -l    # 0
 grep -c 'SessionService.shared' test/booking_flow_test.dart test/auth_flow_test.dart     # 0 en los dos
 grep -rnE 'package:http/|abstractions/' lib/screens lib/widgets lib/view_models | wc -l  # 0
-grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l                               # 13 o más (9 y las 4 del criterio 12)
+grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l                               # 18 o más (9, las 5 de la fase E2 y las 4 del criterio 12)
 grep -rn 'prado_splash' lib pubspec.yaml | wc -l                                         # 0
 # segunda adenda: la auditoría y la lista de fotos
 grep -cE "'(CREATE|UPDATE|SOFT_DELETE|RECOVER|ACTIVATE|DEACTIVATE)' =>" lib/utils/labels.dart   # 6
@@ -1145,7 +1316,13 @@ grep -c '_imageListMaxHeight' lib/screens/admin_create_package_screen.dart      
 # segunda adenda, punto 7: BE-97 en el tablero de usuarios
 grep -oE "['\"](search|limit|offset)['\"]" lib/services/user_service.dart | tr -d "'\"" | sort -u | wc -l   # 3
 grep -c 'queryParameters' lib/services/user_service.dart                                 # 1 o más
-grep -cE "['\"]role['\"]" lib/services/user_service.dart                                  # 1 o más (E1 de "Enmiendas aprobadas"; antes, 0)
+grep -cE "['\"]role['\"]" lib/services/user_service.dart                                  # 1 o más (enmienda 1 de "Enmiendas aprobadas"; antes, 0)
+# segunda adenda, punto 11: el retoque de la portada y del catálogo (fase E2) y los datos del detalle (fase F)
+grep -rn 'photoScrim' lib | wc -l ; grep -rn 'login_outlined' lib | wc -l                # 0 y 0
+grep -c 'Conoce los paquetes turísticos de ASOPRADO y elige tu experiencia\.' lib/screens/catalog_screen.dart   # 1
+grep -rn 'reúne los paquetes' lib | wc -l                                                # 0
+grep -cE 'FLUTTER_TEST|Platform\.environment|Timer\(|Future\.delayed\(' lib/widgets/common/app_skeleton.dart   # 0
+grep -rn 'minLeadDays' lib/screens/details_screen.dart lib/view_models/details_viewmodel.dart lib/widgets/catalog lib/utils/labels.dart | wc -l   # 1 o más
 # lo que no se toca
 grep -c '^version: 0.2.0+1' pubspec.yaml                                                 # 1
 git diff --stat 5eaae73 HEAD -- tool .azure-pipelines android web/manifest.json AGENTS.md CLAUDE.md .claude   # sin salida
@@ -1170,11 +1347,21 @@ cortado, ningún control que no lleve a algo, y que todo se vea de la misma apli
 | Catálogo | Una tarjeta por fila; el nombre entero | Varias por fila | Carga; con la API apagada, error y reintento; una categoría; "Próximamente" solo sin fechas; paquete sin foto |
 | Dirección | — | Recargar en `/` se queda en la portada; `#/no-existe` abre la portada | — |
 
+**Parada tras E2** (la portada y el catálogo, otra vez; lo demás sigue como en la parada de E)
+
+| Qué | A 375 px | A 1280 px | Estados |
+|---|---|---|---|
+| Portada | El título y la frase nueva ("Conoce los paquetes turísticos de ASOPRADO y elige tu experiencia.") se leen sobre la foto; la foto se ve y ya no está oscurecida entera; debajo asoma el catálogo | Foto de borde a borde, con el velo solo detrás del texto y el resto de la foto limpia; el texto se lee | También en una ventana baja (375 × 667), donde el título sube más por la foto |
+| Catálogo | Una tarjeta por fila; el nombre entero; el primero, como lo declare el handoff | El primer paquete, ancho, con la foto grande y hasta dos renglones de su descripción; los demás, de a dos por fila, con la foto más alta que antes y un renglón de descripción; nada pasa de 1120 px | Con datos (ids 83 a 88); una categoría elegida (el ancho es el primero de esa); una categoría con un solo paquete; una descripción larga termina en puntos suspensivos, y es el único texto cortado; "Próximamente" solo sin fechas |
+| Marcador de carga | Con la forma de la composición nueva; un brillo lo recorre | Lo mismo: uno ancho y filas de a dos | Red lenta en DevTools; si la carga se alarga, el brillo se detiene y el bloque se queda; con "reducir movimiento" activado en el sistema, quieto desde el principio |
+| Sin foto | Un paquete sin fotos (los de prueba anteriores) tiene su propio aspecto: se distingue del marcador de carga, no se mueve y no lleva icono de imagen rota | Lo mismo | Una foto que no descarga (con la red cortada después de cargar el catálogo) pinta ese mismo aspecto |
+| Cuenta | Sin sesión, el icono de persona, que lleva al inicio de sesión; con sesión, el mismo icono abre el menú | Sin cambios: el botón "Iniciar sesión" y "Mi cuenta" | Sin sesión y con sesión de turista |
+
 **Parada tras F**
 
 | Qué | A 375 px | A 1280 px | Estados |
 |---|---|---|---|
-| Detalle | Carrusel con contador; barra inferior con precio y botón | Mosaico de cinco; tarjeta de reserva fija al lado | Cinco fotos, de una a cuatro y ninguna; descripción larga |
+| Detalle | Carrusel con contador; barra inferior con precio y botón | Mosaico de cinco; tarjeta de reserva fija al lado | Cinco fotos, de una a cuatro y ninguna; descripción larga; la franja de datos (precio, personas, categoría y días de antelación); una descripción con saltos de línea se lee en párrafos |
 | Todas las fotos | Se recorren y se vuelve | Igual | — |
 | Fechas | El calendario cabe y se toca bien | En la tarjeta | Carga; error; "Próximamente"; un día elegido habilita "Reservar" (que aún no hace nada) |
 | Dirección | — | Recargar en `#/paquetes/83` vuelve al mismo paquete; `#/paquetes/999999` dice que no está; "atrás" y "adelante" del navegador van y vuelven entre la portada y el paquete | — |
@@ -1227,6 +1414,14 @@ pantallas ya rehechas: se anotan allí.
 11. **El nombre de archivo de una foto se corta sin señal** en el formulario de paquete (`maxLines: 1`, con el nombre entero en
     un `Tooltip`, `admin_create_package_screen.dart:354-356`). No entra en el mínimo de las tarjetas del tablero (David, segunda
     adenda, punto 8.3). Destino: `(backlog FE-07)`, que quita ese nombre.
+12. **La skill `design-system` queda vieja en lo que dice del marcador de carga.** El punto 11.3 de la segunda adenda recoge
+    que la skill dice que el marcador no se mueve (cita su tabla de colores y su línea 55), y con la fase E2 se mueve. Leída el
+    26 dic, no lo dice con esas palabras; lo que la fase E2 deja viejo en ella es: la línea 55 ("Una tarjeta sin foto cargada
+    muestra su marcador de carga, no un icono de imagen rota": "sin foto" pasa a tener su propio aspecto); la regla 10 ("Una
+    animación explica un cambio de estado o no existe"), que tiene que admitir el brillo; y la tabla de colores, que no lista
+    lo que la fase añada al tema. Que el marcador está quieto "a propósito" lo dice hoy el comentario de
+    `lib/widgets/common/app_skeleton.dart:8-11`, que la fase E2 reescribe. Destino: un PR de David (ningún agente edita
+    `.claude/`).
 
 ## Referencias
 Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7, salvo donde se dice.
@@ -1261,6 +1456,11 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   `url_launcher-6.3.2/lib/src/url_launcher_uri.dart:26-58`
 - `http.runWithClient`, con el que `test/api_client_test.dart` ya sustituye la red · `http` 1.6.0 · https://pub.dev/packages/http
 - Dobles generados · `mockito` 5.6.4 · https://pub.dev/packages/mockito
+- `AnimationController.repeat(count:)` (fase E2): con `count` la animación da esas pasadas y se detiene; sin él no termina
+  nunca · Flutter 3.38.9 (el SDK; no está en `pubspec.lock`) · https://api.flutter.dev/flutter/animation/AnimationController/repeat.html.
+  Context7 (`/websites/api_flutter_dev`, 26 dic) lo confirma y avisa de que no sabe si su página es la de la 3.38.9: leído
+  además en el SDK local, `packages/flutter/lib/src/animation/animation_controller.dart:707-743`. Que `pumpAndSettle` espera
+  10 minutos como mucho: `packages/flutter_test/lib/src/widget_tester.dart:692-695`
 
 ## Enmiendas aprobadas
 
@@ -1272,7 +1472,7 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   (12); y el tablero de usuarios de 20 en 20, que vuelve a la primera página tras una acción (13). La vuelta de la
   pasarela (5) y las dos paradas visuales (9) se las llevó la sesión a las 09:40, con el primer plan, y no las
   objetó.
-- **E1 (decisión de David, 11:48: "1.) si"): el tablero de usuarios lleva el filtro por rol.** Se aplica el punto 6
+- **Enmienda 1 (decisión de David, 11:48: "1.) si"): el tablero de usuarios lleva el filtro por rol.** Se aplica el punto 6
   de "Lo que David confirma al aprobar" como está escrito, con la propuesta que trae: **se ofrece solo a un
   superadministrador,** y sus valores son los que la API ya devuelve en `role` y `labels.dart` traduce
   (`superadmin`, `admin` y `tourist`). En la fase L:
@@ -1283,7 +1483,7 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   4. donde el mínimo 2 dice "`role` no se envía", vale lo anterior; el filtro sale de "Fuera de alcance";
   5. el criterio `grep -cE "['\"]role['\"]" lib/services/user_service.dart` pasa de 0 a **1 o más,** en la fase L
      y en la "Verificación final".
-- **E2 (decisión de David, 11:48: "2.) si"): "Crear usuario" no se ofrece a quien no puede crear.** Se aplica el
+- **Enmienda 2 (decisión de David, 11:48: "2.) si"): "Crear usuario" no se ofrece a quien no puede crear.** Se aplica el
   punto 7 de esa sección como está escrito. En la fase L:
   1. el tablero de usuarios pinta "Crear usuario" solo a un superadministrador: su ViewModel recibe la sesión por
      constructor y lee el rol, como ya hace `AdminUserFormViewModel`
@@ -1295,12 +1495,22 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   4. sale de "Fuera de alcance", y en la "Revisión visual" la fila "Formulario de usuario" dice: un
      administrador corriente ve el aviso de ADR-0003 **al abrir el formulario por su dirección,** y en su tablero
      no hay "Crear usuario".
-- **E3 (contrato; responde la pregunta 14 de "Lo que David confirma al aprobar").** Leído por la sesión Mentor en
+- **Enmienda 3 (contrato; responde la pregunta 14 de "Lo que David confirma al aprobar").** Leído por la sesión Mentor en
   el backend (segunda adenda de la verificación, punto 9): **un `offset` igual o mayor que el número de cuentas
   responde 200 y `[]`,** no 422; el 422 es solo para `limit` fuera de 1 a 100 y para un `offset` negativo o mayor
   que 2^63 - 1. Y **las cuentas llegan de la más nueva a la más antigua.** La fase L ya está escrita para ese
   caso (la página siguiente vacía retira "Ver más"); no cambia ningún archivo ni ninguna cifra.
-- **E4 (aviso 16).** BE-97 está en la API desplegada de `develop` desde el 26 dic a las 11:49 (segunda adenda,
+- **Enmienda 4 (aviso 16).** BE-97 está en la API desplegada de `develop` desde el 26 dic a las 11:49 (segunda adenda,
   punto 10): el tablero de usuarios se puede mirar contra `develop`.
-- **Por qué no vuelve al planificador.** E1 y E2 son texto del propio plan ("si dices que sí, la fase L cambia
-  así, y nada más del plan"); E3 y E4 son datos. La fase L sigue en 3 pantallas y dentro de los 25 archivos.
+- **Por qué no vuelve al planificador.** Las enmiendas 1 y 2 son texto del propio plan ("si dices que sí, la fase L cambia
+  así, y nada más del plan"); la 3 y la 4 son datos. La fase L sigue en 3 pantallas y dentro de los 25 archivos.
+- **Enmienda 5 (parada visual tras la fase E; aprobada por David el 26 dic a las 15:43): la fase E2 y dos mínimos
+  más en la fase F.** A la pregunta de la sesión Mentor, "¿Apruebas la fase E2 y los añadidos de la F, con las
+  lecturas (a) a (d)?", David respondió: "APRUBO e2". Lo que decidió en la parada (14:44 y 14:54) está en el punto
+  11 de la segunda adenda de la verificación; la fase E2 y los mínimos de F los redactó el planificador con ese
+  punto, y están en el cuerpo de este plan. Con la aprobación quedan confirmadas las cuatro lecturas del redactor:
+  (a) el brillo del marcador de carga da un número fijo de pasadas y se detiene solo; (b) una foto que falla al
+  descargar se pinta como "sin foto"; (c) "fotos más altas" se comprueba a 1280 px contra los 238 px de hoy; y (d)
+  "un par de líneas" son dos renglones como mucho. Los saltos de línea de `description`, de los que dependen los
+  párrafos de F, la API los conserva (esquema sin normalizar, `app/schemas/service.py:81`; visto en el detalle de
+  hoy, captura de David de las 14:35).
