@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_dimens.dart';
 import 'app_skeleton.dart';
 
 /// A photo that comes from the network and fills the box it is given.
 ///
-/// While it loads, if it fails or if there is no address, it paints the grey
-/// loading placeholder: a card never shows a broken-image icon. The shape is
-/// decided by whoever holds the photo (a card, the carousel), so the grey
-/// reaches the corners of the box.
+/// It paints one of three things. While the photo downloads, the loading
+/// placeholder. Once it arrives, the photo. And when there is no photo to
+/// show (no address, or the download failed) a panel of its own, which does
+/// not move and looks nothing like the placeholder: someone who waits can
+/// tell that nothing else is coming. A card never shows a broken-image icon.
+///
+/// The shape is decided by whoever holds the photo (a card, the carousel),
+/// so the three reach the corners of the box.
 class AppPhoto extends StatelessWidget {
-  /// Address of the photo. An empty one paints the placeholder.
+  /// Address of the photo. An empty one paints the panel of a missing photo.
   final String url;
 
   /// How the photo fits its box; by default it covers it.
@@ -20,11 +25,7 @@ class AppPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A photo that is missing or broken is not loading: a screen reader must
-    // not announce it as if it were.
-    const noPhoto = ExcludeSemantics(child: _Placeholder());
-
-    if (url.isEmpty) return noPhoto;
+    if (url.isEmpty) return const _MissingPhoto();
 
     return Image.network(
       url,
@@ -34,21 +35,46 @@ class AppPhoto extends StatelessWidget {
       // The frame is null until the first one can be painted, also on the
       // platforms that report no download progress.
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
-          frame == null ? const _Placeholder() : child,
-      errorBuilder: (context, error, stackTrace) => noPhoto,
+          frame == null
+          ? const AppSkeleton(
+              height: double.infinity,
+              borderRadius: BorderRadius.zero,
+            )
+          : child,
+      errorBuilder: (context, error, stackTrace) => const _MissingPhoto(),
     );
   }
 }
 
-/// The loading placeholder, stretched over the whole box of the photo.
-class _Placeholder extends StatelessWidget {
-  const _Placeholder();
+/// What stands where a photo should be and there is none to show.
+///
+/// It says nothing: the client cannot tell a package without photos from a
+/// photo that did not download, and a screen reader has nothing to
+/// announce. It is not loading, so it is not announced as if it were.
+class _MissingPhoto extends StatelessWidget {
+  const _MissingPhoto();
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: AppColors.skeleton,
-      child: AppSkeleton(height: double.infinity),
+    return const ExcludeSemantics(
+      child: ColoredBox(
+        key: Key('photo_missing'),
+        color: AppColors.photoMissing,
+        child: Center(
+          // A box smaller than the icon (a thumbnail) shrinks it.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.xs),
+              child: Icon(
+                Icons.landscape_outlined,
+                size: AppSizes.iconLarge,
+                color: AppColors.onForestMuted,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

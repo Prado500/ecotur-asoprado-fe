@@ -12,10 +12,11 @@ import 'app_logo.dart';
 /// The bar at the top of every page of the frame: the ASOPRADO logo,
 /// "Experiencias" and the account, always in that order.
 ///
-/// From 900 px the account is written out; below, it is an icon, so the
-/// three fit in one line of a phone without a drawer or a bottom bar. It
-/// only paints and navigates: what the account offers is decided by
-/// whoever builds it (the frame asks its ViewModel).
+/// From 900 px the account is written out; below, it is the person icon,
+/// with and without a session, so the three fit in one line of a phone
+/// without a drawer or a bottom bar. It only paints and navigates: what the
+/// account offers is decided by whoever builds it (the frame asks its
+/// ViewModel).
 class AppTopBar extends StatelessWidget {
   /// Creates the bar.
   const AppTopBar({
@@ -185,6 +186,10 @@ class _ExperiencesLink extends StatelessWidget {
 
 /// The account: the sign-in without a session; with one, a menu with the
 /// profile, the administrator home for whoever has one, and the way out.
+///
+/// As an icon it is the same one in both cases. Without a session it leads
+/// straight to the sign-in and is named after it, for a screen reader and
+/// in its tooltip.
 class _Account extends StatelessWidget {
   const _Account({
     required this.isWide,
@@ -206,11 +211,13 @@ class _Account extends StatelessWidget {
     if (!isSignedIn) {
       void openSignIn() => context.go(AppRoutes.login);
 
+      // Below 900 px the account is the same person icon with and without
+      // a session; its name says what a tap does.
       return isWide
           ? AppButton.secondary(label: _signInLabel, onPressed: openSignIn)
           : _BarIconButton(
               tooltip: _signInLabel,
-              icon: Icons.login_outlined,
+              icon: Icons.person_outlined,
               onPressed: openSignIn,
             );
     }

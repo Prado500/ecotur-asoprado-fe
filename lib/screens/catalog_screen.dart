@@ -19,6 +19,10 @@ import '../widgets/common/app_shell.dart';
 /// and under it the catalog of packages with its four states: loading,
 /// empty, error and with data.
 ///
+/// The catalog is laid out like an editorial page: the first package the
+/// API lists takes the whole width, and the others follow two per row from
+/// 600 px and one per row on a phone.
+///
 /// Anyone can open it, with or without a session. "Experiencias", in the bar
 /// and above the cards, leaves only the packages of a category.
 class CatalogScreen extends StatefulWidget {
@@ -36,7 +40,8 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
-  /// Rows of placeholders painted while the catalog loads.
+  /// Rows of placeholders painted while the catalog loads: the one of the
+  /// first card and one row of the others.
   static const int _skeletonRows = 2;
 
   /// How long the page takes to scroll down to the catalog.
@@ -60,11 +65,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.dispose();
   }
 
-  /// Cards per row: one on a phone, two from 600 px and three from 900 px.
-  int _columnsFor(BuildContext context) {
-    if (ResponsiveHelper.isMobile(context)) return 1;
-    return ResponsiveHelper.isDesktop(context) ? 3 : 2;
-  }
+  /// Cards per row after the first one, which goes alone: one on a phone
+  /// and two from 600 px.
+  int _columnsFor(BuildContext context) =>
+      ResponsiveHelper.isMobile(context) ? 1 : 2;
 
   /// Brings the start of the catalog to the top of the window. The movement
   /// shows that the page went down and not somewhere else; whoever asked
@@ -118,18 +122,22 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final columns = _columnsFor(context);
 
     if (_viewModel.isLoading) {
+      // The placeholders take the shape of the page they stand for. A
+      // screen reader hears "loading" once, not once per card.
       return SliverList.builder(
         itemCount: _skeletonRows,
-        itemBuilder: (context, rowIndex) => _CatalogRow(
-          columns: columns,
-          // A screen reader hears "loading" once, not once per card.
-          cards: [
-            for (var index = 0; index < columns; index++)
-              rowIndex == 0 && index == 0
-                  ? const TouristCardSkeleton()
-                  : const ExcludeSemantics(child: TouristCardSkeleton()),
-          ],
-        ),
+        itemBuilder: (context, rowIndex) => rowIndex == 0
+            ? const _CatalogRow(
+                columns: 1,
+                cards: [TouristCardSkeleton(isLead: true)],
+              )
+            : _CatalogRow(
+                columns: columns,
+                cards: [
+                  for (var index = 0; index < columns; index++)
+                    const ExcludeSemantics(child: TouristCardSkeleton()),
+                ],
+              ),
       );
     }
 
@@ -157,11 +165,25 @@ class _CatalogScreenState extends State<CatalogScreen> {
       );
     }
 
-    // The list builds each row when it scrolls into view.
+    // The first of what is shown, in the order of the API, opens the page
+    // on a row of its own; the others fill the rows under it. The list
+    // builds each row when it scrolls into view.
     return SliverList.builder(
-      itemCount: (services.length / columns).ceil(),
+      itemCount: 1 + ((services.length - 1) / columns).ceil(),
       itemBuilder: (context, rowIndex) {
-        final start = rowIndex * columns;
+        if (rowIndex == 0) {
+          return _CatalogRow(
+            columns: 1,
+            cards: [
+              TouristCard(
+                service: services.first,
+                isComingSoon: _viewModel.isComingSoon(services.first),
+                isLead: true,
+              ),
+            ],
+          );
+        }
+        final start = 1 + (rowIndex - 1) * columns;
         final end = (start + columns).clamp(0, services.length);
         return _CatalogRow(
           columns: columns,
@@ -178,15 +200,20 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 }
 
-/// The first thing anyone sees: the cover photo from edge to edge, under the
-/// veil of the theme, with what the client is and the way down to the
-/// packages written over it.
+/// The first thing anyone sees: the cover photo from edge to edge, with
+/// what the client is and the way down to the packages written over it.
+///
+/// The photo has a veil only behind the text. The text rests on the bottom
+/// and the veil of the theme is laid behind it, as wide as the photo and a
+/// third taller than the text: under the text it keeps its full opacity,
+/// and above it fades out, so the rest of the photo is shown as it is.
 ///
 /// On a short phone the title climbs up to the bright sky of the photo,
-/// where the veil that rises from the bottom is almost gone: there the
-/// white text measured 1.9:1. The even veil under it brings the lowest
-/// contrast under the title and the sentence to 4.7:1, measured over this
-/// photo at window sizes from 320 × 568 to 1920 × 1080.
+/// where white text with no veil measured 1.3:1. With the veil behind it,
+/// the lowest contrast under the title is 5.5:1 and under the sentence
+/// 6.9:1, taking the brightest pixel under each, over this photo and at 16
+/// window sizes from 320 × 568 to 1920 × 1080. The veil alone keeps 4.8:1
+/// over a white photo, so another photo does not ask for another veil.
 class _CoverHero extends StatelessWidget {
   const _CoverHero({required this.onExplore});
 
@@ -197,7 +224,7 @@ class _CoverHero extends StatelessWidget {
 
   /// Part of the window height the cover takes, so the start of the catalog
   /// shows under it in the first view.
-  static const double _heightFactor = 0.6;
+  static const double _heightFactor = 0.66;
   static const double _minHeight = 360;
   static const double _maxHeight = 560;
 
@@ -211,6 +238,10 @@ class _CoverHero extends StatelessWidget {
   /// The last two words are joined by a no-break space, so a narrow window
   /// never leaves "espera" alone on its line.
   static const String _title = 'Prado, Tolima, te\u00A0espera';
+
+  /// What the client is and what to do here, in one sentence.
+  static const String _sentence =
+      'Conoce los paquetes turísticos de ASOPRADO y elige tu experiencia.';
 
   @override
   Widget build(BuildContext context) {
@@ -233,58 +264,65 @@ class _CoverHero extends StatelessWidget {
             child: Image(image: AssetImage(_photo), fit: BoxFit.cover),
           ),
         ),
-        const Positioned.fill(child: ColoredBox(color: AppColors.photoScrim)),
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(gradient: AppColors.photoVeil),
-          ),
-        ),
-        // The text rests on the bottom, where the veil is darkest. With a
-        // larger system font the cover grows instead of cutting it.
+        // The text rests on the bottom, with the veil behind it. The veil
+        // takes its height from the text: the text fills the part that
+        // keeps the full opacity, whatever the size of the letter, and the
+        // part that fades stays above the title. With a larger system font
+        // the cover grows instead of cutting the text.
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: height),
           child: Align(
-            alignment: Alignment.bottomLeft,
-            child: AppContent(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: _titleMaxWidth,
-                      ),
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          _title,
-                          style: titleStyle.copyWith(color: AppColors.onForest),
+            alignment: Alignment.bottomCenter,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(gradient: AppColors.coverVeil),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                heightFactor: 1 / AppColors.coverVeilTextFraction,
+                child: AppContent(
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.md,
+                      bottom: AppSpacing.xxl,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: _titleMaxWidth,
+                          ),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              _title,
+                              style: titleStyle.copyWith(
+                                color: AppColors.onForest,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: _textMaxWidth,
-                      ),
-                      child: Text(
-                        'Ecotur ASOPRADO reúne los paquetes turísticos de '
-                        'ASOPRADO. Elige una experiencia y conoce sus '
-                        'detalles.',
-                        style: AppTextStyles.body.copyWith(
-                          color: AppColors.onForest,
+                        const SizedBox(height: AppSpacing.sm),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: _textMaxWidth,
+                          ),
+                          child: Text(
+                            _sentence,
+                            style: AppTextStyles.body.copyWith(
+                              color: AppColors.onForest,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: AppSpacing.xl),
+                        AppButton.primary(
+                          label: 'Ver experiencias',
+                          icon: Icons.arrow_downward_outlined,
+                          onPressed: onExplore,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-                    AppButton.primary(
-                      label: 'Ver experiencias',
-                      icon: Icons.arrow_downward_outlined,
-                      onPressed: onExplore,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
