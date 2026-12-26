@@ -593,3 +593,99 @@ paquetes: agroturismo y recreacional. En el backend local quedan además los paq
 foto o ninguna: sirven para mirar esos estados. Para la portada hay una foto apaisada en esa misma carpeta
 (`portada-01.jpg`, 1600×1067); si el plan la usa, la sesión Mentor la deja en `assets/images/` en un commit propio
 antes de la fase. `assets/images/prado_splash.jpeg`, cuyo origen no está aclarado, se retira si deja de usarse.
+
+## Segunda adenda de la sesión Mentor (26 dic 2026, 10:06): lo que David decidió al leer el primer plan
+
+El primer plan (`plan.md` del 26 dic, 09:35, doce fases) y los ADR 0004, 0005 y 0006 se escribieron sin esto. **Donde
+esta adenda y la primera no coincidan, manda esta.** El ADR-0005 que hay en disco (rutas con nombre) es una
+propuesta de ese plan y no rige: se reescribe.
+
+### 1. Decidido por David (10:02)
+
+1. **Las direcciones van con `go_router`** ("va go_router"). Sustituye a las rutas con nombre del punto 4 de la
+   primera adenda. Lo decidió conociendo sus límites: con rutas con nombre el botón "adelante" del navegador no
+   funciona y una dirección escrita a mano apila una pantalla (https://docs.flutter.dev/ui/navigation, leída el
+   26 dic), y esa página propone un paquete de rutas.
+2. **Los paquetes nuevos son dos:** `url_launcher` y `go_router`. Ningún otro.
+3. **Pagar son dos toques** ("vamos con 2 (no se si choque con el backend, al conectar verificamos)"). Al
+   confirmar la reserva, la aplicación pide el pago sin otro toque; la página muestra el importe, la hora límite y
+   un solo botón, que abre `checkout_url`. Si pedir el pago falla, la reserva ya existe: se dice y se puede
+   reintentar. En "Mis reservas", pagar una pendiente sigue siendo pedir el pago y abrirlo.
+4. **El pie no lleva teléfono, correo ni dirección** ("esque no hay correo, ni direccion ni telefono todavia").
+5. **La auditoría traduce las seis acciones de la API** ("traducir ACTIVATE y DEACTIVATE con sus 6 acciones
+   completas, va"). Quién hizo la acción sigue siendo su cédula: el nombre lo tiene que dar el backend (punto 3).
+6. **Tres mínimos más** ("si, de acuerdo"; "3 y4 (dy e) de acuerdo"):
+   - en el tablero de usuarios, ningún nombre ni correo se corta sin señal: o cabe entero o lleva puntos
+     suspensivos;
+   - en el formulario de paquete, la lista de fotos se ve entera hasta las 10 que admite la API;
+   - una prueba de pantalla no depende de lo que otra dejó en la sesión: la aplicación que monta recibe la suya.
+
+### 2. Lo que la sesión midió para esas decisiones
+
+- **`go_router`** (pub.dev, 26 dic): la última versión es la 18.2.1 y pide Dart 3.12; este repositorio está en
+  Dart 3.10.8 (Flutter 3.38.9). La más nueva que admite Dart 3.10, según la lista de versiones (leída en parte),
+  es la 17.5.0. **La versión la resuelve `flutter pub add go_router`; el plan la anota y lee la documentación de
+  esa versión, no la de la última.** Lo publica flutter.dev y se declara completo: recibe correcciones, no
+  funciones nuevas.
+- **Lo que la navegación tiene que seguir cumpliendo, sea cual sea el paquete:**
+  - las direcciones llevan `#`: el correo de verificación ya enlaza a `/#/usuarios/verificar-email?token=…`;
+  - al salir de la verificación o del inicio de sesión, la dirección deja de llevar el token;
+  - una dirección que pide sesión, o un rol que la persona no tiene, abre la entrada;
+  - el inicio de sesión se abre sobre la página en la que estaba la persona y, desde "Reservar", continúa a la
+    confirmación con la fecha elegida;
+  - un 401 a una petición con token lleva a la entrada con su aviso (ADR-0004), sin que un ViewModel navegue;
+  - qué pantalla corresponde a una dirección según la sesión se prueba sin montar pantallas.
+- **El pago:** una reserva tiene como mucho un intento sin resultado; pedirlo otra vez devuelve el mismo, con 200
+  (`app/api/routers/reservation.py:81-82`; `app/services/payment_service.py:161-181`). Pedirlo nada más crear la
+  reserva no deja nada de más. `payment_service.py` no se leyó entero. El punto 3 del ADR-0006 propuesto ("pagar
+  son dos pasos") se ajusta: la página se sigue abriendo con un toque, con la dirección ya conocida.
+- **La auditoría:** la API tiene seis acciones (`app/models/audit.py:16-21`: `CREATE`, `UPDATE`, `SOFT_DELETE`,
+  `RECOVER`, `ACTIVATE`, `DEACTIVATE`) y `auditActionLabel` traduce cuatro (`lib/utils/labels.dart:17-23`): las
+  otras dos salen en inglés y en mayúsculas. Rótulos que propone la sesión: "Activación" y "Desactivación".
+- **Las tarjetas de usuario:** `SelectableText` con `maxLines: 1` (`lib/screens/admin_kanban_screen.dart:631-633`),
+  que corta sin puntos suspensivos. **La lista de fotos:** un `ReorderableListView` dentro de un alto fijo
+  (`lib/screens/admin_create_package_screen.dart:261`); con cinco fotos, la quinta sale cortada.
+- **Las pruebas:** deducido del texto del primer plan, no medido. `SessionService.shared` es una sola para todas
+  las pruebas de un archivo, y el plan no decía qué sesión recibe la aplicación que montan.
+
+### 3. Para el backend (texto que lleva David; no bloquea este ítem)
+
+- **El nombre de quien hizo una acción auditada.** `AuditLogResponse` (`app/schemas/audit.py`) trae `performed_by`
+  (la cédula, o el actor del sistema) y no un nombre. El cliente no puede resolverlo por su cuenta: un
+  administrador corriente solo lista turistas (`app/services/user_service.py:317-325`, ADR-0039), y casi todas las
+  acciones auditadas las hace un administrador. Mientras tanto, el cliente muestra la cédula.
+
+### 4. Contrato: los seis datos que el primer plan dio por faltantes (backend local, 26 dic, solo lectura)
+
+| Dato | Qué responde la API | Dónde |
+|---|---|---|
+| Cuenta sin verificar en `POST /usuarios/login` | 403, "Debe verificar su cuenta. Revise su correo electrónico." Una contraseña equivocada es 401 | `app/services/user_service.py:265-266`, `app/main.py:149-150` |
+| Enlace caducado en `GET /usuarios/verificar-email` | 400, "El enlace de verificación ha expirado. Por favor solicite uno nuevo."; uno roto, 400 con otro texto | `app/services/user_service.py:179-192`, `app/main.py:151` |
+| `status` en la respuesta de `POST /reservas/{id}/pagos` | `pending`, `approved`, `declined`, `voided` o `error`. El cliente no lo lee | `app/models/payment.py:43-47` |
+| El filtro `status=live` | Confirmada, o pendiente dentro de su plazo de pago | `app/repositories/reservation_repository.py:69-71` |
+| El rango de la disponibilidad | Sin tope; los días más allá de hoy más 365 se dejan fuera, sin rechazar. Un rango al revés, 422 | `app/schemas/reservation.py:71-74`, `app/services/availability_rules.py:18` |
+| Un administrador elimina su propia cuenta | 403, "Una cuenta administrativa no puede eliminarse a sí misma. Solicítelo a un superadministrador." | `app/services/user_access_policy.py:50-54` |
+
+### 5. Visto por David y medido por la sesión: el cliente llama "falla de red" a lo que puede no serlo
+
+- **Visto por David** (25 dic, cliente y backend locales, Brave): la verificación respondió 400 y el cliente dijo
+  que era un error de red. En el cliente desplegado, desde Brave, no se repite (26 dic, 09:46).
+- **Medido:** un solo `try` envuelve leer el token, hacer la petición y leer una respuesta correcta
+  (`lib/abstractions/api_client.dart:130-181`); cualquier excepción termina en "Falla de conexión a la red.
+  Verifique su internet.". Un 400 que llega al código no pasa por ahí: `_handleApiError` (`:190-241`) muestra su
+  `detail`. Otros cuatro textos atribuyen un fallo a la red o a la conexión sin saberlo
+  (`lib/services/auth_service.dart:22` y `:35`, `lib/services/user_service.dart:56` y `:72`).
+- **Deducido, no visto:** si el cliente dijo "falla de conexión", ninguna respuesta llegó al código; el navegador
+  se quedó con ese 400, que es lo que hace cuando la respuesta no trae permiso de CORS. Qué petición recibió el
+  400 y con qué cuerpo, sin ver.
+- **Propuesta de la sesión, sin confirmar por David:** donde el plan reescribe esos textos, que el de "no llegó
+  respuesta" no afirme una causa, y que una respuesta que llegó y no se pudo leer tenga el suyo, con su código.
+
+### 6. Lo que queda en pie del primer plan y lo que David no ha confirmado
+
+- En pie, si el plan nuevo lo mantiene: el orden (la base antes que las pantallas, el turista antes que la
+  administración), las dos paradas visuales (tras la portada y tras el detalle), la sesión compartida del ADR-0004
+  y el pago en pestaña nueva del ADR-0006.
+- **Sin confirmar por David:** los tres ADR, que con sesión abierta el turista vea la portada y el administrador
+  su panel, que se vayan los 11 avisos flotantes (también los de éxito), que "Opciones adicionales" pase a "Mi
+  cuenta" y "V 0.2.0" se vaya, y el borrado de archivos. El plan los vuelve a preguntar.
