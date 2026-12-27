@@ -1,0 +1,375 @@
+import 'package:ecotur_app/models/tourist_service_model.dart';
+import 'package:ecotur_app/utils/labels.dart';
+import 'package:ecotur_app/view_models/catalog_viewmodel.dart';
+import 'package:ecotur_app/view_models/details_viewmodel.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
+
+import 'catalog_viewmodel_test.dart' show packageWith;
+import 'ui_render_test.mocks.dart';
+
+/// A package as the catalog lists it; these tests only care about its [id].
+TouristService package(int id) => packageWith(id: id, category: 'agroturismo');
+
+void main() {
+  /// The id of the package the page is about.
+  const packageId = 8;
+
+  late MockCatalogService catalogService;
+
+  /// Two days the API could offer, and one it does not.
+  final offeredDay = DateTime(2027, 1, 15);
+  final laterOfferedDay = DateTime(2027, 2, 3);
+  final otherDay = DateTime(2027, 1, 16);
+
+  setUp(() {
+    catalogService = MockCatalogService();
+    // Unless a test says otherwise, the package has two days to book.
+    when(
+      catalogService.fetchAvailability(any, any, any),
+    ).thenAnswer((_) async => [offeredDay, laterOfferedDay]);
+  });
+
+  /// Makes the API list [services].
+  void catalogHas(List<TouristService> services) {
+    when(catalogService.fetchServices()).thenAnswer((_) async => services);
+  }
+
+  /// The ViewModel of a page opened by its address: nobody hands it the
+  /// package.
+  DetailsViewModel openedByAddress() {
+    final viewModel = DetailsViewModel(catalogService, serviceId: packageId);
+    addTearDown(viewModel.dispose);
+    return viewModel;
+  }
+
+  /// The ViewModel of a page opened from a card, which hands the package
+  /// over.
+  DetailsViewModel openedFromCard() {
+    final viewModel = DetailsViewModel(
+      catalogService,
+      serviceId: packageId,
+      service: package(packageId),
+    );
+    addTearDown(viewModel.dispose);
+    return viewModel;
+  }
+
+  group('opened by its address', () {
+    test('finds the package in the catalog and stops loading', () async {
+      catalogHas([package(3), package(packageId)]);
+      final viewModel = openedByAddress();
+
+      await viewModel.load();
+
+      expect(viewModel.service?.id, packageId);
+      expect(viewModel.isLoading, isFalse);
+      expect(viewModel.isUnavailable, isFalse);
+      expect(viewModel.errorMessage, isNull);
+      verify(catalogService.fetchServices()).called(1);
+    });
+
+    test('says the package is not available when the catalog does not '
+        'list its id, and asks for no days', () async {
+      catalogHas([package(3)]);
+      final viewModel = openedByAddress();
+
+      await viewModel.load();
+
+      expect(viewModel.service, isNull);
+      expect(viewModel.isUnavailable, isTrue);
+      expect(viewModel.isLoading, isFalse);
+      expect(viewModel.errorMessage, isNull);
+      verifyNever(catalogService.fetchAvailability(any, any, any));
+    });
+
+    test('says the package is not available when the catalog is '
+        'empty', () async {
+      catalogHas([]);
+      final viewModel = openedByAddress();
+
+      await viewModel.load();
+
+      expect(viewModel.isUnavailable, isTrue);
+      expect(viewModel.errorMessage, isNull);
+    });
+
+    test('when the API fails it exposes the message, stops loading and '
+        'does not say the package is unavailable', () async {
+      when(
+        catalogService.fetchServices(),
+      ).thenAnswer((_) async => throw Exception('No pudimos cargar.'));
+      final viewModel = openedByAddress();
+
+      await viewModel.load();
+
+      expect(viewModel.errorMessage, 'No pudimos cargar.');
+      expect(viewModel.isLoading, isFalse);
+      expect(viewModel.isUnavailable, isFalse);
+      expect(viewModel.service, isNull);
+    });
+
+    test('trying again after a failure brings the package and clears the '
+        'message', () async {
+      when(
+        catalogService.fetchServices(),
+      ).thenAnswer((_) async => throw Exception('No pudimos cargar.'));
+      final viewModel = openedByAddress();
+      await viewModel.load();
+      catalogHas([package(packageId)]);
+
+      await viewModel.load();
+
+      expect(viewModel.errorMessage, isNull);
+      expect(viewModel.service?.id, packageId);
+      expect(viewModel.availableDays, [offeredDay, laterOfferedDay]);
+      verify(catalogService.fetchServices()).called(2);
+    });
+  });
+
+  group('opened from a card', () {
+    test('uses the package it is handed and does not ask for the '
+        'catalog', () async {
+      final viewModel = openedFromCard();
+
+      await viewModel.load();
+
+      expect(viewModel.service?.id, packageId);
+      expect(viewModel.isUnavailable, isFalse);
+      verifyNever(catalogService.fetchServices());
+    });
+
+    test('leaves out a package with another id and looks for its own in '
+        'the catalog', () async {
+      catalogHas([package(packageId)]);
+      final viewModel = DetailsViewModel(
+        catalogService,
+        serviceId: packageId,
+        service: package(3),
+      );
+      addTearDown(viewModel.dispose);
+
+      expect(viewModel.service, isNull);
+
+      await viewModel.load();
+
+      expect(viewModel.service?.id, packageId);
+      verify(catalogService.fetchServices()).called(1);
+    });
+  });
+
+  group('availability', () {
+    test('asks for the days of its package from today to as far as the '
+        'API answers about', () async {
+      final viewModel = openedFromCard();
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final lastDay = DateTime(
+        today.year,
+        today.month,
+        today.day + CatalogViewModel.availabilityHorizonDays,
+      );
+
+      await viewModel.load();
+
+      verify(
+        catalogService.fetchAvailability(packageId, today, lastDay),
+      ).called(1);
+      expect(viewModel.firstDay, today);
+      expect(viewModel.lastDay, lastDay);
+    });
+
+    test('with days it offers them from the earliest and is not coming '
+        'soon', () async {
+      when(
+        catalogService.fetchAvailability(any, any, any),
+      ).thenAnswer((_) async => [laterOfferedDay, offeredDay]);
+      final viewModel = openedFromCard();
+
+      await viewModel.load();
+
+      expect(viewModel.availableDays, [offeredDay, laterOfferedDay]);
+      expect(viewModel.isBookable(offeredDay), isTrue);
+      expect(viewModel.isBookable(otherDay), isFalse);
+      expect(viewModel.isComingSoon, isFalse);
+      expect(viewModel.isLoadingDays, isFalse);
+      expect(viewModel.daysErrorMessage, isNull);
+    });
+
+    test('with an empty answer it is coming soon and nothing can be '
+        'booked', () async {
+      when(
+        catalogService.fetchAvailability(any, any, any),
+      ).thenAnswer((_) async => []);
+      final viewModel = openedFromCard();
+
+      await viewModel.load();
+
+      expect(viewModel.isComingSoon, isTrue);
+      expect(viewModel.availableDays, isEmpty);
+      expect(viewModel.canBook, isFalse);
+      expect(viewModel.daysErrorMessage, isNull);
+    });
+
+    test('when asking for the days fails it exposes the message, is not '
+        'coming soon and keeps the package', () async {
+      when(
+        catalogService.fetchAvailability(any, any, any),
+      ).thenAnswer((_) async => throw Exception('No pudimos cargar.'));
+      final viewModel = openedFromCard();
+
+      await viewModel.load();
+
+      expect(viewModel.daysErrorMessage, 'No pudimos cargar.');
+      expect(viewModel.isComingSoon, isFalse);
+      expect(viewModel.isLoadingDays, isFalse);
+      expect(viewModel.service?.id, packageId);
+      expect(viewModel.errorMessage, isNull);
+    });
+
+    test('asking again after a failure brings the days and clears the '
+        'message', () async {
+      when(
+        catalogService.fetchAvailability(any, any, any),
+      ).thenAnswer((_) async => throw Exception('No pudimos cargar.'));
+      final viewModel = openedFromCard();
+      await viewModel.load();
+      when(
+        catalogService.fetchAvailability(any, any, any),
+      ).thenAnswer((_) async => [offeredDay]);
+
+      await viewModel.loadAvailability();
+
+      expect(viewModel.daysErrorMessage, isNull);
+      expect(viewModel.availableDays, [offeredDay]);
+    });
+  });
+
+  group('selectDay', () {
+    test('keeps a day the API offers, enables the booking and tells the '
+        'page once', () async {
+      final viewModel = openedFromCard();
+      await viewModel.load();
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      viewModel.selectDay(offeredDay);
+
+      expect(viewModel.selectedDay, offeredDay);
+      expect(viewModel.canBook, isTrue);
+      expect(notifications, 1);
+    });
+
+    test('changes nothing with a day the API does not offer', () async {
+      final viewModel = openedFromCard();
+      await viewModel.load();
+      viewModel.selectDay(offeredDay);
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      viewModel.selectDay(otherDay);
+
+      expect(viewModel.selectedDay, offeredDay);
+      expect(notifications, 0);
+    });
+
+    test('chooses nothing with a day the API does not offer when none was '
+        'chosen', () async {
+      final viewModel = openedFromCard();
+      await viewModel.load();
+
+      viewModel.selectDay(otherDay);
+
+      expect(viewModel.selectedDay, isNull);
+      expect(viewModel.canBook, isFalse);
+    });
+
+    test('forgets the chosen day when the days are asked for '
+        'again', () async {
+      final viewModel = openedFromCard();
+      await viewModel.load();
+      viewModel.selectDay(offeredDay);
+
+      await viewModel.loadAvailability();
+
+      expect(viewModel.selectedDay, isNull);
+      expect(viewModel.canBook, isFalse);
+    });
+  });
+
+  // Nothing is doubled from here on: these are pure functions.
+  group('photoLayoutFor', () {
+    test('asks for a state of its own without photos', () {
+      expect(photoLayoutFor(0), PhotoLayout.none);
+    });
+
+    test('shows them all at once with one photo and with four', () {
+      expect(photoLayoutFor(1), PhotoLayout.few);
+      expect(photoLayoutFor(4), PhotoLayout.few);
+    });
+
+    test('asks for the mosaic with five photos and with ten', () {
+      expect(photoLayoutFor(5), PhotoLayout.mosaic);
+      expect(photoLayoutFor(10), PhotoLayout.mosaic);
+    });
+  });
+
+  group('descriptionParagraphs', () {
+    test('gives two paragraphs, in their order, for two separated by a '
+        'line break', () {
+      expect(descriptionParagraphs('Sales temprano.\nVuelves al atardecer.'), [
+        'Sales temprano.',
+        'Vuelves al atardecer.',
+      ]);
+    });
+
+    test('gives no empty paragraph for the blank lines between two', () {
+      expect(
+        descriptionParagraphs('Sales temprano.\n\n  \r\nVuelves al atardecer.'),
+        ['Sales temprano.', 'Vuelves al atardecer.'],
+      );
+    });
+
+    test('gives one paragraph, whole, for a text without line breaks', () {
+      const text = 'Un día en el río. Sales temprano y vuelves al atardecer.';
+
+      expect(descriptionParagraphs(text), [text]);
+    });
+
+    test('gives no paragraph for an empty description', () {
+      expect(descriptionParagraphs(''), isEmpty);
+      expect(descriptionParagraphs(' \n '), isEmpty);
+    });
+  });
+
+  // The texts are asserted letter by letter because producing them is all
+  // the functions do.
+  group('minLeadDaysLabel', () {
+    test('writes one day in the singular', () {
+      expect(minLeadDaysLabel(1), 'Mínimo 1 día');
+    });
+
+    test('writes several days in the plural', () {
+      expect(minLeadDaysLabel(3), 'Mínimo 3 días');
+    });
+
+    test('gives no text for a value below one', () {
+      expect(minLeadDaysLabel(0), isNull);
+      expect(minLeadDaysLabel(-2), isNull);
+    });
+  });
+
+  group('partySizeLabel', () {
+    test('writes one person in the singular', () {
+      expect(partySizeLabel(1), '1 persona');
+    });
+
+    test('writes several people in the plural', () {
+      expect(partySizeLabel(4), '4 personas');
+    });
+
+    test('gives no text when the API gave no number', () {
+      expect(partySizeLabel(0), isNull);
+    });
+  });
+}

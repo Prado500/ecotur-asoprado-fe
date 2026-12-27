@@ -15,13 +15,25 @@ import '../widgets/common/app_error_state.dart';
 import '../widgets/common/app_pill_selector.dart';
 import '../widgets/common/app_shell.dart';
 
+/// Which cards of a catalog of [count] packages take a whole row where the
+/// others go two per row, by their place in the list.
+///
+/// The first one always does. The last one does too when it would be left
+/// alone in its row, which happens when an odd number of packages follows
+/// the first: it goes wide so the page closes without a gap.
+Set<int> wideCardIndexes(int count) => {
+  if (count > 0) 0,
+  if (count > 1 && count.isEven) count - 1,
+};
+
 /// The public cover of the client: what Ecotur ASOPRADO is, over a photo,
 /// and under it the catalog of packages with its four states: loading,
 /// empty, error and with data.
 ///
 /// The catalog is laid out like an editorial page: the first package the
 /// API lists takes the whole width, and the others follow two per row from
-/// 600 px and one per row on a phone.
+/// 600 px and one per row on a phone. Where they go two per row, a last
+/// package left alone takes the whole width too.
 ///
 /// Anyone can open it, with or without a session. "Experiencias", in the bar
 /// and above the cards, leaves only the packages of a category.
@@ -129,7 +141,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         itemBuilder: (context, rowIndex) => rowIndex == 0
             ? const _CatalogRow(
                 columns: 1,
-                cards: [TouristCardSkeleton(isLead: true)],
+                cards: [TouristCardSkeleton(isWide: true)],
               )
             : _CatalogRow(
                 columns: columns,
@@ -166,32 +178,32 @@ class _CatalogScreenState extends State<CatalogScreen> {
     }
 
     // The first of what is shown, in the order of the API, opens the page
-    // on a row of its own; the others fill the rows under it. The list
-    // builds each row when it scrolls into view.
+    // on a row of its own; the others fill the rows under it. Where a row
+    // holds two, a last one left alone closes the page on a row of its own
+    // too. On a phone every card has its row, so only the first is wide.
+    final wide = columns > 1 ? wideCardIndexes(services.length) : const {0};
+
+    // The list builds each row when it scrolls into view.
     return SliverList.builder(
       itemCount: 1 + ((services.length - 1) / columns).ceil(),
       itemBuilder: (context, rowIndex) {
-        if (rowIndex == 0) {
-          return _CatalogRow(
-            columns: 1,
-            cards: [
-              TouristCard(
-                service: services.first,
-                isComingSoon: _viewModel.isComingSoon(services.first),
-                isLead: true,
-              ),
-            ],
-          );
-        }
-        final start = 1 + (rowIndex - 1) * columns;
-        final end = (start + columns).clamp(0, services.length);
+        final start = rowIndex == 0 ? 0 : 1 + (rowIndex - 1) * columns;
+        final isWideRow = wide.contains(start);
+        final end = isWideRow
+            ? start + 1
+            : (start + columns).clamp(0, services.length);
+
         return _CatalogRow(
-          columns: columns,
+          columns: isWideRow ? 1 : columns,
           cards: [
-            for (final service in services.sublist(start, end))
+            for (var index = start; index < end; index++)
               TouristCard(
-                service: service,
-                isComingSoon: _viewModel.isComingSoon(service),
+                service: services[index],
+                isComingSoon: _viewModel.isComingSoon(services[index]),
+                isWide: isWideRow,
+                // The one that closes the page mirrors the one that opens
+                // it.
+                photoAtEnd: isWideRow && index > 0,
               ),
           ],
         );

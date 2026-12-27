@@ -106,6 +106,24 @@ void main() {
       expect(redirectFor(AppRoutes.login), isNull);
       expect(redirectFor(AppRoutes.passwordRecovery), isNull);
     });
+
+    // A package is as public as the cover that lists it.
+    group('the page of a package', () {
+      test('stays for a visitor without a session', () {
+        expect(redirectFor('/paquetes/8'), isNull);
+      });
+
+      test('stays, with its photos, for a visitor without a session', () {
+        expect(redirectFor('/paquetes/8/fotos'), isNull);
+      });
+    });
+  });
+
+  group('the addresses of a package', () {
+    test('carry its id', () {
+      expect(AppRoutes.package(8), '/paquetes/8');
+      expect(AppRoutes.packagePhotos(8), '/paquetes/8/fotos');
+    });
   });
 
   group('AppRoutes.initialLocation', () {
@@ -160,6 +178,21 @@ void main() {
     test('has a route for the link the verification e-mail carries', () {
       // The backend writes this address in the e-mail: it is the contract.
       expect(hasRoute(router, '/usuarios/verificar-email?token=abc'), isTrue);
+    });
+
+    test('has a route for a package and for its photos', () {
+      expect(hasRoute(router, '/paquetes/8'), isTrue);
+      expect(hasRoute(router, '/paquetes/8/fotos'), isTrue);
+    });
+
+    test('has no route for a package whose id is not a number', () {
+      expect(hasRoute(router, '/paquetes/abc'), isFalse);
+      expect(hasRoute(router, '/paquetes/8a'), isFalse);
+      expect(hasRoute(router, '/paquetes/abc/fotos'), isFalse);
+    });
+
+    test('has no route for the packages without an id', () {
+      expect(hasRoute(router, AppRoutes.packages), isFalse);
     });
 
     test('has no route for an address nobody registered', () {

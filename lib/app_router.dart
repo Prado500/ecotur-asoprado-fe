@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'models/tourist_service_model.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_kanban_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/catalog_screen.dart';
+import 'screens/details_screen.dart';
 import 'screens/password_screen.dart';
+import 'screens/photo_gallery_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/verification_screen.dart';
 import 'services/auth_service.dart';
@@ -37,6 +41,22 @@ abstract final class AppRoutes {
 
   /// The profile of whoever is signed in.
   static const String profile = '/perfil';
+
+  /// Where the pages of the packages hang from. It has no page of its own:
+  /// the packages are listed on the cover.
+  static const String packages = '/paquetes';
+
+  /// Name of the path parameter that carries the id of a package.
+  static const String packageIdParameter = 'id';
+
+  /// The page of the package [id]. Anyone can open it, like the cover.
+  static String package(int id) => '$packages/$id';
+
+  /// The page with all the photos of the package [id].
+  static String packagePhotos(int id) => '${package(id)}/$_photosSegment';
+
+  /// Last part of the address of the page of the photos.
+  static const String _photosSegment = 'fotos';
 
   /// The home of the administrator.
   static const String admin = '/admin';
@@ -127,6 +147,21 @@ class AppServices {
 String _childPath(String parent, String address) =>
     address.substring(parent == AppRoutes.home ? 1 : parent.length + 1);
 
+/// The id a route of a package carries in its address. The route only
+/// matches digits; a number too long to be an id is one no package has.
+int _packageIdOf(GoRouterState state) =>
+    int.tryParse(state.pathParameters[AppRoutes.packageIdParameter] ?? '') ??
+    _noPackageId;
+
+/// An id no package has.
+const int _noPackageId = -1;
+
+/// The package a card handed over when it navigated, or `null` when the
+/// address was opened by itself. `extra` belongs to the whole stack an
+/// address builds and is lost on a reload, so it is read by its type.
+TouristService? _packageIn(Object? extra) =>
+    extra is TouristService ? extra : null;
+
 /// Builds the router of the client. This is the only place that does.
 ///
 /// An address other than the entry and the administrator home is a child
@@ -182,6 +217,39 @@ GoRouter buildAppRouter(AppServices services) {
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.profile),
             builder: (context, state) => ProfileScreen(sessionService: session),
+          ),
+          GoRoute(
+            // Only digits are an id: any other text has no route here.
+            path:
+                '${_childPath(AppRoutes.home, AppRoutes.packages)}'
+                '/:${AppRoutes.packageIdParameter}(\\d+)',
+            builder: (context, state) {
+              final id = _packageIdOf(state);
+              return DetailsScreen(
+                // The router keeps one page for this route: the key makes
+                // another package start from scratch.
+                key: ValueKey<int>(id),
+                serviceId: id,
+                service: _packageIn(state.extra),
+                catalogService: services.catalogService,
+                sessionService: session,
+              );
+            },
+            routes: [
+              GoRoute(
+                path: AppRoutes._photosSegment,
+                builder: (context, state) {
+                  final id = _packageIdOf(state);
+                  return PhotoGalleryScreen(
+                    key: ValueKey<int>(id),
+                    serviceId: id,
+                    service: _packageIn(state.extra),
+                    catalogService: services.catalogService,
+                    sessionService: session,
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),

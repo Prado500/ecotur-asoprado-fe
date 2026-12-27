@@ -1,56 +1,97 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:go_router/go_router.dart';
+import '../app_router.dart';
 import '../models/tourist_service_model.dart';
+import '../services/catalog_service.dart';
+import '../services/session_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
+import '../utils/currency_formatter.dart';
 import '../utils/labels.dart';
 import '../utils/responsive_helper.dart';
 import '../view_models/details_viewmodel.dart';
-import '../widgets/catalog/availability_label.dart';
+import '../widgets/catalog/booking_card.dart';
 import '../widgets/catalog/image_carousel.dart';
-import '../widgets/common/app_back_button.dart';
-import '../widgets/common/app_button.dart';
+import '../widgets/catalog/package_unavailable.dart';
+import '../widgets/catalog/photo_mosaic.dart';
 import '../widgets/common/app_content.dart';
+import '../widgets/common/app_error_state.dart';
+import '../widgets/common/app_shell.dart';
+import '../widgets/common/app_skeleton.dart';
 
-/// The details of one package: its photos, what it is, what it costs and the
-/// button to book it.
+/// Width over height of the photos on a phone, where they go from edge to
+/// edge of the window.
+const double _phonePhotoAspectRatio = 4 / 3;
+
+/// Width over height of the block of photos from 600 px: the one of the
+/// mosaic, so the placeholder holds its exact place.
+const double _widePhotoAspectRatio = 7 / 3;
+
+/// The page of one package, with an address of its own: its photos, what
+/// the API says about it, the days on which it can be booked and the button
+/// that books it.
 ///
-/// It asks the API for nothing: it paints the package the catalog hands over,
-/// so it has no loading, empty or error state. On a phone the photos bleed to
-/// the edges and the data rises over them on a sheet; on a desktop the photos
-/// stand on the left and the data on the right.
+/// It has four states. With the package: the page. While the catalog is
+/// asked for it: placeholders. When asking failed: the message and a way to
+/// try again. And when the catalog answered without it: that the package is
+/// not available, and the way to the cover.
+///
+/// From 900 px the card that books stands beside the text and stays in view
+/// while the text scrolls by; below, the days go at the end of the page and
+/// a bar at the bottom of the window keeps the price and the button within
+/// reach. The photos are a mosaic from 600 px and a carousel on a phone.
 class DetailsScreen extends StatefulWidget {
-  /// The package to show.
-  final TouristService service;
+  /// Creates the page of the package [serviceId]. A card hands over the
+  /// [service] it already has; without it the page asks for the catalog.
+  const DetailsScreen({
+    super.key,
+    required this.serviceId,
+    this.service,
+    this.catalogService,
+    this.sessionService,
+  });
 
-  /// Creates the details of [service].
-  const DetailsScreen({super.key, required this.service});
+  /// The id the address carries.
+  final int serviceId;
+
+  /// The package, when whoever navigated here already had it.
+  final TouristService? service;
+
+  /// Brings the package and its days; a test may pass its own.
+  final CatalogService? catalogService;
+
+  /// The session the frame shows in the bar; a test may pass its own.
+  final SessionService? sessionService;
 
   @override
   State<DetailsScreen> createState() => _DetailsScreenState();
 }
 
 class _DetailsScreenState extends State<DetailsScreen> {
-  /// Height of the photos on a phone.
-  static const double _photoHeight = 350;
+  /// Width of the column of the card that books: seven days of 48 px and
+  /// the padding of the card.
+  static const double _bookingColumnWidth =
+      AppSizes.touchTarget * 7 + AppSpacing.xl * 2;
 
-  /// Proportion of the photos on a desktop.
-  static const double _desktopPhotoAspectRatio = 4 / 3;
+  /// How long the page takes to scroll down to the days.
+  static const Duration _scrollDuration = Duration(milliseconds: 300);
 
-  /// How much of the photos the sheet covers on a phone.
-  static const double _sheetOverlap = AppSpacing.xl;
-
-  /// Room for the arrow back on a phone: its 48 px and the side margin of the
-  /// page on each side, so the disc lines up with the content below.
-  static const double _floatingBackWidth =
-      AppSizes.touchTarget + AppSpacing.md * 2;
+  /// Marks where the days are on a phone, to scroll down to them.
+  final GlobalKey _datesKey = GlobalKey();
 
   late final DetailsViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _viewModel = DetailsViewModel(widget.service);
+    _viewModel = DetailsViewModel(
+      widget.catalogService ?? CatalogService(),
+      serviceId: widget.serviceId,
+      service: widget.service,
+    );
+    _viewModel.load();
   }
 
   @override
@@ -59,49 +100,479 @@ class _DetailsScreenState extends State<DetailsScreen> {
     super.dispose();
   }
 
+  /// Opens the page with all the photos, handing the package over so that
+  /// page does not ask for it again.
+  void _openGallery() {
+    context.go(
+      AppRoutes.packagePhotos(widget.serviceId),
+      extra: _viewModel.service,
+    );
+  }
+
+  /// Brings the days into view. The movement shows that the page went down
+  /// and not somewhere else; whoever asked the system for less motion gets
+  /// there at once.
+  void _showDates() {
+    final target = _datesKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : _scrollDuration,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  /// What "Reservar" does with the chosen day. Nothing yet: confirming the
+  /// reservation is the next step of the plan, and it is wired there.
+  void _book() {}
+
   @override
   Widget build(BuildContext context) {
-    final service = _viewModel.service;
     final isDesktop = ResponsiveHelper.isDesktop(context);
 
-    return Scaffold(
-      // On a phone the photos start at the very top, behind a bar that only
-      // holds the arrow back.
-      extendBodyBehindAppBar: !isDesktop,
-      appBar: isDesktop
-          ? AppBar(
-              leading: const AppBackButton(),
-              shape: const Border(bottom: BorderSide(color: AppColors.line)),
-            )
-          : AppBar(
-              backgroundColor: Colors.transparent,
-              leadingWidth: _floatingBackWidth,
-              // Over a photo the arrow needs its own white disc to be seen.
-              leading: const Center(
-                child: Material(
-                  color: AppColors.surface,
-                  shape: CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: AppBackButton(),
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) {
+        final service = _viewModel.service;
+
+        return AppShell(
+          sessionService: widget.sessionService,
+          bottomBar: service == null || isDesktop
+              ? null
+              : BookingBar(
+                  service: service,
+                  viewModel: _viewModel,
+                  onChooseDate: _showDates,
+                  onBook: _book,
                 ),
+          slivers: [
+            SliverToBoxAdapter(
+              child: service == null
+                  ? _buildWithoutPackage()
+                  : isDesktop
+                  ? _buildDesktop(service)
+                  : _buildCompact(service),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// What the page paints while it has no package: the error, that the
+  /// package is not available, or the placeholders.
+  Widget _buildWithoutPackage() {
+    final errorMessage = _viewModel.errorMessage;
+
+    if (errorMessage != null) {
+      return AppContent(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.section),
+          child: AppErrorState(message: errorMessage, onRetry: _viewModel.load),
+        ),
+      );
+    }
+    if (_viewModel.isUnavailable) return const PackageUnavailable();
+    return const _DetailsSkeleton();
+  }
+
+  /// From 900 px: the name, the photos and the strip of data across the
+  /// page and, under them, the text with the card that books beside it.
+  Widget _buildDesktop(TouristService service) {
+    return AppContent(
+      child: Padding(
+        padding: const EdgeInsets.only(
+          top: AppSpacing.xl,
+          bottom: AppSpacing.section,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _PackageName(name: service.name),
+            const SizedBox(height: AppSpacing.lg),
+            _buildPhotos(service, bleeds: false),
+            const SizedBox(height: AppSpacing.xl),
+            _DataStrip(service: service),
+            const SizedBox(height: AppSpacing.xxl),
+            // The row is as tall as its taller column, and the card may
+            // move inside its own.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: _Description(text: service.description),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.section),
+                  SizedBox(
+                    width: _bookingColumnWidth,
+                    child: _PinnedInColumn(
+                      child: BookingCard(
+                        service: service,
+                        viewModel: _viewModel,
+                        onBook: _book,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-      body: SingleChildScrollView(
-        child: isDesktop ? _buildDesktop(service) : _buildPhone(service),
+          ],
+        ),
       ),
-      bottomNavigationBar: Material(
-        color: AppColors.surface,
-        shape: const Border(top: BorderSide(color: AppColors.line)),
-        child: SafeArea(
-          top: false,
+    );
+  }
+
+  /// Below 900 px: one column. On a phone the photos go first, from edge to
+  /// edge; from 600 px the name goes over them, as on a desktop. The days
+  /// close the page, and the bar at the bottom leads to them.
+  Widget _buildCompact(TouristService service) {
+    final isPhone = ResponsiveHelper.isMobile(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isPhone) _buildPhotos(service, bleeds: true),
+        AppContent(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            // The column keeps the bar as tall as its button: AppContent
-            // alone would take all the height the screen offers.
+            padding: const EdgeInsets.only(
+              top: AppSpacing.xl,
+              bottom: AppSpacing.section,
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppContent(child: _buildBookingButton(service, isDesktop)),
+                _PackageName(name: service.name),
+                const SizedBox(height: AppSpacing.lg),
+                if (!isPhone) ...[
+                  _buildPhotos(service, bleeds: false),
+                  const SizedBox(height: AppSpacing.xl),
+                ],
+                _DataStrip(service: service),
+                const SizedBox(height: AppSpacing.xl),
+                _Description(text: service.description),
+                Column(
+                  key: _datesKey,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: const Text(
+                        'Elige una fecha',
+                        style: AppTextStyles.h2,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    BookingDates(viewModel: _viewModel),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The photos, in the layout their number asks for. With [bleeds] they go
+  /// from edge to edge of a phone, one at a time.
+  Widget _buildPhotos(TouristService service, {required bool bleeds}) {
+    final layout = photoLayoutFor(service.imageUrls.length);
+
+    if (layout == PhotoLayout.none) return _NoPhotos(bleeds: bleeds);
+    if (bleeds) {
+      return AspectRatio(
+        aspectRatio: _phonePhotoAspectRatio,
+        child: ImageCarousel(
+          imageUrls: service.imageUrls,
+          onOpenGallery: _openGallery,
+        ),
+      );
+    }
+    return PhotoMosaic(
+      imageUrls: service.imageUrls,
+      onOpenGallery: _openGallery,
+      showAllPhotosButton: layout == PhotoLayout.mosaic,
+    );
+  }
+}
+
+/// The name of the package, whole: it is the title of the page.
+class _PackageName extends StatelessWidget {
+  const _PackageName({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(
+        name,
+        key: const Key('details_name'),
+        style: AppTextStyles.h1,
+      ),
+    );
+  }
+}
+
+/// What stands where the photos go when the package has none: a panel of
+/// its own, which does not move and says so. It is not the placeholder of a
+/// photo that is loading.
+class _NoPhotos extends StatelessWidget {
+  const _NoPhotos({required this.bleeds});
+
+  /// Whether the panel goes from edge to edge of the window, as the photos
+  /// of a phone do. Otherwise it has the corners of a photo.
+  final bool bleeds;
+
+  static const double _height = 200;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      key: const Key('details_no_photos'),
+      height: _height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.photoMissing,
+          borderRadius: bleeds ? null : AppRadii.card,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.landscape_outlined,
+                size: AppSizes.iconLarge,
+                color: AppColors.onForestMuted,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Este paquete no tiene fotos.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.body.copyWith(color: AppColors.onForest),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The four things the API says about a package besides its name and its
+/// text, in a strip between two lines: what it costs, how many people it is
+/// for, its category and how far ahead it is booked.
+///
+/// One that did not arrive is left out. The price stands alone: the
+/// contract does not say whether it is for each person or for all.
+class _DataStrip extends StatelessWidget {
+  const _DataStrip({required this.service});
+
+  final TouristService service;
+
+  /// How many go in a row below 900 px; from there they all share one.
+  static const int _perRowWhenNarrow = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final people = partySizeLabel(service.partySize);
+    final category = categoryLabel(service.category);
+    final lead = minLeadDaysLabel(service.minLeadDays);
+    final facts = [
+      _Fact(
+        icon: Icons.payments_outlined,
+        caption: 'Precio',
+        value: formatCop(service.basePrice),
+      ),
+      if (people != null)
+        _Fact(icon: Icons.group_outlined, caption: 'Grupo', value: people),
+      if (category.isNotEmpty)
+        _Fact(
+          icon: Icons.category_outlined,
+          caption: 'Categoría',
+          value: category,
+        ),
+      if (lead != null)
+        _Fact(icon: Icons.event_outlined, caption: 'Antelación', value: lead),
+    ];
+    final perRow = ResponsiveHelper.isDesktop(context)
+        ? facts.length
+        : _perRowWhenNarrow;
+
+    return DecoratedBox(
+      key: const Key('details_data_strip'),
+      decoration: const BoxDecoration(
+        border: Border.symmetric(horizontal: BorderSide(color: AppColors.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var start = 0; start < facts.length; start += perRow) ...[
+              if (start > 0) const SizedBox(height: AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // A row that is not full keeps the width of its cells.
+                  for (var index = start; index < start + perRow; index++) ...[
+                    if (index > start) const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: index < facts.length
+                          ? facts[index]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One thing the API says about the package: what it is, in a small
+/// caption, and its value under it. A screen reader says both at once.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.caption, required this.value});
+
+  final IconData icon;
+  final String caption;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: AppSizes.icon, color: AppColors.inkMuted),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  caption,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.inkMuted,
+                  ),
+                ),
+                Text(value, style: AppTextStyles.bodyStrong),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The whole description of the package, one paragraph for each line break
+/// the API brings. A package without description paints nothing here.
+class _Description extends StatelessWidget {
+  const _Description({required this.text});
+
+  final String text;
+
+  /// Widest the lines get, so they stay easy to read in a wide column.
+  static const double _maxWidth = 720;
+
+  @override
+  Widget build(BuildContext context) {
+    final paragraphs = descriptionParagraphs(text);
+    if (paragraphs.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: Column(
+          key: const Key('details_description'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: const Text(
+                'Sobre esta experiencia',
+                style: AppTextStyles.h2,
+              ),
+            ),
+            for (final paragraph in paragraphs) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(paragraph, style: AppTextStyles.body),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Holds the place of the page while the catalog is asked for the package:
+/// a line where the name goes, a block where the photos go and lines where
+/// the data and the text go. A screen reader announces it once.
+class _DetailsSkeleton extends StatelessWidget {
+  const _DetailsSkeleton();
+
+  static const double _nameHeight = 36;
+  static const double _stripHeight = 64;
+  static const double _lineHeight = 16;
+
+  /// Part of the width the name and the last line of the text take.
+  static const double _nameWidthFactor = 0.6;
+  static const double _lastLineWidthFactor = 0.8;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPhone = ResponsiveHelper.isMobile(context);
+
+    return Semantics(
+      label: 'Cargando',
+      child: ExcludeSemantics(
+        child: AppContent(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const FractionallySizedBox(
+                  widthFactor: _nameWidthFactor,
+                  child: AppSkeleton(height: _nameHeight),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AspectRatio(
+                  aspectRatio: isPhone
+                      ? _phonePhotoAspectRatio
+                      : _widePhotoAspectRatio,
+                  child: const AppSkeleton(height: double.infinity),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                const AppSkeleton(height: _stripHeight),
+                const SizedBox(height: AppSpacing.xl),
+                const AppSkeleton(height: _lineHeight),
+                const SizedBox(height: AppSpacing.xs),
+                const FractionallySizedBox(
+                  widthFactor: _lastLineWidthFactor,
+                  child: AppSkeleton(height: _lineHeight),
+                ),
               ],
             ),
           ),
@@ -109,167 +580,104 @@ class _DetailsScreenState extends State<DetailsScreen> {
       ),
     );
   }
+}
 
-  /// Photos from edge to edge and, over their lower edge, the sheet with the
-  /// data.
-  Widget _buildPhone(TouristService service) {
-    return Stack(
-      children: [
-        SizedBox(
-          height: _photoHeight,
-          width: double.infinity,
-          child: ImageCarousel(
-            imageUrls: service.imageUrls,
-            bottomInset: _sheetOverlap,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: _photoHeight - _sheetOverlap),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              color: AppColors.canvas,
-              borderRadius: AppRadii.sheet,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-              child: AppContent(child: _PackageInfo(service: service)),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+/// Keeps its child in view while the column it stands in scrolls by.
+///
+/// The child starts at the top of the column. When the page scrolls and the
+/// top of the column leaves the window, the child stays a little under the
+/// top of the window, until the end of the column takes it along. A child
+/// that does not fit in the window is never held: its end would be out of
+/// reach.
+///
+/// It only moves its child when painting, so scrolling lays nothing out
+/// again.
+class _PinnedInColumn extends SingleChildRenderObjectWidget {
+  const _PinnedInColumn({required Widget super.child});
 
-  /// Two columns inside the content width: the photos and the data.
-  Widget _buildDesktop(TouristService service) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-      child: AppContent(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: AppRadii.card,
-                child: AspectRatio(
-                  aspectRatio: _desktopPhotoAspectRatio,
-                  child: ImageCarousel(imageUrls: service.imageUrls),
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xxl),
-            Expanded(child: _PackageInfo(service: service)),
-          ],
-        ),
-      ),
-    );
-  }
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPinnedInColumn(Scrollable.of(context).position);
 
-  /// The only orange button of the screen. On a desktop it takes the width
-  /// of the data column and sits under it.
-  Widget _buildBookingButton(TouristService service, bool isDesktop) {
-    final button = ListenableBuilder(
-      listenable: _viewModel,
-      builder: (context, _) => AppButton.primary(
-        label: service.isAvailable ? 'Reservar ahora' : 'No disponible',
-        expand: true,
-        isLoading: _viewModel.isProcessing,
-        onPressed: service.isAvailable ? _viewModel.initiateBooking : null,
-      ),
-    );
-
-    if (!isDesktop) return button;
-
-    return Row(
-      children: [
-        const Spacer(),
-        const SizedBox(width: AppSpacing.xxl),
-        Expanded(child: button),
-      ],
-    );
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderPinnedInColumn renderObject,
+  ) {
+    renderObject.position = Scrollable.of(context).position;
   }
 }
 
-/// What the API says about the package: category, availability, name, price,
-/// capacity and description.
-class _PackageInfo extends StatelessWidget {
-  final TouristService service;
+class _RenderPinnedInColumn extends RenderShiftedBox {
+  _RenderPinnedInColumn(this._position) : super(null);
 
-  const _PackageInfo({required this.service});
+  /// Space kept between the top of the window and the held child.
+  static const double _topInset = AppSpacing.xl;
+
+  ScrollPosition _position;
+
+  /// The position of the page: the child is moved again whenever it
+  /// changes.
+  set position(ScrollPosition value) {
+    if (identical(value, _position)) return;
+    if (attached) _position.removeListener(markNeedsPaint);
+    _position = value;
+    if (attached) _position.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final category = categoryLabel(service.category);
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _position.addListener(markNeedsPaint);
+  }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Both rows wrap instead of overflowing when the window is narrow.
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.xxs,
-            children: [
-              if (category.isNotEmpty)
-                Text(
-                  category,
-                  style: AppTextStyles.labelStrong.copyWith(
-                    color: AppColors.inkMuted,
-                  ),
-                ),
-              AvailabilityLabel(isAvailable: service.isAvailable),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(service.name, style: AppTextStyles.h1),
-        const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.xs,
-            children: [
-              Text(
-                '\$${service.basePrice.toStringAsFixed(0)} COP',
-                style: AppTextStyles.h2,
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.group_outlined,
-                    size: AppSizes.icon,
-                    color: AppColors.inkMuted,
-                  ),
-                  const SizedBox(width: AppSpacing.xxs),
-                  Flexible(
-                    child: Text(
-                      'Máx. ${service.partySize} personas',
-                      style: AppTextStyles.bodySmallStrong.copyWith(
-                        color: AppColors.inkMuted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-          child: Divider(),
-        ),
-        const Text('Acerca del recorrido', style: AppTextStyles.h3),
-        const SizedBox(height: AppSpacing.sm),
-        Text(service.description, style: AppTextStyles.body),
-      ],
+  @override
+  void detach() {
+    _position.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    return constraints.constrain(
+      child.getDryLayout(constraints.widthConstraints()),
     );
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    // The child keeps its own height; this box takes the height of the
+    // column, which is the room the child has to move in.
+    child.layout(constraints.widthConstraints(), parentUsesSize: true);
+    size = constraints.constrain(child.size);
+  }
+
+  /// How far down from the top of the column the child goes.
+  double _shift(RenderBox child) {
+    final viewport = RenderAbstractViewport.maybeOf(this);
+    final room = size.height - child.size.height;
+    if (viewport == null || room <= 0 || !_position.hasPixels) return 0;
+    if (child.size.height + _topInset > _position.viewportDimension) return 0;
+
+    // The scroll offset at which the top of the column reaches the top of
+    // the window.
+    final columnTop = viewport.getOffsetToReveal(this, 0).offset;
+    return (_position.pixels + _topInset - columnTop).clamp(0, room);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    (child.parentData! as BoxParentData).offset = Offset(0, _shift(child));
+    super.paint(context, offset);
   }
 }
