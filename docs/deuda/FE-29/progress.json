@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_F",
+  "current_target": "Fase_G",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -33,8 +33,8 @@
       "description": "Retoque de la portada y del catálogo tras la parada visual de E: catálogo en composición editorial, degradado solo detrás del texto de la portada (4,5:1 medido otra vez), marcador de carga con un brillo que se detiene solo, aspecto propio sin foto, frase nueva e icono de persona en teléfono sin sesión. Parada visual: sí."
     },
     "Fase_F": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "7e96c69",
       "description": "Detalle de un paquete con dirección propia, fotos (mosaico, página y carrusel) y calendario de fechas. Parada visual: sí."
     },
     "Fase_G": {
@@ -69,6 +69,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase E2 completada (9e76304): catálogo en composición editorial (TouristCard con isLead: el primero de visibleServices va en una fila propia, con la foto al lado del texto desde 900 px y encima por debajo, el nombre en h2 y dos renglones de descripción; los demás, de a dos por fila desde 600 px y uno en teléfono, con un renglón; a 1280 px la foto de una tarjeta mide 548 × 365 y la del primero 672 × 448); la portada cambia el velo parejo por AppColors.coverVeil, de abajo hacia arriba y solo detrás del texto (67 % bajo el texto, se desvanece encima; photoScrim se fue del tema), y mide 5,54:1 como mínimo en el título y 6,91:1 en la frase en 16 tamaños de ventana, con 4,79:1 de suelo sobre una foto blanca; AppSkeleton lleva un brillo que da 4 pasadas de 1,5 s con AnimationController.repeat(count:) y se queda quieto, y no se mueve con \"reducir movimiento\"; AppPhoto pinta un panel propio (Key photo_missing, forest con un icono de paisaje) sin dirección o si la descarga falla; frase nueva de la portada; icono de persona en teléfono sin sesión. 8 archivos, los ocho que el plan prevé. Compuerta en PASS (formato 0, análisis 0, 135 pruebas: 130 y 5 nuevas); test/ui_render_test.dart no se tocó. PARADA VISUAL: David mira la portada, el catálogo, el marcador de carga, \"sin foto\" y la cuenta en teléfono (handoff-E2.md, \"Qué mirar a mano\"). Declarado: la portada pasa del 60 % al 66 % del alto de la ventana; con seis paquetes la última fila lleva una sola tarjeta. Hallazgo: en Chrome \"reducir movimiento\" no detiene el brillo, porque el motor web de Flutter 3.38.9 no pasa esa preferencia a MediaQuery (handoff-E2.md, primer residual; decide David). Sigue la fase F tras la parada.",
+  "last_handoff": "Fase F completada (7e96c69): el detalle de un paquete tiene dirección propia (/paquetes/<id>, hija de /, solo dígitos) y usa AppShell; la tarjeta navega con context.go y lleva el paquete en extra, y sin él DetailsViewModel pide GET /servicios/ y busca el id (cargando, error con reintento, \"Este paquete no está disponible.\" con el camino a la portada, y con datos). Fotos: desde 600 px un mosaico (PhotoMosaic: una grande y hasta cuatro al lado; con 5 o más, \"Mostrar todas las fotos\"), en teléfono un carrusel sin avance automático con contador \"2 / 5\", sin fotos un panel propio, y /paquetes/<id>/fotos con todas (PhotoGalleryScreen). Franja de datos (precio, grupo, categoría y antelación) y descripción por párrafos. Reservar: desde 900 px una tarjeta al lado del texto que se queda a la vista mientras el texto pasa; por debajo, las fechas al final de la página y una barra inferior (AppShell.bottomBar, que ya tiene quien lo use) con el precio y el botón. AppCalendar propio, en español, de domingo a sábado, donde solo se eligen los días que da la disponibilidad; \"Reservar\" se habilita con un día y no hace nada hasta G. Enmienda 6: en el catálogo, desde 600 px, la última tarjeta que quedaría sola va ancha (wideCardIndexes, en catalog_screen.dart), con la foto a la derecha desde 900 px. 17 archivos (ninguno de lib/theme; dos que el plan no nombra: package_unavailable.dart y test/app_calendar_test.dart). Compuerta en PASS (formato 0, análisis 0, 186 pruebas: 135 y 51 nuevas). Funciones puras: descriptionParagraphs y photoLayoutFor en details_viewmodel.dart; minLeadDaysLabel y partySizeLabel en labels.dart; wideCardIndexes en catalog_screen.dart; monthCells en app_calendar.dart. Desviación de forma declarada: con una a cuatro fotos no hay carrusel desde 600 px, sino el mismo mosaico con menos piezas. PARADA VISUAL: David mira el detalle, las fotos, las fechas, las direcciones y la última tarjeta del catálogo (handoff-F.md, \"Qué mirar a mano\"). Ningún agente vio una foto real ni la página en un navegador. Sigue la fase G tras la parada.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
