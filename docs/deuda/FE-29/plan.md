@@ -786,6 +786,10 @@ portada y el catálogo le parecieron pobres, y con seis paquetes cada uno tiene 
 ### Fase F — Rehacer el detalle de un paquete, con sus fotos y sus fechas
 **Encargo de diseño** (adenda, punto 6: pantalla 2 y lo que David toma de Airbnb y de FR Hotel; segunda adenda, punto 11.6:
 presentar bien lo que la API da).
+
+**Esta fase se ejecuta además con la enmienda 6 de "Enmiendas aprobadas" (al final de este plan): en el catálogo, la
+tarjeta que queda sola en la última fila también va ancha. Suma a sus archivos `lib/screens/catalog_screen.dart` y una
+prueba.**
 - **Archivos (previstos 15, y 16 con `labels.dart`; 2 pantallas):** `lib/screens/details_screen.dart`, `lib/view_models/details_viewmodel.dart`,
   `lib/widgets/catalog/image_carousel.dart`, `lib/widgets/catalog/availability_label.dart` (se borra); nuevos `lib/widgets/catalog/photo_mosaic.dart`, `lib/widgets/catalog/booking_card.dart`,
   `lib/screens/photo_gallery_screen.dart` y `lib/widgets/common/app_calendar.dart`; `lib/widgets/catalog/tourist_card.dart` (cómo
@@ -1514,3 +1518,26 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   "un par de líneas" son dos renglones como mucho. Los saltos de línea de `description`, de los que dependen los
   párrafos de F, la API los conserva (esquema sin normalizar, `app/schemas/service.py:81`; visto en el detalle de
   hoy, captura de David de las 14:35).
+- **Enmienda 6 (parada visual tras la fase E2; decisión de David, 27 dic, 13:18: "si, sobre la ultima, que tambien
+  vaya ancha"): en el catálogo, la tarjeta que queda sola en la última fila también va ancha.** Visto por David y
+  por la sesión Mentor en la parada (capturas del 27 dic, 12:41): con cuatro paquetes a la vista ("Recreacional"),
+  el último queda solo a media anchura, con el hueco a su derecha; con los seis de la demostración pasa lo mismo
+  (uno ancho, dos, dos y uno). Lo ejecuta **la fase F,** que ya toca la tarjeta:
+  1. **mínimo:** en escritorio (desde 900 px), cuando quitando el primero queda un número impar de paquetes, el
+     último va ancho como el primero, con la foto a la derecha y el texto a la izquierda, para que la página
+     cierre. Con un número par no cambia nada. Por debajo de 900 px tampoco: ahí no hay hueco que cerrar cuando va
+     uno por fila, y entre 600 y 899 px lo decide el ejecutor y lo declara. Lleva lo mismo que cualquier tarjeta
+     (foto, categoría, nombre entero, descripción, precio, personas y "Ver detalles"); nada lo llama "destacado";
+  2. **archivos:** se suman `lib/screens/catalog_screen.dart` (hoy arma las filas en sus líneas 155 a 199, con
+     `_CatalogRow`, `:393`) y la prueba del punto 3; `lib/widgets/catalog/tourist_card.dart` ya está en la fase
+     (hoy distingue la primera con `isLead`, `:37-52`). La fase sigue por debajo de 25 archivos;
+  3. **prueba:** qué tarjetas van anchas sale de una función pura, probada con 1, 2, 3, 4, 6 y 7 paquetes (con 2,
+     4 y 6, la primera y la última; con 1, 3 y 7, solo la primera);
+  4. **criterio y revisión:** el handoff dice dónde vive esa función; en la parada tras F, con una categoría de
+     cuatro paquetes y con los seis de la demostración, la última tarjeta va ancha, con la foto a la derecha.
+  David no señaló nada más en la parada de E2; relanzar la corrida es darla por cerrada. De lo que su auditoría
+  dejaba, y según lo que la sesión Mentor le propuso en la parada: que "reducir movimiento"
+  no detenga el brillo en la web (Flutter web no lee esa preferencia) y la portada al 66 % del alto se aceptan;
+  el corte sin puntos suspensivos en un salto de línea queda como residual; **el brillo del marcador sigue sin
+  verse en un navegador** (la prueba de David con la red lenta fue sobre el cliente de depuración, que tardó
+  minutos en arrancar): se mira en la revisión final, sobre un cliente compilado.
