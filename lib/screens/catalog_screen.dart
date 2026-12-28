@@ -7,13 +7,38 @@ import '../theme/app_text_style.dart';
 import '../utils/labels.dart';
 import '../utils/responsive_helper.dart';
 import '../view_models/catalog_viewmodel.dart';
+import '../widgets/catalog/photo_strip.dart';
 import '../widgets/catalog/tourist_card.dart';
-import '../widgets/common/app_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_empty_state.dart';
 import '../widgets/common/app_error_state.dart';
 import '../widgets/common/app_pill_selector.dart';
 import '../widgets/common/app_shell.dart';
+
+/// The cover photo as it is kept for the widest screens: 3840 × 2563 px.
+const String coverPhotoLarge = 'assets/images/portada-02.jpg';
+
+/// The same photo at 1600 × 1068 px, for a cover that it fills without
+/// being stretched.
+const String coverPhotoSmall = 'assets/images/portada-02-movil.jpg';
+
+/// Size of [coverPhotoSmall], in pixels of the file.
+const Size coverPhotoSmallSize = Size(1600, 1068);
+
+/// Which file of the cover photo is painted in a cover of [boxSize] logical
+/// pixels, on a screen with [devicePixelRatio] physical pixels in each.
+///
+/// The small one only where it is not stretched: the cover, in physical
+/// pixels, is no wider and no taller than the file. Anywhere else, the
+/// large one. The small file is never picked to save weight: a sharp photo
+/// comes first.
+String coverPhotoFor(Size boxSize, double devicePixelRatio) {
+  final physical = boxSize * devicePixelRatio;
+  final fitsSmall =
+      physical.width <= coverPhotoSmallSize.width &&
+      physical.height <= coverPhotoSmallSize.height;
+  return fitsSmall ? coverPhotoSmall : coverPhotoLarge;
+}
 
 /// Which cards of a catalog of [count] packages take a whole row where the
 /// others go two per row, by their place in the list.
@@ -26,9 +51,10 @@ Set<int> wideCardIndexes(int count) => {
   if (count > 1 && count.isEven) count - 1,
 };
 
-/// The public cover of the client: what Ecotur ASOPRADO is, over a photo,
-/// and under it the catalog of packages with its four states: loading,
-/// empty, error and with data.
+/// The public cover of the client: a photo of the Prado reservoir with two
+/// lines over it, a strip that slides through the photos of the packages,
+/// and under them the catalog with its four states: loading, empty, error
+/// and with data.
 ///
 /// The catalog is laid out like an editorial page: the first package the
 /// API lists takes the whole width, and the others follow two per row from
@@ -107,30 +133,80 @@ class _CatalogScreenState extends State<CatalogScreen> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _viewModel,
-      builder: (context, _) => AppShell(
-        sessionService: widget.sessionService,
-        categories: _viewModel.categories,
-        onCategorySelected: _showCategory,
-        slivers: [
-          SliverToBoxAdapter(child: _CoverHero(onExplore: _scrollToCatalog)),
-          SliverToBoxAdapter(
-            key: _catalogKey,
-            child: _CatalogHeader(
-              categories: _viewModel.categories,
-              selectedCategory: _viewModel.selectedCategory,
-              onCategorySelected: _viewModel.selectCategory,
+      builder: (context, _) {
+        final message = _buildMessage();
+        final rows = _buildRows(context);
+
+        return AppShell(
+          sessionService: widget.sessionService,
+          categories: _viewModel.categories,
+          onCategorySelected: _showCategory,
+          slivers: [
+            const SliverToBoxAdapter(child: _CoverHero()),
+            // The strip keeps its place while the catalog loads. It is left
+            // out when there is no photo to show: the catalog failed, is
+            // empty or none of its packages has one.
+            if (_viewModel.isLoading)
+              const SliverToBoxAdapter(child: PhotoStripSkeleton())
+            else if (_viewModel.stripPhotoUrls.isNotEmpty)
+              SliverToBoxAdapter(
+                child: PhotoStrip(photoUrls: _viewModel.stripPhotoUrls),
+              ),
+            // A catalog that failed or has nothing to show is a single
+            // message: it shares the box of the title it belongs to, so the
+            // two are laid out together wherever the cover leaves them.
+            SliverToBoxAdapter(
+              key: _catalogKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _CatalogHeader(
+                    categories: _viewModel.categories,
+                    selectedCategory: _viewModel.selectedCategory,
+                    onCategorySelected: _viewModel.selectCategory,
+                  ),
+                  if (message != null) AppContent(child: message),
+                ],
+              ),
             ),
-          ),
-          _buildState(context),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.section)),
-        ],
-      ),
+            ?rows,
+            const SliverToBoxAdapter(
+              child: SizedBox(height: AppSpacing.section),
+            ),
+          ],
+        );
+      },
     );
   }
 
-  /// The part of the page that depends on the request, as a sliver: loading,
-  /// error, empty or the rows of cards.
-  Widget _buildState(BuildContext context) {
+  /// What the catalog says when it has no rows to paint: the error, with
+  /// its way to try again, or that there are no packages. Null while it
+  /// loads and when there are cards.
+  Widget? _buildMessage() {
+    if (_viewModel.isLoading) return null;
+
+    if (_viewModel.errorMessage != null) {
+      return AppErrorState(
+        message: _viewModel.errorMessage!,
+        onRetry: _viewModel.loadCatalog,
+      );
+    }
+
+    if (_viewModel.visibleServices.isEmpty) {
+      return AppEmptyState(
+        message: _viewModel.selectedCategory == null
+            ? 'Aún no hay paquetes disponibles.'
+            : 'No hay paquetes en esta categoría.',
+      );
+    }
+
+    return null;
+  }
+
+  /// The rows of the catalog, as a sliver: the placeholders while it loads
+  /// or the cards. Null when the catalog failed or is empty, which
+  /// [_buildMessage] says.
+  Widget? _buildRows(BuildContext context) {
     final columns = _columnsFor(context);
 
     if (_viewModel.isLoading) {
@@ -153,29 +229,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
       );
     }
 
-    if (_viewModel.errorMessage != null) {
-      return SliverToBoxAdapter(
-        child: AppContent(
-          child: AppErrorState(
-            message: _viewModel.errorMessage!,
-            onRetry: _viewModel.loadCatalog,
-          ),
-        ),
-      );
-    }
-
     final services = _viewModel.visibleServices;
-    if (services.isEmpty) {
-      return SliverToBoxAdapter(
-        child: AppContent(
-          child: AppEmptyState(
-            message: _viewModel.selectedCategory == null
-                ? 'Aún no hay paquetes disponibles.'
-                : 'No hay paquetes en esta categoría.',
-          ),
-        ),
-      );
-    }
+    if (_viewModel.errorMessage != null || services.isEmpty) return null;
 
     // The first of what is shown, in the order of the API, opens the page
     // on a row of its own; the others fill the rows under it. Where a row
@@ -212,125 +267,139 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 }
 
-/// The first thing anyone sees: the cover photo from edge to edge, with
-/// what the client is and the way down to the packages written over it.
+/// The first thing anyone sees: the cover photo from edge to edge, under an
+/// even black veil, with a title and a line centred over it. It has no
+/// button: the catalog is further down and "Experiencias", in the bar,
+/// leads to it.
 ///
-/// The photo has a veil only behind the text. The text rests on the bottom
-/// and the veil of the theme is laid behind it, as wide as the photo and a
-/// third taller than the text: under the text it keeps its full opacity,
-/// and above it fades out, so the rest of the photo is shown as it is.
+/// The text rises as it fades in, once, when the cover is mounted; whoever
+/// asked the system for less motion finds it in place.
 ///
-/// On a short phone the title climbs up to the bright sky of the photo,
-/// where white text with no veil measured 1.3:1. With the veil behind it,
-/// the lowest contrast under the title is 5.5:1 and under the sentence
-/// 6.9:1, taking the brightest pixel under each, over this photo and at 16
-/// window sizes from 320 × 568 to 1920 × 1080. The veil alone keeps 4.8:1
-/// over a white photo, so another photo does not ask for another veil.
-class _CoverHero extends StatelessWidget {
-  const _CoverHero({required this.onExplore});
+/// With the veil at 54 %, the lowest contrast of the white text is 6.7:1
+/// under the title and 7.7:1 under the line, taking the brightest pixel of
+/// the photo under each at 18 window sizes, from 320 × 568 to 2560 × 1440,
+/// and at three screen densities. The veil alone keeps 4.6:1 over a white
+/// photo.
+class _CoverHero extends StatefulWidget {
+  const _CoverHero();
 
-  /// Takes the person down to the catalog.
-  final VoidCallback onExplore;
+  @override
+  State<_CoverHero> createState() => _CoverHeroState();
+}
 
-  static const String _photo = 'assets/images/portada-01.jpg';
+class _CoverHeroState extends State<_CoverHero>
+    with SingleTickerProviderStateMixin {
+  /// Part of the window height the cover takes. It has no limit above or
+  /// below: it only grows past it when the text needs more room.
+  static const double _heightFactor = 0.84;
 
-  /// Part of the window height the cover takes, so the start of the catalog
-  /// shows under it in the first view.
-  static const double _heightFactor = 0.66;
-  static const double _minHeight = 360;
-  static const double _maxHeight = 560;
+  /// How long the text takes to rise into place.
+  static const Duration _riseDuration = Duration(milliseconds: 1250);
 
-  /// Widest the title gets: on a desktop it fits in one line.
-  static const double _titleMaxWidth = 800;
+  /// How far below its place the text starts.
+  static const double _riseDistance = AppSpacing.section;
 
-  /// Widest the sentence under the title gets, so its lines stay easy to
-  /// read on a desktop.
-  static const double _textMaxWidth = 640;
+  static const String _title = 'VIVE TU TERRITORIO';
+  static const String _subtitle = 'CONOCE TU PAÍS';
 
-  /// The last two words are joined by a no-break space, so a narrow window
-  /// never leaves "espera" alone on its line.
-  static const String _title = 'Prado, Tolima, te\u00A0espera';
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _riseDuration,
+  );
 
-  /// What the client is and what to do here, in one sentence.
-  static const String _sentence =
-      'Conoce los paquetes turísticos de ASOPRADO y elige tu experiencia.';
+  /// How far the text has come: 0 below its place and transparent, 1 in
+  /// place. It slows down as it arrives.
+  late final Animation<double> _rise = _controller.drive(
+    CurveTween(curve: Curves.easeOut),
+  );
+
+  /// Whether the text was already brought in: it rises once in the life of
+  /// the cover, also if the cover is rebuilt.
+  bool _hasStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hasStarted) return;
+    _hasStarted = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveHelper.isDesktop(context);
-    final height = (MediaQuery.sizeOf(context).height * _heightFactor).clamp(
-      _minHeight,
-      _maxHeight,
+    final window = MediaQuery.sizeOf(context);
+    final height = window.height * _heightFactor;
+    final photo = coverPhotoFor(
+      Size(window.width, height),
+      MediaQuery.devicePixelRatioOf(context),
     );
-    final titleStyle = isDesktop
-        ? AppTextStyles.displayLarge
-        : AppTextStyles.displaySmall;
 
     return Stack(
       children: [
         // The dark green stays behind while the photo is decoded, so the
         // text can be read from the first frame.
         const Positioned.fill(child: ColoredBox(color: AppColors.forest)),
-        const Positioned.fill(
+        Positioned.fill(
           child: ExcludeSemantics(
-            child: Image(image: AssetImage(_photo), fit: BoxFit.cover),
+            child: Image(
+              image: AssetImage(photo),
+              fit: BoxFit.cover,
+              // A window that is resized past the size of the small file
+              // keeps it on screen until the large one is decoded.
+              gaplessPlayback: true,
+            ),
           ),
         ),
-        // The text rests on the bottom, with the veil behind it. The veil
-        // takes its height from the text: the text fills the part that
-        // keeps the full opacity, whatever the size of the letter, and the
-        // part that fades stays above the title. With a larger system font
-        // the cover grows instead of cutting the text.
+        const Positioned.fill(child: ColoredBox(color: AppColors.coverScrim)),
+        // The text sets the least the cover measures: with a larger system
+        // font the cover grows instead of cutting it.
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: height),
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(gradient: AppColors.coverVeil),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                heightFactor: 1 / AppColors.coverVeilTextFraction,
-                child: AppContent(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      top: AppSpacing.md,
-                      bottom: AppSpacing.xxl,
+          child: Center(
+            child: AppContent(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                child: FadeTransition(
+                  opacity: _rise,
+                  child: AnimatedBuilder(
+                    animation: _rise,
+                    builder: (context, child) => Transform.translate(
+                      offset: Offset(0, (1 - _rise.value) * _riseDistance),
+                      child: child,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: _titleMaxWidth,
-                          ),
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              _title,
-                              style: titleStyle.copyWith(
-                                color: AppColors.onForest,
-                              ),
-                            ),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            _title,
+                            key: const Key('cover_title'),
+                            textAlign: TextAlign.center,
+                            style: isDesktop
+                                ? AppTextStyles.coverTitle
+                                : AppTextStyles.coverTitleCompact,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: _textMaxWidth,
-                          ),
-                          child: Text(
-                            _sentence,
-                            style: AppTextStyles.body.copyWith(
-                              color: AppColors.onForest,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        AppButton.primary(
-                          label: 'Ver experiencias',
-                          icon: Icons.arrow_downward_outlined,
-                          onPressed: onExplore,
+                        Text(
+                          _subtitle,
+                          key: const Key('cover_subtitle'),
+                          textAlign: TextAlign.center,
+                          style: isDesktop
+                              ? AppTextStyles.scrimCaption
+                              : AppTextStyles.scrimCaptionCompact,
                         ),
                       ],
                     ),

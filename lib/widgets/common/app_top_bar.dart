@@ -9,8 +9,9 @@ import 'app_button.dart';
 import 'app_content.dart';
 import 'app_logo.dart';
 
-/// The bar at the top of every page of the frame: the ASOPRADO logo,
-/// "Experiencias" and the account, always in that order.
+/// The bar at the top of every page of the frame: the ASOPRADO logo with
+/// the name of the client, "Experiencias" and the account, always in that
+/// order.
 ///
 /// From 900 px the account is written out; below, it is the person icon,
 /// with and without a session, so the three fit in one line of a phone
@@ -50,7 +51,10 @@ class AppTopBar extends StatelessWidget {
   static const double _heightWide = 88;
   static const double _heightCompact = 64;
   static const double _logoHeightWide = 64;
-  static const double _logoHeightCompact = 44;
+
+  /// Below 900 px the name of the client goes under the logo, on the same
+  /// plate: the logo is this low so that both fit in the height of the bar.
+  static const double _logoHeightCompact = 32;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +71,7 @@ class AppTopBar extends StatelessWidget {
               _HomeLink(
                 logoHeight: isWide ? _logoHeightWide : _logoHeightCompact,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.xs),
               // Takes what the logo and the account leave, so a narrow
               // window shortens this label instead of overflowing.
               Expanded(

@@ -32,7 +32,8 @@ flutter:
     - .env
     - assets/images/prado_splash.jpeg
     - assets/images/asoprado_logo.jpeg
-    - assets/images/portada-01.jpg
+    - assets/images/portada-02.jpg
+    - assets/images/portada-02-movil.jpg
 
   fonts:
     - family: Bricolage Grotesque

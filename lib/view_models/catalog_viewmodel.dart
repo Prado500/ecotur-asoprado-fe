@@ -41,6 +41,18 @@ class CatalogViewModel extends ChangeNotifier {
     return found.toList();
   }
 
+  /// The photos of the strip under the cover: the main photo of each
+  /// package that has one, in the order of the API.
+  ///
+  /// Every package counts, also while [selectedCategory] leaves only some
+  /// of the cards: the strip shows what there is, not what is filtered. It
+  /// is empty when the catalog is, when asking for it failed and when no
+  /// package has a photo.
+  List<String> get stripPhotoUrls => [
+    for (final service in _services)
+      if (service.primaryImageUrl.isNotEmpty) service.primaryImageUrl,
+  ];
+
   /// The category that filters the packages, or `null` when all are shown.
   String? get selectedCategory => _selectedCategory;
 

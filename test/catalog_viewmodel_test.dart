@@ -7,9 +7,14 @@ import 'package:mockito/mockito.dart';
 
 import 'ui_render_test.mocks.dart';
 
-/// A package as the catalog lists it, with the two fields these tests care
-/// about.
-TouristService packageWith({required int id, required String category}) {
+/// A package as the catalog lists it, with the fields these tests care
+/// about. Without [imageUrls] it has no photos; the first one is its main
+/// photo.
+TouristService packageWith({
+  required int id,
+  required String category,
+  List<String> imageUrls = const [],
+}) {
   return TouristService(
     id: id,
     name: 'Paquete $id',
@@ -18,7 +23,7 @@ TouristService packageWith({required int id, required String category}) {
     basePrice: 85000,
     partySize: 4,
     isAvailable: true,
-    imageUrls: const [],
+    imageUrls: imageUrls,
   );
 }
 
@@ -264,6 +269,101 @@ void main() {
       await viewModel.loadCatalog();
 
       expect(viewModel.isComingSoon(package), isFalse);
+    });
+  });
+
+  group('stripPhotoUrls', () {
+    test('gives the main photo of each package, in the order of the '
+        'API', () async {
+      catalogHas([
+        packageWith(
+          id: 1,
+          category: 'recreacional',
+          imageUrls: [
+            'https://fotos.test/1-a.jpg',
+            'https://fotos.test/1-b.jpg',
+          ],
+        ),
+        packageWith(
+          id: 2,
+          category: 'agroturismo',
+          imageUrls: ['https://fotos.test/2-a.jpg'],
+        ),
+      ]);
+
+      await viewModel.loadCatalog();
+
+      expect(viewModel.stripPhotoUrls, [
+        'https://fotos.test/1-a.jpg',
+        'https://fotos.test/2-a.jpg',
+      ]);
+    });
+
+    test('a package without photos adds none', () async {
+      catalogHas([
+        packageWith(id: 1, category: 'agroturismo'),
+        packageWith(
+          id: 2,
+          category: 'agroturismo',
+          imageUrls: ['https://fotos.test/2-a.jpg'],
+        ),
+        packageWith(id: 3, category: 'agroturismo'),
+      ]);
+
+      await viewModel.loadCatalog();
+
+      expect(viewModel.stripPhotoUrls, ['https://fotos.test/2-a.jpg']);
+    });
+
+    test('choosing a category does not change them', () async {
+      catalogHas([
+        packageWith(
+          id: 1,
+          category: 'recreacional',
+          imageUrls: ['https://fotos.test/1-a.jpg'],
+        ),
+        packageWith(
+          id: 2,
+          category: 'agroturismo',
+          imageUrls: ['https://fotos.test/2-a.jpg'],
+        ),
+      ]);
+      await viewModel.loadCatalog();
+
+      viewModel.selectCategory('agroturismo');
+
+      expect(viewModel.visibleServices.map((service) => service.id), [2]);
+      expect(viewModel.stripPhotoUrls, [
+        'https://fotos.test/1-a.jpg',
+        'https://fotos.test/2-a.jpg',
+      ]);
+    });
+
+    test('has none when the catalog is empty', () async {
+      catalogHas([]);
+
+      await viewModel.loadCatalog();
+
+      expect(viewModel.stripPhotoUrls, isEmpty);
+    });
+
+    test('has none after the API fails, not even those of an earlier '
+        'load', () async {
+      catalogHas([
+        packageWith(
+          id: 1,
+          category: 'agroturismo',
+          imageUrls: ['https://fotos.test/1-a.jpg'],
+        ),
+      ]);
+      await viewModel.loadCatalog();
+      when(
+        catalogService.fetchServices(),
+      ).thenAnswer((_) async => throw Exception('No pudimos cargar.'));
+
+      await viewModel.loadCatalog();
+
+      expect(viewModel.stripPhotoUrls, isEmpty);
     });
   });
 }

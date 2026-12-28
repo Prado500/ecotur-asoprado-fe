@@ -75,30 +75,32 @@ class AppColors {
     colors: [Color(0xE6123524), Color(0x00123524)],
   );
 
-  /// Part of the height of [coverVeil], counted from its bottom, that keeps
-  /// its full opacity. The text of the cover rests inside that part.
-  static const double coverVeilTextFraction = 0.75;
-
-  /// Veil of [forest] behind the text of the cover, and only there: the
-  /// photo above it has no veil.
+  /// Even black veil over the whole cover photo, at 54 %, so the text
+  /// centred on it can be read.
   ///
-  /// It rises from the bottom. Up to [coverVeilTextFraction] of its height
-  /// it keeps one opacity, 67 %, on which [onForest] text reads at 4.8:1
-  /// even over a white photo. From there up it fades to transparent, slowly
-  /// at both ends so that no edge shows.
-  static const coverVeil = LinearGradient(
-    begin: Alignment.bottomCenter,
-    end: Alignment.topCenter,
-    colors: [
-      Color(0xAB123524),
-      Color(0xAB123524),
-      Color(0x91123524),
-      Color(0x56123524),
-      Color(0x1A123524),
-      Color(0x00123524),
-    ],
-    stops: [0, coverVeilTextFraction, 0.8125, 0.875, 0.9375, 1],
-  );
+  /// It is not part of the "Arrozal" palette: David chose it at the visual
+  /// stop of the package page. [onScrim] text reads over it at 4.6:1 even
+  /// where the photo is white. Lowering it is changing this one number: at
+  /// 40 % (`0x66000000`) white text over a white photo falls to 2.9:1, so
+  /// then it is this photo that keeps the text readable, not the veil.
+  static const coverScrim = Color(0x8A000000);
+
+  /// Even black veil over each photo of the strip under the cover, at 54 %.
+  ///
+  /// A value of its own, apart from [coverScrim]: the photos of the strip
+  /// come from the API and can be anything, so this one stays where
+  /// [onScrim] text reads at 4.6:1 over a white photo, also if the veil of
+  /// the cover is lowered.
+  static const stripScrim = Color(0x8A000000);
+
+  /// Text and icons over [coverScrim] and [stripScrim].
+  static const onScrim = Color(0xFFFFFFFF);
+
+  /// Background of the text someone selects over [forest], where the blue
+  /// the theme uses for a selection cannot be told from the dark green
+  /// (1.1:1). It is [onForestMuted] at 28 %: 2.1:1 against [forest], with
+  /// [onForest] text over it at 6.5:1 and [onForestMuted] text at 4.6:1.
+  static const selectionOnForest = Color(0x47BFE3C8);
 
   /// Where a photo should be and there is none to show: it has no address
   /// or it did not download. The icon over it uses [onForestMuted], 9.6:1.

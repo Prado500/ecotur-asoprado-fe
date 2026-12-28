@@ -33,6 +33,80 @@ class AppTextStyles {
     color: AppColors.ink,
   );
 
+  /// Title centred over the cover photo, from 900 px. It is written in
+  /// capitals and in bold: the client bundles no semibold.
+  static const coverTitle = TextStyle(
+    fontFamily: headingFamily,
+    fontSize: 60,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+    color: AppColors.onScrim,
+  );
+
+  /// Title over the cover photo below 900 px. At this size its longest word
+  /// fits in one line of a 320 px phone, so no word is ever split.
+  static const coverTitleCompact = TextStyle(
+    fontFamily: headingFamily,
+    fontSize: 36,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+    color: AppColors.onScrim,
+  );
+
+  /// Title over each photo of the strip under the cover, from 900 px.
+  static const stripTitle = TextStyle(
+    fontFamily: headingFamily,
+    fontSize: 35,
+    fontWeight: FontWeight.w700,
+    height: 1.15,
+    color: AppColors.onScrim,
+  );
+
+  /// Title over each photo of the strip below 900 px, where its longest
+  /// word fits in one line of a 320 px phone.
+  static const stripTitleCompact = TextStyle(
+    fontFamily: headingFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.15,
+    color: AppColors.onScrim,
+  );
+
+  /// Line in capitals under a title written over a photo, from 900 px. It
+  /// is the only text of the client with its letters set apart.
+  static const scrimCaption = TextStyle(
+    fontFamily: bodyFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 3,
+    height: 1.4,
+    color: AppColors.onScrim,
+  );
+
+  /// Line in capitals under a title written over a photo, below 900 px.
+  /// Smaller and tighter, so the longer of the two fits in one line of a
+  /// 320 px phone.
+  static const scrimCaptionCompact = TextStyle(
+    fontFamily: bodyFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 2,
+    height: 1.4,
+    color: AppColors.onScrim,
+  );
+
+  /// Name of the client under the logo, on its plate, where the plate has
+  /// to leave room for the rest of the bar of a phone. Its letters keep
+  /// no extra space between them, for the same reason.
+  static const brandCompact = TextStyle(
+    fontFamily: headingFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+    height: 1.2,
+    color: AppColors.ink,
+  );
+
   /// Title of a screen.
   static const h1 = TextStyle(
     fontFamily: headingFamily,
