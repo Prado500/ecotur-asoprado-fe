@@ -7,17 +7,20 @@
   los mensajes de red (fase B). **Tercera revisión (26 dic, tras la parada visual de E; segunda adenda, punto 11):** entra la
   fase E2, de retoque de la portada y del catálogo, con su propia parada, y la fase F gana dos mínimos. Las fases A a E, ya
   hechas, no cambian. Con ella son trece fases y tres paradas. **Cuarta revisión (28 dic, tras la parada visual de F;
-  segunda adenda, punto 12):** entra la fase F2, que reforma la portada y retoca el marco, el detalle y la página de
-  fotos, con su propia parada. Las fases A a F, ya hechas, no cambian; de G a L cambia una frase de la H. Con ella son
-  catorce fases y cuatro paradas.
-- **Qué se hará:** catorce fases, un commit cada una. A pone una pantalla de carga en `web/index.html`. B, C y D son la base, sin
+  segunda adenda, punto 12):** entra un retoque antes de la G, que reforma la portada y retoca el marco, el detalle y la
+  página de fotos. **Quinta revisión (28 dic, con lo que David decidió al leer ese retoque; punto 12, apartado D):** el
+  retoque son dos fases, F2 (la portada y el marco) y F3 (las dos páginas del paquete, con el visor de fotos, que pasa a
+  tener dirección propia, y con las peticiones repetidas arregladas), y una sola parada, al final de F3. Las fases A a F,
+  ya hechas, no cambian; de G a L cambian una frase de la H y dos mínimos que gana la G. Con ellas son quince fases y
+  cuatro paradas.
+- **Qué se hará:** quince fases, un commit cada una. A pone una pantalla de carga en `web/index.html`. B, C y D son la base, sin
   pantallas nuevas: una sola sesión que un 401 cierra, los datos con el contrato de hoy (paquete, reservas, disponibilidad) y
   direcciones propias con `go_router`, sin bienvenida. E hace el marco común y la portada con el catálogo; E2 las retoca tras
-  la parada de E; F, el detalle con sus fotos y fechas; F2 reforma la portada y retoca el marco, el detalle y las fotos tras
-  la parada de F. **Tras E, tras E2, tras F y tras F2 se para y miras.** G confirma y paga en dos
-  toques; H trae el inicio de sesión sobre la página,
-  la verificación y la sesión vencida; I, mis reservas y el perfil. J, K y L son la administración: marco, panel y listado;
-  formulario de paquete; tablero, formulario de usuario y auditoría.
+  la parada de E; F, el detalle con sus fotos y fechas; tras la parada de F, F2 reforma la portada y retoca el marco, y F3
+  retoca el detalle y las fotos. **Tras E, tras E2, tras F y tras F3 se para y miras** (F2 no para: lo suyo se mira con
+  F3). G confirma y paga en dos toques; H trae el inicio de sesión sobre la página, la verificación y la sesión vencida;
+  I, mis reservas y el perfil. J, K y L son la administración: marco, panel y listado; formulario de paquete; tablero,
+  formulario de usuario y auditoría.
 - **Por qué:** las pantallas funcionan y no se ven profesionales, y el cliente no reserva, no paga ni muestra una reserva.
 - **Riesgo principal:** el tamaño (13 pantallas, 7 rutas nuevas, entrega el 11 de enero) y que ningún agente ve una pantalla. Lo
   acotan las cuatro paradas, que fijan la dirección visual antes de las otras diez pantallas. Se suma un enrutador nuevo, sin ensayar:
@@ -33,15 +36,16 @@
   usuario" a quien no puede crear), seis lecturas del redactor, una pregunta de contrato sobre BE-97 y dos avisos (sección "Lo
   que David confirma al aprobar"). Los mensajes de red y los rótulos "Activación" y "Desactivación" ya los confirmaste (segunda
   adenda, punto 8): están aplicados en B y en L.
-- **Lo que confirmas al aprobar la fase F2** (puntos 17 a 21 de esa sección): lo que ya decidiste en la parada de F (punto 12
-  A) se aplica sin volver a preguntarlo; confirmas lo que propuso la sesión Mentor (punto 12 B) y diez lecturas del redactor,
-  tres de ellas porque el punto 12 no se sostiene tal cual contra el código (la seminegrita, el velo del 49 % de la franja y
-  la foto "móvil"); y queda por decidir, fuera de la fase, lo que la auditoría de F dejó sin juzgar. Las dos fotos nuevas ya
+- **Lo que confirmas al aprobar las fases F2 y F3** (puntos 17 a 20 de esa sección): casi todo lo decidiste ya, en la
+  parada de F y al leer el retoque (punto 12 A, C y D), y se aplica sin volver a preguntarlo. Confirmas ocho propuestas
+  del redactor, que dicen cómo se cumple lo que decidiste en el apartado D: la dirección del visor y qué pasa con una
+  foto que no existe y con "atrás"; cómo se comparten las peticiones y qué no arreglan; y lo que arrastran los dos
+  mínimos que llevaste a la fase G. Quedan cuatro cosas por decidir, y ninguna bloquea F2 ni F3. Las dos fotos nuevas ya
   están en el repositorio (`178cef3`); los textos nuevos de los seis paquetes los cargas tú antes de la parada.
 - **Qué NO se toca:** la paleta y las fuentes (la fase F2 añade al tema, por decisión de David, dos velos negros y los
-  tamaños de letra de la portada y de la franja), la pantalla de contraseña (solo su marco), la casilla de la política de datos, el
-  número de versión, `AGENTS.md`, los pipelines, ni las filas FE-10 (se queda con la búsqueda de paquetes), FE-15, FE-19, FE-27
-  y FE-28.
+  tamaños de letra de la portada y de la franja, y la F3, el negro del visor), la pantalla de contraseña (solo su marco),
+  la casilla de la política de datos, el número de versión, `AGENTS.md`, los pipelines, ni las filas FE-10 (se queda con
+  la búsqueda de paquetes), FE-15, FE-19, FE-27 y FE-28.
 
 ## Objetivo y decisiones bloqueadas
 Que las trece pantallas se vean de una misma aplicación y que el cliente funcione de punta a punta con la API: ver paquetes sin
@@ -92,14 +96,15 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
   al pulsar "Reservar" o "Iniciar sesión", no antes. **Fase: D (sin bienvenida, direcciones), E (la portada es la entrada),
   F2 (la portada reformada) y H (el inicio de sesión aparece sobre la página).**
 - (2) **navegación:** en escritorio, barra superior con el logotipo, "Experiencias" y la cuenta, sin barra inferior ni menú de
-  tres rayas; en teléfono, sin desbordes y con zonas de toque de 48 px; "Mapa" no aparece. **Fase: E, E2 y F2 (turista; F2,
-  la placa del logo y la flecha de volver), J (administración) y L (se van las últimas barras inferiores). De forma.**
+  tres rayas; en teléfono, sin desbordes y con zonas de toque de 48 px; "Mapa" no aparece. **Fase: E, E2, F2 y F3 (turista;
+  F2, la placa del logo; F3, la flecha de volver), G (los días del calendario en un teléfono estrecho), J (administración)
+  y L (se van las últimas barras inferiores). De forma.**
 - (3) **"Experiencias":** lista las categorías de la API que tienen algún paquete activo, y elegir una deja solo sus paquetes.
   **Fase: E. De forma.**
 - (4) **catálogo y detalle con datos reales:** la tarjeta muestra foto, nombre, precio con separador de miles y personas, y el
   detalle deja de decir "Máx. 0 personas". **Fase: C (modelo y formato), E y E2 (tarjeta) y F (detalle).**
 - (5) **fotos del detalle:** mosaico con cinco fotos o más y "Mostrar todas las fotos"; carrusel con menos; un estado propio sin
-  fotos; en teléfono, carrusel con contador. **Fase: F y F2 (el visor de la página de fotos). De forma.**
+  fotos; en teléfono, carrusel con contador. **Fase: F y F3 (el visor de la página de fotos). De forma.**
 - (6) **reservar y pagar:** elegir una fecha de las que da `GET /servicios/{id}/disponibilidad`, confirmar (`POST /reservas/`) e
   ir a la pasarela (`checkout_url` de `POST /reservas/{id}/pagos`); sin sesión, aparece el inicio de sesión y después vuelve a la
   reserva. **Fase: C (servicios), F (la fecha), G (confirmar y pagar) y H (el inicio de sesión que vuelve a la reserva).**
@@ -118,7 +123,7 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
   pantalla en reservar, pagar, el inicio de sesión al reservar y la sesión vencida (`AGENTS.md` §6). **Fase: todas; reservar y
   pagar en G; el inicio de sesión al reservar y la sesión vencida en H.**
 - (13) **mirado:** cada pantalla, a 375 px y a 1280 px, por la sesión Mentor y por David; la primera fase de pantallas lleva
-  parada visual. **Fase: paradas tras E, tras E2, tras F y tras F2; lo demás, al terminar L ("Revisión visual"). Ningún agente lo cumple.**
+  parada visual. **Fase: paradas tras E, tras E2, tras F y tras F3; lo demás, al terminar L ("Revisión visual"). Ningún agente lo cumple.**
 
 **Lo que el plan cubre a medias o no puede demostrar:**
 - **(9), "contra `develop` sin 422":** el plan lo demuestra con pruebas del cuerpo que se envía; contra `develop` lo prueba David
@@ -142,8 +147,10 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
 - **(11), tras la fase F2:** el criterio pide "la paleta y las fuentes de 'Arrozal'". Lo que David decidió en la parada de
   F (punto 12 A) añade un velo negro que no está en esa paleta, textos en mayúsculas sostenidas y tamaños de letra fuera
   de la escala. Manda su decisión; los valores van al tema, una vez, y la skill la pone al día él (Residual 13).
-- **Lo que la fase F2 añade y ningún criterio de la fila nombra:** la franja de fotos, el visor, "qué incluye" y el pie
-  con los datos de contacto. Salen de la parada visual de F (punto 12) y se comprueban con el criterio de la fase.
+- **Lo que las fases F2 y F3 añaden y ningún criterio de la fila nombra:** la franja de fotos y el pie con los datos de
+  contacto (F2); y el visor con su dirección, "qué incluye" y que abrir una página por su dirección no repita peticiones
+  (F3). Salen de la parada visual de F y de lo que David decidió al leer el retoque (punto 12 A, B y D), y se comprueban
+  con el criterio de cada fase. Lo mismo los dos mínimos que gana la G (punto 12 D.3).
 
 ## Lo que David confirma al aprobar
 
@@ -211,69 +218,113 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
     API sin BE-97 con `limit`, `offset` y `search`: si los ignora y devuelve la lista entera, "Ver más" repetiría cuentas.
     Conviene que la API de `develop` sirva BE-97 antes de mezclar este ítem.
 
-**Cuarta revisión (28 dic): la fase F2, tras la parada visual de F** (segunda adenda de la verificación, punto 12). Aprobar
-la fase F2 es confirmar los puntos 18 y 19. El 17 ya lo decidiste; el 20 no entra en la fase mientras no lo digas.
+**Cuarta y quinta revisión (28 dic): las fases F2 y F3, tras la parada visual de F** (segunda adenda de la verificación,
+punto 12, apartados A a D). El retoque que la cuarta revisión traía en una fase son ahora dos: F2, la portada y el marco;
+F3, las dos páginas del paquete. Aprobarlas es confirmar el punto 18. El 17 ya lo decidiste; lo del 19 no entra en
+ninguna fase mientras no lo digas.
 
-17. **Ya decidido por ti (punto 12 A y C): la fase lo aplica y no lo vuelve a preguntar.**
-    - **A.1, la portada entera:** foto nueva y nítida, velo negro parejo al 54 % (si no te convence al verlo, el 40 %),
-      "VIVE TU TERRITORIO" y "CONOCE TU PAÍS" centrados, sin botón, y aparición de abajo hacia arriba. Mínimo 1.
-    - **A.2, la franja de fotos** bajo la portada, con "DISFRUTA NUEVAS EXPERIENCIAS" y "QUE ASOPRADO TIENE PARA TI", sin
-      botón y con las fotos de los paquetes. Mínimo 2.
-    - **A.3, la flecha de volver** en el detalle y en la página de fotos. Mínimo 5.
-    - **A.4, el pie centrado** y con los cinco datos de ASOPRADO. Mínimo 3.
-    - **A.5, "Ecotur ASOPRADO"** dentro de la placa del logo. Mínimo 4.
-    - **A.6, fuera el rótulo "5 fotos".** Mínimo 6.
-    - **A.7, el visor de fondo oscuro.** Mínimo 7.
-    - **A.8, "qué incluye"** con un marcador en el cliente. Mínimo 8.
-    - **A.9 y A.10, fuera de la fase:** los festivos son del backend; los nombres y los textos de los seis paquetes son
-      contenido, fuera del repositorio, y las fotos de archivo no llevan rótulo.
-    - **C, el primer paquete queda a pantalla y media:** aceptado. Por eso la fase H gana una frase: el aviso de la sesión
-      terminada va arriba, donde se ve sin bajar.
-    - **`git rm assets/images/portada-01.jpg`** (F2) se suma a las rutas del punto 11: la foto que la sustituye la
-      aprobaste a las 10:09.
-18. **Propuesto por la sesión Mentor (punto 12 B): lo confirmas al aprobar la fase.**
-    - **B.1, de dónde sale "qué incluye":** del último párrafo de la descripción que empieza por `Incluye:`. Ya dijiste
-      que sí, con una condición: si no te gusta cómo se ve, etiquetas fijas en el código. Eso sería otro retoque. Mínimo 8.
-    - **B.2, las dos fotos,** `portada-02.jpg` y `portada-02-movil.jpg`: aprobadas y en el repositorio. Mínimo 1, con la
-      lectura (b).
-    - **B.3, las medidas de FR Hotel,** que son de la sesión Mentor: la portada al 84 % del alto, 60 y 17 px y 1,25 s; la
-      franja de 400 px, 35 y 17 px, cada 5 s, 0,5 s y quieta bajo el puntero. Mínimos 1 y 2. **En dos puntos la fase no
-      las aplica tal cual:** la seminegrita (lectura (a)) y el velo del 49 % (lectura (c)).
-    - **B.4, la franja:** una foto por paquete, no se pinta sin fotos, quieta con "menos movimiento" y con un control para
-      pausarla. Mínimo 2, con las lecturas (d) y (e).
-    - **B.5, el visor** con las teclas de flecha, Escape y el dedo. Mínimo 7. Lo que B.5 dejaba al plan, si tiene
-      dirección propia: no la tiene (lectura (f)).
-    - **B.6, el contraste:** se mide en la foto nueva, y la tabla trae también el 40 %. Mínimo 1.
-19. **Diez lecturas del redactor,** de la (a) a la (j), escritas en la fase F2. Las que más pesan: (a) el título va en
-    negrita y no en seminegrita, que el cliente no empaqueta; (b) la foto pequeña solo se pinta donde no se estira, así
-    que casi todos los teléfonos bajan la de 1,94 MB; (c) el velo de la franja va al 54 % y no al 49 %, porque con el 49 %
-    el subtítulo no llega a 4,5:1 sobre una foto clara; y (f) el visor no tiene dirección propia.
-20. **Por decidir. Nada de esto entra en F2 mientras no lo digas:**
-    - **Los cuatro hallazgos de la auditoría de F que no has juzgado** (punto 12, último párrafo; `gaps.md`): la semana
-      del calendario empieza en domingo y no marca el día de hoy; por debajo de 368 px de ancho cada día mide menos de
-      48 px (46,9 a 360 px); "Experiencias", en el detalle y en la página de fotos, lleva a la portada sin desplegar las
-      categorías; y abrir un paquete por su dirección pide el catálogo dos veces (tres con la página de fotos).
-    - **Lo que esa auditoría dejó para la parada y el punto 12 no nombra:** si `_PinnedInColumn` (la tarjeta de reserva
-      que se queda a la vista, y que con los textos de hoy nunca llega a actuar) se queda o se quita; "$85.000" con "Para
-      4 personas" debajo; y la tabla de textos nuevos de `handoff-F.md`. La fase F2 no los toca.
-    - **Si los datos de contacto del pie pasan a ser enlaces** (abrir el correo, llamar) cuando `url_launcher` entre en G.
-    - **Si la tarjeta del catálogo debe saltarse el párrafo `Incluye:`** cuando la descripción es tan corta que asoma en
-      sus uno o dos renglones (`lib/widgets/catalog/tourist_card.dart:235-241`).
-    - **Si quieres una foto de portada vertical para teléfono** (lectura (b)): la "móvil" de hoy es apaisada y casi
-      ningún teléfono la usaría.
-    - **Si "qué incluye" pide un ADR** (`AGENTS.md` §8): el cliente lee un dato de un texto libre, y es lo que un jurado
-      puede preguntar. El redactor lo recomienda, corto; no lo escribió porque este encargo solo le dejaba escribir en
-      `docs/deuda/FE-29/`.
-21. **Tres avisos.**
+17. **Ya decidido por ti: las fases lo aplican y no lo vuelven a preguntar.**
+    - **En la parada de F (punto 12 A y C):**
+      - **A.1, la portada entera:** foto nueva y nítida, velo negro parejo al 54 % (si no te convence al verlo, el 40 %),
+        "VIVE TU TERRITORIO" y "CONOCE TU PAÍS" centrados, sin botón, y aparición de abajo hacia arriba. F2, mínimo 1.
+      - **A.2, la franja de fotos** bajo la portada, con "DISFRUTA NUEVAS EXPERIENCIAS" y "QUE ASOPRADO TIENE PARA TI", sin
+        botón y con las fotos de los paquetes. F2, mínimo 2.
+      - **A.4, el pie centrado** y con los cinco datos de ASOPRADO. F2, mínimo 3.
+      - **A.5, "Ecotur ASOPRADO"** dentro de la placa del logo. F2, mínimo 4.
+      - **A.3, la flecha de volver** en el detalle y en la página de fotos. F3, mínimo 1.
+      - **A.6, fuera el rótulo "5 fotos".** F3, mínimo 2.
+      - **A.7, el visor de fondo oscuro.** F3, mínimo 3.
+      - **A.8, "qué incluye"** con un marcador en el cliente. F3, mínimo 4.
+      - **A.9 y A.10, fuera de las dos fases:** los festivos son del backend; los nombres y los textos de los seis
+        paquetes son contenido, fuera del repositorio, y las fotos de archivo no llevan rótulo.
+      - **C, el primer paquete queda a pantalla y media:** aceptado. Por eso la fase H gana una frase: el aviso de la
+        sesión terminada va arriba, donde se ve sin bajar.
+      - **`git rm assets/images/portada-01.jpg`** (F2) se suma a las rutas del punto 11: la foto que la sustituye la
+        aprobaste a las 10:09.
+    - **Al leer el retoque (punto 12 D, 11:23 y 11:28: "acepto todo como esta excepto por lo siguiente"):**
+      - **D.1, el visor de fotos tiene dirección propia** ("el visor ha de tener direccion propia y refrescar debe
+        llevar a el"): recargar con el visor abierto lo vuelve a abrir, en la misma foto. Deja sin efecto la lectura (f)
+        de la cuarta revisión. F3, mínimo 3.
+      - **D.2, "qué incluye" va debajo de la franja de datos y antes de "Sobre esta experiencia".** F3, mínimo 4.
+      - **D.4, las peticiones repetidas se arreglan** ("decido que se arregle eso de los multiples llamados a la api tal
+        y como sugieres"): abrir por su dirección un paquete, su página de fotos o el visor no repite la petición del
+        catálogo ni la de disponibilidad. F3, mínimo 5.
+      - **D.3, aceptado como lo llevó la sesión:**
+        - **las lecturas (a) a (e) y (g) a (j) de la cuarta revisión:** (a) el título en negrita, 700; (b) la foto
+          pequeña, solo donde no se estira; (c) el velo de la franja, al 54 %; (d) la franja guarda su sitio mientras
+          carga; (e) la franja enseña todos los paquetes; (g) la flecha sustituye a "Volver al paquete" y lleva a la
+          página madre; (h) los bordes de `Incluye:`; (i) los datos del pie, texto que se copia; y (j) el "Ecotur
+          ASOPRADO" suelto del pie se va. Están escritas dentro de los mínimos de F2 y de F3;
+        - **lo que la sesión Mentor propuso en el punto 12 B,** como las fases lo aplican: de dónde sale "qué incluye"
+          (B.1; con tu condición: si no te gusta cómo se ve, etiquetas fijas en el código, que sería otro retoque); las
+          dos fotos (B.2); las medidas de FR Hotel (B.3); la franja (B.4); las teclas y el dedo en el visor (B.5); y el
+          contraste medido sobre la foto nueva, con el 54 % y con el 40 % (B.6);
+        - **el calendario** sigue empezando en domingo y sin marcar hoy, y **"Experiencias" en el detalle** sigue
+          llevando a la portada;
+        - **los días del calendario de menos de 48 px, por debajo de 368 px de ancho, se arreglan en la fase G;**
+        - **el correo y los celulares del pie pasan a ser enlaces en la fase G,** cuando entre `url_launcher`;
+        - **no hay foto de portada vertical para teléfono por ahora;** si en la parada se ve mal, la hace la sesión;
+        - **un ADR corto para "qué incluye", después de la parada,** cuando confirmes que se queda con leerlo de la
+          descripción.
+      - **D.5, sobre la skill `design-system`:** "esta por encima de la skill mi criterio; si me gusta como se ve, se
+        queda". Ponerla al día sigue siendo tuyo (Residual 13).
+18. **Propuesto por el redactor: lo confirmas al aprobar F2 y F3.** El apartado D dice qué quieres; esto es cómo, y en
+    cada una va lo que cuesta.
+    - **(k) La dirección del visor es `/paquetes/<id>/fotos/<n>`,** y `n` es el número que enseña el contador (la
+      primera foto es la 1). Sigue la forma de las otras dos direcciones del paquete; a cambio, el visor es una página
+      más encima de la de fotos.
+    - **(l) Un número de foto que no existe se dice, con el camino a la página de fotos;** no se redirige solo. Es lo
+      que ya hace un paquete que no existe (`/paquetes/999999`). Cuesta un estado más que pintar, y un texto nuevo que
+      verás en el handoff.
+    - **(m) Cada foto vista queda en el historial del navegador:** "atrás" vuelve a la foto anterior; "Cerrar" y Escape
+      salen de una vez. Es navegar como en el resto del cliente. **La otra forma,** que "atrás" salga del visor de una
+      vez, es una línea más (`Router.neglect`) y una nota en un ADR, porque el ADR-0005 dice que esa llamada "no se
+      hace". Si la prefieres, dilo: la fase F3 dice qué cambia.
+    - **(n) Se comparte la petición que está en curso, sin guardar ninguna respuesta, y solo entre las cuatro páginas
+      públicas** (la portada, el paquete, sus fotos y el visor). Va en F3, que es la que crea la cuarta página. Es el
+      cambio más chico: un parámetro en `CatalogService` y una línea en la tabla de rutas. La administración no cambia.
+    - **(o) Lo que (n) no arregla:** "atrás" o "adelante" del navegador hacia una página que ya se había cerrado vuelve
+      a pedir el catálogo, una vez. Arreglarlo es guardar el catálogo en memoria un rato, con el riesgo de enseñar uno
+      viejo después de que un administrador cambie un paquete. El redactor recomienda aceptarlo.
+    - **(p) Un ADR corto para (n),** antes de ejecutar F3 o junto al de "qué incluye": el servicio pasa a recordar una
+      petición mientras dura, y la tabla crea un servicio que el punto 11 del ADR-0005 no preveía. El redactor no lo
+      escribió, porque este encargo solo le dejaba escribir en `docs/deuda/FE-29/`.
+    - **(q) En la fase G, los enlaces del pie:** son enlace las dos direcciones de correo (la de "Correo electrónico"
+      y la de "Quejas y reclamos"; dijiste "el correo") y cada uno de los dos celulares, sin prefijo de país, que no
+      diste. Para cumplir las capas (`AGENTS.md` §3), el pie no abre nada por su cuenta: lo pide a `ShellViewModel`, y
+      este al servicio que abre direcciones. Son 4 archivos más en G.
+    - **(r) En la fase G, los días del calendario:** de 336 a 367 px de ancho, el bloque de las fechas cede margen y
+      cada día mide 48 px. No cuesta archivos.
+19. **Por decidir. Nada de esto entra en una fase mientras no lo digas:**
+    - **El calendario por debajo de 336 px de ancho** (un teléfono de 320 px). Siete días de 48 px son 336 px: no caben
+      en la ventana. La fase G los deja de borde a borde (45,7 px cada uno a 320 px) y lo declara. Si quieres otra cosa
+      ahí (que el calendario se desplace de lado, por ejemplo), dilo.
+    - **Si la fase G se queda con sus dos mínimos nuevos o si van a una fase propia.** Con ellos G pasa de 20-23
+      archivos a 24-28, y el tope es 25 (ADR-0001). Tal como queda escrita, si llega a 25 se detiene antes de los
+      enlaces del pie, que saldrían a un commit propio después de G. La otra forma es decidirlo ya: una fase corta tras
+      G, con el calendario y los enlaces.
+    - **Lo que la auditoría de F dejó para la parada y el apartado D no nombra:** si `_PinnedInColumn` (la tarjeta de
+      reserva que se queda a la vista, y que con los textos de hoy nunca llega a actuar) se queda o se quita; "$85.000"
+      con "Para 4 personas" debajo; la tabla de textos nuevos de `handoff-F.md`; y si la tarjeta del catálogo debe
+      saltarse el párrafo `Incluye:` cuando la descripción es tan corta que asoma en sus renglones
+      (`lib/widgets/catalog/tourist_card.dart:235-241`). El apartado D dice "acepto todo como esta", pero no recoge qué
+      te recomendó la sesión en estos cuatro: el redactor no los da por decididos. F2 y F3 no los tocan.
+    - **Si la página de confirmar la reserva, que nace en G, entra en lo que decidiste sobre las peticiones.** Será
+      otra hija del paquete (`/paquetes/<id>/reservar`); abierta por su dirección, repetiría la petición del catálogo si
+      la pide y no recibe el servicio que F3 deja en la tabla. El punto 12 D.4 nombra el paquete, sus fotos y el visor.
+      Si dices que sí, es un renglón en el mínimo 2 de G (Residual 26).
+20. **Cuatro avisos.**
     - **Lo que decidiste en el punto 12 A se aparta de la skill `design-system` y de la primera adenda en cuatro cosas:**
       mayúsculas sostenidas con las letras separadas (skill, línea 58 y regla 9; primera adenda, "lo que no se toma de
       ellas", `verificacion.md:535-536`); un velo negro que no está en la paleta "Arrozal" (skill, línea 54); tres tamaños
       de letra fuera de la escala (regla 6); y movimiento que no explica un cambio de estado (regla 10). Manda tu
-      decisión; la skill la pones al día tú, en un PR (Residual 13).
+      decisión (D.5); la skill la pones al día tú, en un PR (Residual 13).
     - **Para la parada hacen falta los textos nuevos cargados en tu backend local** (`actualizar_textos.py`, fuera del
       repositorio): sin el párrafo `Incluye:`, ningún paquete enseña "Qué incluye".
     - **En la web, "reducir movimiento" no detiene nada** (Flutter web no lee esa preferencia; lo aceptaste en la enmienda
       6): ahí la franja se detiene con el puntero o con su control.
+    - **F2 no para:** `/implementar-item` sigue de F2 a F3 y se detiene tras F3. Lo que F2 cambia (la portada, la
+      franja, el pie y la placa) lo miras entonces, con lo de F3. F3 no construye sobre la portada ni sobre el pie.
 
 ## Contrato de la API
 Transcrito del punto 5 de la adenda, de las filas FE-13, FE-18 y FE-21, del punto 4 de la segunda adenda (los seis datos que el
@@ -334,23 +385,34 @@ alimenta dos columnas; ningún total; respuestas de búsquedas que pueden llegar
 regenera al cambiar la forma de `UserService` (lo usan tres pruebas; solo `test/ui_render_test.dart` llama a los dos listados).
 L nombraba 18 archivos (decía "19") y pasa a 20: sigue siendo una fase, con 3 pantallas y margen de 5 archivos (ADR-0001).
 
-**Qué se leyó para la fase F2 (cuarta revisión, 28 dic, sobre `ee4a40a`) y qué arrastra.** La portada, el pie, la placa del
-logo, el detalle, la página de fotos y sus pruebas; las rutas y las líneas están en "Leído para esta fase" de F2. **Cabe en
-una fase:** 3 pantallas (la portada, el detalle y la página de fotos) y 19 archivos previstos, 22 como mucho, de 25
-(ADR-0001). El margen es de 3 archivos y la fase crea dos piezas que se mueven: si llega a 25, se detiene. Lo que el
-ejecutor tiene delante: una franja que cambia sola, montada también debajo del detalle (que es ruta hija de `/`) y, desde
-H, debajo del inicio de sesión; pruebas de pantalla que esperan con `pumpAndSettle`; una placa del logo más ancha en una
-barra que a 375 px deja 190 px a "Experiencias"; y tres cosas del punto 12 que no se sostienen tal cual contra el código
-(lecturas (a), (b) y (c) de la fase). El punto 12 A contradice la skill `design-system` en cuatro reglas: manda David, y la
-skill queda vieja (Residual 13).
+**Qué se leyó para el retoque tras la parada de F (cuarta y quinta revisión, 28 dic) y qué arrastra.** La cuarta revisión
+(sobre `ee4a40a`) leyó la portada, el pie, la placa del logo, el detalle, la página de fotos y sus pruebas, y escribió el
+retoque en una fase de 19 archivos, 22 como mucho. **La quinta (sobre `52f6c37`, con `lib/`, `test/` y `pubspec.yaml` sin
+cambiar desde entonces) lo parte en dos** por lo que David decidió al leerla (punto 12 D): el visor con dirección propia
+suma una ruta, su pantalla y sus pruebas, y las peticiones compartidas, un servicio y dos archivos de pruebas. **F2,** la
+portada y el marco: 1 pantalla y 12 archivos, 14 como mucho. **F3,** las dos páginas del paquete y el visor: 3 pantallas
+y 14 archivos, 17 como mucho. Las dos, lejos de 25 (ADR-0001). Para la quinta se midió además cómo se declaran y se leen
+las direcciones (`lib/app_router.dart`, `AppRoutes.redirect` y `test/app_router_test.dart`), cómo llega `CatalogService`
+a cada pantalla (`lib/main.dart`, la tabla y las tres pantallas) y qué hace `go_router` 17.5.0 con la clave de una
+página y con el historial del navegador: las rutas y las líneas están en "Leído para esta fase" de F3. Lo que los
+ejecutores tienen delante. En F2: una franja que cambia sola, montada también debajo del detalle (que es ruta hija de
+`/`) y, desde H, debajo del inicio de sesión; pruebas de pantalla que esperan con `pumpAndSettle`; y una placa del logo
+más ancha en una barra que a 375 px deja 190 px a "Experiencias". En F3: cuatro páginas apiladas cuando el visor se abre
+por su dirección, que deben pedir el catálogo una sola vez; un visor que cambia de dirección sin volver a montarse; y la
+primera prueba del repositorio que monta la aplicación entera, con el servicio real sobre la red doblada, que nadie ha
+ensayado. **La fase G gana dos mínimos** (los días del calendario en teléfonos estrechos y los enlaces del pie) y con
+ellos roza el tope de 25 archivos: lleva su regla de parada. El punto 12 A contradice la skill `design-system` en cuatro
+reglas: manda David (punto 12 D.5), y la skill queda vieja (Residual 13).
 
 **Orden y dependencias.**
 - A no toca Dart: es la de menor riesgo y sustituye a la bienvenida, que D quita.
 - B antes que D: la función que guarda las direcciones decide con la sesión. C antes que E: la tarjeta necesita `party_size`, el precio con formato y
   la disponibilidad. D antes que E: la portada pasa a ser `/`.
 - E crea el marco (`AppShell`) que usan todas las demás; F crea el calendario (`AppCalendar`) que reutiliza K.
-- F2 después de F y antes de G: retoca el detalle y la página de fotos que F creó, y G construye sobre ese detalle. Deja
-  el catálogo a pantalla y media de la primera vista: por eso el aviso de la sesión terminada, que es de H, va arriba.
+- F2 y F3 después de F y antes de G: retocan la portada, el marco, el detalle y la página de fotos, y G construye sobre
+  ese detalle. F2 antes que F3: F3 monta la portada debajo de sus páginas en una prueba, y la franja de F2 no debe impedir
+  que termine; en lo demás no dependen una de otra (comparten un archivo, `lib/theme/app_colors.dart`). F2 deja el
+  catálogo a pantalla y media de la primera vista: por eso el aviso de la sesión terminada, que es de H, va arriba.
 - G antes que H: el inicio de sesión "vuelve a la reserva", y la reserva (la página de confirmar) nace en G. Entre G y H,
   "Reservar" sin sesión abre la página vieja de inicio de sesión, que lleva a la portada.
 - I reutiliza el panel de pago de G. J da a la administración el marco de E; K y L lo usan.
@@ -374,9 +436,10 @@ skill queda vieja (Residual 13).
 - `test/ui_render_test.mocks.dart` se regenera (`dart run build_runner build`) cuando cambia la forma de un servicio doblado o se
   añade uno a `@GenerateMocks`: en C, G y donde haga falta.
 - `test/api_client_test.dart` gana casos en B; `test/register_viewmodel_test.dart` no cambia.
-- En F2, `test/catalog_viewmodel_test.dart`, `test/catalog_layout_test.dart` y `test/details_viewmodel_test.dart` ganan
-  casos y no pierden ninguno; la prueba 2 de `test/ui_render_test.dart`, sin editarse, comprueba que la portada nueva
-  termina de pintarse.
+- En F2, `test/catalog_viewmodel_test.dart` y `test/catalog_layout_test.dart` ganan casos y no pierden ninguno; la prueba
+  2 de `test/ui_render_test.dart`, sin editarse, comprueba que la portada nueva termina de pintarse. En F3 ganan casos
+  `test/details_viewmodel_test.dart` y `test/app_router_test.dart`, y `test/ui_render_test.mocks.dart` no se regenera: el
+  parámetro nuevo del constructor de `CatalogService` no cambia la forma de su doble.
 
 **Riesgos que el ejecutor tiene delante.**
 - En las pruebas la ventana mide 800 × 600 y cada letra es un cuadrado: una fila con texto sin `Expanded`, `Flexible` o `Wrap`
@@ -396,6 +459,11 @@ skill queda vieja (Residual 13).
   defecto y su documentación desaconseja subirlo). Se navega con `context.go`; `push` queda para lo que devuelve un resultado.
 - **`extra` es de toda la pila que arma una dirección, no de una ruta,** y un objeto se pierde al recargar (no se añade un
   `extraCodec`): cada ruta lee el suyo comprobando el tipo, nunca con `as`, y dice qué hace sin él.
+- **La clave de una página de `go_router` sale del patrón de su ruta, no de la dirección** (17.5.0, `lib/src/match.dart:231`):
+  `/paquetes/8/fotos/2` y `/paquetes/8/fotos/3` son la misma página y el mismo `State`. El visor de F3 depende de eso para
+  cambiar de foto sin volver a montarse; por eso su clave lleva el `id` del paquete y no el número de foto.
+- **"Atrás" y "adelante" del navegador llegan sin `extra`** (`lib/src/match.dart:1012-1018`): una página que se vuelve a
+  montar pide el catálogo. Lo que F3 comparte es la petición en curso, no una memoria.
 - **Nada de `go_router` se ha ensayado,** y Context7 no sirve la documentación de la 17.5.0: lo que el plan afirma del paquete se
   leyó en el propio paquete ("Referencias").
 
@@ -956,27 +1024,32 @@ prueba.**
   "Reservar" is wired in the next commit.
   ```
 
-### Fase F2 — Reformar la portada y retocar el marco, el detalle y la página de fotos
-**Encargo de diseño,** como E (decisión bloqueada 2; segunda adenda de la verificación, punto 12, apartados A, B y C: léelo
-entero antes de empezar, con `handoff-F.md` y el bloque "Auditoría Fase F" de `gaps.md`). Sale de la parada visual de F (28
-dic). **Donde el punto 12 y una fase anterior no coincidan, manda el punto 12:** sustituye lo que E y E2 fijaron de la portada
-(la foto `portada-01.jpg`, el velo de `forest`, el título, la frase, el botón y que la portada deje asomar el catálogo) y del
-pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hotel que aparecen aquí son de la sesión Mentor
-(punto 12 B.3, tomadas a 1280 × 800): el redactor no las midió.
+### Fase F2 — Reformar la portada y retocar el marco
+**Encargo de diseño,** como E (decisión bloqueada 2; segunda adenda de la verificación, punto 12, apartados A a D: léelo
+entero antes de empezar, con `handoff-F.md` y el bloque "Auditoría Fase F" de `gaps.md`). Es la primera mitad del retoque
+que sale de la parada visual de F (28 dic): la portada, la franja de fotos, el pie y la placa del logo. La otra mitad,
+las dos páginas del paquete, es la fase F3; las dos se miran juntas, en la parada de F3. **Donde el punto 12 y una fase
+anterior no coincidan, manda el punto 12:** sustituye lo que E y E2 fijaron de la portada (la foto `portada-01.jpg`, el
+velo de `forest`, el título, la frase, el botón y que la portada deje asomar el catálogo) y del pie ("sin datos de
+contacto"; segunda adenda, punto 1.4). Las medidas de FR Hotel que aparecen aquí son de la sesión Mentor (punto 12 B.3,
+tomadas a 1280 × 800): el redactor no las midió.
 - **Antes de empezar:** `git ls-files assets/images/portada-02.jpg assets/images/portada-02-movil.jpg` lista los dos archivos.
   Si falta alguno, **BLOQUEO: la fase no arranca.** El handoff dice cuál falta y que lo deja la sesión Mentor en un commit
   propio (el 28 dic están los dos, desde `178cef3`). No se sigue con `portada-01.jpg` ni con otra foto.
-- **Leído para esta fase** (28 dic, sobre `ee4a40a`; cada ruta y cada línea, comprobadas ese día):
+- **Leído para esta fase** (28 dic, sobre `52f6c37`. `git diff --stat ee4a40a 52f6c37 -- lib test pubspec.yaml assets web`
+  no da salida: el código es el que leyó la cuarta revisión, y cada ruta y cada línea se volvió a comprobar):
   - *Portada.* `_CoverHero` (`lib/screens/catalog_screen.dart:229-346`) pinta `portada-01.jpg` (`:235`) al 66 % del alto de
     la ventana, entre 360 y 560 px (`:239-241`), con `AppColors.coverVeil` solo detrás del texto (`:289-292`;
     `lib/theme/app_colors.dart:78-101`), y el título (`:252`), la frase (`:255-256`) y el botón "Ver experiencias"
-    (`:330-334`) abajo y a la izquierda. `coverVeil` y `coverVeilTextFraction` no tienen otro uso (7 líneas en `lib`).
-    `portada-01.jpg` mide 1600 × 1067 px y está declarada en `pubspec.yaml:35`.
-  - *Las fotos nuevas.* `portada-02.jpg` mide 3840 × 2563 px (1,94 MB) y `portada-02-movil.jpg`, 1600 × 1068 px (349 kB);
-    las dos son apaisadas y `pubspec.yaml` todavía no las declara.
+    (`:330-334`) abajo y a la izquierda. `coverVeil` y `coverVeilTextFraction` no tienen otro uso (`grep -rn coverVeil lib`,
+    7 líneas). `pubspec.yaml` declara `portada-01.jpg` (`:35`) y todavía no las dos nuevas.
+  - *Las fotos, medidas en su cabecera JPEG.* `portada-01.jpg`, 1600 × 1067 px y 161 512 bytes; `portada-02.jpg`,
+    3840 × 2563 px y 1 943 191 bytes; `portada-02-movil.jpg`, 1600 × 1068 px y 348 582 bytes. Las dos nuevas son
+    apaisadas.
   - *Letra.* `pubspec.yaml` empaqueta Bricolage Grotesque en 700 y 800 y DM Sans en 400, 500 y 700
-    (`lib/theme/app_text_style.dart:6-8`): **no hay seminegrita (600).** La escala no tiene 60, 35 ni 17 px (tiene 64, 36 y
-    16), y ningún estilo separa las letras (`grep -rn letterSpacing lib`, 0 líneas).
+    (`lib/theme/app_text_style.dart:6-8`): **no hay seminegrita (600).** La escala no tiene 60, 35 ni 17 px (skill
+    `design-system`, líneas 43-46: 64, 36, 32, 24, 20, 16, 14 y 13), y ningún estilo separa las letras
+    (`grep -rn letterSpacing lib`, 0 líneas).
   - *Catálogo.* `CatalogViewModel.visibleServices` aplica la categoría elegida (`lib/view_models/catalog_viewmodel.dart:27-31`)
     y la lista entera, `_services`, es privada (`:18`). La foto principal de un paquete es la primera de `images`
     (`lib/models/tourist_service_model.dart:115-117`), la que ya pinta su tarjeta (`lib/widgets/catalog/tourist_card.dart:98`).
@@ -984,43 +1057,32 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
     px de alto desde 900 px y 44 por debajo, `:52-53`) y el pie (`app_footer.dart:31`). El pie es una fila
     (`app_footer.dart:29-54`): la placa a la izquierda y, a su lado, "Ecotur ASOPRADO" (`:38-43`) y una frase (`:45-50`),
     alineados a la izquierda; su comentario dice que no lleva contacto (`:11`). A 375 px la barra deja 190 px a
-    "Experiencias": 343 de contenido, menos 85 de la placa, 48 de la cuenta y 20 de separación (cuenta del redactor con
-    las constantes de `app_top_bar.dart`, `app_logo.dart` y `app_content.dart`; no medido en pantalla).
-  - *Volver.* `AppBackButton` ya existe (`lib/widgets/common/app_back_button.dart:7-23`: `Icons.arrow_back_outlined`, 48 px,
-    texto de ayuda "Volver" y `Navigator.maybePop`, `:20`), y lo usan seis pantallas viejas. El detalle no tiene flecha
-    (`lib/screens/details_screen.dart:183-284`; en teléfono lo primero que pinta es el carrusel, `:242`). **La página de
-    fotos ya tiene un camino de vuelta:** el botón "Volver al paquete", arriba a la izquierda
-    (`lib/screens/photo_gallery_screen.dart:157-162`, `Key('gallery_back')`), que navega con `context.go` (`:103-105`).
-  - *Página de fotos.* El rótulo sale de `_photoCountLabel` (`photo_gallery_screen.dart:27`) y se pinta en `:174-178`. Una
-    foto no se puede pulsar (`_GalleryPhoto`, `:210-235`). `AppPhoto` admite cómo se ajusta la foto
-    (`lib/widgets/common/app_photo.dart:21-24`).
-  - *Descripción.* `descriptionParagraphs` (`lib/view_models/details_viewmodel.dart:36-39`) y `_Description`
-    (`details_screen.dart:488-526`), con cuatro pruebas (`test/details_viewmodel_test.dart:317-341`). **Los seis textos de
-    la demostración terminan el párrafo con un punto** ("Incluye: guía, chaleco salvavidas, refrigerio."; leído en
-    `paquetes.json`, fuera del repositorio): partido solo por comas, la última etiqueta saldría con su punto.
+    "Experiencias": 343 de contenido (375 menos dos márgenes de 16, `app_content.dart:26-28`), menos 85 de la placa
+    (44 × 920 / 525 más dos rellenos de 4, `app_logo.dart:20` y `:25`), 48 de la cuenta y 20 de separación
+    (`app_top_bar.dart:70` y `:82`). Cuenta con las constantes; no medido en pantalla.
   - *Movimiento.* "Reducir movimiento" se pregunta hoy en tres sitios (`catalog_screen.dart:93`, `details_screen.dart:120`
-    y `app_skeleton.dart:65`), y en `lib` no hay ningún `Timer`. El detalle es ruta hija de `/`
-    (`lib/app_router.dart:221-253`): con un paquete abierto, la portada sigue montada debajo. La prueba 2 de
-    `test/ui_render_test.dart` (`:71-98`) monta la portada con un catálogo vacío y espera con `pumpAndSettle`.
-  - *Línea base:* formato 0, análisis 0, 186 pruebas, 19 de ellas `testWidgets` (la que declara `handoff-F.md`; el redactor
-    contó las pruebas y no corrió la compuerta).
-- **Archivos (previstos 19, y hasta 22; 3 pantallas y el marco):** `lib/screens/catalog_screen.dart`,
+    y `app_skeleton.dart:65`), y en `lib` no hay ningún `Timer` (`grep -rn Timer lib`, 0 líneas). El detalle es ruta hija
+    de `/` (`lib/app_router.dart:221-253`): con un paquete abierto, la portada sigue montada debajo. La prueba 2 de
+    `test/ui_render_test.dart` (`:71-98`) monta la portada con un catálogo vacío y espera con `pumpAndSettle` (`:91`).
+  - *Línea base:* 186 pruebas, 19 de ellas `testWidgets` (contadas con `grep`; es la que declara `handoff-F.md`, con formato
+    0 y análisis 0. El redactor no corrió la compuerta).
+- **Archivos (previstos 12, y hasta 14; 1 pantalla y el marco):** `lib/screens/catalog_screen.dart`,
   `lib/view_models/catalog_viewmodel.dart`, nuevo `lib/widgets/catalog/photo_strip.dart`, `lib/theme/app_colors.dart`,
   `lib/theme/app_text_style.dart`, `pubspec.yaml`, `assets/images/portada-01.jpg` (se borra),
-  `lib/widgets/common/app_footer.dart`, `lib/widgets/common/app_logo.dart`, `lib/widgets/common/app_back_button.dart`,
-  `lib/screens/details_screen.dart`, `lib/view_models/details_viewmodel.dart`, `lib/screens/photo_gallery_screen.dart` y nuevo
-  `lib/widgets/catalog/photo_viewer.dart`; `test/catalog_viewmodel_test.dart`, `test/catalog_layout_test.dart` y
-  `test/details_viewmodel_test.dart` (ganan casos), y nuevos `test/photo_strip_test.dart` y `test/photo_viewer_test.dart`.
-  Solo si hacen falta: `lib/theme/app_dimens.dart`, `lib/widgets/common/app_top_bar.dart` (si la placa nueva no cabe en la
-  barra de un teléfono sin tocarla) y un widget nuevo en `lib/widgets/catalog/` para "qué incluye". **Si la fase llega a 25
-  archivos, se detiene y lo dice** (la línea por donde se partiría: la portada y el marco por un lado, y las dos páginas
-  del paquete por otro).
+  `lib/widgets/common/app_footer.dart` y `lib/widgets/common/app_logo.dart`; `test/catalog_viewmodel_test.dart` y
+  `test/catalog_layout_test.dart` (ganan casos) y nuevo `test/photo_strip_test.dart`. Solo si hacen falta:
+  `lib/theme/app_dimens.dart` y `lib/widgets/common/app_top_bar.dart` (si la placa nueva no cabe en la barra de un
+  teléfono sin tocarla). **Cuenta: 7 de `lib/`, `pubspec.yaml`, la foto que se borra y 3 de `test/`: 12; con los dos
+  opcionales, 14, de 25** (ADR-0001).
 - **Mínimos:**
   1. **La portada se reforma entera** (punto 12 A.1; B.2, B.3 y B.6).
      - *Foto.* `portada-02.jpg` y `portada-02-movil.jpg` entran en `pubspec.yaml`; `portada-01.jpg` sale de `pubspec.yaml` y
        del repositorio (`git rm`). Va a sangre, con `BoxFit.cover`. **Cuál de las dos se pinta lo decide una función pura,
        probada:** la de 1600 px solo donde no se estira (la caja de la portada, en píxeles físicos, cabe en 1600 × 1068);
-       en cualquier otro caso, la de 3840 px. Nunca se elige la pequeña para ahorrar peso ("no negociable").
+       en cualquier otro caso, la de 3840 px. Nunca se elige la pequeña para ahorrar peso ("no negociable"). Con esta
+       regla casi todos los teléfonos pintan la de 3840 px: a 375 × 667 px con densidad 3 la pequeña se estiraría 1,57
+       veces, y con densidad 2, 1,05 (cuenta de la cuarta revisión; no vista en pantalla). No hay foto vertical para
+       teléfono por ahora (punto 12 D.3).
      - *Velo.* Negro, parejo, sobre toda la foto, al **54 %** (David, 10:15). Es un valor de `lib/theme/app_colors.dart`,
        con nombre por uso; `coverVeil` y `coverVeilTextFraction` salen del tema. Bajarlo al 40 % en la parada es cambiar
        ese número.
@@ -1031,8 +1093,9 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
        siendo el encabezado de la página para un lector de pantalla.
      - *Letra* (tamaños de la sesión Mentor; las familias son las del cliente). Desde 900 px, el título a 60 px y el
        subtítulo a 17 px con las letras separadas; por debajo se reducen para caber, sin partir una palabra. Son estilos
-       nuevos de `lib/theme/app_text_style.dart`, con nombre por uso. El peso del título es 700 (lectura (a)). Cuánto se
-       separan las letras y los tamaños de teléfono no los trae el punto 12: los fija el ejecutor en el tema y los declara.
+       nuevos de `lib/theme/app_text_style.dart`, con nombre por uso. **El peso del título es 700,** negrita: el cliente
+       no empaqueta la seminegrita de FR Hotel (punto 12 D.3). Cuánto se separan las letras y los tamaños de teléfono no
+       los trae el punto 12: los fija el ejecutor en el tema y los declara.
      - *Aparición.* El bloque de texto sube desde abajo mientras se aclara, en 1,25 s (medida de la sesión Mentor), una
        sola vez, al montarse la portada. Con "reducir movimiento" aparece sin animación. Termina sola.
      - *Contraste, medido como en E2* (`gaps.md`, quinto hallazgo de la auditoría de E): sobre el archivo que la función
@@ -1056,16 +1119,18 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
        para pausarla y reanudarla (48 px, icono `_outlined`, con nombre para el lector de pantalla), para quien no usa
        puntero. Con "reducir movimiento" no cambia sola ni se desliza. No cambia mientras hay otra página o un diálogo
        encima de la portada. Con una sola foto se queda quieta y no lleva control.
-     - *Estados.* Mientras el catálogo carga, su sitio lo guarda el marcador de carga (lectura (d)). Si el catálogo falla,
-       llega vacío o ningún paquete tiene foto, la franja no se pinta. Una foto que no descarga pinta lo que ya pinta
-       `AppPhoto`.
-     - *Velo.* Un valor propio del tema, distinto del de la portada (que puede bajar en la parada), con el que el texto
-       blanco da 4,5:1 sobre cualquier foto, también una blanca: el 54 % (lectura (c)).
-     - *De dónde salen las fotos.* De un dato nuevo de `CatalogViewModel`, con sus pruebas: no depende de la categoría
-       elegida (lectura (e)). La franja recibe la lista y no llama a nada.
+     - *Estados.* **Mientras el catálogo carga, su sitio lo guarda el marcador de carga,** para que el catálogo no baje
+       de golpe cuando llegan las fotos (punto 12 D.3). Si el catálogo falla, llega vacío o ningún paquete tiene foto, la
+       franja no se pinta. Una foto que no descarga pinta lo que ya pinta `AppPhoto`.
+     - *Velo.* Un valor propio del tema, distinto del de la portada (que puede bajar en la parada): **el 54 %, y no el
+       49 % de FR Hotel** (punto 12 D.3). Las fotos de la franja las da la API y pueden ser cualesquiera: con el 49 %, el
+       texto blanco sobre una foto blanca da 3,8:1, y el subtítulo de 17 px pide 4,5:1; con el 54 % da 4,6:1 (cuenta de
+       la cuarta revisión).
+     - *De dónde salen las fotos.* De un dato nuevo de `CatalogViewModel`, con sus pruebas: **enseña todos los paquetes,
+       aunque abajo se haya elegido una categoría** (punto 12 D.3). La franja recibe la lista y no llama a nada.
      - **No impide que una prueba termine:** entre un cambio y el siguiente no queda ningún cuadro pedido. El avance lo
        lleva un `Timer` que se cancela al desmontarse, no una animación que se repite, y nada en `lib/` pregunta si corre
-       dentro de una prueba.
+       dentro de una prueba. La fase F3 monta la portada debajo de sus páginas en una prueba: depende de esto.
   3. **El pie, centrado y con los datos de ASOPRADO** (punto 12 A.4; deja sin efecto el punto 1.4 de la segunda adenda).
      La placa del logo, la frase "Paquetes turísticos de ASOPRADO en Prado, Tolima." y los cinco datos van centrados. Los
      datos, letra a letra, como los dio David (de una captura que dice tomada de la página de ASOPRADO):
@@ -1075,91 +1140,38 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
      - "Horario de atención": "7:00 am - 12:30 pm y 2:00 pm - 6:00 pm"
      - "Quejas y reclamos": "atencionalciudadanoasoprado@gmail.com"
 
-     Se pueden seleccionar y copiar; no son enlaces (lectura (i)). El "Ecotur ASOPRADO" suelto del pie se va: lo dice la
-     placa (lectura (j)). *Teléfono:* una columna centrada, sin cortar un correo. *Escritorio:* como lo componga el
-     ejecutor, centrado y dentro de 1120 px. Sigue siendo el mismo pie en todas las páginas del marco.
+     **En esta fase son texto que se puede seleccionar y copiar, no enlaces:** el correo y los celulares pasan a serlo
+     en la fase G, cuando entre `url_launcher` (punto 12 D.3). **El "Ecotur ASOPRADO" suelto del pie se va,** porque lo
+     dice la placa (punto 12 D.3). *Teléfono:* una columna centrada, sin cortar un correo. *Escritorio:* como lo componga
+     el ejecutor, centrado y dentro de 1120 px. Sigue siendo el mismo pie en todas las páginas del marco.
   4. **"Ecotur ASOPRADO" dentro de la placa del logo** (punto 12 A.5). `AppLogo` pinta, dentro de la misma placa `surface`,
      el logo entero y las palabras "Ecotur ASOPRADO", como texto y con un estilo del tema: no se dibuja un logotipo nuevo.
      Vale para la barra y para el pie, que usan ese componente. **A 375 px la barra no desborda y "Experiencias" se lee
      entera;** a 320 px no desborda. Cómo van las palabras (al lado o debajo, en uno o dos renglones) lo decide el
      ejecutor; el handoff trae el ancho de la placa y el que le queda a "Experiencias" a 375 y a 320 px. Un lector de
      pantalla oye el nombre una vez.
-  5. **Una flecha de volver, arriba a la izquierda, en el detalle y en la página de fotos** (punto 12 A.3), en teléfono y
-     en escritorio y en todos los estados de las dos páginas. Es `AppBackButton`, el componente que ya existe: un solo
-     botón de volver en todo el cliente. Lleva a la página madre con `context.go` y las direcciones de `AppRoutes`
-     (ADR-0005, punto 4): del detalle a la portada (`Key('details_back')`) y de las fotos al paquete, con el paquete en
-     `extra` como hoy (`Key('gallery_back')`, que se conserva). `AppBackButton` gana para eso una acción opcional; sin
-     ella hace lo de hoy, y las seis pantallas viejas no cambian. En la página de fotos sustituye al botón "Volver al
-     paquete" (lectura (g)). En teléfono, donde el carrusel va de borde a borde, la flecha se lee sobre cualquier foto.
-  6. **La página de fotos pierde el rótulo "5 fotos"** (punto 12 A.6): se van `_photoCountLabel` y su texto. El nombre
-     para el lector de pantalla ("Foto 2 de 5") se queda.
-  7. **Un visor de fondo oscuro** (punto 12 A.7; B.5), como el de Airbnb. Componente nuevo (`PhotoViewer`), que recibe las
-     direcciones de las fotos y en cuál abrir, y no sabe nada de paquetes ni de direcciones.
-     - Pulsar una foto de la página de fotos abre esa foto, grande, sobre negro: cubre toda la ventana, también la barra,
-       y la foto se ajusta a lo que la ventana deja (`BoxFit.contain`, sin tamaño fijo; al cambiar la ventana, se
-       reajusta).
-     - Arriba, a la izquierda, "Cerrar" con su equis; arriba, el contador ("2 / 5"); y una flecha a cada lado. En la
-       primera foto no hay anterior y en la última no hay siguiente. Con una sola foto, ni flechas ni contador.
-     - Cambia también con las teclas de flecha, sin haber pulsado antes dentro; se cierra con Escape y con "Cerrar"; en
-       teléfono se pasa con el dedo. Cerrar devuelve a la página de fotos como estaba.
-     - **No tiene dirección propia** (lectura (f)): se abre sobre la página de fotos como un diálogo a ventana completa
-       (`showDialog` con `Dialog.fullscreen`; "Referencias"), y `lib/app_router.dart` no cambia.
-     - El negro, y el blanco de lo que va encima, son valores del tema; los iconos, `_outlined`, con zonas de 48 px y
-       nombre para el lector de pantalla. Las fotos del mosaico y del carrusel del detalle siguen abriendo la página de
-       fotos, no el visor.
-  8. **"Qué incluye", a la vista en el detalle** (punto 12 A.8; B.1).
-     - *De dónde sale.* Del último párrafo de `description`, cuando empieza por `Incluye:`. Lo que sigue se parte por
-       comas y cada trozo es una etiqueta. Ese párrafo deja de pintarse en "Sobre esta experiencia". Lo decide una función
-       pura, probada, en `details_viewmodel.dart`, junto a `descriptionParagraphs`, que no cambia.
-     - *Bordes* (lectura (h)): `Incluye:` vale en mayúsculas o en minúsculas; el punto final del párrafo no entra en la
-       última etiqueta; un trozo vacío no es una etiqueta; un párrafo `Incluye:` que no es el último, o que no deja
-       ninguna etiqueta, se queda como texto. La etiqueta se pinta como está escrita: el cliente no la recorta a cinco
-       palabras ni le cambia las mayúsculas.
-     - *Cómo se ve.* Un bloque con el título "Qué incluye" (`Key('details_includes')`) y las etiquetas, todas a la vista
-       sin un toque, a 375 y a 1280 px; si no caben en un renglón, pasan al siguiente, sin cortarse. No son botones: ni
-       tinta ni foco. Sin etiquetas, el bloque no se pinta, tampoco su título. Dónde va lo decide el ejecutor (David lo
-       pidió primero "en la franja de datos"; el punto 12 lo deja "a la vista en el detalle") y lo declara.
-     - Es provisional: cuando la API dé las etiquetas, se leen de ahí `(backlog FE-31)`. El comentario de la función lo
-       dice.
-- **Lecturas del redactor, que David confirma al aprobar esta fase** (el punto 12 no las trae, o no se sostienen como
-  están contra el código):
-  - (a) **"Seminegrita" pasa a negrita (700).** El título de FR Hotel es seminegrita; el cliente no empaqueta ese peso, y
-    la skill prohíbe pedir uno que no esté empaquetado (regla 5).
-  - (b) **La foto pequeña, solo donde no se estira.** Las dos fotos son apaisadas y la portada de un teléfono es más alta
-    que ancha: a 375 × 667 px con densidad 3, la de 1600 px se estiraría 1,57 veces (lo mismo que molestó en el monitor
-    de 2560 px), y con densidad 2, 1,05. Con esta regla, casi todos los teléfonos pintan la de 3840 px (1,94 MB), y la
-    "móvil" queda para ventanas pequeñas de densidad 1 (a 1280 × 800, 0,8). Cuenta del redactor, no vista en pantalla.
-  - (c) **El velo de la franja, al 54 % y no al 49 % de FR Hotel.** Las fotos de la franja las da la API y pueden ser
-    cualesquiera. Con el 49 %, el texto blanco sobre una foto blanca da 3,8:1, y el subtítulo de 17 px pide 4,5:1 (skill,
-    regla 8); con el 54 % da 4,6:1. Cuenta del redactor.
-  - (d) **Mientras el catálogo carga, la franja guarda su sitio** con el marcador de carga, para que el catálogo no baje
-    de golpe cuando llegan las fotos. El punto 12 B.4 solo dice cuándo no se pinta.
-  - (e) **La franja enseña todos los paquetes,** aunque abajo se haya elegido una categoría.
-  - (f) **El visor no tiene dirección propia.** Recargar con el visor abierto vuelve a la página de fotos, y "atrás" del
-    navegador sale de la página de fotos. Con dirección propia haría falta otra ruta, con sus estados de carga, de error
-    y de foto que no existe, y una petición más del catálogo al abrirla; el punto 12 B.5 deja la elección al plan.
-  - (g) **La flecha sustituye a "Volver al paquete"** en la página de fotos (no quedan dos caminos de vuelta arriba) y
-    **lleva a la página madre,** no a la última visitada: del detalle, a la portada.
-  - (h) **Los bordes de "Incluye:"** del mínimo 8.
-  - (i) **Los datos de contacto son texto que se puede copiar, no enlaces:** `url_launcher` entra en G, y el punto 12 no
-    pide que abran el correo ni el teléfono.
-  - (j) **El "Ecotur ASOPRADO" suelto del pie se va,** para no decirlo dos veces junto a la placa.
+- **Decidido por David al leer el retoque** (punto 12 D.3: "acepto todo como esta excepto por lo siguiente"; ya no se
+  pregunta). De las lecturas de la cuarta revisión, las de esta fase: (a) el título en negrita, 700; (b) la foto
+  pequeña, solo donde no se estira; (c) el velo de la franja, al 54 %; (d) la franja guarda su sitio mientras carga; (e)
+  la franja enseña todos los paquetes; (i) los datos del pie, texto que se copia; y (j) el "Ecotur ASOPRADO" suelto del
+  pie se va. Están escritas dentro de cada mínimo. Y sobre la skill `design-system`, de la que la portada y la franja se
+  apartan: "esta por encima de la skill mi criterio; si me gusta como se ve, se queda" (punto 12 D.5).
 - **Límites:**
-  - Ningún color, tamaño de letra, peso, separación de letras, radio ni espaciado a mano (`AGENTS.md` §4): los dos velos,
-    el negro del visor y los estilos nuevos son valores de `lib/theme/`, con nombre por uso, y el contraste de cada par
-    nuevo se mide y se declara. Los únicos textos en mayúsculas sostenidas son los cuatro que fijó David.
+  - Ningún color, tamaño de letra, peso, separación de letras, radio ni espaciado a mano (`AGENTS.md` §4): los dos velos
+    y los estilos nuevos son valores de `lib/theme/`, con nombre por uso, y el contraste de cada par nuevo se mide y se
+    declara. Los únicos textos en mayúsculas sostenidas son los cuatro que fijó David.
   - Ningún paquete nuevo: `pubspec.yaml` cambia solo en sus líneas de imágenes y `pubspec.lock` no cambia.
-  - Capas (`AGENTS.md` §3): la franja y el visor reciben datos y no llaman a un servicio; qué fotos van en la franja lo
-    dice `CatalogViewModel`; `DetailsViewModel` no importa nada de la vista.
-  - `descriptionParagraphs` conserva lo que hace y sus cuatro pruebas no se editan.
+  - Capas (`AGENTS.md` §3): la franja recibe datos y no llama a un servicio; qué fotos van en ella lo dice
+    `CatalogViewModel`.
   - No se usa `TickerMode.of`: la documentación actual lo marca obsoleto ("Referencias").
-  - La portada no lleva ningún botón naranja, y el detalle sigue con uno solo, "Reservar".
-  - No se tocan `AppShell`, `ShellViewModel`, `lib/app_router.dart`, `tourist_card.dart`, `booking_card.dart`,
-    `app_calendar.dart`, `image_carousel.dart`, `photo_mosaic.dart`, `_PinnedInColumn`, la composición del catálogo,
-    "Experiencias", `AppColors.photoVeil` (lo usa el inicio de sesión), `_book` (es de G) ni ninguna pantalla vieja.
-- **Pruebas** (`AGENTS.md` §6: se prueba donde hay lógica, y las dos piezas nuevas que se mueven o atienden al teclado
-  ganan la suya, como `AppSkeleton` y `AppCalendar`). En los tres archivos que ya existen se añaden casos; ninguno se
-  borra ni se cambia.
+  - La portada no lleva ningún botón naranja.
+  - No se tocan las dos páginas del paquete ni lo suyo, que es de F3 (`details_screen.dart`, `photo_gallery_screen.dart`,
+    `details_viewmodel.dart`, `app_back_button.dart`, `lib/app_router.dart`, `lib/services/`); ni `AppShell`,
+    `ShellViewModel`, `tourist_card.dart`, `booking_card.dart`, `app_calendar.dart`, `image_carousel.dart`,
+    `photo_mosaic.dart`, la composición del catálogo, "Experiencias", `AppColors.photoVeil` (lo usa el inicio de sesión)
+    ni ninguna pantalla vieja.
+- **Pruebas** (`AGENTS.md` §6: se prueba donde hay lógica, y la pieza nueva que se mueve gana la suya, como
+  `AppSkeleton` y `AppCalendar`). En los dos archivos que ya existen se añaden casos; ninguno se borra ni se cambia.
   - `test/catalog_viewmodel_test.dart`, las fotos de la franja: (1) una por paquete con foto, la principal, en el orden
     de la API; (2) un paquete sin fotos no aporta ninguna; (3) elegir una categoría no las cambia; (4) con el catálogo
     vacío, o si la API falla, no hay ninguna.
@@ -1171,25 +1183,17 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
     vuelve a cambiar; (11) el control la pausa y la reanuda; (12) con `MediaQueryData(disableAnimations: true)` no cambia
     en 10 s; (13) con una sola foto no cambia nunca y no hay control; (14) recién montada, `pumpAndSettle()` vuelve y
     `tester.binding.hasScheduledFrame` es falso; (15) con otra ruta encima no cambia, y al volver sigue.
-  - `test/details_viewmodel_test.dart`, "qué incluye": (16) un último párrafo "Incluye: a, b, c." da tres etiquetas, sin
-    el punto, y los demás párrafos sin él; (17) una descripción sin ese párrafo no da etiquetas y conserva sus párrafos;
-    (18) un párrafo `Incluye:` que no es el último se queda como texto; (19) "incluye:" en minúsculas vale; (20) un trozo
-    vacío no es etiqueta, y `Incluye:` sin nada detrás no da etiquetas y se queda como texto.
-  - `test/photo_viewer_test.dart` (nuevo): (21) se abre en la foto pedida, con su contador; (22) las flechas y las
-    teclas de flecha pasan de foto y no pasan de la primera ni de la última; (23) Escape y "Cerrar" lo cierran, y lo que
-    había debajo sigue ahí; (24) con una sola foto no hay flechas ni contador.
   - **Las 186 de hoy siguen pasando sin tocar una espera.** `test/ui_render_test.dart` no se edita: su prueba 2 es la
     comprobación de que la portada, con su aparición, termina. Si se cuelga, se arregla la portada, no la prueba.
-  - La portada, el pie, la placa y la flecha solo cambian el aspecto: se miran a mano en la parada. Se busca por `Key` o
-    por tipo; el único texto que se afirma es el contador del visor, que es todo lo que esa pieza escribe.
-- **Parada visual: sí.** David vuelve a mirar la portada, el marco, el detalle y las fotos antes de que entre el dinero
-  (G). Es una sola parada para todo el retoque.
-- **Criterio de aceptación:** la comprobación de interfaz da 0 en `lib/screens/catalog_screen.dart`,
-  `lib/screens/details_screen.dart`, `lib/screens/photo_gallery_screen.dart` y en los archivos de `lib/widgets/catalog/` que
-  la fase toque o cree; en los de `lib/widgets/common/` que toca, `grep -nE
+  - La portada, el pie y la placa solo cambian el aspecto: se miran a mano en la parada de F3. Se busca por `Key` o por
+    tipo; ningún texto se afirma.
+- **Parada visual: no.** Lo que esta fase cambia lo mira David en la parada de F3, con las dos páginas del paquete (una
+  sola parada para todo el retoque). F3 no construye sobre la portada ni sobre el pie: si en la parada algo de aquí no
+  convence, se retoca sin deshacer F3.
+- **Criterio de aceptación:** la comprobación de interfaz da 0 en `lib/screens/catalog_screen.dart` y en
+  `lib/widgets/catalog/photo_strip.dart`; en los de `lib/widgets/common/` que toca, `grep -nE
   'Color\(0x|\bColors\.|fontSize:|fontFamily:|circular\(|FontWeight\.|broken_image' lib/widgets/common/app_footer.dart
-  lib/widgets/common/app_logo.dart lib/widgets/common/app_back_button.dart lib/widgets/common/app_top_bar.dart | grep -v
-  'Colors\.transparent'`, 0 líneas (hoy 0);
+  lib/widgets/common/app_logo.dart lib/widgets/common/app_top_bar.dart | grep -v 'Colors\.transparent'`, 0 líneas (hoy 0);
   `git ls-files assets/images/portada-01.jpg | wc -l` da 0 (hoy 1), `grep -rn 'portada-01' lib pubspec.yaml | wc -l` da 0
   (hoy 2) y `grep -c 'portada-02' pubspec.yaml` da 2 (hoy 0); `grep -rn 'coverVeil' lib | wc -l` da 0 (hoy 7);
   `grep -rnE 'te.u00A0espera|Ver experiencias|Conoce los paquetes turísticos' lib | wc -l` da 0 (hoy 3);
@@ -1203,36 +1207,30 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
   `grep -c '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm' lib/widgets/common/app_footer.dart` dan 1 o más cada uno (hoy 0);
   `grep -c 'Ecotur ASOPRADO' lib/widgets/common/app_logo.dart` da 1 o más (hoy 0) y
   `grep -c "'Ecotur ASOPRADO'" lib/widgets/common/app_footer.dart` da 0 (hoy 1);
-  `grep -c 'AppBackButton' lib/screens/details_screen.dart` y `grep -c 'AppBackButton' lib/screens/photo_gallery_screen.dart`
-  dan 1 o más (hoy 0 y 0); `grep -c '_photoCountLabel' lib/screens/photo_gallery_screen.dart` da 0 (hoy 2),
-  `grep -cE "'1 foto'|fotos'" lib/screens/photo_gallery_screen.dart` da 0 (hoy 1) y
-  `grep -c 'Volver al paquete' lib/screens/photo_gallery_screen.dart` da 0 (hoy 1);
-  `grep -rn 'Incluye:' lib | wc -l` y `grep -rn "Key('details_includes')" lib | wc -l` dan 1 o más (hoy 0 y 0);
   `grep -rnE 'FLUTTER_TEST|Platform\.environment|TickerMode\.of' lib | wc -l` da 0 (hoy 0);
-  `grep -rn 'MaterialPageRoute(' lib | wc -l` sigue en 5 y `grep -rnE 'Navigator\.push' lib | wc -l` sigue en 5;
-  `grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l` da 30 o más (las 19 de hoy y las 11 de la fase);
+  `grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l` da 26 o más (las 19 de hoy y las 7 de la franja);
   `git diff --stat <hash>~1 <hash> -- lib/app_router.dart test/app_router_test.dart test/ui_render_test.dart
-  test/ui_render_test.mocks.dart pubspec.lock lib/widgets/common/app_shell.dart lib/view_models/shell_viewmodel.dart
-  lib/widgets/catalog/tourist_card.dart lib/widgets/catalog/booking_card.dart lib/widgets/catalog/image_carousel.dart
-  lib/widgets/catalog/photo_mosaic.dart lib/widgets/common/app_calendar.dart lib/services lib/models lib/abstractions`
-  no da salida; compuerta en PASS. El handoff trae: la tabla de contraste de la portada (con el 54 % y con el 40 %) y la
-  de qué foto se elige y cuánto se estira; el velo de la franja y su contraste sobre una foto blanca; cada valor nuevo
-  del tema con su contraste; el ancho de la placa y de "Experiencias" a 375 y a 320 px; dónde quedó "Qué incluye"; los
-  textos nuevos y los que se van; y las desviaciones de forma.
-- **Fuera de alcance de esta fase:** los festivos cerrados en el calendario (punto 12 A.9: son del backend); los nombres
-  y los textos de los seis paquetes (punto 12 A.10: contenido, fuera del repositorio; los carga David); que la tarjeta del
-  catálogo deje de enseñar el párrafo `Incluye:` cuando la descripción es corta (`tourist_card.dart:235-241`); que una foto
-  de la franja lleve a su paquete; que los datos del pie sean enlaces; un selector de etiquetas en el formulario de paquete
-  `(backlog FE-31)`; los cuatro hallazgos de la auditoría de F que David no ha juzgado (punto 20 de "Lo que David confirma
-  al aprobar"); y poner al día la skill `design-system` (Residual 13, de David).
+  test/ui_render_test.mocks.dart test/details_viewmodel_test.dart pubspec.lock lib/screens/details_screen.dart
+  lib/screens/photo_gallery_screen.dart lib/view_models/details_viewmodel.dart lib/widgets/common/app_back_button.dart
+  lib/widgets/common/app_shell.dart lib/view_models/shell_viewmodel.dart lib/widgets/catalog/tourist_card.dart
+  lib/widgets/catalog/booking_card.dart lib/widgets/catalog/image_carousel.dart lib/widgets/catalog/photo_mosaic.dart
+  lib/widgets/common/app_calendar.dart lib/services lib/models lib/abstractions` no da salida; compuerta en PASS. El
+  handoff trae: la tabla de contraste de la portada (con el 54 % y con el 40 %) y la de qué foto se elige y cuánto se
+  estira; el velo de la franja y su contraste sobre una foto blanca; cada valor nuevo del tema con su contraste; el
+  ancho de la placa y de "Experiencias" a 375 y a 320 px; los textos nuevos y los que se van; y las desviaciones de
+  forma.
+- **Fuera de alcance de esta fase:** las dos páginas del paquete, el visor, "qué incluye" y las peticiones repetidas
+  (F3); que los datos del pie sean enlaces (G); que una foto de la franja lleve a su paquete; una foto de portada
+  vertical para teléfono (punto 12 D.3: por ahora no); los festivos cerrados en el calendario (punto 12 A.9: son del
+  backend); los nombres y los textos de los seis paquetes (punto 12 A.10: contenido, fuera del repositorio; los carga
+  David); y poner al día la skill `design-system` (Residual 13, de David).
 - **Commit:**
   ```text
-  feat(ui): rework the cover and retouch the package pages after the stop
+  feat(ui): rework the cover and the frame after the visual stop
 
   At the visual stop after the package page the cover looked dated (a
-  small photo stretched on a wide monitor, under a green veil), the frame
-  gave no way to reach ASOPRADO, and the package pages had no way back,
-  no large view of a photo and nothing about what a package includes.
+  small photo stretched on a wide monitor, under a green veil) and the
+  frame gave no way to reach ASOPRADO.
   - The cover is rebuilt: a new photo of the Prado reservoir in two
     sizes, the small one only where it is not stretched; an even black
     veil; the title and the subtitle centred, rising once as they fade
@@ -1244,14 +1242,323 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
     top, and it schedules no frame between changes, so a widget test can
     still settle.
   - The footer is centred and carries ASOPRADO's address, e-mails,
-    phones and opening hours; the logo plate reads "Ecotur ASOPRADO".
-  - The package page and its photo page get a back arrow. The photo page
-    drops its photo count, and a tap on a photo opens it large on a dark
-    viewer with a counter, arrows, the arrow keys and Escape. The viewer
-    has no address of its own.
-  - The package page shows what it includes as labels, read from a last
-    paragraph of the description that starts with "Incluye:". It is a
-    stopgap until the API serves them (FE-31).
+    phones and opening hours as text; the logo plate reads "Ecotur
+    ASOPRADO".
+
+  The package pages are retouched in the next commit.
+  ```
+
+### Fase F3 — Retocar las dos páginas del paquete y dar dirección al visor de fotos
+**Encargo de diseño,** como E (decisión bloqueada 2; segunda adenda de la verificación, punto 12, apartados A, B y D:
+léelo entero antes de empezar, con `handoff-F.md`, `handoff-F2.md` y el bloque "Auditoría Fase F" de `gaps.md`). Es la
+segunda mitad del retoque que sale de la parada visual de F: la flecha de volver, la página de fotos sin su rótulo, el
+visor de fotos y "qué incluye". Trae además lo que David decidió al leer el retoque (punto 12 D.1, D.2 y D.4): **el
+visor tiene dirección propia, "qué incluye" va bajo la franja de datos, y abrir una de estas páginas por su dirección
+no repite peticiones.**
+**Enmienda 7 (David, 28 dic, 14:15 y 14:19; sección "Enmiendas aprobadas"): de la propuesta (m) vale la otra forma.
+"Atrás" del navegador sale del visor de una vez: cambiar de foto navega dentro de `Router.neglect`, y el criterio
+`grep -rn 'Router.neglect' lib | wc -l` da 1 (ADR-0008). El ADR-0007 recoge el mínimo 5.**
+- **Leído para esta fase** (28 dic, sobre `52f6c37`; cada ruta y cada línea, medidas ese día):
+  - *Cómo se declaran las direcciones.* Son constantes y funciones de `AppRoutes` (`lib/app_router.dart:24-113`): la del
+    paquete, `package(int id)` (`:53`); la de sus fotos, `packagePhotos(int id)` (`:56`), con su último tramo en una
+    constante privada (`_photosSegment`, `:59`); el nombre del parámetro, `packageIdParameter` (`:50`). La tabla las
+    anida: el paquete es hija de `/` (`:187-193`, `:221-225`), con el `id` restringido a dígitos (`:id(\d+)`, `:225`), y
+    sus fotos, hija del paquete (`:238-240`). El `id` lo lee `_packageIdOf` con `int.tryParse` (`:152-154`; un número
+    demasiado largo vale `_noPackageId`, `:157`); el paquete que viaja en `extra` se lee por su tipo (`_packageIn`,
+    `:162-163`); y cada página lleva `ValueKey<int>(id)` (`:231`, `:244`). Una dirección sin ruta abre la portada
+    (`onException`, `:185`).
+  - *`AppRoutes.redirect`* (`:81-100`) solo guarda la verificación (`:89-92`), el perfil (`:93-95`) y la administración
+    (`:96-98`); lo demás pasa (`:99`). Las páginas de un paquete son públicas, como la portada, y su comentario avisa:
+    una ruta no pide más que las rutas declaradas debajo de ella (`:79-80`).
+  - *Pruebas de las direcciones* (`test/app_router_test.dart`, 26 pruebas, ninguna monta una pantalla): `redirectFor`
+    llama a la función pura (`:7-17`) y `hasRoute` pregunta a la tabla real (`:21-23`). Del paquete hay: no pide sesión
+    (`:111-119`); `AppRoutes.package` y `packagePhotos` escriben la dirección (`:122-127`); tienen ruta (`:183-186`); y
+    no la tiene un `id` que no es un número (`:188-192`) ni `/paquetes` solo (`:194-196`). Ninguna prueba del repositorio
+    monta `EcoturApp` (`grep -rn EcoturApp test`, 0 líneas).
+  - *`go_router` 17.5.0, leído en la caché local* (`pubspec.lock:283-290`): la clave de una página sale del patrón de su
+    ruta, no de la dirección (`lib/src/match.dart:211`, `:231` y `:272`): dos direcciones de la misma ruta comparten página y
+    `State`, salvo que la pantalla lleve otra clave. Una dirección que cambia con `go` añade una entrada al historial
+    del navegador (`lib/src/information_provider.dart:118-125` y `:131-136`); con `Router.neglect` la sustituye
+    (`:126-127`; `doc/navigation.md:52-62`). Un `extra` que no es JSON se pierde al guardarse en el historial
+    (`lib/src/match.dart:1012-1018`): "atrás" y "adelante" del navegador llegan sin él. La dirección con la que arranca
+    es la de la plataforma si no es `/` (`lib/src/router.dart:607-625`), y una prueba la fija con
+    `defaultRouteNameTestValue` (`flutter_test`, `lib/src/window.dart:462-469`).
+  - *Cómo llega `CatalogService` a cada pantalla.* `EcoturApp` arma la tabla una vez (`lib/main.dart:56-62`) con
+    `const AppServices()` si nadie le pasa otra cosa (`:47`). `AppServices.catalogService` puede ser nulo y no tiene
+    valor de reserva (`lib/app_router.dart:133`; la sesión sí lo tiene, `:142`), y la tabla lo entrega tal cual a cinco
+    rutas (`:190`, `:234`, `:247`, `:265` y `:273`). Con nulo, cada pantalla crea el suyo
+    (`lib/screens/catalog_screen.dart:70`, `lib/screens/details_screen.dart:90`,
+    `lib/screens/photo_gallery_screen.dart:88`), y cada servicio, su `ApiClient` (`lib/services/catalog_service.dart:10`):
+    **en la aplicación real son tres servicios distintos, uno por página.**
+  - *Qué pide cada página.* La portada, el catálogo (`lib/view_models/catalog_viewmodel.dart:80`) y, al llegar, la
+    disponibilidad de cada paquete (`:95-97`, `:108`). El detalle, sin paquete en `extra`, el catálogo
+    (`lib/view_models/details_viewmodel.dart:120-123`, `:133`) y después la disponibilidad del suyo (`:158`), con el
+    mismo rango que la portada: de hoy a hoy más 365 (`catalog_viewmodel.dart:88-94`; `details_viewmodel.dart:180-187`).
+    La página de fotos, sin paquete en `extra`, solo el catálogo (`photo_gallery_screen.dart:92-93`). Como una
+    dirección hija deja montadas a sus madres (ADR-0005, punto 4), abrir `/paquetes/1` por su dirección pide el
+    catálogo 2 veces y la disponibilidad de ese paquete 2 veces, y `/paquetes/1/fotos`, el catálogo 3 veces (medido por
+    la auditoría de F con dobles, `gaps.md`, noveno hallazgo; el redactor no lo volvió a correr). Un visor con página
+    propia sería la cuarta.
+  - *Por qué no se comparte en la administración.* El tablero crea su servicio (`lib/screens/admin_kanban_screen.dart:71`),
+    lee con `fetchServices` (`lib/view_models/admin_kanban_viewmodel.dart:60`) y, tras una acción, vuelve a leer sin
+    esperar a esa lectura (`:119`) y deja de marcarse como cargando (`:126`): con otra acción en ese hueco, una lectura
+    compartida sería la de antes de la acción.
+  - *Volver.* `AppBackButton` ya existe (`lib/widgets/common/app_back_button.dart:7-23`: `Icons.arrow_back_outlined`, 48 px,
+    texto de ayuda "Volver" y `Navigator.maybePop`, `:20`), y lo usan seis pantallas viejas (`grep -rn AppBackButton lib`).
+    El detalle no tiene flecha (`details_screen.dart:183-284`; en teléfono lo primero que pinta es el carrusel, `:242`).
+    **La página de fotos ya tiene un camino de vuelta:** el botón "Volver al paquete", arriba a la izquierda
+    (`photo_gallery_screen.dart:157-162`, `Key('gallery_back')`), que navega con `context.go` (`:103-105`).
+  - *Página de fotos.* El rótulo sale de `_photoCountLabel` (`photo_gallery_screen.dart:27`) y se pinta en `:174-178`. Una
+    foto no se puede pulsar (`_GalleryPhoto`, `:210-235`). `AppPhoto` admite cómo se ajusta la foto
+    (`lib/widgets/common/app_photo.dart:21-24`).
+  - *Descripción.* `descriptionParagraphs` (`details_viewmodel.dart:36-39`) y `_Description` (`details_screen.dart:488-526`,
+    que pinta el título "Sobre esta experiencia", `:513`), con cuatro pruebas (`test/details_viewmodel_test.dart:317-341`).
+    La franja de datos es `_DataStrip`, y `_Description` va justo después: en escritorio, en la columna de la izquierda
+    (`details_screen.dart:198` y `:209`); por debajo de 900 px, seguidas (`:259` y `:261`). **Los seis textos de la
+    demostración terminan el párrafo con un punto** ("Incluye: guía, chaleco salvavidas, refrigerio."; lo leyó la cuarta
+    revisión en `paquetes.json`, fuera del repositorio): partido solo por comas, la última etiqueta saldría con su punto.
+  - *Línea base:* la que declare `handoff-F2.md` (hoy, 186 pruebas y 19 `testWidgets`; con F2, 26 `testWidgets`).
+- **Archivos (previstos 14, y hasta 17; 3 pantallas):** `lib/widgets/common/app_back_button.dart`,
+  `lib/screens/details_screen.dart`, `lib/view_models/details_viewmodel.dart`, `lib/screens/photo_gallery_screen.dart`,
+  nuevos `lib/widgets/catalog/photo_viewer.dart` y `lib/screens/photo_viewer_screen.dart`, `lib/app_router.dart`,
+  `lib/services/catalog_service.dart` y `lib/theme/app_colors.dart`; `test/details_viewmodel_test.dart` y
+  `test/app_router_test.dart` (ganan casos), y nuevos `test/photo_viewer_test.dart`, `test/catalog_service_test.dart` y
+  `test/package_addresses_test.dart`. Solo si hacen falta: `lib/theme/app_text_style.dart`, `lib/theme/app_dimens.dart`
+  y un widget nuevo en `lib/widgets/catalog/` para "qué incluye". **Cuenta: 9 de `lib/` y 5 de `test/`: 14; con los
+  tres opcionales, 17, de 25** (ADR-0001). Las pantallas son tres: el detalle, la página de fotos y el visor.
+- **Mínimos:**
+  1. **Una flecha de volver, arriba a la izquierda, en el detalle y en la página de fotos** (punto 12 A.3), en teléfono y
+     en escritorio y en todos los estados de las dos páginas. Es `AppBackButton`, el componente que ya existe: un solo
+     botón de volver en todo el cliente. **Lleva a la página madre,** no a la última visitada, con `context.go` y las
+     direcciones de `AppRoutes` (ADR-0005, punto 4): del detalle a la portada (`Key('details_back')`) y de las fotos al
+     paquete, con el paquete en `extra` como hoy (`Key('gallery_back')`, que se conserva). `AppBackButton` gana para eso
+     una acción opcional; sin ella hace lo de hoy, y las seis pantallas viejas no cambian. **En la página de fotos
+     sustituye al botón "Volver al paquete":** no quedan dos caminos de vuelta arriba (punto 12 D.3). En teléfono, donde
+     el carrusel va de borde a borde, la flecha se lee sobre cualquier foto.
+  2. **La página de fotos pierde el rótulo "5 fotos"** (punto 12 A.6): se van `_photoCountLabel` y su texto. El nombre
+     para el lector de pantalla ("Foto 2 de 5") se queda.
+  3. **Un visor de fondo oscuro, con dirección propia** (punto 12 A.7, B.5 y D.1), como el de Airbnb. Son dos piezas:
+     el componente `PhotoViewer` (`lib/widgets/catalog/photo_viewer.dart`), que recibe las direcciones de las fotos, cuál
+     enseña y a quién avisar cuando la persona cambia de foto o cierra, y no sabe nada de paquetes, de direcciones ni de
+     `go_router`; y su pantalla, `PhotoViewerScreen` (`lib/screens/photo_viewer_screen.dart`), que tiene el paquete,
+     pinta los estados y convierte esos avisos en navegación.
+     - *Qué se ve.* La foto, grande, sobre negro: la página cubre toda la ventana (no usa `AppShell`: ni barra ni pie) y
+       la foto se ajusta a lo que la ventana deja (`BoxFit.contain`, sin tamaño fijo; al cambiar la ventana, se
+       reajusta). Arriba, a la izquierda, "Cerrar" con su equis; arriba, el contador ("2 / 5"); y una flecha a cada
+       lado. En la primera foto no hay anterior y en la última no hay siguiente. Con una sola foto, ni flechas ni
+       contador.
+     - *Cómo se maneja.* Cambia con las flechas, con las teclas de flecha (sin haber pulsado antes dentro) y, en
+       teléfono, con el dedo; se cierra con "Cerrar" y con Escape.
+     - *Su dirección: `/paquetes/<id>/fotos/<n>`.* Es ruta hija de la página de fotos, como esta lo es del paquete:
+       un tramo solo de dígitos (`:foto(\d+)`, con el nombre del parámetro en una constante de `AppRoutes`), y la
+       escribe una función nueva, `AppRoutes.packagePhoto(id, n)`. **`n` es el número que enseña el contador:** la
+       primera foto es la 1. Es pública, como su madre: `AppRoutes.redirect` no cambia. La página lleva
+       `ValueKey<int>(id)`, como las otras dos; **el número de foto no entra en la clave,** para que cambiar de foto
+       no vuelva a montar el visor.
+     - *Abrirlo.* Pulsar una foto de la página de fotos navega con `context.go` a la dirección de esa foto, con el
+       paquete en `extra`. Las fotos del mosaico y del carrusel del detalle siguen abriendo la página de fotos, no el
+       visor.
+     - *Recargar* (punto 12 D.1): la dirección es la de la foto que se está viendo, así que recargar vuelve a abrir el
+       visor en esa foto. Sin paquete en `extra` (recarga, enlace), la pantalla lo pide como la página de fotos
+       (`DetailsViewModel.loadPackage`): no hay un ViewModel nuevo.
+     - *Cambiar de foto* navega con `context.go` a la dirección de la otra foto, con el paquete en `extra`: cambia la
+       barra de direcciones, y no la página ni su estado (no hay transición de página ni se vuelve a pedir nada).
+       **Cada foto vista queda en el historial del navegador** (propuesta (m)).
+     - *Cerrar* lleva a la página de fotos, su madre, con `context.go` y el paquete en `extra`, también si el visor se
+       abrió por su dirección. La página de fotos sigue montada debajo: se ve como estaba.
+     - *"Atrás" del navegador* va a la dirección anterior del historial: si la persona abrió el visor desde la página
+       de fotos y no cambió de foto, a la página de fotos; si pasó fotos, a la foto anterior; si abrió el visor por su
+       dirección en una pestaña nueva, fuera del cliente, como con cualquier página abierta así. El "atrás" del
+       sistema en Android cierra la página de arriba, el visor, y deja la de fotos (así lo vio la auditoría de F entre
+       las fotos y el paquete; con el visor, sin ensayar).
+     - *Un número de foto que no existe* (el 0, uno mayor que las fotos que hay, un paquete sin fotos o un paquete que
+       no está en el catálogo): el visor lo dice sobre su fondo y ofrece el camino a la página de fotos
+       (`Key('viewer_no_photo')`); no redirige solo y la dirección no cambia (propuesta (l)). La página de fotos ya dice
+       lo que pasa con ese paquete. Un tramo que no es un número (`/paquetes/8/fotos/abc`) no tiene ruta y abre la
+       portada, como `/paquetes/abc`; un número demasiado largo no es ninguna foto. **Qué foto es un número de la
+       dirección lo decide una función pura, probada,** en `details_viewmodel.dart`, junto a `photoLayoutFor`.
+     - *Estados de la pantalla* (`AGENTS.md` §4): cargando (mientras llega el catálogo; "Cerrar" ya funciona), error con
+       reintento, "esta foto no existe" y con la foto. Una foto que no descarga pinta lo que ya pinta `AppPhoto`.
+     - El negro, y el blanco de lo que va encima, son valores del tema, con su contraste declarado; los iconos,
+       `_outlined`, con zonas de 48 px y nombre para el lector de pantalla.
+  4. **"Qué incluye", a la vista en el detalle** (punto 12 A.8, B.1 y D.2).
+     - *De dónde sale.* Del último párrafo de `description`, cuando empieza por `Incluye:`. Lo que sigue se parte por
+       comas y cada trozo es una etiqueta. Ese párrafo deja de pintarse en "Sobre esta experiencia". Lo decide una función
+       pura, probada, en `details_viewmodel.dart`, junto a `descriptionParagraphs`, que no cambia.
+     - *Bordes* (punto 12 D.3): `Incluye:` vale en mayúsculas o en minúsculas; el punto final del párrafo no entra en la
+       última etiqueta; un trozo vacío no es una etiqueta; un párrafo `Incluye:` que no es el último, o que no deja
+       ninguna etiqueta, se queda como texto. La etiqueta se pinta como está escrita: el cliente no la recorta a cinco
+       palabras ni le cambia las mayúsculas.
+     - *Dónde va* (punto 12 D.2): **debajo de la franja de datos y antes de "Sobre esta experiencia",** a 375 y a
+       1280 px. En escritorio, si ocupa todo el ancho bajo la franja o va en la columna del texto, encima de él, lo
+       decide el ejecutor y lo declara, con el píxel en el que empieza la tarjeta de reserva a 1280 px (hoy, el 778:
+       auditoría de F, séptimo hallazgo).
+     - *Cómo se ve.* Un bloque con el título "Qué incluye" (`Key('details_includes')`) y las etiquetas, todas a la vista
+       sin un toque; si no caben en un renglón, pasan al siguiente, sin cortarse. No son botones: ni tinta ni foco. Sin
+       etiquetas, el bloque no se pinta, tampoco su título.
+     - Es provisional: cuando la API dé las etiquetas, se leen de ahí `(backlog FE-31)`. El comentario de la función lo
+       dice.
+  5. **Abrir por su dirección un paquete, su página de fotos o el visor no repite la petición del catálogo ni la de
+     disponibilidad** (punto 12 D.4): la que ya está en curso se comparte entre las páginas.
+     - *En el servicio.* `CatalogService` gana un parámetro de constructor con nombre, falso si no se dice. Con él en
+       verdadero, `fetchServices` devuelve la petición que ya está en curso, si la hay, y `fetchAvailability` hace lo
+       mismo para el mismo paquete y el mismo rango. Cuando la petición termina, con respuesta o con fallo, se olvida:
+       **no se guarda ninguna respuesta,** y la llamada siguiente (un reintento, volver a entrar) pide otra vez a la
+       API. Un fallo llega a todas las páginas que la compartían. Sin el parámetro, el servicio hace lo de hoy.
+     - *En la tabla.* `buildAppRouter` crea una sola vez el servicio de las páginas públicas (el que venga en
+       `AppServices` o, si no viene ninguno, uno que comparte) y entrega ese mismo a la portada, al paquete, a sus fotos
+       y al visor. Las dos rutas de la administración siguen recibiendo `services.catalogService`, como hoy
+       (`app_router.dart:265` y `:273`): su tablero escribe y vuelve a leer, y no comparte.
+     - *Lo que se cuenta después.* Abierta por su dirección cualquiera de las tres, sale 1 `GET /servicios/` y 1
+       `GET /servicios/<id>/disponibilidad` de ese paquete (más la de cada uno de los demás, que pide la portada, como
+       hoy). Hoy son 2 y 2 con el paquete, y 3 con la página de fotos.
+     - *Lo que no cubre,* y se declara: el reintento vuelve a pedir, y es lo que se quiere; y "atrás" o "adelante" del
+       navegador hacia una página que ya se cerró la monta de nuevo sin `extra`, así que pide el catálogo una vez
+       (propuesta (o)).
+- **Decidido por David al leer el retoque** (punto 12 D; ya no se pregunta): el visor tiene dirección propia y recargar
+  lleva a él, en la misma foto (D.1, que deja sin efecto la lectura (f) de la cuarta revisión); "qué incluye" va bajo la
+  franja de datos y antes de "Sobre esta experiencia" (D.2); las peticiones repetidas se arreglan (D.4); y, de las
+  lecturas de la cuarta revisión, las de esta fase (D.3): (g) la flecha sustituye a "Volver al paquete" y lleva a la
+  página madre, y (h) los bordes de `Incluye:`.
+- **Propuestas del redactor, que David confirma al aprobar esta fase** (punto 18 de "Lo que David confirma al aprobar";
+  cada una dice cómo se cumple una decisión del apartado D, que no lo fija):
+  - (k) **La dirección del visor es `/paquetes/<id>/fotos/<n>`,** con `n` desde 1. Sigue la forma de las otras dos del
+    paquete y no pide nada nuevo a `go_router`; a cambio hay una página más en la pila (la cuarta).
+  - (l) **Una foto que no existe se dice, con el camino a la página de fotos;** no se redirige sola. Es lo que ya hace
+    `/paquetes/999999`. Cuesta un estado más que pintar.
+  - (m) **Cada foto vista es una entrada del historial:** "atrás" del navegador vuelve a la foto anterior, y "Cerrar"
+    o Escape salen de una vez. Es navegar como en el resto del cliente (ADR-0005, punto 4). **Si David prefiere que
+    "atrás" salga del visor de una vez, la fase cambia así, y nada más:** el cambio de foto navega dentro de
+    `Router.neglect`, que sustituye la dirección sin añadir una entrada (documentado por `go_router` y por Flutter;
+    "Referencias"); el criterio `grep -rn 'Router.neglect' lib | wc -l` pasa de 0 a 1; y se deja constancia en un ADR,
+    porque el ADR-0005 dice de esa llamada "no hace falta y no se hace" (su línea 78, a propósito del enlace de
+    verificación).
+  - (n) **Se comparte la petición en curso, sin guardar respuestas, y solo entre las cuatro páginas públicas.** Es el
+    cambio más chico que cumple D.4: un parámetro en el servicio y una línea en la tabla. Una memoria con caducidad
+    ahorraría además las peticiones de (o), pero podría enseñar un catálogo viejo después de que un administrador
+    cambie un paquete, y pide decidir cuánto dura.
+  - (o) **"Atrás" y "adelante" del navegador hacia una página ya cerrada vuelven a pedir el catálogo, una vez.** D.4
+    habla de abrir por la dirección; esto es lo que (n) deja fuera. Si David no lo acepta, es la memoria con caducidad
+    de (n), en una fila nueva.
+  - (p) **Un ADR corto para (n),** antes de ejecutar la fase o junto al de "qué incluye", tras la parada: el servicio
+    pasa a tener memoria mientras dura una petición, la tabla crea un servicio (el punto 11 del ADR-0005 dice que sin
+    `AppServices` "cada pantalla usa su valor por defecto") y la línea 79-80 de ese ADR pasa a ser cierta. El redactor
+    no lo escribió: este encargo solo le dejaba escribir en `docs/deuda/FE-29/`.
+- **Límites:**
+  - Ningún color, tamaño de letra, peso, radio ni espaciado a mano (`AGENTS.md` §4): el negro del visor y lo que va
+    encima son valores de `lib/theme/`, con nombre por uso, y el contraste de cada par nuevo se mide y se declara.
+  - Ningún paquete nuevo: `pubspec.yaml` y `pubspec.lock` no cambian. Si el visor cambia la transición de su página,
+    usa lo que `go_router` ya trae (`pageBuilder`), y el handoff lo declara.
+  - Capas (`AGENTS.md` §3): `PhotoViewer` recibe datos y no navega ni llama a un servicio; `DetailsViewModel` no
+    importa nada de la vista ni `go_router`; `CatalogService` sigue sin guardar estado de pantalla: lo único que
+    recuerda es la petición que todavía no ha terminado.
+  - `AppRoutes.redirect` no cambia; `descriptionParagraphs` conserva lo que hace y sus cuatro pruebas no se editan.
+  - El visor no se abre con `showDialog` ni con `Navigator.push`: es una página de la tabla.
+  - El detalle sigue con un solo botón naranja, "Reservar"; el visor no lleva ninguno.
+  - No se tocan lo que hizo F2 (`catalog_screen.dart`, `catalog_viewmodel.dart`, `photo_strip.dart`, `app_footer.dart`,
+    `app_logo.dart`, `app_top_bar.dart`), `AppShell`, `ShellViewModel`, `tourist_card.dart`, `booking_card.dart`,
+    `app_calendar.dart`, `image_carousel.dart`, `photo_mosaic.dart`, `_PinnedInColumn`, "Experiencias", `_book` (es de
+    G), las rutas ni las pantallas de la administración, `lib/main.dart` ni ninguna pantalla vieja.
+- **Pruebas** (`AGENTS.md` §6: se prueba donde hay lógica; el visor atiende al teclado y gana la suya, como
+  `AppCalendar`). En los dos archivos que ya existen se añaden casos; ninguno se borra ni se cambia.
+  - `test/details_viewmodel_test.dart`, "qué incluye": (1) un último párrafo "Incluye: a, b, c." da tres etiquetas, sin
+    el punto, y los demás párrafos sin él; (2) una descripción sin ese párrafo no da etiquetas y conserva sus párrafos;
+    (3) un párrafo `Incluye:` que no es el último se queda como texto; (4) "incluye:" en minúsculas vale; (5) un trozo
+    vacío no es etiqueta, y `Incluye:` sin nada detrás no da etiquetas y se queda como texto. Y qué foto es un número
+    de la dirección: (6) con cinco fotos, el 1 es la primera y el 5 la última; (7) el 0, el 6 y un número negativo no
+    son ninguna; (8) sin fotos, ningún número lo es.
+  - `test/photo_viewer_test.dart` (nuevo; el componente, con `buildAppTheme()`): (9) enseña la foto que se le pide, con
+    su contador; (10) las flechas y las teclas de flecha avisan de la foto siguiente y de la anterior, y no pasan de la
+    primera ni de la última; (11) Escape y "Cerrar" avisan del cierre; (12) con una sola foto no hay flechas ni
+    contador.
+  - `test/app_router_test.dart`: (13) `AppRoutes.packagePhoto(8, 3)` escribe `/paquetes/8/fotos/3`; (14)
+    `/paquetes/8/fotos/3` tiene ruta y no pide sesión; (15) `/paquetes/8/fotos/abc`, `/paquetes/8/fotos/3/x` y
+    `/paquetes/abc/fotos/3` no tienen ruta.
+  - `test/catalog_service_test.dart` (nuevo; el servicio real sobre la red doblada, como `test/api_client_test.dart`
+    hace con `UserService`: `http.runWithClient` y el `MockClient` de `api_client_test.mocks.dart`, que no se
+    regenera; la red no responde hasta que la prueba lo dice): (16) dos llamadas a `fetchServices` mientras la primera
+    no ha respondido son una sola petición, y las dos reciben los paquetes; (17) después de la respuesta, otra llamada
+    es otra petición; (18) si la petición compartida falla, las dos reciben el fallo, y la llamada siguiente vuelve a
+    pedir; (19) dos llamadas a `fetchAvailability` del mismo paquete y el mismo rango son una petición, y de otro
+    paquete o de otro rango, otra; (20) un servicio creado sin el parámetro pide dos veces.
+  - `test/package_addresses_test.dart` (nuevo; monta `EcoturApp` por una dirección, con su propia `SessionService()`,
+    sin sesión abierta, el `CatalogService` real y la red doblada, que no responde hasta que la prueba lo dice): (21)
+    `/paquetes/1` pide el catálogo una vez y, con él, la disponibilidad del paquete 1 una vez; (22)
+    `/paquetes/1/fotos` pide el catálogo una vez; (23) `/paquetes/1/fotos/2` pide el catálogo una vez y abre el visor
+    en la segunda foto; "siguiente" deja la dirección en `/paquetes/1/fotos/3` sin otra petición, y "Cerrar", en
+    `/paquetes/1/fotos`; (24) `/paquetes/1/fotos/9`, con cinco fotos, pinta `Key('viewer_no_photo')`, y su camino lleva a
+    `/paquetes/1/fotos`. **Es la primera prueba del repositorio que monta la aplicación entera, y nadie ha ensayado el
+    servicio real sobre la red doblada dentro de una prueba de widget:** el ejecutor y el auditor de F la montaron por
+    su dirección con dobles, fuera del repositorio (`handoff-F.md`, "Comprobaciones añadidas"). Si no se puede, el
+    ejecutor se detiene y lo dice; no la sustituye por otra.
+  - Las pruebas que deje F2 siguen pasando sin tocar una espera; `test/ui_render_test.dart` y sus dobles no se editan
+    (el parámetro nuevo del constructor no cambia la forma del doble).
+  - La flecha, el rótulo y el aspecto del visor y de "qué incluye" se miran a mano en la parada. Se busca por `Key` o
+    por tipo; el único texto que se afirma es el contador del visor, que es todo lo que esa pieza escribe.
+- **Parada visual: sí.** Una sola para todo el retoque: David mira la portada, el marco, el detalle, las fotos y el
+  visor (lo de F2 y lo de F3) antes de que entre el dinero (G).
+- **Criterio de aceptación:** la comprobación de interfaz da 0 en `lib/screens/details_screen.dart`,
+  `lib/screens/photo_gallery_screen.dart`, `lib/screens/photo_viewer_screen.dart` y en los archivos de
+  `lib/widgets/catalog/` que la fase toque o cree; `grep -nE
+  'Color\(0x|\bColors\.|fontSize:|fontFamily:|circular\(|FontWeight\.|broken_image' lib/widgets/common/app_back_button.dart
+  | grep -v 'Colors\.transparent'`, 0 líneas (hoy 0);
+  `grep -c 'AppBackButton' lib/screens/details_screen.dart` y `grep -c 'AppBackButton' lib/screens/photo_gallery_screen.dart`
+  dan 1 o más (hoy 0 y 0); `grep -c '_photoCountLabel' lib/screens/photo_gallery_screen.dart` da 0 (hoy 2),
+  `grep -cE "'1 foto'|fotos'" lib/screens/photo_gallery_screen.dart` da 0 (hoy 1) y
+  `grep -c 'Volver al paquete' lib/screens/photo_gallery_screen.dart` da 0 (hoy 1);
+  `grep -c 'packagePhoto(' lib/app_router.dart`, `grep -c 'packagePhoto(' lib/screens/photo_gallery_screen.dart` y
+  `grep -c 'packagePhoto(' lib/screens/photo_viewer_screen.dart` dan 1 o más (hoy 0, 0 y sin archivo);
+  `grep -rnE 'showDialog|Dialog\.fullscreen' lib/screens/photo_gallery_screen.dart lib/screens/photo_viewer_screen.dart
+  lib/widgets/catalog/photo_viewer.dart | wc -l` da 0; `grep -c 'package:go_router' lib/widgets/catalog/photo_viewer.dart` da 0;
+  `grep -rn 'Router.neglect' lib | wc -l` da 0 (hoy 0; 1 si David elige la otra forma de (m));
+  `grep -rn "Key('viewer_no_photo')" lib | wc -l` da 1 o más;
+  `grep -rn 'Incluye:' lib | wc -l` y `grep -rn "Key('details_includes')" lib | wc -l` dan 1 o más (hoy 0 y 0);
+  `grep -c 'catalogService: services.catalogService' lib/app_router.dart` da 2, las dos rutas de la administración (hoy
+  5);
+  `grep -rnE 'import .*(screens|widgets)/|BuildContext|Navigator\.|go_router' lib/view_models lib/services | wc -l` da 0
+  (hoy 0); `grep -rn 'MaterialPageRoute(' lib | wc -l` sigue en 5 y `grep -rnE 'Navigator\.push' lib | wc -l` sigue en 5;
+  `git ls-files test/catalog_service_test.dart test/package_addresses_test.dart test/photo_viewer_test.dart | wc -l` da 3;
+  `grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l` da 34 o más (las 26 que deja F2 y las 8 de la fase);
+  `git diff --stat <hash>~1 <hash> -- lib/main.dart lib/screens/catalog_screen.dart lib/view_models/catalog_viewmodel.dart
+  lib/widgets/catalog/photo_strip.dart lib/widgets/common/app_footer.dart lib/widgets/common/app_logo.dart
+  lib/widgets/common/app_top_bar.dart lib/widgets/common/app_shell.dart lib/view_models/shell_viewmodel.dart
+  lib/widgets/catalog/tourist_card.dart lib/widgets/catalog/booking_card.dart lib/widgets/catalog/image_carousel.dart
+  lib/widgets/catalog/photo_mosaic.dart lib/widgets/common/app_calendar.dart lib/screens/admin_kanban_screen.dart
+  lib/view_models/admin_kanban_viewmodel.dart lib/models lib/abstractions pubspec.yaml pubspec.lock
+  test/ui_render_test.dart test/ui_render_test.mocks.dart test/api_client_test.dart test/api_client_test.mocks.dart`
+  no da salida; compuerta en PASS. El handoff trae: cuántas peticiones del catálogo y de disponibilidad salen al abrir
+  por su dirección cada una de las tres páginas (las de las pruebas 21 a 23); qué pasa con "atrás" y con "adelante",
+  tal como lo deje; dónde quedó "Qué incluye" y en qué píxel empieza la tarjeta de reserva a 1280 px; cada valor nuevo
+  del tema con su contraste; los textos nuevos (el de la foto que no existe entre ellos) y los que se van; y las
+  desviaciones de forma.
+- **Fuera de alcance de esta fase:** la portada, la franja, el pie y la placa (F2); los festivos cerrados en el
+  calendario (punto 12 A.9: son del backend); los nombres y los textos de los seis paquetes (punto 12 A.10); que la
+  tarjeta del catálogo deje de enseñar el párrafo `Incluye:` cuando la descripción es corta (`tourist_card.dart:235-241`);
+  un selector de etiquetas en el formulario de paquete `(backlog FE-31)`; guardar el catálogo en memoria entre
+  navegaciones; compartir peticiones en la administración; los días del calendario de menos de 48 px en teléfonos
+  estrechos (G, punto 12 D.3); lo que el apartado D no nombra de la auditoría de F (punto 19 de "Lo que David confirma
+  al aprobar"); y poner al día la skill `design-system` (Residual 13, de David).
+- **Commit:**
+  ```text
+  feat(catalog): retouch the package pages and add a photo viewer
+
+  At the visual stop the package pages had no way back, no large view of
+  a photo and nothing about what a package includes, and a page opened by
+  its address asked the API for the catalog once per page under it.
+  - The package page and its photo page get a back arrow to their parent
+    page. The photo page drops its photo count.
+  - A tap on a photo opens it large on a dark viewer with a counter,
+    arrows, the arrow keys and Escape. The viewer has an address of its
+    own, /paquetes/<id>/fotos/<n>, so a reload opens the same photo; a
+    number no photo has says so and leads to the photo page.
+  - The package page shows what it includes as labels, under the strip
+    of data, read from a last paragraph of the description that starts
+    with "Incluye:". It is a stopgap until the API serves them (FE-31).
+  - The route table hands one CatalogService to the four public pages,
+    and that one shares a request that is still in flight: a package, its
+    photos or the viewer opened by address ask for the catalog once and
+    for the days of that package once. Nothing is cached, and the
+    administration keeps a service that never shares.
 
   "Reservar" is wired in the next commit.
   ```
@@ -1259,6 +1566,13 @@ pie ("sin datos de contacto"; segunda adenda, punto 1.4). Las medidas de FR Hote
 ### Fase G — Confirmar una reserva y llevar al turista a pagar
 **Encargo de diseño** (adenda, punto 6: pantalla 5; punto 3: "Reservar", "Pagar" y "Volver de la pasarela"; segunda adenda,
 punto 1.3: pagar son dos toques).
+**Esta fase lleva además dos mínimos, el 7 y el 8, que David aceptó para ella al leer el retoque de F2 y F3 (segunda
+adenda, punto 12 D.3; quinta revisión del plan): los días del calendario de 48 px en un teléfono estrecho, y el correo y
+los celulares del pie como enlaces. Están al final de la fase, antes del commit, con sus archivos, sus pruebas y su
+criterio. Con ellos la fase pasa de "20 a 23" a 24 archivos previstos; el resto de la fase no cambia.**
+**Enmienda 7 (David, 28 dic, 14:15 y 14:19; sección "Enmiendas aprobadas"): los dos mínimos nuevos se quedan en esta
+fase, y la página de confirmar la reserva recibe el mismo `CatalogService` que la tabla entrega a las páginas
+públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la petición del catálogo.**
 - **Archivos (previstos 20 a 23; 1 pantalla):** nuevos `lib/screens/checkout_screen.dart`, `lib/view_models/checkout_viewmodel.dart`,
   `lib/view_models/payment_viewmodel.dart`, `lib/widgets/reservations/payment_panel.dart` y `lib/services/url_opener_service.dart`;
   `lib/screens/details_screen.dart` (la acción de "Reservar"), `lib/app_router.dart`, `pubspec.yaml`, `pubspec.lock` y los archivos
@@ -1312,6 +1626,81 @@ punto 1.3: pagar son dos toques).
   compuerta en PASS.
 - **Fuera de alcance de esta fase:** el inicio de sesión que vuelve a la reserva (H); la lista de reservas (I); que la pasarela
   devuelva al turista a la aplicación (backend).
+- **Lo que la fase gana por el punto 12 D.3** (quinta revisión): los mínimos 7 y 8. Lo que sigue, hasta el commit, es
+  solo de ellos.
+- **Leído para ellos** (28 dic, sobre `52f6c37`):
+  - *El calendario.* Cada semana es una fila de 48 px de alto con siete celdas iguales (`Expanded`) que se reparten el
+    ancho (`lib/widgets/common/app_calendar.dart:192-216`), hasta 420 px (`:104`, `:138-139`). Por debajo de 900 px las
+    fechas van dentro de `AppContent` (`lib/screens/details_screen.dart:243` y `:262-277`), que en teléfono deja 16 px a
+    cada lado (`lib/widgets/common/app_content.dart:26-28`; `lib/theme/app_dimens.dart:35`): el día mide (ancho − 32) / 7.
+    Siete días de 48 px son 336 px: con los márgenes, 368. Medido por la auditoría de F (`gaps.md`, sexto hallazgo):
+    49,0 px a 375, 46,9 a 360 y 41,1 a 320. En escritorio la columna de la tarjeta ya mide siete días de 48 px más su
+    relleno (`details_screen.dart:75-76`).
+  - *El pie.* Hoy no lleva datos de contacto (`lib/widgets/common/app_footer.dart:11`); desde F2 los lleva como texto. Lo
+    monta `AppShell` (`lib/widgets/common/app_shell.dart:104`), que crea su `ShellViewModel` con la sesión (`:58`;
+    `lib/view_models/shell_viewmodel.dart:12`), y lo usan la portada, el detalle y la página de fotos
+    (`grep -rn 'AppShell(' lib`). `test/shell_viewmodel_test.dart` ya existe, con seis pruebas.
+  - *`mailto:` y `tel:` en la web.* **Si no se le da un nombre de ventana,** `url_launcher_web` abre esos dos esquemas
+    en `_top` en Safari y sin nombre en los demás navegadores (`url_launcher_web` 2.4.3, leído en la caché local:
+    `lib/url_launcher_web.dart:16` y `:81-87`; la versión la fija `flutter pub add`). El mínimo 1 de esta fase fija
+    `_blank`, que es lo que la página de pago necesita y lo que ese cuidado de Safari dejaría sin efecto.
+- **Mínimos que suma:**
+  7. **Los días del calendario, de 48 px en un teléfono estrecho** (criterio (2), "zonas de toque de 48 px"). De 336 a
+     367 px de ancho de ventana, cada día mide 48 px de ancho o más: por debajo de 900 px, el bloque de las fechas del
+     detalle cede el margen lateral que le falta (a 360 px le bastan 12 px por lado; a 336, ninguno). Desde 368 px no
+     cambia nada, y en escritorio tampoco. **Por debajo de 336 px no hay arreglo que quepa en la ventana:** a 320 px,
+     de borde a borde, cada día mide 45,7 px. Ahí el calendario va de borde a borde y el handoff lo declara (punto 19 de
+     "Lo que David confirma al aprobar"). El margen que se cede sale del tema o de una constante con nombre.
+  8. **El correo y los celulares del pie, como enlaces.** Las dos direcciones de correo (la de "Correo electrónico" y
+     la de "Quejas y reclamos") abren `mailto:` con esa dirección; cada uno de los dos celulares abre `tel:` con sus
+     diez dígitos, sin espacios y sin prefijo de país (`tel:3183902525` y `tel:3184152037`). La dirección y el horario
+     siguen siendo texto. Lo que se lee no cambia, letra a letra. Cada enlace es un control: zona de 48 px de alto,
+     foco, nombre para el lector de pantalla, y se distingue de un texto sin depender solo del color. **Capas
+     (`AGENTS.md` §3):** el pie no llama a un servicio; recibe la acción de `AppShell`, que la toma de
+     `ShellViewModel`, que llama a `UrlOpenerService`. `ShellViewModel` recibe ese servicio por constructor, y
+     `AppShell` lo acepta como parámetro opcional y, sin él, crea el suyo. **Para `mailto:` y `tel:` el servicio no
+     fija nombre de ventana:** `UrlOpenerService` gana para ello un segundo método; `open`, el de la página de pago,
+     no cambia. Si el enlace no se abre, no pasa nada más: el dato sigue a la vista.
+- **Archivos que suman (4):** `lib/widgets/common/app_footer.dart`, `lib/widgets/common/app_shell.dart`,
+  `lib/view_models/shell_viewmodel.dart` y `test/shell_viewmodel_test.dart` (gana casos), los cuatro por los enlaces.
+  El calendario se arregla en `lib/screens/details_screen.dart`, que ya es de la fase; solo si hace falta, uno más
+  (`lib/widgets/catalog/booking_card.dart` o `lib/widgets/common/app_calendar.dart`). **Con ellos la fase pasa de
+  "20 a 23" a 24 archivos previstos, y hasta 28: roza el tope de 25 (ADR-0001) o lo pasa.** Lo que decide el margen son
+  los archivos generados de complementos (`git ls-files` lista 7; `url_launcher` cambiaría 5 si no toca las dos
+  cabeceras `.h`) y lo que falte en el tema. **Si al ejecutarla la fase llega a 25 archivos, se detiene antes del mínimo
+  8, que sale entero (sus 4 archivos) a un commit propio después de G, y lo dice;** el mínimo 7 se queda. No se parte
+  nada más.
+- **Pruebas que suman:** `test/shell_viewmodel_test.dart`, con el doble generado de `UrlOpenerService` (el de
+  `test/ui_render_test.mocks.dart`, que esta fase ya regenera): abrir un correo llama al servicio con `mailto:` y la
+  dirección exacta; abrir un celular, con `tel:` y los diez dígitos sin espacios; y si el servicio devuelve falso, el
+  ViewModel devuelve falso y no lanza. El calendario solo cambia de medida: ninguna prueba nueva; el handoff trae el
+  ancho de un día a 320, 336, 360, 367, 368 y 375 px, medido con las fuentes del repositorio como lo midió la
+  auditoría de F.
+- **Criterio que suma:** `grep -c 'mailto:' lib/view_models/shell_viewmodel.dart` y
+  `grep -c 'tel:' lib/view_models/shell_viewmodel.dart` dan 1 o más (hoy 0 y 0);
+  `grep -c 'UrlOpenerService' lib/widgets/common/app_footer.dart` da 0; de los `grep -c` de los datos del pie del
+  criterio de F2, los de la dirección, el horario y los dos correos siguen dando 1 o más, y el de los celulares se
+  cuenta por número, porque cada uno pasa a ser un enlace: `grep -c '318 390 25 25' lib/widgets/common/app_footer.dart` y
+  `grep -c '318 415 20 37' lib/widgets/common/app_footer.dart` dan 1 o más; `grep -rl 'package:url_launcher' lib` sigue
+  dando solo `lib/services/url_opener_service.dart`; y el handoff trae la tabla de anchos del calendario, con 48 px o
+  más de 336 px en adelante.
+- **Se mira** en la revisión final, tras L (filas "Calendario en un teléfono estrecho" y "Pie: enlaces" de la
+  "Revisión visual"): la fase sigue sin parada.
+- **Los dos mínimos en el commit:** el mensaje de la fase, justo debajo, gana dos renglones, uno por mínimo. **Si el
+  mínimo 8 sale a un commit propio** (la regla de parada de arriba), su renglón sale del mensaje de G y ese commit lleva
+  este:
+  ```text
+  feat(ui): open the e-mails and phones of the footer as links
+
+  The footer showed ASOPRADO's e-mail addresses and phones as text to
+  copy, because nothing in the client could open an address until
+  url_launcher came in with the payment.
+  - The two e-mail addresses open the mail program and the two phones
+    open the dialer. The street address and the opening hours stay text.
+  - The footer does not open anything itself: it asks ShellViewModel,
+    which asks UrlOpenerService. That service gets a second method that
+    sets no window name, because mailto: and tel: must not open a tab.
+  ```
 - **Commit:**
   ```text
   feat(booking): confirm a reservation and take the tourist to pay
@@ -1330,6 +1719,10 @@ punto 1.3: pagar son dos toques).
     from the tourist's reservations, never from coming back.
   - url_launcher comes in for this, wrapped in UrlOpenerService so a test
     can replace it.
+  - On a narrow phone the days of the calendar keep their 48 px: below
+    368 px of width the block of the dates gives up its side margin.
+  - The e-mail addresses and the phones of the footer become links. The
+    footer asks ShellViewModel, which asks UrlOpenerService.
 
   Without a session "Reservar" still opens the old sign-in page; the dialog
   that returns to the reservation comes next. See ADR-0006.
@@ -1712,7 +2105,7 @@ grep -rnE 'import .*(screens|widgets)/|BuildContext|Navigator\.|go_router' lib/v
 grep -rl 'package:go_router' lib/services lib/models lib/abstractions lib/utils lib/theme | wc -l    # 0
 grep -c 'SessionService.shared' test/booking_flow_test.dart test/auth_flow_test.dart     # 0 en los dos
 grep -rnE 'package:http/|abstractions/' lib/screens lib/widgets lib/view_models | wc -l  # 0
-grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l                               # 34 o más (las 19 que deja F, las 11 de la fase F2 y las 4 del criterio 12)
+grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l                               # 38 o más (las 19 que deja F, las 7 de la fase F2, las 8 de la fase F3 y las 4 del criterio 12)
 grep -rn 'prado_splash' lib pubspec.yaml | wc -l                                         # 0
 # segunda adenda: la auditoría y la lista de fotos
 grep -cE "'(CREATE|UPDATE|SOFT_DELETE|RECOVER|ACTIVATE|DEACTIVATE)' =>" lib/utils/labels.dart   # 6
@@ -1727,20 +2120,25 @@ grep -c 'Conoce los paquetes turísticos de ASOPRADO y elige tu experiencia\.' l
 grep -rn 'reúne los paquetes' lib | wc -l                                                # 0
 grep -cE 'FLUTTER_TEST|Platform\.environment|Timer\(|Future\.delayed\(' lib/widgets/common/app_skeleton.dart   # 0
 grep -rn 'minLeadDays' lib/screens/details_screen.dart lib/view_models/details_viewmodel.dart lib/widgets/catalog lib/utils/labels.dart | wc -l   # 1 o más
-# segunda adenda, punto 12: el retoque tras la parada de F (fase F2)
+# segunda adenda, punto 12: el retoque tras la parada de F (fases F2 y F3) y los dos mínimos que gana la fase G
 git ls-files assets/images/portada-01.jpg | wc -l ; grep -rn 'portada-01' lib pubspec.yaml | wc -l   # 0 y 0
 grep -c 'portada-02' pubspec.yaml                                                        # 2
 grep -rn 'coverVeil' lib | wc -l                                                         # 0
 grep -rnE 'te.u00A0espera|Ver experiencias' lib | wc -l                                  # 0
 for t in 'VIVE TU TERRITORIO' 'CONOCE TU PAÍS' 'DISFRUTA NUEVAS EXPERIENCIAS' 'QUE ASOPRADO TIENE PARA TI'; do grep -rn -- "$t" lib | wc -l; done   # cada línea, 1 o más
 grep -rn 'PARA TÍ' lib | wc -l                                                           # 0
-for t in 'Km 1 vía Prado - Purificación' 'asoprado2008@yahoo.es' '318 390 25 25 - 318 415 20 37' '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm' 'atencionalciudadanoasoprado@gmail.com'; do grep -c -- "$t" lib/widgets/common/app_footer.dart; done   # cada línea, 1 o más
+for t in 'Km 1 vía Prado - Purificación' 'asoprado2008@yahoo.es' '318 390 25 25' '318 415 20 37' '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm' 'atencionalciudadanoasoprado@gmail.com'; do grep -c -- "$t" lib/widgets/common/app_footer.dart; done   # cada línea, 1 o más (los dos celulares, por separado: desde G cada uno es un enlace)
 grep -c 'Ecotur ASOPRADO' lib/widgets/common/app_logo.dart                               # 1 o más
 grep -c "'Ecotur ASOPRADO'" lib/widgets/common/app_footer.dart                           # 0
 grep -c '_photoCountLabel' lib/screens/photo_gallery_screen.dart                         # 0
 grep -c 'AppBackButton' lib/screens/details_screen.dart lib/screens/photo_gallery_screen.dart   # 1 o más en los dos
 grep -rn 'Incluye:' lib | wc -l                                                          # 1 o más
 grep -rnE 'FLUTTER_TEST|Platform\.environment|TickerMode\.of' lib | wc -l                # 0
+grep -c 'packagePhoto(' lib/app_router.dart                                              # 1 o más
+grep -rnE 'showDialog|Dialog\.fullscreen' lib/screens/photo_viewer_screen.dart lib/widgets/catalog/photo_viewer.dart | wc -l   # 0
+grep -rn "Key('viewer_no_photo')" lib | wc -l ; grep -rn "Key('details_includes')" lib | wc -l   # 1 o más y 1 o más
+git ls-files test/photo_strip_test.dart test/photo_viewer_test.dart test/catalog_service_test.dart test/package_addresses_test.dart | wc -l   # 4
+grep -c 'mailto:' lib/view_models/shell_viewmodel.dart ; grep -c 'tel:' lib/view_models/shell_viewmodel.dart   # 1 o más y 1 o más
 # lo que no se toca
 grep -c '^version: 0.2.0+1' pubspec.yaml                                                 # 1
 git diff --stat 5eaae73 HEAD -- tool .azure-pipelines android web/manifest.json AGENTS.md CLAUDE.md .claude   # sin salida
@@ -1784,21 +2182,24 @@ cortado, ningún control que no lleve a algo, y que todo se vea de la misma apli
 | Fechas | El calendario cabe y se toca bien | En la tarjeta | Carga; error; "Próximamente"; un día elegido habilita "Reservar" (que aún no hace nada) |
 | Dirección | — | Recargar en `#/paquetes/83` vuelve al mismo paquete; `#/paquetes/999999` dice que no está; "atrás" y "adelante" del navegador van y vuelven entre la portada y el paquete | — |
 
-**Parada tras F2** (la portada, el marco, el detalle y las fotos, otra vez). **Antes de mirar:** reinicia el cliente local y
-carga en tu backend local los textos nuevos de los seis paquetes (`actualizar_textos.py`, fuera del repositorio): sin el
-párrafo `Incluye:`, ningún paquete enseña "Qué incluye". La portada mírala además en tu monitor de 2560 px.
+**Parada tras F3** (la portada y el marco, que hizo F2, y el detalle, las fotos y el visor, que hizo F3; F2 no tuvo
+parada). **Antes de mirar:** reinicia el cliente local y carga en tu backend local los textos nuevos de los seis paquetes
+(`actualizar_textos.py`, fuera del repositorio): sin el párrafo `Incluye:`, ningún paquete enseña "Qué incluye". La
+portada mírala además en tu monitor de 2560 px.
 
 | Qué | A 375 px | A 1280 px | Estados |
 |---|---|---|---|
-| Portada | La foto ocupa el 84 % del alto y se ve nítida; "VIVE TU TERRITORIO" y "CONOCE TU PAÍS", centrados y enteros, sin partir una palabra | Foto de borde a borde, nítida también a 2560 px; velo negro parejo; los dos textos centrados a lo ancho y a lo alto; ningún botón | Al abrir, el texto sube y se aclara, una vez; al volver de un paquete no se repite. **¿El velo al 54 % o al 40 %?** (el handoff trae el contraste con los dos) |
+| Portada | La foto ocupa el 84 % del alto y se ve nítida; "VIVE TU TERRITORIO" y "CONOCE TU PAÍS", centrados y enteros, sin partir una palabra. **Si la foto apaisada se ve mal en el teléfono, dilo:** la sesión hace una vertical | Foto de borde a borde, nítida también a 2560 px; velo negro parejo; los dos textos centrados a lo ancho y a lo alto; ningún botón | Al abrir, el texto sube y se aclara, una vez; al volver de un paquete no se repite. **¿El velo al 54 % o al 40 %?** (el handoff de F2 trae el contraste con los dos) |
 | Franja de fotos | Bajo la portada; las letras caben; se pasa con el dedo; el control de pausa se toca bien | 400 px de alto; cambia sola cada 5 s deslizándose a la izquierda, con su texto; se detiene con el puntero encima | Con los seis paquetes, y tras la última vuelve la primera; el control la pausa y la reanuda; con la red lenta, un bloque de carga en su sitio; con la API apagada no aparece; al volver de un paquete sigue donde iba. **¿Se lee el texto sobre las fotos más claras?** |
 | Primera vista | La portada | A 1280 × 800, la portada y el borde de la franja; el primer paquete queda a pantalla y media (lo aceptaste) | "Experiencias", en la barra, baja al catálogo |
 | Placa del logo | El logo y "Ecotur ASOPRADO" dentro de la placa blanca; "Experiencias" entera y la cuenta, sin desbordes | Lo mismo, en la barra y en el pie | Sin sesión y con sesión |
-| Pie | Centrado, en una columna: la placa, la frase y los cinco datos, sin cortar un correo | Centrado | Los cinco datos, letra a letra; un correo se puede seleccionar y copiar; el mismo pie en la portada, en el detalle y en las fotos |
+| Pie | Centrado, en una columna: la placa, la frase y los cinco datos, sin cortar un correo | Centrado | Los cinco datos, letra a letra; un correo se puede seleccionar y copiar (todavía no es un enlace: lo será en G); el mismo pie en la portada, en el detalle y en las fotos |
 | Volver | La flecha, arriba a la izquierda, se lee sobre la foto del carrusel | Arriba a la izquierda | Del detalle, a la portada (**mira si conserva la categoría elegida y por dónde ibas: nadie lo ha visto en un navegador**); de las fotos, al paquete, con el día elegido puesto; también mientras carga, con error y con un paquete que no está |
 | Página de fotos | Sin "5 fotos"; una sola forma de volver arriba; cada foto se puede pulsar | Lo mismo | Con cinco fotos y con una |
-| Visor | La foto, ajustada al ancho, sobre negro; se pasa con el dedo; "Cerrar" y el contador, arriba | La foto, ajustada a la ventana y sin recortar; una flecha a cada lado; "2 / 5" arriba; "Cerrar", arriba a la izquierda | Abrirlo por la tercera foto; las teclas de flecha y Escape; en la primera no hay anterior y en la última no hay siguiente; al cambiar el tamaño de la ventana la foto se reajusta; con una sola foto, ni flechas ni contador; recargar vuelve a la página de fotos. **"Atrás" del navegador con el visor abierto: mira dónde cae** (nadie lo probó) |
-| Qué incluye | El bloque "Qué incluye" con sus etiquetas, todas a la vista y sin cortar | Lo mismo, donde lo declare el handoff | Los seis de la demostración; un paquete sin ese párrafo no enseña el bloque; "Sobre esta experiencia" ya no repite el párrafo; la última etiqueta no lleva punto. **Si no te gusta cómo se ve, dilo:** la otra forma son etiquetas fijas en el código |
+| Visor | La foto, ajustada al ancho, sobre negro, sin barra ni pie; se pasa con el dedo; "Cerrar" y el contador, arriba | La foto, ajustada a la ventana y sin recortar; una flecha a cada lado; "2 / 5" arriba; "Cerrar", arriba a la izquierda | Abrirlo por la tercera foto; las teclas de flecha y Escape; en la primera no hay anterior y en la última no hay siguiente; al cambiar el tamaño de la ventana la foto se reajusta; con una sola foto, ni flechas ni contador; "Cerrar" deja la página de fotos como estaba |
+| Dirección del visor | — | Con la foto 3 abierta, la barra dice `#/paquetes/83/fotos/3`, y cambia al pasar de foto. **Recargar vuelve a abrir el visor en esa misma foto** (mientras llega el catálogo, su estado de carga). `#/paquetes/83/fotos/99` dice que esa foto no existe y lleva a la página de fotos; `#/paquetes/83/fotos/abc` abre la portada | **"Atrás" del navegador: tras pasar tres fotos, vuelve por ellas una a una y después a la página de fotos. ¿Te vale, o prefieres que "atrás" salga del visor de una vez?** (propuesta (m)). "Adelante" lo vuelve a abrir. Con la API apagada, recargar en el visor: el error y su reintento. **Nadie lo probó en un navegador** |
+| Qué incluye | El bloque "Qué incluye", bajo la franja de datos y antes de "Sobre esta experiencia", con sus etiquetas, todas a la vista y sin cortar | Lo mismo; **mira dónde queda la tarjeta de reserva** (el handoff de F3 dice en qué píxel empieza) | Los seis de la demostración; un paquete sin ese párrafo no enseña el bloque; "Sobre esta experiencia" ya no repite el párrafo; la última etiqueta no lleva punto. **Si no te gusta cómo se ve, dilo:** la otra forma son etiquetas fijas en el código |
+| Peticiones | — | Con las herramientas del navegador abiertas en "Red" y el filtro `servicios`: recargar en `#/paquetes/83`, en `#/paquetes/83/fotos` y en `#/paquetes/83/fotos/2` deja, cada vez, **una sola petición de `servicios/` y una sola de `servicios/83/disponibilidad`** (más una de disponibilidad por cada uno de los otros paquetes, de la portada) | Desde una tarjeta de la portada no sale ninguna del catálogo (sí la disponibilidad de ese paquete, una); "Reintentar" sí vuelve a pedir; "adelante" del navegador hacia una página ya cerrada pide el catálogo una vez (propuesta (o)) |
 
 **Al terminar, tras L**
 
@@ -1807,6 +2208,8 @@ párrafo `Incluye:`, ningún paquete enseña "Qué incluye". La portada mírala 
 | Inicio de sesión y registro | Se abren sobre la página y la devuelven; el registro conserva lo suyo | Contraseña equivocada: el error junto al formulario; una cuenta sin verificar ve el mensaje de la API (403) y el camino para pedir otro correo; "Reservar" sin sesión lleva a la confirmación tras entrar |
 | Verificación | El mensaje es el de la API | Enlace usado dos veces; enlace caducado (400) y pedir otro; el mensaje del reenvío; tras verificar, la dirección ya no lleva el token |
 | Confirmar y pagar | Resumen y un solo camino, en dos toques: confirmar y abrir la página de pago | Fecha ya tomada (409); tras confirmar, sin otro toque, se ven el importe, la hora límite y un solo botón, y el backend no deja nada de más (lo que David quería comprobar al conectar); el botón abre Wompi en otra pestaña; "Estamos confirmando tu pago"; tras pagar, "Confirmada" |
+| Calendario en un teléfono estrecho (fase G) | A 360 px de ancho, y a 336, cada día del calendario del detalle mide 48 px y se toca bien. A 375 px y en escritorio, sin cambios | A 320 px los días miden menos de 48 px, de borde a borde (lo declara el handoff de G; punto 19 de "Lo que David confirma al aprobar") |
+| Pie: enlaces (fase G) | Las dos direcciones de correo y los dos celulares son enlaces y se distinguen de un texto; la dirección y el horario siguen siendo texto. Los cinco datos dicen lo mismo, letra a letra | Un correo abre el programa de correo con esa dirección; un celular, en el teléfono, abre el marcador con ese número; en el navegador no queda una pestaña vacía; el mismo pie en todas las páginas del marco |
 | Mis reservas | Los cuatro grupos | Vacío; una pendiente con "Pagar" y su hora límite; una vencida |
 | Perfil | Los datos de la cuenta | Editar el teléfono; cambiar el correo cierra la sesión y lo dice; eliminar pide confirmación |
 | Sesión terminada | Con un token caducado, cualquier acción lleva a la portada con el aviso | — |
@@ -1863,27 +2266,59 @@ pantallas ya rehechas: se anotan allí.
     y parejo, que su tabla de colores no lista; su escala (líneas 43-46, regla 6) no tiene 60, 35 ni 17 px ni letras
     separadas; y su regla 10 ("una animación explica un cambio de estado o no existe") no admite la aparición de la
     portada ni la franja que cambia sola. La primera adenda descartaba además las "mayúsculas sostenidas con mucho espacio
-    entre letras" (`verificacion.md:535-536`). Destino: un PR de David, con el Residual 12.
+    entre letras" (`verificacion.md:535-536`). David, al leer el retoque: "esta por encima de la skill mi criterio; si me
+    gusta como se ve, se queda" (punto 12 D.5). Destino: un PR de David, con el Residual 12.
 14. **"Qué incluye" es un marcador:** el cliente lee un dato de un párrafo de texto libre, y depende de que quien escribe
-    el paquete siga esa forma. Destino: `(backlog FE-31)`, que ya tiene la fila, y el séptimo texto para el backend.
+    el paquete siga esa forma. Destino: `(backlog FE-31)`, que ya tiene la fila, y el séptimo texto para el backend. **El
+    ADR corto que lo recoge se escribe después de la parada de F3,** cuando David confirme que se queda con leerlo de la
+    descripción (punto 12 D.3).
 15. **La foto "móvil" de la portada es apaisada** (1600 × 1068 px) y la portada de un teléfono es más alta que ancha: con
-    densidad 2 o más se estiraría, así que la fase pinta ahí la de 3840 px (1,94 MB). Cuenta del redactor: a 375 × 667 px,
-    1,05 veces con densidad 2 y 1,57 con densidad 3. Destino: la sesión Mentor, si David quiere un recorte vertical para
-    teléfono; si no, se acepta.
+    densidad 2 o más se estiraría, así que la fase F2 pinta ahí la de 3840 px (1,94 MB). Cuenta de la cuarta revisión: a
+    375 × 667 px, 1,05 veces con densidad 2 y 1,57 con densidad 3. **David: no hay foto vertical por ahora** (punto 12
+    D.3). Destino: la sesión Mentor, si en la parada de F3 se ve mal.
 16. **El modelo toma como foto principal la primera de `images` y no lee `is_primary`**
     (`lib/models/tourist_service_model.dart:81-85` y `:115-117`). El contrato da ese campo; no se comprobó que la API
     ponga siempre la principal en primer lugar. La franja usa la misma que ya pinta la tarjeta. Destino: fila nueva, baja.
-17. **`docs/CONTEXT.md` §3 sigue diciendo que el pie no lleva datos de contacto** (fila del 26 dic), y lo mismo el punto
-    1.4 de la segunda adenda y el mínimo 1 de la fase E. El punto 12 A.4 lo cambia. Destino: la sesión Mentor, al
-    registrar la aprobación de F2.
-18. **Lo que David no ha juzgado de la auditoría de F** (punto 20 de "Lo que David confirma al aprobar"): la semana del
-    calendario desde el domingo y sin marcar hoy; los días de menos de 48 px por debajo de 368 px de ancho;
-    "Experiencias" en el detalle; las dos peticiones del catálogo al abrir un paquete por su dirección; y si
-    `_PinnedInColumn` se queda. Destino: decisión de David; lo que diga que sí, a la fase que vuelva a tocar el detalle
-    (G) o a una fila nueva.
+17. **`docs/CONTEXT.md` queda viejo en dos sitios.** Su §3 sigue diciendo que "el pie no lleva datos de contacto" (fila del
+    26 dic, `docs/CONTEXT.md:128`), y lo mismo el punto 1.4 de la segunda adenda y el mínimo 1 de la fase E: el punto 12
+    A.4 lo cambia. Y sus líneas 140 a 145 dicen que el retoque es una fase, F2, con parada tras ella: son dos, F2 y F3,
+    y `/implementar-item` para tras F3. Destino: la sesión Mentor, al registrar la aprobación de F2 y F3.
+18. **De lo que la auditoría de F dejó para la parada, lo que sigue sin decidir** (punto 19 de "Lo que David confirma al
+    aprobar"): si `_PinnedInColumn` se queda o se quita; "$85.000" con "Para 4 personas" debajo; y la tabla de textos
+    nuevos de `handoff-F.md`. El apartado D del punto 12 no los nombra. **Lo demás ya está decidido** (punto 12 D.3 y
+    D.4): la semana del calendario desde el domingo y sin marcar hoy, y "Experiencias" en el detalle, se quedan como
+    están; los días de menos de 48 px van a la fase G; y las peticiones repetidas se arreglan en F3. Destino: decisión
+    de David; lo que diga que sí, a la fase que vuelva a tocar el detalle (G) o a una fila nueva.
 19. **La tarjeta del catálogo pinta `description` tal cual** (`lib/widgets/catalog/tourist_card.dart:235-241`): en un
     paquete de descripción muy corta, el párrafo `Incluye:` puede asomar en sus renglones. Destino: decisión de David
-    (punto 20); si entra, es de `(backlog FE-31)`.
+    (punto 19); si entra, es de `(backlog FE-31)`.
+20. **Compartir la petición en curso pide un ADR que nadie ha escrito** (propuesta (p) de la fase F3). `CatalogService`
+    pasa a recordar una petición mientras dura, y la tabla de rutas crea un servicio para las páginas públicas: el punto
+    11 del ADR-0005 dice que, sin `AppServices`, "cada pantalla usa su valor por defecto", y su consecuencia de las
+    líneas 79-80 ("cada apertura directa de un paquete cuesta una petición del catálogo entero") solo es cierta desde
+    F3. El redactor no lo escribió: este encargo solo le dejaba escribir en `docs/deuda/FE-29/`. Destino: la sesión
+    Mentor o David, antes de ejecutar F3 o junto al ADR de "qué incluye"; el siguiente número libre es el 0007.
+21. **"Atrás" y "adelante" del navegador hacia una página que ya se cerró vuelven a pedir el catálogo, una vez**
+    (propuesta (o)): la página se monta de nuevo y el paquete que viajaba en `extra` no sobrevive al historial
+    (`go_router` 17.5.0, `lib/src/match.dart:1012-1018`). Por el código, ya pasa hoy con la página de fotos; nadie lo
+    vio en un navegador. Destino: se acepta, o fila
+    nueva, baja (guardar el catálogo en memoria un tiempo, que pide decidir cuánto y qué pasa cuando un administrador
+    cambia un paquete).
+22. **Cada foto vista en el visor es una entrada del historial del navegador** (propuesta (m)). Destino: decisión de
+    David en la aprobación o en la parada de F3; la otra forma (`Router.neglect`) está escrita en la fase.
+23. **La fase G queda en el tope de archivos** con los dos mínimos del punto 12 D.3: 24 previstos y hasta 28, de 25.
+    Lleva escrita su regla de parada (los enlaces del pie salen a un commit propio). Destino: decisión de David (punto
+    19): dejarlo así o sacar los dos mínimos a una fase corta tras G.
+24. **A 320 px de ancho los días del calendario no llegan a 48 px** ni cediendo todo el margen (45,7 px). Destino:
+    decisión de David (punto 19); si no dice otra cosa, se acepta y se anota, como el corte de "Experiencias" a 320 px
+    de la auditoría de E.
+25. **Los celulares del pie no llevan prefijo de país** en su enlace `tel:` (David dio los diez dígitos). Desde un
+    teléfono de fuera de Colombia no marcarían. Destino: David, si quiere `+57`; es un renglón del mínimo 8 de G.
+26. **La página de confirmar la reserva (fase G) será otra hija del paquete** (`/paquetes/<id>/reservar`): abierta por
+    su dirección, si pide el catálogo y no recibe el servicio que F3 deja en la tabla, repetiría la petición. El punto
+    12 D.4 nombra el paquete, sus fotos y el visor, y esta revisión no toca la fase G más que en sus dos mínimos nuevos.
+    Destino: decisión de David (punto 19); si dice que sí, es un renglón en el mínimo 2 de G (la ruta recibe ese mismo
+    servicio).
 
 ## Referencias
 Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7, salvo donde se dice.
@@ -1924,25 +2359,41 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   además en el SDK local, `packages/flutter/lib/src/animation/animation_controller.dart:707-743`. Que `pumpAndSettle` espera
   10 minutos como mucho: `packages/flutter_test/lib/src/widget_tester.dart:692-695`
 
-- **Fase F2** (consultadas el 28 dic con Context7, `/websites/api_flutter_dev`, que avisa de que no sabe si su página es la
-  de la 3.38.9; leídas además en el SDK local, `packages/flutter/lib/src/`):
-  - `showDialog` con `Dialog.fullscreen`, para el visor · Flutter 3.38.9 (el SDK) ·
-    https://api.flutter.dev/flutter/material/Dialog/Dialog.fullscreen.html · Context7 no devolvió la página del
-    constructor: leído en el SDK local, `material/dialog.dart:91` y `:1483-1497` (`barrierDismissible` y `useRootNavigator`
-    valen `true` si no se dice otra cosa).
-  - Escape cierra una ruta que se puede descartar · https://api.flutter.dev/flutter/widgets/RawDialogRoute/barrierDismissible.html
-    · `widgets/routes.dart:949-964` y `widgets/app.dart:1268`.
-  - `CallbackShortcuts` con `SingleActivator`, para las teclas de flecha: solo actúa si algo dentro de él tiene el foco ·
-    https://api.flutter.dev/flutter/widgets/CallbackShortcuts-class.html · `widgets/shortcuts.dart:1186` y `:436`.
-  - `ModalRoute.isCurrentOf`, para saber si hay otra página o un diálogo encima · `widgets/routes.dart:1305`. Una página
-    tapada por otra opaca queda con sus animaciones en silencio (`widgets/overlay.dart:874-883`), pero un `Timer` sigue
-    corriendo. **`TickerMode.of` no se usa:** la documentación actual lo marca obsoleto
-    (https://api.flutter.dev/flutter/widgets/TickerMode/of.html); en el SDK local todavía no lo está
-    (`widgets/ticker_provider.dart:59`).
+- **Fases F2 y F3** (consultadas el 28 dic con Context7, `/websites/api_flutter_dev`, que avisa de que no sabe si su página es
+  la de la 3.38.9; cada línea, leída además en el SDK local, 3.38.9, `packages/flutter/lib/src/`, y las de `go_router`
+  17.5.0, en la caché local):
+  - **El visor, con dirección** (F3). `go_router` 17.5.0 (`pubspec.lock:283-290`) ·
+    https://pub.dev/packages/go_router/versions/17.5.0 · leído en el paquete: la clave de una página sale del patrón de
+    la ruta (`lib/src/match.dart:211`, `:231` y `:272`), así que cambiar de foto conserva la página y su `State`; una
+    dirección que cambia con `go` es una entrada nueva del historial (`lib/src/information_provider.dart:118-125` y
+    `:131-136`); un `extra` que no es JSON no se guarda en él (`lib/src/match.dart:1012-1018`); un parámetro se
+    restringe con una expresión regular (`lib/src/route.dart:363-371`); y la dirección de arranque es la de la
+    plataforma si no es `/` (`lib/src/router.dart:607-625`).
+  - `Router.neglect`, solo si David elige que "atrás" salga del visor de una vez (propuesta (m)): sustituye la
+    dirección sin añadir una entrada al historial · Flutter 3.38.9 (el SDK) ·
+    https://api.flutter.dev/flutter/widgets/Router/neglect.html · Context7 lo confirma; leído en el SDK local,
+    `widgets/router.dart:545-574`, y en `go_router` 17.5.0, `doc/navigation.md:52-62` y
+    `lib/src/information_provider.dart:126-127`.
+  - `defaultRouteNameTestValue`, para que una prueba abra la aplicación por una dirección ·
+    `packages/flutter_test/lib/src/window.dart:462-469`. `http.runWithClient` dentro de una prueba de widget no se ha
+    ensayado en este repositorio (`test/api_client_test.dart:63-64` lo usa en pruebas unitarias).
+  - `CallbackShortcuts` con `SingleActivator`, para las teclas de flecha y Escape del visor: solo actúa si algo dentro de
+    él tiene el foco · https://api.flutter.dev/flutter/widgets/CallbackShortcuts-class.html · `widgets/shortcuts.dart:1186`
+    y `:436`.
+  - `ModalRoute.isCurrentOf`, para saber si hay otra página o un diálogo encima de la franja (F2) ·
+    `widgets/routes.dart:1305`. Una página tapada por otra opaca queda con sus animaciones en silencio
+    (`widgets/overlay.dart:874-883`), pero un `Timer` sigue corriendo. **`TickerMode.of` no se usa:** la documentación
+    actual lo marca obsoleto (https://api.flutter.dev/flutter/widgets/TickerMode/of.html); en el SDK local todavía no lo
+    está (`widgets/ticker_provider.dart:59`).
   - `MediaQuery.devicePixelRatioOf` y `MediaQuery.sizeOf`, para elegir la foto de la portada · `widgets/media_query.dart:1405`
     y `:1319`. `PageController.animateToPage`, para el deslizamiento · `widgets/page_view.dart:202`.
   - Un `Timer` que sigue pendiente al desmontarse el árbol hace fallar la prueba ·
     `packages/flutter_test/lib/src/binding.dart:1617`.
+  - **Ya no aplica:** `showDialog` con `Dialog.fullscreen` y que Escape cierre una ruta que se puede descartar eran del
+    visor sin dirección de la cuarta revisión; el visor es ahora una página de la tabla.
+- **Fase G, los dos mínimos del punto 12 D.3:** `url_launcher_web` 2.4.3 (en la caché local; no está en `pubspec.lock`:
+  la versión la fija la fase G) · https://pub.dev/packages/url_launcher_web · `lib/url_launcher_web.dart:16` y `:81-87`:
+  sin nombre de ventana, `mailto:`, `tel:` y `sms:` se abren en `_top` en Safari.
 
 ## Enmiendas aprobadas
 
@@ -2019,3 +2470,30 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   el corte sin puntos suspensivos en un salto de línea queda como residual; **el brillo del marcador sigue sin
   verse en un navegador** (la prueba de David con la red lenta fue sobre el cliente de depuración, que tardó
   minutos en arrancar): se mira en la revisión final, sobre un cliente compilado.
+- **Enmienda 7 (28 dic, 14:19): David aprueba las fases F2 y F3, con dos decisiones suyas dentro.** La sesión
+  Mentor le llevó a las 14:04 las dos fases como las dejó la quinta revisión del plan, con lo que confirmaba al
+  aprobarlas (puntos 17 a 20 de "Lo que David confirma al aprobar"), y a las 14:15, tras sus dos decisiones, se lo
+  volvió a preguntar: "¿Apruebas las fases F2 y F3 como quedaron?". Respuesta de David, a las 14:19: **"si
+  aprueo".** Queda así:
+  1. **"Atrás" del navegador sale del visor de fotos de una vez** (14:15: "sobre el comportamiento al usar la
+     flecha, prefiero la otra forma que sugieres"). De la propuesta (m) de la fase F3 vale la forma alternativa que
+     la fase ya trae escrita: cambiar de foto navega dentro de `Router.neglect`, que sustituye la dirección sin
+     añadir una entrada al historial; el criterio `grep -rn 'Router.neglect' lib | wc -l` da 1; y queda en el
+     **ADR-0008,** aceptado. Abrir el visor y cerrarlo siguen siendo una entrada cada uno.
+  2. **Los dos mínimos nuevos de la fase G se quedan en la fase G** (14:15: "que los dos minimos vayan en la misma
+     fase de g"): los días del calendario de 48 px entre 336 y 367 px de ancho y el correo y los celulares del pie
+     como enlaces. Si la fase llega a 25 archivos se detiene antes de los enlaces, como está escrita.
+  3. **Confirmado con la aprobación,** como la sesión se lo listó: la dirección del visor,
+     `/paquetes/<id>/fotos/<n>`, con `n` desde 1 (k); una foto que no existe se dice en pantalla, con el camino a
+     la página de fotos, y no redirige sola (l); se comparte la petición en curso, sin guardar respuestas y solo
+     entre las páginas públicas (n), que queda en el **ADR-0007,** aceptado (p); "atrás" o "adelante" hacia una
+     página ya cerrada vuelve a pedir el catálogo una vez, y se acepta (o); en la fase G, los dos correos y cada
+     celular son enlaces (q) y los días del calendario ceden margen (r); por debajo de 336 px de ancho los días
+     quedan de borde a borde (45,7 px a 320 px), y se acepta; y **la página de confirmar la reserva, que nace en
+     G, comparte también las peticiones** (punto 19 y Residual 26: la ruta recibe el mismo servicio).
+  4. **Sigue sin decidir, para la parada de F3:** lo que la auditoría de F dejó y el apartado D no nombra
+     (`_PinnedInColumn`; "$85.000" con "Para 4 personas" debajo; la tabla de textos de `handoff-F.md`; y si la
+     tarjeta del catálogo se salta el párrafo `Incluye:`). Y, después de la parada, el ADR de "qué incluye".
+  5. **Lo que la sesión leyó antes de pedir la aprobación:** el resumen, los puntos 17 a 20 y la fase F3 hasta sus
+     propuestas; los mínimos de F2 los leyó en la cuarta revisión, cuando eran parte de una sola fase. No leyó las
+     pruebas ni el criterio de F3, ni el detalle de los cambios de la fase G.

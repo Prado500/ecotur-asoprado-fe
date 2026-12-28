@@ -4,6 +4,10 @@
   decisión de fondo es de David (26 dic, 09:03, "si, con dirección"; 10:02, "va go_router"), conociendo los
   límites de las rutas con nombre; este ADR dice cómo se usa y qué límites tiene. La primera redacción ("rutas
   con nombre sobre el `Navigator`") nunca se aceptó.
+- **Enmendado por:** el ADR-0007 (28 dic 2026: las páginas públicas comparten la petición en curso; cambia el
+  punto 11 y hace cierta la consecuencia sobre el coste de abrir un paquete por su dirección) y el ADR-0008
+  (28 dic 2026: el visor de fotos usa `Router.neglect` al cambiar de foto; es la única excepción a la
+  consecuencia que dice que esa llamada "no se hace").
 - **Ámbito:** cómo navega el cliente y qué muestra la barra de direcciones del navegador. Es el ADR que
   `AGENTS.md` §2 pide para añadir un enrutador.
 

@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 2.6 — 28 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5): bitácora `2026-12-28`.
+> **Versión 2.7 — 28 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), y la 2.7, con las fases F2 y F3 aprobadas (§3 y §4): bitácora `2026-12-28`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -126,6 +126,8 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 26 dic | FE-29, tras su verificación: severidad Alta; la sesión vencida (FE-01) va dentro; la bienvenida se va; la lupa del tablero se quita; las pantallas públicas tienen dirección propia. Por consecuencia, el perfil deja editar y eliminar la propia cuenta y FE-16 va dentro. Entran el paquete `url_launcher` y una pantalla de carga en `web/index.html` (09:10) | `(backlog FE-29)`; `docs/deuda/FE-29/verificacion.md`, adenda; bitácora `2026-12-26` |
 | 26 dic | El plan de FE-29, aprobado por David (11:59): doce fases, de la base al turista y luego la administración, con parada visual tras la portada (E) y tras el detalle (F). Una sola sesión compartida que un 401 cierra `(ADR-0004)`; direcciones con `go_router` 17.5.0, en lugar de rutas con nombre `(ADR-0005)`; el pago se abre fuera, en dos toques `(ADR-0006)`. Los paquetes nuevos son dos: `go_router` y `url_launcher` | `docs/deuda/FE-29/plan.md`, "Enmiendas aprobadas"; bitácora `2026-12-26` |
 | 26 dic | Dentro de FE-29, decidido por David al leer el plan: el tablero de usuarios adopta el contrato de BE-97 (páginas, búsqueda por nombre o correo y filtro por rol, este solo para el superadministrador); "Crear usuario" solo se ofrece a quien puede crear; el cliente distingue "no llegó respuesta" de "llegó y no se pudo leer"; la auditoría traduce sus seis acciones; el pie no lleva datos de contacto | `docs/deuda/FE-29/verificacion.md`, segunda adenda; bitácora `2026-12-26` |
+| 28 dic | Tras la parada visual de la fase F de FE-29: la portada se reforma (foto del embalse de Prado, velo negro al 54 %, "VIVE TU TERRITORIO" centrado y animado, 84 % del alto) con una franja de fotos en movimiento debajo; el pie lleva los datos de ASOPRADO; el detalle gana flecha de volver, visor de fotos de fondo oscuro con dirección propia y "qué incluye", leído de la descripción mientras el backend no lo sirva. Mandan sobre la skill `design-system` ("esta por encima de la skill mi criterio") | `docs/deuda/FE-29/verificacion.md`, segunda adenda, punto 12; Enmienda 7 del plan; bitácora `2026-12-28` |
+| 28 dic | Las páginas públicas comparten la petición del catálogo que está en curso `(ADR-0007)`, y "atrás" sale del visor de fotos de una vez `(ADR-0008)` | bitácora `2026-12-28` (11:28, 14:15 y 14:19) |
 
 ## 4. Próximo paso
 
@@ -137,12 +139,15 @@ está en el punto 11 de la segunda adenda de la verificación. **Hechas y audita
 (0 bloqueantes). **Parada visual tras F, el 28 dic:** David pidió reformar la portada (foto nueva, velo negro,
 textos centrados y animados), una franja de fotos en movimiento bajo ella, un botón de volver, un visor de fotos
 de fondo oscuro, el pie centrado con los datos de ASOPRADO y "qué incluye" en el detalle; lo que decidió está en
-el punto 12 de la segunda adenda. **Lo que sigue, en este orden:** (1) el planificador añade una fase de
-retoque, F2, antes de la G, con parada visual, y David la aprueba; (2) la sesión Mentor deja la foto de la
-portada en `assets/images/` (hecho el 28 dic: `portada-02.jpg` y `portada-02-movil.jpg`, del embalse en Prado, de
-Patricia Hoyos, en Pexels: `https://www.pexels.com/es-es/foto/paisaje-montanas-naturaleza-lago-13822293/`) y David carga los nombres y textos
-nuevos de los seis paquetes (`actualizar_textos.py`, fuera del repositorio); (3) `/implementar-item FE-29`, que
-para tras F2 y ante un bloqueante. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
+el punto 12 de la segunda adenda. **El retoque son dos fases, aprobadas por David el 28 dic (14:19;
+Enmienda 7 del plan):** F2, la portada y el marco, sin parada; y F3, las dos páginas del paquete, con el visor de
+fotos con dirección propia y las peticiones del catálogo sin repetir, con la parada. La foto nueva de la portada
+ya está en `assets/images/` (`portada-02.jpg` y `portada-02-movil.jpg`, del embalse en Prado, de Patricia Hoyos, en
+Pexels: `https://www.pexels.com/es-es/foto/paisaje-montanas-naturaleza-lago-13822293/`). **Lo que sigue, en este
+orden:** (1) `/implementar-item FE-29`, que corre F2 y F3 y para tras F3 o ante un bloqueante; (2) antes de mirar,
+David carga en su backend local los nombres, los textos y las fotos nuevas de los seis paquetes
+(`actualizar_textos.py --fotos`, fuera del repositorio); (3) la parada visual, donde se juzgan además el velo de
+la portada (54 %, o 40 %), "qué incluye" y lo que la auditoría de F dejó; y, después, el ADR de "qué incluye". **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
 de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
 **Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,

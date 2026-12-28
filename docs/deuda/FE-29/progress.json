@@ -40,12 +40,17 @@
     "Fase_F2": {
       "status": "pending",
       "commit": null,
-      "description": "Retoque tras la parada visual de F: portada reformada (foto nueva en dos tamaños, velo negro al 54 %, textos centrados que aparecen de abajo hacia arriba, 84 % del alto), franja de fotos de los paquetes que cambia sola y se puede pausar, pie centrado con los datos de ASOPRADO, \"Ecotur ASOPRADO\" en la placa del logo, flecha de volver en el detalle y en la página de fotos, sin el rótulo de fotos, visor de fondo oscuro y \"qué incluye\" leído de la descripción. Parada visual: sí."
+      "description": "Retoque tras la parada visual de F, primera mitad: portada reformada (foto nueva en dos tamaños, velo negro al 54 %, textos centrados que aparecen de abajo hacia arriba, 84 % del alto), franja de fotos de los paquetes que cambia sola y se puede pausar, pie centrado con los datos de ASOPRADO como texto y \"Ecotur ASOPRADO\" en la placa del logo. 12 archivos previstos. Parada visual: no (se mira con F3)."
+    },
+    "Fase_F3": {
+      "status": "pending",
+      "commit": null,
+      "description": "Retoque tras la parada visual de F, segunda mitad: flecha de volver en el detalle y en la página de fotos, sin el rótulo de fotos, visor de fondo oscuro con dirección propia (/paquetes/<id>/fotos/<n>; recargar abre la misma foto), \"qué incluye\" bajo la franja de datos, leído de la descripción, y una sola petición del catálogo y de la disponibilidad al abrir por su dirección el paquete, sus fotos o el visor (CatalogService comparte la petición en curso entre las cuatro páginas públicas). 14 archivos previstos. Parada visual: sí, la única del retoque."
     },
     "Fase_G": {
       "status": "pending",
       "commit": null,
-      "description": "Confirmar una reserva y pagar en dos toques: url_launcher, panel de pago y pruebas de pantalla de reservar y pagar (ADR-0006)."
+      "description": "Confirmar una reserva y pagar en dos toques: url_launcher, panel de pago y pruebas de pantalla de reservar y pagar (ADR-0006). Además, por el punto 12 D.3 de la segunda adenda: los días del calendario de 48 px en teléfonos estrechos (de 336 a 367 px de ancho) y el correo y los celulares del pie como enlaces. 24 archivos previstos, de 25: lleva regla de parada."
     },
     "Fase_H": {
       "status": "pending",

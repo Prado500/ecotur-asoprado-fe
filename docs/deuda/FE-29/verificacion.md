@@ -944,3 +944,20 @@ ruta (`lib/app_router.dart` y `test/app_router_test.dart`, que la fase F2 decía
 25 archivos en los que ella misma se detiene. La sesión propone que el planificador la parta por la línea que la
 fase ya nombra (la portada y el marco por un lado; las dos páginas del paquete por otro), con una sola parada
 visual al final.
+
+**E. Decidido por David al leer las fases F2 y F3 que escribió el planificador (28 dic, 14:15).** El plan partió el
+retoque en F2 (la portada y el marco, sin parada) y F3 (las dos páginas del paquete, con la parada), y dejó una
+elección a David dentro de su propuesta (m).
+
+1. **"Atrás" del navegador sale del visor de una vez** ("sobre el comportamiento al usar la flecha, prefiero la
+   otra forma que sugieres"): cambiar de foto no añade entradas al historial. Es la forma alternativa que la fase
+   F3 trae escrita en su propuesta (m) (`Router.neglect`); queda en el ADR-0008.
+2. **Los dos mínimos nuevos de la fase G se quedan en la fase G** ("que los dos minimos vayan en la misma fase de
+   g"): los días del calendario de 48 px y los enlaces del pie. Si la fase llega a 25 archivos se detiene antes de
+   los enlaces, como está escrita.
+3. **Escritos por la sesión, como propuesta:** el ADR-0007 (las páginas públicas comparten la petición en curso;
+   lo pedía la propuesta (p)) y el ADR-0008 (el punto 1).
+4. **David aprobó las fases F2 y F3 a las 14:19** ("si aprueo"), a la pregunta "¿Apruebas las fases F2 y F3 como
+   quedaron?". Con ello confirma las propuestas (k), (l), (n), (o), (q) y (r) del redactor, que los días del
+   calendario queden en 45,7 px en un teléfono de 320 px y que la página de confirmar la reserva comparta también
+   las peticiones. Queda en la Enmienda 7 del plan, y los ADR 0007 y 0008 pasan a aceptados.
