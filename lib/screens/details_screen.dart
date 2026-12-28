@@ -17,8 +17,11 @@ import '../widgets/catalog/image_carousel.dart';
 import '../widgets/catalog/package_unavailable.dart';
 import '../widgets/catalog/photo_mosaic.dart';
 import '../widgets/common/app_back_button.dart';
+import '../widgets/common/app_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_error_state.dart';
+import '../widgets/common/app_footer.dart';
+import '../widgets/common/app_link.dart';
 import '../widgets/common/app_shell.dart';
 import '../widgets/common/app_skeleton.dart';
 
@@ -560,13 +563,40 @@ class _Fact extends StatelessWidget {
 /// go on to the next one.
 ///
 /// A label is not a button: it has the corners of a card, not the shape of
-/// a pill, and neither ink nor focus. Without labels nothing is painted,
-/// not even the title.
+/// a pill, and neither ink nor focus. After the last one, a link opens a
+/// dialog that says where to ask for more. Without labels nothing is
+/// painted, not even the title or the link.
 class _Includes extends StatelessWidget {
   const _Includes({required this.labels});
 
   /// What the description lists as included, as it is written there.
   final List<String> labels;
+
+  /// Says where to ask what the page does not answer. The dialog only
+  /// paints and closes: with its button, with Escape or with a tap outside.
+  void _showMoreInfo(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Más información'),
+        // A dialog is as wide as its text asks for: without a limit, a
+        // desktop would paint the sentence in one line across the window.
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+          child: const Text(
+            '¿Quieres saber más sobre este paquete? Escríbenos a '
+            '${AppFooter.contactEmail} y te responderemos.',
+          ),
+        ),
+        actions: [
+          AppButton.secondary(
+            label: 'Cerrar',
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -587,8 +617,16 @@ class _Includes extends StatelessWidget {
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
+            // The link is taller than a label, to be easy to tap: the
+            // labels of its line are centred on it.
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final label in labels) _IncludedLabel(label: label),
+              AppLink(
+                key: const Key('details_more_info'),
+                label: 'Más información',
+                onTap: () => _showMoreInfo(context),
+              ),
             ],
           ),
         ],

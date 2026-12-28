@@ -9,9 +9,9 @@ import 'app_button.dart';
 import 'app_content.dart';
 import 'app_logo.dart';
 
-/// The bar at the top of every page of the frame: the ASOPRADO logo with
-/// the name of the client, "Experiencias" and the account, always in that
-/// order.
+/// The bar at the top of every page of the frame: the logo of the client,
+/// "Experiencias" and the account, always in that order. It is as tall at
+/// every width, and so is its logo.
 ///
 /// From 900 px the account is written out; below, it is the person icon,
 /// with and without a session, so the three fit in one line of a phone
@@ -48,13 +48,13 @@ class AppTopBar extends StatelessWidget {
   /// leads to the cover, where the catalog is.
   final ValueChanged<String?>? onCategorySelected;
 
-  static const double _heightWide = 88;
-  static const double _heightCompact = 64;
-  static const double _logoHeightWide = 64;
+  /// Height of the bar at every width. A phone has the bar of a desktop, so
+  /// the logo is not made smaller there and the word inside it keeps its
+  /// size.
+  static const double _height = 88;
 
-  /// Below 900 px the name of the client goes under the logo, on the same
-  /// plate: the logo is this low so that both fit in the height of the bar.
-  static const double _logoHeightCompact = 32;
+  /// Height of the logo at every width.
+  static const double _logoHeight = 64;
 
   @override
   Widget build(BuildContext context) {
@@ -65,12 +65,10 @@ class AppTopBar extends StatelessWidget {
       shape: const Border(bottom: BorderSide(color: AppColors.line)),
       child: AppContent(
         child: SizedBox(
-          height: isWide ? _heightWide : _heightCompact,
+          height: _height,
           child: Row(
             children: [
-              _HomeLink(
-                logoHeight: isWide ? _logoHeightWide : _logoHeightCompact,
-              ),
+              const _HomeLink(logoHeight: _logoHeight),
               const SizedBox(width: AppSpacing.xs),
               // Takes what the logo and the account leave, so a narrow
               // window shortens this label instead of overflowing.

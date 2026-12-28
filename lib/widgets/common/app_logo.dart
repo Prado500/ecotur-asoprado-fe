@@ -2,52 +2,61 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text_style.dart';
-import '../../utils/responsive_helper.dart';
 
-/// The ASOPRADO logo, whole, and the name of the client, "Ecotur
-/// ASOPRADO", on one light plate.
+/// The logo of the client, one piece that reads "Ecotur ASOPRADO": the
+/// ASOPRADO logo, whole and untouched, with the word "Ecotur" inside it, in
+/// the white gap it leaves over "SOPRADO".
+///
+/// The word is text, not part of an image: it comes from the heading font
+/// and from the theme, so it stays sharp at any size and no new file has to
+/// be drawn or kept. The piece is the same at every width.
 ///
 /// The logo is a JPEG with a white background: straight over the dark green
 /// or over the page colour its box would show. The plate gives it a
 /// background of its own, so it can go on any of them, and it is never
-/// cropped. The name is text, not a drawing: no new logo is made.
-///
-/// From 900 px the name goes beside the logo. Below, it goes under it in a
-/// smaller letter, so the plate stays narrow enough for the bar of a phone.
+/// cropped.
 class AppLogo extends StatelessWidget {
   /// Creates the logo; [height] is the height of the drawing, without the
-  /// name or the plate around it.
+  /// plate around it.
   const AppLogo({super.key, required this.height});
 
-  /// Height of the logo itself. The plate adds [platePadding] on every side
-  /// and, below 900 px, the line of the name.
+  /// Height of the logo itself. The plate adds [platePadding] on every
+  /// side, and the word grows and shrinks with it.
   final double height;
 
   /// Space between the logo and the edge of its plate.
   static const double platePadding = AppSpacing.xxs;
 
   /// What the client is called. A screen reader hears it once, for the
-  /// drawing and the words together.
+  /// drawing and the word together.
   static const String _name = 'Ecotur ASOPRADO';
+
+  /// The word the client adds to the logo of ASOPRADO.
+  static const String _word = 'Ecotur';
 
   static const String _asset = 'assets/images/asoprado_logo.jpeg';
 
   /// Width over height of the file (920 × 525 px).
   static const double _aspectRatio = 920 / 525;
 
-  /// Space between the logo and the name when they go side by side.
-  static const double _gapBeside = AppSpacing.sm;
+  /// Where the word ends, as a part of the width of the logo: where
+  /// "ASOPRADO" ends under it.
+  static const double _wordRightFraction = 0.961;
 
-  /// Space between the logo and the name when the name goes under it.
-  static const double _gapBelow = AppSpacing.xxs;
+  /// Where the letters of the word sit, as a part of the height of the
+  /// logo, from its top.
+  static const double _wordBaselineFraction = 0.556;
 
-  /// Space after the name when it goes beside the logo. The drawing brings
-  /// its own white margin; the words would touch the edge of the plate.
-  static const double _gapAfterName = AppSpacing.xs;
+  /// Font size of the word, as a part of the height of the logo.
+  static const double _wordSizeFraction = 0.286;
 
   @override
   Widget build(BuildContext context) {
-    final isWide = ResponsiveHelper.isDesktop(context);
+    // The piece is composed at the one size where the word has the font
+    // size the theme gives it, and then scaled whole to [height]. So the
+    // word follows the logo at any height and no size is written here.
+    final fullHeight = AppTextStyles.logoWord.fontSize! / _wordSizeFraction;
+    final fullWidth = fullHeight * _aspectRatio;
 
     return Semantics(
       label: _name,
@@ -60,31 +69,47 @@ class AppLogo extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(platePadding),
-            child: Flex(
-              direction: isWide ? Axis.horizontal : Axis.vertical,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Both sides are given, so the plate has its size before
-                // the file is decoded and nothing around it moves.
-                Image.asset(
-                  _asset,
-                  height: height,
-                  width: height * _aspectRatio,
-                  fit: BoxFit.contain,
+            // Both sides are given, so the plate has its size before the
+            // file is decoded and nothing around it moves.
+            child: SizedBox(
+              height: height,
+              width: height * _aspectRatio,
+              child: FittedBox(
+                child: SizedBox(
+                  height: fullHeight,
+                  width: fullWidth,
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: Image(
+                          image: AssetImage(_asset),
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        right: fullWidth * (1 - _wordRightFraction),
+                        child: Baseline(
+                          baseline: fullHeight * _wordBaselineFraction,
+                          baselineType: TextBaseline.alphabetic,
+                          child: const Text(
+                            _word,
+                            maxLines: 1,
+                            softWrap: false,
+                            // The word is part of the logo: like the
+                            // drawing, it keeps its size when the system
+                            // asks for larger text, so it never leaves its
+                            // gap and the plate never pushes the rest of
+                            // the bar out.
+                            textScaler: TextScaler.noScaling,
+                            style: AppTextStyles.logoWord,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox.square(dimension: isWide ? _gapBeside : _gapBelow),
-                Text(
-                  _name,
-                  maxLines: 1,
-                  softWrap: false,
-                  // The name is part of the logo: like the drawing, it
-                  // keeps its size when the system asks for larger text,
-                  // so the plate never pushes the rest of the bar out.
-                  textScaler: TextScaler.noScaling,
-                  style: isWide ? AppTextStyles.h3 : AppTextStyles.brandCompact,
-                ),
-                if (isWide) const SizedBox(width: _gapAfterName),
-              ],
+              ),
             ),
           ),
         ),

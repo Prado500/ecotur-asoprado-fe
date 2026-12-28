@@ -1,44 +1,84 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text_style.dart';
 import '../../utils/responsive_helper.dart';
-import 'app_content.dart';
 import 'app_logo.dart';
 
-/// The foot of every page of the frame, centred over the dark green: the
-/// logo on its plate, what the client is, and how to reach ASOPRADO.
+/// The foot of every page of the frame, over the dark green: the logo on
+/// its plate, how to reach ASOPRADO and, under them, what the client is.
 ///
-/// The five contact lines are written as ASOPRADO gives them. They are
-/// plain text: not links, and they cannot be selected. A selectable region
-/// around them threw when a page was first mounted under another one, as
-/// the cover is when a package is opened by its address.
+/// From 900 px it reads from left to right: the logo, the contact data
+/// without a name (two phones, an address and an e-mail address say what
+/// they are) and the two lines that do need one, the opening hours and
+/// where to complain. Below 900 px the same blocks go one under another,
+/// in that order, centred.
+///
+/// The data are written as ASOPRADO gives them. They are plain text: not
+/// links, and they cannot be selected. A selectable region around them
+/// threw when a page was first mounted under another one, as the cover is
+/// when a package is opened by its address.
 class AppFooter extends StatelessWidget {
   /// Creates the foot.
   const AppFooter({super.key});
 
-  static const double _logoHeight = 40;
+  /// The address ASOPRADO reads its mail at. It is written here and nowhere
+  /// else: whatever else shows it reads it from here.
+  static const String contactEmail = 'asoprado2008@yahoo.es';
 
-  /// How many contact lines share the first row on a desktop; the others
-  /// share the second.
-  static const int _firstRowCount = 3;
+  static const double _logoHeight = 64;
 
-  /// What ASOPRADO gives to be reached: the name of each line and its
-  /// value, letter by letter.
-  static const List<(String, String)> _contact = [
-    ('Dirección', 'Km 1 vía Prado - Purificación'),
-    ('Correo electrónico', 'asoprado2008@yahoo.es'),
-    ('Celular', '318 390 25 25 - 318 415 20 37'),
-    ('Horario de atención', '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm'),
-    ('Quejas y reclamos', 'atencionalciudadanoasoprado@gmail.com'),
-  ];
+  static const String _phones = '318 390 25 25 - 318 415 20 37';
+  static const String _address = 'Km 1 vía Prado - Purificación';
+  static const String _openingHours = '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm';
+  static const String _complaintsEmail =
+      'atencionalciudadanoasoprado@gmail.com';
+  static const String _tagline =
+      'Paquetes turísticos de ASOPRADO en Prado, Tolima.';
 
   @override
   Widget build(BuildContext context) {
-    final lines = [
-      for (final (name, value) in _contact)
-        _ContactLine(name: name, value: value),
-    ];
+    final isWide = ResponsiveHelper.isDesktop(context);
+    final margin = ResponsiveHelper.isMobile(context)
+        ? AppSpacing.md
+        : AppSpacing.xl;
+
+    // The content keeps the margin of a page and never gets wider than a
+    // page, as a space on each side worked out from the width of the
+    // window. The frame asks the foot how tall it is at the width of the
+    // window before it lays it out: a space on each side is taken off in
+    // that question too, where a box that only caps the width is not, so
+    // the lines break at the same words both times. Otherwise, with large
+    // text on a wide window, the foot was painted taller than the room it
+    // had been given.
+    final sideSpace = math.max(
+      margin,
+      (MediaQuery.sizeOf(context).width - AppSizes.contentMaxWidth) / 2,
+    );
+
+    final contact = _FootColumn(
+      isCentred: !isWide,
+      spacing: AppSpacing.xxs,
+      children: [
+        _FootLine(value: _phones, isCentred: !isWide),
+        _FootLine(value: _address, isCentred: !isWide),
+        _FootLine(value: contactEmail, isCentred: !isWide),
+      ],
+    );
+    final service = _FootColumn(
+      isCentred: !isWide,
+      spacing: AppSpacing.sm,
+      children: [
+        _FootLine(name: 'Atención', value: _openingHours, isCentred: !isWide),
+        _FootLine(
+          name: 'Quejas y reclamos',
+          value: _complaintsEmail,
+          isCentred: !isWide,
+        ),
+      ],
+    );
 
     return ColoredBox(
       color: AppColors.forest,
@@ -46,35 +86,44 @@ class AppFooter extends StatelessWidget {
       // keeps clear of the system bar of a phone.
       child: SafeArea(
         top: false,
-        child: AppContent(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: sideSpace,
+            vertical: AppSpacing.xxl,
+          ),
+          // The foot takes the whole width whatever its content measures.
+          child: SizedBox(
+            width: double.infinity,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const AppLogo(height: _logoHeight),
-                const SizedBox(height: AppSpacing.md),
+                if (isWide)
+                  // The logo keeps its size; the two columns share what it
+                  // leaves, and their text wraps before it leaves the row.
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSpacing.section,
+                    children: [
+                      const AppLogo(height: _logoHeight),
+                      Flexible(child: contact),
+                      Flexible(child: service),
+                    ],
+                  )
+                else ...[
+                  const AppLogo(height: _logoHeight),
+                  const SizedBox(height: AppSpacing.xl),
+                  contact,
+                  const SizedBox(height: AppSpacing.lg),
+                  service,
+                ],
+                const SizedBox(height: AppSpacing.xxl),
                 Text(
-                  'Paquetes turísticos de ASOPRADO en Prado, Tolima.',
+                  _tagline,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySmall.copyWith(
+                  style: AppTextStyles.label.copyWith(
                     color: AppColors.onForestMuted,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                // Below 900 px each line takes its own row; from there on
-                // they share two. The rows are written out, not left to
-                // wrap: the frame asks the foot for its height before
-                // giving it a width, and the two must agree.
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpacing.lg,
-                  children: ResponsiveHelper.isDesktop(context)
-                      ? [
-                          _ContactRow(lines.sublist(0, _firstRowCount)),
-                          _ContactRow(lines.sublist(_firstRowCount)),
-                        ]
-                      : lines,
                 ),
               ],
             ),
@@ -85,46 +134,62 @@ class AppFooter extends StatelessWidget {
   }
 }
 
-/// Some contact lines side by side, centred. Each takes the width of its
-/// text; if they do not fit, they share the row and their text wraps.
-class _ContactRow extends StatelessWidget {
-  const _ContactRow(this.lines);
+/// Some lines of the foot, one under another: from their left edge beside
+/// the logo, or centred when the foot is a single column.
+class _FootColumn extends StatelessWidget {
+  const _FootColumn({
+    required this.isCentred,
+    required this.spacing,
+    required this.children,
+  });
 
-  final List<Widget> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xxl,
-      children: [for (final line in lines) Flexible(child: line)],
-    );
-  }
-}
-
-/// One way to reach ASOPRADO: what it is and, under it, its value.
-class _ContactLine extends StatelessWidget {
-  const _ContactLine({required this.name, required this.value});
-
-  final String name;
-  final String value;
+  final bool isCentred;
+  final double spacing;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: isCentred
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      spacing: spacing,
+      children: children,
+    );
+  }
+}
+
+/// One way to reach ASOPRADO: its value and, over it, what it is when the
+/// value does not say so by itself.
+class _FootLine extends StatelessWidget {
+  const _FootLine({required this.value, required this.isCentred, this.name});
+
+  final String? name;
+  final String value;
+  final bool isCentred;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = this.name;
+    final textAlign = isCentred ? TextAlign.center : TextAlign.start;
+    final text = Text(
+      value,
+      textAlign: textAlign,
+      style: AppTextStyles.bodySmall.copyWith(color: AppColors.onForest),
+    );
+    if (name == null) return text;
+
+    return _FootColumn(
+      isCentred: isCentred,
+      spacing: 0,
       children: [
         Text(
           name,
-          textAlign: TextAlign.center,
+          textAlign: textAlign,
           style: AppTextStyles.label.copyWith(color: AppColors.onForestMuted),
         ),
-        Text(
-          value,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.bodySmall.copyWith(color: AppColors.onForest),
-        ),
+        text,
       ],
     );
   }

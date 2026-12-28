@@ -85,6 +85,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
   /// How long the page takes to scroll down to the catalog.
   static const Duration _scrollDuration = Duration(milliseconds: 300);
 
+  /// The band between the cover and the strip of photos.
+  static const EdgeInsets _stripBand = EdgeInsets.only(top: AppSpacing.section);
+
   /// Marks where the catalog starts, to scroll down to it.
   final GlobalKey _catalogKey = GlobalKey();
 
@@ -145,12 +148,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
             const SliverToBoxAdapter(child: _CoverHero()),
             // The strip keeps its place while the catalog loads. It is left
             // out when there is no photo to show: the catalog failed, is
-            // empty or none of its packages has one.
+            // empty or none of its packages has one. A band of the page
+            // colour sets it apart from the cover, and comes and goes with
+            // it: without the strip, the catalog already keeps that same
+            // distance over its title.
             if (_viewModel.isLoading)
-              const SliverToBoxAdapter(child: PhotoStripSkeleton())
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: _stripBand,
+                  child: PhotoStripSkeleton(),
+                ),
+              )
             else if (_viewModel.stripPhotoUrls.isNotEmpty)
               SliverToBoxAdapter(
-                child: PhotoStrip(photoUrls: _viewModel.stripPhotoUrls),
+                child: Padding(
+                  padding: _stripBand,
+                  child: PhotoStrip(photoUrls: _viewModel.stripPhotoUrls),
+                ),
               ),
             // A catalog that failed or has nothing to show is a single
             // message: it shares the box of the title it belongs to, so the

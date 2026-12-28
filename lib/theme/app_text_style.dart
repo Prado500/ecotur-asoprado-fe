@@ -95,16 +95,20 @@ class AppTextStyles {
     color: AppColors.onScrim,
   );
 
-  /// Name of the client under the logo, on its plate, where the plate has
-  /// to leave room for the rest of the bar of a phone. Its letters keep
-  /// no extra space between them, for the same reason.
-  static const brandCompact = TextStyle(
+  /// The word "Ecotur" inside the logo of ASOPRADO.
+  ///
+  /// Its size is not one of the scale: the logo is composed around this
+  /// size and then scaled whole to the height it is given, so the word is
+  /// never painted at 150 px. Its line is as tall as its letter and its
+  /// letters keep no extra space, so where it sits depends on the font
+  /// alone.
+  static const logoWord = TextStyle(
     fontFamily: headingFamily,
-    fontSize: 13,
-    fontWeight: FontWeight.w700,
+    fontSize: 150,
+    fontWeight: FontWeight.w800,
     letterSpacing: 0,
-    height: 1.2,
-    color: AppColors.ink,
+    height: 1,
+    color: AppColors.logoWord,
   );
 
   /// Title of a screen.

@@ -96,6 +96,15 @@ class AppColors {
   /// Text and icons over [coverScrim] and [stripScrim].
   static const onScrim = Color(0xFFFFFFFF);
 
+  /// The word "Ecotur" inside the logo of ASOPRADO: the green of the field
+  /// the logo draws, so the word reads as part of it.
+  ///
+  /// It is not part of the "Arrozal" palette: David chose it at the visual
+  /// stop of the frame. Over the white of the logo it reads at 3.9:1, below
+  /// the 4.5:1 asked of running text: it is the word of a logotype, and no
+  /// other text uses this colour.
+  static const logoWord = Color(0xFF009614);
+
   /// Where a photo should be and there is none to show: it has no address
   /// or it did not download. The icon over it uses [onForestMuted], 9.6:1.
   static const photoMissing = forest;
