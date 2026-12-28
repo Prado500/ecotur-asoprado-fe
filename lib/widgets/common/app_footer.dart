@@ -10,7 +10,9 @@ import 'app_logo.dart';
 /// logo on its plate, what the client is, and how to reach ASOPRADO.
 ///
 /// The five contact lines are written as ASOPRADO gives them. They are
-/// text that can be selected and copied, not links.
+/// plain text: not links, and they cannot be selected. A selectable region
+/// around them threw when a page was first mounted under another one, as
+/// the cover is when a package is opened by its address.
 class AppFooter extends StatelessWidget {
   /// Creates the foot.
   const AppFooter({super.key});
@@ -60,26 +62,19 @@ class AppFooter extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                // The selection of the theme is blue, which the dark green
-                // hides: here it takes a colour that shows.
-                DefaultSelectionStyle.merge(
-                  selectionColor: AppColors.selectionOnForest,
-                  child: SelectionArea(
-                    // Below 900 px each line takes its own row; from there
-                    // on they share two. The rows are written out, not left
-                    // to wrap: the frame asks the foot for its height
-                    // before giving it a width, and the two must agree.
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: AppSpacing.lg,
-                      children: ResponsiveHelper.isDesktop(context)
-                          ? [
-                              _ContactRow(lines.sublist(0, _firstRowCount)),
-                              _ContactRow(lines.sublist(_firstRowCount)),
-                            ]
-                          : lines,
-                    ),
-                  ),
+                // Below 900 px each line takes its own row; from there on
+                // they share two. The rows are written out, not left to
+                // wrap: the frame asks the foot for its height before
+                // giving it a width, and the two must agree.
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: AppSpacing.lg,
+                  children: ResponsiveHelper.isDesktop(context)
+                      ? [
+                          _ContactRow(lines.sublist(0, _firstRowCount)),
+                          _ContactRow(lines.sublist(_firstRowCount)),
+                        ]
+                      : lines,
                 ),
               ],
             ),

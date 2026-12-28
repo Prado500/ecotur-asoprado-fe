@@ -96,12 +96,6 @@ class AppColors {
   /// Text and icons over [coverScrim] and [stripScrim].
   static const onScrim = Color(0xFFFFFFFF);
 
-  /// Background of the text someone selects over [forest], where the blue
-  /// the theme uses for a selection cannot be told from the dark green
-  /// (1.1:1). It is [onForestMuted] at 28 %: 2.1:1 against [forest], with
-  /// [onForest] text over it at 6.5:1 and [onForestMuted] text at 4.6:1.
-  static const selectionOnForest = Color(0x47BFE3C8);
-
   /// Where a photo should be and there is none to show: it has no address
   /// or it did not download. The icon over it uses [onForestMuted], 9.6:1.
   static const photoMissing = forest;
