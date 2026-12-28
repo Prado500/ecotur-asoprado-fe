@@ -996,6 +996,14 @@ del repositorio, fuera de él). Nada de esto entra en el cierre de F3, que solo 
 4. **Una separación entre la portada y la franja de fotos:** una banda del color de la página, de 48 px, para
    probar ("probemos con ese número de pixeles a ver que tal va"). Debajo de la franja ya hay espacio.
 
+5. **El inicio de sesión es un diálogo solo, sin foto** (16:56 y 17:02: "ok, dialogo solo"). David miró la
+   pantalla vieja de `#/ingresar` y pidió tres cosas: el logo nuevo, una forma de volver y quitar "ECOTUR
+   ASOPRADO" sobre la foto de la cabaña. La fase H, aprobada el 26 dic, ya la convierte en un diálogo sobre la
+   página en la que estaba la persona y saca `prado_splash.jpeg` del repositorio. **Lo que la fase H no dice y
+   David confirma:** el diálogo lleva el logo nuevo (el del punto 1); se cierra con una equis a la vista, con
+   Escape y pulsando fuera, y deja a la persona donde estaba; y no lleva foto, ni carrusel, ni el nombre sobre
+   una imagen. Va a la fase H, no al retoque.
+
 **Visto por la sesión en el navegador integrado (16:24, cliente local de David, 1280 × 800, sin datos):** la portada
 nueva, con sus textos subiendo al aparecer; y, al recargar en `#/paquetes/83`, el error "RenderBox was not laid
 out" en la consola, con `MultiSelectableSelectionContainerDelegate` en la traza: el fallo del pie de la Enmienda
