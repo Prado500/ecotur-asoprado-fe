@@ -804,3 +804,94 @@ mas cada paquete". **De ahí sale una fase de retoque antes de la F, con su prop
 Distrito De Riego"); lo hace el backend al guardar (`app/schemas/service.py:101-106`) y ya es texto para él. La
 desviación de forma 2 de E ("Experiencias" despliega las categorías solo en la portada y con el catálogo cargado)
 no la objetó.
+
+### 12. Parada visual tras la fase F: lo que David decidió (28 dic, 08:43, 09:25 y 09:43)
+
+David miró el detalle, la página de fotos y la portada con su backend local (20 capturas, escritorio y 375 px) y
+trajo once observaciones. La sesión midió `https://frhotel.co/` en el navegador integrado, a 1280 × 800, porque
+David la puso de modelo. Todo lo de este punto va en **una fase de retoque antes de la G**, con su parada visual.
+
+**A. Decidido por David (sus palabras, entre comillas).**
+
+1. **La portada se reforma entera** ("vamos a reformarlo todo"):
+   - **fuera el velo verde y fuera la foto.** En su lugar, un velo negro parejo sobre toda la foto, "el mismo
+     velo negro que el de ellos": FR Hotel declara `rgba(0, 0, 0, 0.58)` en su portada;
+   - **foto nueva, nítida aun ampliada** ("no negociable"). La actual, `assets/images/portada-01.jpg`, mide
+     1600 × 1067 px y pesa 161 kB, y el monitor de David mide 2560 px de ancho: se estira 1,6 veces. David no
+     quiere que se ahorre peso a costa de la nitidez ("quiero que se vea bien");
+   - **textos nuevos, sin botón:** título "VIVE TU TERRITORIO" y subtítulo "CONOCE TU PAÍS", los dos en
+     mayúsculas, **centrados a lo ancho y a lo alto** de la foto, con "el tamaño y disposición de letra" de FR
+     Hotel. Se van "Prado, Tolima, te espera", la frase y el botón "Ver experiencias";
+   - **aparecen con una animación suave, de abajo hacia arriba** ("es de abajo hacia arriba"), como en FR Hotel.
+2. **Una franja de fotos en movimiento justo debajo de la portada**, como las de FR Hotel: el texto centrado y,
+   en cada cambio, el título y el subtítulo se deslizan a la izquierda junto con la foto. Título "DISFRUTA NUEVAS
+   EXPERIENCIAS", subtítulo "QUE ASOPRADO TIENE PARA TI" ("ti" no lleva tilde: corrección de la sesión). **Sin
+   botón** ("400 px no amerita, así que no lo coloquemos"): el catálogo empieza debajo. Las fotos son las de los
+   paquetes, las que da la API; David las da por buenas como están ("no hace falta resubirlas").
+3. **Un botón de volver arriba a la izquierda**, una flecha, en el detalle y en la página de fotos, en
+   escritorio y en teléfono, "para no depender de la flecha del navegador".
+4. **El pie, centrado** (hoy el logo y el texto van a la izquierda), **y con los datos de ASOPRADO.** Los dio
+   David en una captura que dice tomada de la página de ASOPRADO; la sesión no vio esa página:
+   - Dirección: Km 1 vía Prado - Purificación
+   - Correo electrónico: asoprado2008@yahoo.es
+   - Celular: 318 390 25 25 - 318 415 20 37
+   - Horario de atención: 7:00 am - 12:30 pm y 2:00 pm - 6:00 pm
+   - Quejas y reclamos: atencionalciudadanoasoprado@gmail.com
+5. **"Ecotur ASOPRADO" dentro de la placa blanca del logo:** "dentro de esa misma caja blanca en donde está el
+   logo de ASOPRADO, que diga Ecotur ASOPRADO". No se dibuja un logotipo nuevo: son las palabras, junto al logo.
+6. **En la página de fotos se quita el rótulo "5 fotos"** (`lib/screens/photo_gallery_screen.dart:27`).
+7. **Un visor de fondo oscuro**, como el de Airbnb: al pulsar una foto de la página de fotos se abre esa foto
+   grande sobre negro, ajustada a la ventana (sin tamaño fijo), con un contador arriba ("2 / 5"), una flecha a
+   cada lado y "Cerrar" con su equis arriba a la izquierda, que devuelve a la página de fotos.
+8. **"Qué incluye", a la vista en el detalle, con un marcador en el cliente** mientras el backend no sirva ese
+   dato: "elijo marcador en el cliente, para no depender que el backend acabe"; "cuando el backend ya pueda
+   servir la información, entonces se tome de allí". Quiere etiquetas cortas (hasta cinco palabras: refrigerio,
+   transporte, guía) y verlas sin un toque de más. La sesión había recomendado esperar al backend; decide David.
+9. **Los festivos cerrados en el calendario** (24, 25 y 31 de diciembre, 1 al 6 de enero) **son del backend** y
+   esperan: los días reservables los da `GET /servicios/{id}/disponibilidad`. No entra en este ítem.
+10. **Las fotos de archivo no llevan ningún rótulo** ("no hagas eso"): David las declara de palabra en la
+    demostración. Los nombres de los paquetes pasan a decir lo que se paga y a usar sitios reales del embalse.
+    **Los seis nombres, vistos por David (09:56):** "los textos están bien", con un cambio: la ruta del arroz
+    pasa a "ruta gastronómica del arroz", un recorrido guiado y cómodo, en vehículo, por una finca arrocera, que
+    termina en una degustación de platos de arroz ("nadie quiere pagar un peso por irse a que lo piquen los
+    zancudos en un pastizal lleno de barro"). Están en `paquetes.json`, fuera del repositorio.
+
+**B. Propuesto por la sesión; David lo confirma al aprobar la fase.**
+
+1. **De dónde sale "qué incluye":** del último párrafo de la descripción, cuando empieza por `Incluye:`. Lo
+   que sigue se parte por comas y cada trozo es una etiqueta; ese párrafo deja de pintarse en "Sobre esta
+   experiencia". Una descripción sin ese párrafo no muestra el bloque. Así el dato sale de la API y no de una
+   lista fija en el código, vale para un paquete que cree el jurado y el administrador ya lo puede escribir. Es
+   provisional: cuando el backend sirva las etiquetas, el cliente las lee de allí (fila en `docs/backlog.md` y
+   texto para el backend, `(backlog FE-31)`). Los seis textos de la demostración ya lo traen (`paquetes.json`,
+   28 dic). **Confirmado por David (09:56), con una condición:** "de acuerdo con tu propuesta para qué incluye,
+   pero si no me gusta como se ve, hacemos la que yo había dicho" (las etiquetas fijas en el código). Se juzga
+   en la parada visual de la fase.
+2. **La foto de la portada:** la sesión deja en `assets/images/` dos archivos antes de la corrida,
+   `portada-02.jpg` (3840 px de ancho) y `portada-02-movil.jpg` (1600 px), de un original de 7360 × 4912 px:
+   una foto del embalse en Prado, Tolima, de Patricia Hoyos, con licencia de Pexels
+   (`https://www.pexels.com/es-es/foto/paisaje-montanas-naturaleza-lago-13822293/`). `portada-01.jpg` sale del
+   repositorio. **Pendiente del sí de David a la foto y a la descarga.**
+3. **Las medidas de FR Hotel que se copian** (a 1280 × 800): la portada ocupa el 84 % del alto de la ventana
+   (675 de 800 px), sin el tope de 560 px de hoy; título a 60 px, seminegrita; subtítulo a 17 px, con las letras
+   separadas; el bloque sube desde abajo mientras se aclara, 1,25 s, una vez. La franja mide 400 px de alto;
+   título a 35 px, negrita, y subtítulo a 17 px; cambia sola cada 5 s con un deslizamiento de 0,5 s, se detiene
+   con el puntero encima y declara un velo negro de `rgba(0, 0, 0, 0.49)`. En teléfono las letras se reducen
+   para caber. **Las fuentes son las del cliente**, no la de FR Hotel: David pidió su tamaño y su disposición.
+4. **La franja:** una foto por paquete, la principal, en el orden del catálogo; si el catálogo no cargó o no
+   hay ninguna foto, la franja no se pinta. Con "menos movimiento" en el sistema no cambia sola ni se desliza, y
+   la portada aparece sin animación. Quien no usa puntero también puede detenerla.
+5. **El visor:** además de las flechas, cambia con las teclas de flecha, se cierra con Escape y, en teléfono, se
+   pasa con el dedo. El plan dice si tiene dirección propia (ADR-0005).
+6. **Contraste:** con el velo del 58 %, el texto blanco da 5,3:1 incluso sobre una foto blanca (cuenta de la
+   sesión, no medida en pantalla); la fase lo mide en la foto nueva, y en la franja, con el del 49 %.
+
+**C. Dicho a David y aceptado:** con la portada al 84 % del alto y la franja de 400 px, el primer paquete queda
+a pantalla y media de desplazamiento; "Experiencias" sigue en la barra.
+
+**Para el backend (textos que lleva David; no bloquean):** las fechas cerradas para todos los paquetes; y las
+etiquetas de "qué incluye" como dato del paquete, con su selector en el formulario.
+
+**Sin juzgar todavía por David:** cuatro hallazgos opcionales de la auditoría de F (`gaps.md`): la semana del
+calendario empieza en domingo y no marca hoy; por debajo de 368 px los días miden menos de 48 px; "Experiencias"
+en el detalle lleva a la portada; y abrir un paquete por su dirección pide el catálogo dos veces.
