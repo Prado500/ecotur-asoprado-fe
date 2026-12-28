@@ -966,3 +966,37 @@ elección a David dentro de su propuesta (m).
 (`handoff-F3.md`, "Por qué se detuvo"). **Los datos de contacto del pie pasan a texto corriente** ("ok, nos vamos
 con la primera"): ya no se pueden seleccionar ni copiar, lo que deja sin efecto la lectura (i) del apartado D.3 en
 ese punto. El correo y los celulares serán enlaces en la fase G. Queda en la Enmienda 8 del plan.
+
+**G. Parada visual de F2 y F3, primera mirada: lo que David decidió (28 dic, 16:23 y 16:39).** David miró la
+portada, la franja y el pie en su navegador, a 2560 px, y la sesión le llevó una maqueta (una hoja con cuatro
+formas del logo, la barra a tamaño real, el pie y la separación; compuesta con el archivo del logo y las fuentes
+del repositorio, fuera de él). Nada de esto entra en el cierre de F3, que solo resuelve sus bloqueantes
+(Enmienda 8): va en un retoque propio, con lo demás que David anote en la parada.
+
+1. **El logo pasa a ser una sola pieza que se lee "Ecotur ASOPRADO"** (16:23: "un logo entero, compuesto por lo
+   que el logo ya trae y justo arriba un texto ecotur"; 16:39: "sobre el logo, nos vamos con A"). El "Ecotur
+   ASOPRADO" al lado del logo, que dejó F2, no le sirve. **La forma A de la maqueta:** el logo de ASOPRADO entero,
+   sin tocar, y la palabra "Ecotur" (la E en mayúscula) dentro de él, en el hueco blanco que queda sobre
+   "SOPRADO", en la letra de los títulos del cliente (Bricolage Grotesque, 800) y en el verde del campo del logo
+   (en la maqueta, `#009614`). **Medidas de la maqueta, sobre el archivo del logo (920 × 525 px):** la palabra va
+   del 43,2 % al 96,1 % del ancho, alineada por la derecha con el final de "ASOPRADO"; su línea base está al
+   55,6 % del alto; y el tamaño de letra es el 28,6 % del alto del logo (150 px sobre 525; la "E" mide 98 px).
+   **David cuenta con el permiso de ASOPRADO** para que su logo lleve la palabra ("cuento con el permiso de
+   asoprado"), y que la letra no sea la del logo "no importa".
+2. **En teléfono la barra gana alto para que "Ecotur" se lea** ("prefiero que se le de mas altura en la
+   barra"). Cuenta de la sesión sobre la maqueta: con el logo a 64 px de alto la "E" mide 11,9 px y el logo, 112
+   px de ancho; a 44 px, 8,2; a 32 px (el alto que F2 dejó por debajo de 900 px), 6,0.
+3. **El pie, ordenado como el de FR Hotel** ("así tal cual como tú lo propones estoy de acuerdo"; antes: "se ve
+   horriblemente desordenado", "minimalista, sin ponerle nombre a lo obvio"). De izquierda a derecha: la placa
+   blanca con el logo nuevo; una columna con el contacto **sin rótulos** (los dos celulares en un renglón, la
+   dirección y el correo); y otra con lo único que lleva una palabra delante, "Atención" (el horario) y "Quejas
+   y reclamos" (su correo). Debajo, pequeña y centrada, la frase "Paquetes turísticos de ASOPRADO en Prado,
+   Tolima.". Ya no va centrado en una columna con cinco datos rotulados. Los datos siguen siendo los cinco del
+   apartado A.4, letra a letra.
+4. **Una separación entre la portada y la franja de fotos:** una banda del color de la página, de 48 px, para
+   probar ("probemos con ese número de pixeles a ver que tal va"). Debajo de la franja ya hay espacio.
+
+**Visto por la sesión en el navegador integrado (16:24, cliente local de David, 1280 × 800, sin datos):** la portada
+nueva, con sus textos subiendo al aparecer; y, al recargar en `#/paquetes/83`, el error "RenderBox was not laid
+out" en la consola, con `MultiSelectableSelectionContainerDelegate` en la traza: el fallo del pie de la Enmienda
+8, reproducido fuera del motor de pruebas.
