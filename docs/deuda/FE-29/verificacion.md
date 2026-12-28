@@ -906,3 +906,41 @@ etiquetas de "qué incluye" como dato del paquete, con su selector en el formula
 **Sin juzgar todavía por David:** cuatro hallazgos opcionales de la auditoría de F (`gaps.md`): la semana del
 calendario empieza en domingo y no marca hoy; por debajo de 368 px los días miden menos de 48 px; "Experiencias"
 en el detalle lleva a la portada; y abrir un paquete por su dirección pide el catálogo dos veces.
+
+**D. Decidido por David al leer la fase F2 que escribió el planificador (28 dic, 11:23).** La sesión le llevó la
+fase (`plan.md`, "Fase F2", y los puntos 17 a 21 de "Lo que David confirma al aprobar") con su recomendación en
+cada punto por decidir. Su respuesta: "acepto todo como esta excepto por lo siguiente".
+
+1. **El visor de fotos tiene dirección propia** ("el visor ha de tener direccion propia y refrescar debe llevar a
+   el"). Deja sin efecto la lectura (f) del redactor y la línea del mínimo 7 que dice que no la tiene. Recargar
+   la página con el visor abierto vuelve a abrir el visor, en la misma foto.
+2. **"Qué incluye" va debajo de la franja de datos y antes de "Sobre esta experiencia"** ("si, escribe a donde
+   debe ir el que incluye"): a la vista, sin un toque. El plan lo dejaba al ejecutor.
+3. **Aceptado como lo llevó la sesión:**
+   - las lecturas (a) a (e) y (g) a (j) del redactor: el título en negrita (700); la foto pequeña, solo donde no
+     se estira; el velo de la franja, al 54 %; la franja guarda su sitio mientras carga y enseña todos los
+     paquetes; la flecha sustituye a "Volver al paquete" y lleva a la página madre; los bordes de `Incluye:`;
+     los datos del pie, texto que se copia; y el "Ecotur ASOPRADO" suelto del pie se va, porque lo dice la placa,
+     también en la barra;
+   - **el calendario** sigue empezando en domingo y sin marcar hoy; **"Experiencias" en el detalle** sigue
+     llevando a la portada;
+   - **los días del calendario de menos de 48 px por debajo de 368 px de ancho se arreglan en la fase G,** que
+     vuelve a tocar el detalle;
+   - **el correo y los celulares del pie pasan a ser enlaces en la fase G,** cuando entre `url_launcher`;
+   - **no hay foto de portada vertical para teléfono por ahora;** si en la parada se ve mal, la sesión la hace;
+   - **un ADR corto para "qué incluye", después de la parada,** cuando David confirme que se queda con leerlo de
+     la descripción.
+4. **Las peticiones repetidas se arreglan** (11:28, tras explicárselo la sesión con un ejemplo: "decido que se
+   arregle eso de los multiples llamados a la api tal y como sugieres"). Abrir por su dirección un paquete, su
+   página de fotos o el visor no repite la petición del catálogo ni la de disponibilidad: la que ya está en
+   curso se comparte entre las páginas. Hoy son 2 peticiones del catálogo con el detalle y 3 con la página de
+   fotos (auditoría de F, `gaps.md`), y el ADR-0005 cuenta una (`docs/adr/0005-direcciones-con-go-router.md:79-80`).
+   Cómo y en qué fase lo dice el plan, tras medirlo; la sesión no lo midió a fondo.
+5. **Sobre la skill `design-system`:** "esta por encima de la skill mi criterio; si me gusta como se ve, se
+   queda". La portada y la franja se apartan de ella por decisión suya; ponerla al día sigue siendo de David.
+
+**Consecuencia que ve la sesión:** el visor con dirección propia suma una ruta, su pantalla y sus pruebas de
+ruta (`lib/app_router.dart` y `test/app_router_test.dart`, que la fase F2 decía no tocar), y lleva la fase a los
+25 archivos en los que ella misma se detiene. La sesión propone que el planificador la parta por la línea que la
+fase ya nombra (la portada y el marco por un lado; las dos páginas del paquete por otro), con una sola parada
+visual al final.

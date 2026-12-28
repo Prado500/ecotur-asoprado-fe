@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_G",
+  "current_target": "Fase_F2",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -36,6 +36,11 @@
       "status": "completed",
       "commit": "7e96c69",
       "description": "Detalle de un paquete con dirección propia, fotos (mosaico, página y carrusel) y calendario de fechas. Parada visual: sí."
+    },
+    "Fase_F2": {
+      "status": "pending",
+      "commit": null,
+      "description": "Retoque tras la parada visual de F: portada reformada (foto nueva en dos tamaños, velo negro al 54 %, textos centrados que aparecen de abajo hacia arriba, 84 % del alto), franja de fotos de los paquetes que cambia sola y se puede pausar, pie centrado con los datos de ASOPRADO, \"Ecotur ASOPRADO\" en la placa del logo, flecha de volver en el detalle y en la página de fotos, sin el rótulo de fotos, visor de fondo oscuro y \"qué incluye\" leído de la descripción. Parada visual: sí."
     },
     "Fase_G": {
       "status": "pending",
