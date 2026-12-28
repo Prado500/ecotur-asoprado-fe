@@ -1258,6 +1258,9 @@ no repite peticiones.**
 **Enmienda 7 (David, 28 dic, 14:15 y 14:19; sección "Enmiendas aprobadas"): de la propuesta (m) vale la otra forma.
 "Atrás" del navegador sale del visor de una vez: cambiar de foto navega dentro de `Router.neglect`, y el criterio
 `grep -rn 'Router.neglect' lib | wc -l` da 1 (ADR-0008). El ADR-0007 recoge el mínimo 5.**
+**Enmienda 8 (David, 28 dic, 15:58; sección "Enmiendas aprobadas"): para cerrar esta fase, que quedó parcial en
+`2cd436b`, se puede tocar `lib/widgets/common/app_footer.dart`, y solo para lo que esa enmienda dice: los datos de
+contacto del pie pasan a texto corriente, sin `SelectionArea`. Con eso entra `test/package_addresses_test.dart`.**
 - **Leído para esta fase** (28 dic, sobre `52f6c37`; cada ruta y cada línea, medidas ese día):
   - *Cómo se declaran las direcciones.* Son constantes y funciones de `AppRoutes` (`lib/app_router.dart:24-113`): la del
     paquete, `package(int id)` (`:53`); la de sus fotos, `packagePhotos(int id)` (`:56`), con su último tramo en una
@@ -2497,3 +2500,48 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   5. **Lo que la sesión leyó antes de pedir la aprobación:** el resumen, los puntos 17 a 20 y la fase F3 hasta sus
      propuestas; los mínimos de F2 los leyó en la cuarta revisión, cuando eran parte de una sola fase. No leyó las
      pruebas ni el criterio de F3, ni el detalle de los cambios de la fase G.
+- **Enmienda 8 (28 dic, 15:58): los datos de contacto del pie pasan a texto corriente, y la fase F3 puede tocar el
+  pie para cerrar.** La fase F3 quedó **parcial** en `2cd436b`: su ejecutor se detuvo porque no pudo añadir
+  `test/package_addresses_test.dart` (`handoff-F3.md`, "Por qué se detuvo"). El pie que dejó F2 envuelve los cinco
+  datos en un `SelectionArea` (`lib/widgets/common/app_footer.dart:65-83`), y ese componente lanza "RenderBox was
+  not laid out" cuando una página del marco se monta por primera vez debajo de otra: al abrir o recargar por su
+  dirección un paquete, sus fotos o el visor. Lo midió el ejecutor en el motor de pruebas (con F2 sola pasa; antes
+  de F2, no); nadie lo ha visto en un navegador. La sesión Mentor le llevó a David dos formas de arreglarlo (texto
+  corriente, o seguir dejando copiar con otro componente y rehacer el alto del pie) y recomendó la primera.
+  Respuesta de David, a las 15:58: **"ok, nos vamos con la primera".** Queda así:
+  1. **El arreglo, y nada más de F2.** En `app_footer.dart` se quitan el `SelectionArea` y el
+     `DefaultSelectionStyle.merge` que lo envuelve (hoy, `:65-67`); la columna con los cinco datos queda como está:
+     los mismos textos, letra a letra, los mismos estilos y la misma composición en teléfono y en escritorio. Los
+     datos **no se pueden seleccionar ni copiar, y siguen sin ser enlaces;** el correo y los celulares lo serán en
+     la fase G (Enmienda 7, punto 3). `AppColors.selectionOnForest` (`lib/theme/app_colors.dart:103`) sale del
+     tema si no le queda uso. El alto del pie no cambia: el handoff lo mide a 375 y a 1280 px, antes y después.
+  2. **Lo que deja sin efecto:** la lectura (i) de la cuarta revisión en lo de "texto que se copia" (segunda
+     adenda, punto 12 D.3); la frase del mínimo 3 de F2 "son texto que se puede seleccionar y copiar"; y, en
+     "Revisión visual", lo de seleccionar un correo del pie.
+  3. **La prueba que faltaba.** Entra `test/package_addresses_test.dart`, la del anexo de `handoff-F3.md`, con sus
+     cuatro casos (pruebas 21 a 24 de la fase), sin quitarle ni cambiarle ninguno. Lo que el ejecutor declaró de
+     ella (deja pasar `NetworkImageLoadException`, y solo ese error, porque en una prueba ninguna foto de red
+     descarga) se queda como está y lo juzga el auditor.
+  4. **Criterio.** `grep -rn 'SelectionArea' lib | wc -l` da 0 (hoy 1) y `grep -rn 'selectionOnForest' lib | wc -l`
+     da 0 (hoy 2); los cinco `grep -c` de los datos del pie que trae el criterio de F2 siguen dando 1 o más;
+     `git diff --stat` de este commit sobre `lib/` toca solo `app_footer.dart` y, si hace falta, `app_colors.dart`;
+     el criterio de F3 pasa entero, con sus tres archivos de prueba nuevos y sus 34 `testWidgets`; y la compuerta,
+     en PASS (el handoff de F3 prevé 229 pruebas).
+  5. **Commit:**
+     ```text
+     fix(ui): stop the footer from throwing under a covered page
+
+     The footer wrapped ASOPRADO's contact data in a SelectionArea, which
+     asks for the size of everything above it when it is mounted. A page
+     first mounted under another one has never been laid out, so opening
+     or reloading the address of a package, of its photos or of the photo
+     viewer threw "RenderBox was not laid out", and the data could no
+     longer be copied afterwards.
+     - The contact data are plain text now. The e-mails and the phones
+       become links in the checkout phase.
+     - The tests that open the package pages by their address, which this
+       kept out, are added.
+     ```
+  6. **Orden:** `/auditar FE-29 F3` (deja el bloqueante en `gaps.md` y audita el resto de la fase);
+     `/implementar FE-29 F3`, que con un bloqueante registrado solo lo resuelve; `/auditar FE-29 F3` otra vez; y la
+     parada visual, que David puede ir haciendo desde ya: el código de F3 está entero.

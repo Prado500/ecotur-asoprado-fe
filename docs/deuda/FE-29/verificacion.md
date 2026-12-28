@@ -961,3 +961,8 @@ elección a David dentro de su propuesta (m).
    quedaron?". Con ello confirma las propuestas (k), (l), (n), (o), (q) y (r) del redactor, que los días del
    calendario queden en 45,7 px en un teléfono de 320 px y que la página de confirmar la reserva comparta también
    las peticiones. Queda en la Enmienda 7 del plan, y los ADR 0007 y 0008 pasan a aceptados.
+
+**F. Decidido por David tras la corrida de F2 y F3 (28 dic, 15:58).** F3 quedó parcial por un fallo del pie de F2
+(`handoff-F3.md`, "Por qué se detuvo"). **Los datos de contacto del pie pasan a texto corriente** ("ok, nos vamos
+con la primera"): ya no se pueden seleccionar ni copiar, lo que deja sin efecto la lectura (i) del apartado D.3 en
+ese punto. El correo y los celulares serán enlaces en la fase G. Queda en la Enmienda 8 del plan.
