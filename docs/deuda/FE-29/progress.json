@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_F4",
+  "current_target": "Fase_G",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -48,8 +48,8 @@
       "description": "Retoque tras la parada visual de F, segunda mitad: flecha de volver en el detalle y en la página de fotos, sin el rótulo de fotos, visor de fondo oscuro con dirección propia (/paquetes/<id>/fotos/<n>; recargar abre la misma foto), \"qué incluye\" bajo la franja de datos, leído de la descripción, y una sola petición del catálogo y de la disponibilidad al abrir por su dirección el paquete, sus fotos o el visor (CatalogService comparte la petición en curso entre las cuatro páginas públicas). 14 archivos previstos. Parada visual: sí, la única del retoque."
     },
     "Fase_F4": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "c689e0d",
       "description": "Retoque tras la parada visual de F2 y F3 (segunda adenda, punto 12 G): el logo como una sola pieza, compuesto en el código (el logo de ASOPRADO entero con \"Ecotur\" dentro; sus medidas son de una maqueta de la sesión Mentor); la barra del teléfono más alta (propuesta: logo a 64 px y barra de 88, los de escritorio); el pie ordenado de izquierda a derecha, sin rótulos de más y sin desbordar con la letra del sistema al doble; 48 px entre la portada y la franja; y el enlace \"Más información\" del detalle, con su diálogo. 9 archivos previstos, 11 como mucho; ninguna prueba nueva. Parada visual: sí."
     },
     "Fase_G": {
@@ -84,6 +84,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase F3 COMPLETA: el código de la fase es 2cd436b y el cierre, b5b92e1 (fix(ui): stop the footer from throwing under a covered page, el mensaje de la enmienda 8). Cierra los dos bloqueantes de la auditoría de F3: (1) el pie ya no lanza cuando una página del marco se monta por primera vez debajo de otra: en lib/widgets/common/app_footer.dart salen el SelectionArea y el DefaultSelectionStyle.merge, y AppColors.selectionOnForest sale del tema porque no le quedaba uso; los cinco datos de contacto son texto corriente, no se pueden seleccionar ni copiar y siguen sin ser enlaces (lo serán en G); (2) entra test/package_addresses_test.dart, la prueba del anexo de handoff-F3.md byte a byte, con sus cuatro casos (pruebas 21 a 24). Compuerta: formato 0, análisis 0, 229 pruebas (las 225 de antes y 4 nuevas); 34 testWidgets. Criterios de la enmienda 8: SelectionArea en lib, 0; selectionOnForest en lib, 0; los cinco datos del pie, 1 cada uno; sobre lib/ el commit toca solo app_footer.dart y app_colors.dart. Medido en el motor de pruebas, con las fuentes del repositorio, antes y después: el pie mide 494 px de alto a 375 px y 273 px a 1280 px, y la caja de cada texto es la misma en 7 tamaños de ventana (210 renglones de medidas, idénticos). Reproducido fuera del repositorio: sobre una copia de 9b86af6 con la prueba dentro, 0 en verde y 4 en rojo (RenderBox was not laid out); en el repositorio, con el arreglo, 4 en verde. Pendiente: /auditar FE-29 F3 otra vez y la parada visual de F3, que también recoge lo de F2 y está sin hacer; en ella, el pie ya no deja seleccionar un correo. Ningún agente vio estas pantallas en un navegador. Línea base para G: formato 0, análisis 0, 229 pruebas, 34 testWidgets. current_target pasa a Fase_G.",
+  "last_handoff": "Fase F4 COMPLETA en c689e0d (feat(ui): make the logo one piece and tidy the frame). 9 archivos de lib/, los 9 previstos; ninguna prueba nueva ni editada. El logo es una pieza compuesta en el código (el archivo de ASOPRADO entero y \"Ecotur\" como texto, en AppTextStyles.logoWord y AppColors.logoWord, #009614, 3,91:1 sobre blanco); medido en el motor de pruebas, la caja de la palabra va del 43,11 % al 96,10 % del ancho con la línea base al 55,60 % (maqueta: 43,2, 96,1 y 55,6), y la \"E\" mide 12 px con el logo a 64 px, en la barra y en el pie. La barra mide 88 px y el logo 64 a todos los anchos (placa de 120,2 x 72); \"Experiencias\" entera desde 360 px y cortada a 320 (55,8 de 88,2 px), sin desbordar. El pie va de izquierda a derecha desde 900 px y apilado y centrado por debajo, sin AppContent: 394 px de alto a 375 px y 207 a 1280 (antes 494 y 273); ninguna excepción de desborde en 72 combinaciones (12 anchos, letra a 1,0, 1,5 y 2,0, página larga y vacía), y la misma comprobación sobre una copia de 2cdffa0 da 42 px a 1280 y 84 px a 1366, 1920 y 2560 con la letra al doble. Banda de 48 px con la franja: a 1280 x 800 la franja empieza en el 808 y el título del catálogo en el 1256; a 375 x 667, en el 696,3 y el 1024,3. \"Más información\" (Key details_more_info, AppLink) abre un diálogo que cierran su botón, Escape y un toque fuera; el correo se lee de AppFooter.contactEmail, escrito una vez. La prueba 2 de test/ui_render_test.dart pasa sin editarse, por 8 px (medido): queda para la fase H. Compuerta: formato 0, análisis 0, 229 pruebas; 34 testWidgets. Pendiente: /auditar FE-29 F4 y la parada visual de F4 (Parada visual: sí), antes de G. Ningún agente vio estas pantallas en un navegador. Línea base para G: formato 0, análisis 0, 229 pruebas, 34 testWidgets.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
