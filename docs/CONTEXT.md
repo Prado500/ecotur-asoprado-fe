@@ -139,7 +139,8 @@ textos centrados y animados), una franja de fotos en movimiento bajo ella, un bo
 de fondo oscuro, el pie centrado con los datos de ASOPRADO y "qué incluye" en el detalle; lo que decidió está en
 el punto 12 de la segunda adenda. **Lo que sigue, en este orden:** (1) el planificador añade una fase de
 retoque, F2, antes de la G, con parada visual, y David la aprueba; (2) la sesión Mentor deja la foto de la
-portada en `assets/images/` (falta el sí de David a la foto y a su descarga) y David carga los nombres y textos
+portada en `assets/images/` (hecho el 28 dic: `portada-02.jpg` y `portada-02-movil.jpg`, del embalse en Prado, de
+Patricia Hoyos, en Pexels: `https://www.pexels.com/es-es/foto/paisaje-montanas-naturaleza-lago-13822293/`) y David carga los nombres y textos
 nuevos de los seis paquetes (`actualizar_textos.py`, fuera del repositorio); (3) `/implementar-item FE-29`, que
 para tras F2 y ante un bloqueante. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
 de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).

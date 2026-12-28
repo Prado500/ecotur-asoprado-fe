@@ -815,7 +815,9 @@ David la puso de modelo. Todo lo de este punto va en **una fase de retoque antes
 
 1. **La portada se reforma entera** ("vamos a reformarlo todo"):
    - **fuera el velo verde y fuera la foto.** En su lugar, un velo negro parejo sobre toda la foto, "el mismo
-     velo negro que el de ellos": FR Hotel declara `rgba(0, 0, 0, 0.58)` en su portada;
+     velo negro que el de ellos": FR Hotel declara `rgba(0, 0, 0, 0.58)` en su portada. **Al ver la foto nueva
+     con ese velo, David lo deja en el 54 % (10:15):** "vamos con el velo al 54% y miramos; si no me convence,
+     bajamos a tu recomendación del 40%". Se juzga en la parada visual de la fase;
    - **foto nueva, nítida aun ampliada** ("no negociable"). La actual, `assets/images/portada-01.jpg`, mide
      1600 × 1067 px y pesa 161 kB, y el monitor de David mide 2560 px de ancho: se estira 1,6 veces. David no
      quiere que se ahorre peso a costa de la nitidez ("quiero que se vea bien");
@@ -871,7 +873,10 @@ David la puso de modelo. Todo lo de este punto va en **una fase de retoque antes
    `portada-02.jpg` (3840 px de ancho) y `portada-02-movil.jpg` (1600 px), de un original de 7360 × 4912 px:
    una foto del embalse en Prado, Tolima, de Patricia Hoyos, con licencia de Pexels
    (`https://www.pexels.com/es-es/foto/paisaje-montanas-naturaleza-lago-13822293/`). `portada-01.jpg` sale del
-   repositorio. **Pendiente del sí de David a la foto y a la descarga.**
+   repositorio. **Aprobada por David (10:09):** "si, baja la foto original de la portada desde Pexels". **Ya
+   están en el repositorio (28 dic):** `portada-02.jpg`, 3840 × 2563 px y 1,94 MB, y `portada-02-movil.jpg`,
+   1600 × 1068 px y 349 kB (JPEG de calidad 92 y 90, sin submuestreo de color, solo píxeles; el original no
+   trae perfil de color). El original, de 3,1 MB, queda fuera del repositorio.
 3. **Las medidas de FR Hotel que se copian** (a 1280 × 800): la portada ocupa el 84 % del alto de la ventana
    (675 de 800 px), sin el tope de 560 px de hoy; título a 60 px, seminegrita; subtítulo a 17 px, con las letras
    separadas; el bloque sube desde abajo mientras se aclara, 1,25 s, una vez. La franja mide 400 px de alto;
@@ -883,8 +888,14 @@ David la puso de modelo. Todo lo de este punto va en **una fase de retoque antes
    la portada aparece sin animación. Quien no usa puntero también puede detenerla.
 5. **El visor:** además de las flechas, cambia con las teclas de flecha, se cierra con Escape y, en teléfono, se
    pasa con el dedo. El plan dice si tiene dirección propia (ADR-0005).
-6. **Contraste:** con el velo del 58 %, el texto blanco da 5,3:1 incluso sobre una foto blanca (cuenta de la
+6. **Contraste:** con el velo del 54 %, el texto blanco da 4,6:1 incluso sobre una foto blanca (cuenta de la
    sesión, no medida en pantalla); la fase lo mide en la foto nueva, y en la franja, con el del 49 %.
+   **Medido por la sesión sobre `portada-02.jpg` (28 dic), recortada como en una ventana de 2560 × 1210 px:**
+   la foto ya es oscura (el centro, de media, 70 sobre 255), y con el 58 % casi no se distingue. El píxel más
+   claro bajo el bloque de texto da, con texto blanco, 1,9:1 sin velo, 3,8:1 con el 30 %, **4,9:1 con el 40 %**,
+   5,7:1 con el 45 % y 8,2:1 con el 58 %; con el 54 %, por la misma cuenta, 7,3:1. La sesión recomendó el
+   40 %; **David decidió el 54 %** (A.1) y bajar al 40 % si no le convence al verlo. El velo es un solo número:
+   la fase lo deja en una constante.
 
 **C. Dicho a David y aceptado:** con la portada al 84 % del alto y la franja de 400 px, el primer paquete queda
 a pantalla y media de desplazamiento; "Experiencias" sigue en la barra.
