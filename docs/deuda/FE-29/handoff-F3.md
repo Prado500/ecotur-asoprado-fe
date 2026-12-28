@@ -1,10 +1,10 @@
 # Handoff — FE-29, fase F3: las dos páginas del paquete y el visor de fotos
 
-**Estado: PARCIAL. La fase se detuvo.** · **Commit:** `2cd436b` · **Fecha:** 2026-12-28 · **Parada visual: sí, sin hacer**
+**Estado: COMPLETA** · **Commits:** `2cd436b` (la fase) y `b5b92e1` (el cierre) · **Fecha:** 2026-12-28 · **Parada visual: sí, sin hacer**
 
-**Lo primero que el auditor y David tienen que leer: "Por qué se detuvo".** El código de la fase está entero y la
-compuerta pasa. Falta un archivo de pruebas que el plan exige, `test/package_addresses_test.dart`, y no se puede
-añadir sin tocar un archivo de la fase F2, que esta fase tiene prohibido tocar.
+**Lo primero que hay que leer ahora: "Cierre de la fase", al final de este documento.** Todo lo que va desde aquí
+hasta el anexo es el handoff de la pasada parcial, tal como se escribió sobre `2cd436b`: se conserva sin tocar, y
+donde dice que el pie lanza o que falta `test/package_addresses_test.dart`, eso ya no es así desde `b5b92e1`.
 
 ## Por qué se detuvo
 **Hallazgo bloqueante, de la fase F2: el pie lanza una excepción cada vez que una página del marco se monta por
@@ -751,3 +751,229 @@ void main() {
   });
 }
 ```
+
+## Cierre de la fase (segunda pasada, 2026-12-28, commit `b5b92e1`)
+Pasada de cierre, no una reimplementación: resuelve los dos hallazgos [BLOQUEANTE] del bloque "Auditoría Fase F3"
+de `gaps.md` como dicta la enmienda 8 del plan (`plan.md:2503-2547`), y nada más. Los once opcionales de ese bloque
+no se tocaron.
+
+### Estado de cada bloqueante
+| Bloqueante de `gaps.md` | Estado | Con qué |
+|---|---|---|
+| Falta `test/package_addresses_test.dart` (pruebas 21 a 24) | **Cerrado** | El archivo entra con el texto del anexo de este documento, byte a byte (`git show b5b92e1:test/package_addresses_test.dart` comparado con `cmp` contra las líneas 531 a 752 de este archivo en `9b86af6`: idénticos). Sus cuatro casos pasan. El filtro de `NetworkImageLoadException` se queda como estaba: lo aceptó el auditor |
+| El pie lanza cuando una página del marco se monta por primera vez debajo de otra | **Cerrado en el motor de pruebas** | En `lib/widgets/common/app_footer.dart` salen `DefaultSelectionStyle.merge` y `SelectionArea`; `AppColors.selectionOnForest` sale de `lib/theme/app_colors.dart` porque no le quedaba ningún uso. **En un navegador no lo ha visto nadie, ni antes ni después** |
+
+### Arranque
+- `git status --short`: sin salida. `gaps.md` ya estaba commiteado (`9b86af6`); no lo toqué. `HEAD` en `9b86af6`;
+  `current_target` en `Fase_F3`, con la fase en `partial`.
+- `git fetch origin` terminó bien (código 0). `origin/develop` y el `merge-base` con `HEAD` son `5eaae73`, igual que
+  `Base develop` en `verificacion.md:330`.
+- Compuerta antes de tocar nada (`dart tool/check.dart`, código de salida 0): formato 0, análisis 0, 225 pruebas.
+  Es lo que dejó `2cd436b`; no es peor que la línea base de la verificación (formato 0, análisis 0).
+- Leídos: `AGENTS.md`; el plan (resumen, decisiones bloqueadas, criterios, "Lo que David confirma al aprobar",
+  contrato, análisis del redactor, regla de alcance, las fases F2 y F3 enteras, "Verificación final", "Revisión
+  visual", "Residuales", "Referencias" y "Enmiendas aprobadas" entera); `progress.json`; los bloques "Auditoría
+  Fase F2" y "Auditoría Fase F3" de `gaps.md`; este handoff con su anexo; y las skills `design-system` y
+  `flutter-test-sanitizer`. **No releí en esta pasada** las fases A a F ni G a L del plan, los ADR ni
+  `verificacion.md` más allá de su línea base: esta pasada no toca nada de lo que dicen.
+- Ninguna API nueva: el cambio quita dos widgets y un color. Context7 no se consultó.
+
+### Archivos tocados (3)
+`git show --stat b5b92e1`:
+```
+ lib/theme/app_colors.dart          |   6 -
+ lib/widgets/common/app_footer.dart |  37 +++----
+ test/package_addresses_test.dart   | 222 +++++++++++++++++++++++++++++++++++++
+ 3 files changed, 238 insertions(+), 27 deletions(-)
+```
+| Archivo | Qué cambia | Quién lo autoriza |
+|---|---|---|
+| `lib/widgets/common/app_footer.dart` (de F2) | Salen `DefaultSelectionStyle.merge` y `SelectionArea`, y el comentario del color de la selección, que hablaba de ellos. La `Column` de los cinco datos queda igual, dos niveles menos sangrada (de ahí los 37 renglones: 16 y 21). El comentario de la clase decía "text that can be selected and copied, not links"; ahora dice que son texto corriente, que no se pueden seleccionar, y por qué | Enmienda 8, punto 1 |
+| `lib/theme/app_colors.dart` | Sale `selectionOnForest` con su comentario (6 renglones) | Enmienda 8, punto 1: "sale del tema si no le queda uso" |
+| `test/package_addresses_test.dart` (nuevo) | La prueba del anexo, sin quitarle ni cambiarle nada | Enmienda 8, punto 3 |
+
+Los textos del pie, los estilos, el orden y la composición (una columna por debajo de 900 px; dos filas, de tres y
+de dos, desde 900 px) no cambian: `_contact`, `_ContactRow` y `_ContactLine` no tienen ni un renglón tocado.
+Ningún paquete nuevo; `pubspec.yaml` y `pubspec.lock`, sin cambios; ningún doble regenerado.
+
+### El alto del pie, antes y después (enmienda 8, punto 1)
+Medido en el motor de pruebas, con las fuentes del repositorio y el pie dentro del marco real (`AppShell`), antes
+del cambio (sobre `9b86af6`) y después (sobre el árbol que es `b5b92e1`). "Página larga" es una página más alta que
+la ventana, donde el pie mide lo que pide; bajo una "página corta" (vacía) el pie llena lo que la ventana deja, como
+ya hacía.
+
+| Ventana | Pie bajo una página larga, antes | Después | Pie bajo una página corta, antes | Después |
+|---|---|---|---|---|
+| 375 × 667 | 375 × **494** | 375 × **494** | 375 × 603 | 375 × 603 |
+| 1280 × 800 | 1280 × **273** | 1280 × **273** | 1280 × 712 | 1280 × 712 |
+
+Además, a 320 × 568, 600 × 900, 899 × 800, 900 × 800 y 1920 × 1080: 494, 473, 473, 273 y 273 px bajo una página
+larga, antes y después. La comprobación imprime, por cada ventana y cada página, la caja del pie, la de la placa
+y la de cada texto (posición dentro del pie, ancho y alto, tamaño de letra, peso, color y alineación): **210
+renglones, idénticos antes y después** (`cmp`). Ninguna excepción en ninguna de las 14 corridas. Es una medida,
+no una vista: nadie miró el pie en una pantalla.
+
+### Criterios de la enmienda 8, punto 4 (salida real, sobre `b5b92e1`)
+```
+grep -rn 'SelectionArea' lib | wc -l                                            -> 0   (antes, 1)
+grep -rn 'selectionOnForest' lib | wc -l                                        -> 0   (antes, 2)
+grep -rn 'DefaultSelectionStyle' lib | wc -l                                    -> 0   (no lo pide el criterio)
+grep -c 'asoprado2008@yahoo.es' lib/widgets/common/app_footer.dart              -> 1
+grep -c 'atencionalciudadanoasoprado@gmail.com' lib/widgets/common/app_footer.dart -> 1
+grep -c '318 390 25 25 - 318 415 20 37' lib/widgets/common/app_footer.dart      -> 1
+grep -c 'Km 1 vía Prado - Purificación' lib/widgets/common/app_footer.dart      -> 1
+grep -c '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm' lib/widgets/common/app_footer.dart -> 1
+git diff --stat b5b92e1~1 b5b92e1 -- lib
+   lib/theme/app_colors.dart          |  6 ------
+   lib/widgets/common/app_footer.dart | 37 ++++++++++++++++---------------------
+   2 files changed, 16 insertions(+), 27 deletions(-)
+```
+El mensaje del commit es el del punto 5 de la enmienda, letra a letra (`diff` entre `plan.md:2532-2543`, sin su
+sangría, y `git log -1 --format=%B b5b92e1`: solo la línea `Co-Authored-By`). `git show --check b5b92e1`: sin
+avisos.
+
+### Criterio de aceptación de F3, entero (salida real, sobre `b5b92e1`)
+```
+comprobación de interfaz, sobre details_screen.dart, photo_gallery_screen.dart, photo_viewer_screen.dart
+y lib/widgets/catalog/photo_viewer.dart                                          -> 0, 0 y 0 líneas
+grep ... lib/widgets/common/app_back_button.dart | grep -v 'Colors\.transparent' -> 0 líneas
+grep (el de F2) sobre app_footer.dart, app_logo.dart y app_top_bar.dart          -> 0 líneas
+grep -c 'AppBackButton' lib/screens/details_screen.dart                          -> 2
+grep -c 'AppBackButton' lib/screens/photo_gallery_screen.dart                    -> 1
+grep -c '_photoCountLabel' lib/screens/photo_gallery_screen.dart                 -> 0
+grep -cE "'1 foto'|fotos'" lib/screens/photo_gallery_screen.dart                 -> 0
+grep -c 'Volver al paquete' lib/screens/photo_gallery_screen.dart                -> 0
+grep -c 'packagePhoto(' (app_router, photo_gallery_screen, photo_viewer_screen)  -> 1, 1 y 1
+grep -rnE 'showDialog|Dialog\.fullscreen' <las tres del visor> | wc -l           -> 0
+grep -c 'package:go_router' lib/widgets/catalog/photo_viewer.dart                -> 0
+grep -rn 'Router.neglect' lib | wc -l                                            -> 1 (enmienda 7)
+grep -rn "Key('viewer_no_photo')" lib | wc -l                                    -> 1
+grep -rn 'Incluye:' lib | wc -l                                                  -> 3
+grep -rn "Key('details_includes')" lib | wc -l                                   -> 1
+grep -c 'catalogService: services.catalogService' lib/app_router.dart            -> 2
+grep -rnE 'import .*(screens|widgets)/|BuildContext|Navigator\.|go_router' \
+     lib/view_models lib/services | wc -l                                        -> 0
+grep -rn 'MaterialPageRoute(' lib | wc -l                                        -> 5
+grep -rnE 'Navigator\.push' lib | wc -l                                          -> 5
+git ls-files test/catalog_service_test.dart test/package_addresses_test.dart \
+     test/photo_viewer_test.dart | wc -l                                         -> 3   (antes, 2)
+grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l                       -> 34  (antes, 30)
+grep -rn EcoturApp test | wc -l                                                  -> 1   (antes, 0)
+grep -rnE 'package:http/|abstractions/' lib/screens lib/widgets lib/view_models | wc -l -> 0
+grep -rnE 'FLUTTER_TEST|Platform\.environment|TickerMode\.of' lib | wc -l        -> 0
+grep -c '^version: 0.2.0+1' pubspec.yaml                                         -> 1
+git diff --stat b5b92e1~1 b5b92e1 -- <la lista del criterio de F3>
+   lib/widgets/common/app_footer.dart | 37 ++++++++++++++++---------------------
+   1 file changed, 16 insertions(+), 21 deletions(-)
+```
+**La última línea no sale vacía, y es lo que la enmienda 8 autoriza:** el criterio de F3 pide que esa lista "no dé
+salida" (`plan.md:1525-1532`), y la lista nombra `app_footer.dart`. Sobre `2cd436b`, el commit de la fase, sigue sin
+dar salida; sobre el de cierre da ese archivo y ningún otro de la lista. La enmienda lo dice con su propio
+renglón: "`git diff --stat` de este commit sobre `lib/` toca solo `app_footer.dart` y, si hace falta,
+`app_colors.dart`".
+
+### Compuerta al terminar (`dart tool/check.dart`, código de salida 0)
+```
+==================== RESUMEN ====================
+format    PASS  (0 files need formatting)
+analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+tests     PASS  (229 passed, 0 failed)
+=================================================
+COMPUERTA: PASS
+```
+Antes de tocar nada, la misma compuerta dio formato 0, análisis 0 y 225 pruebas, código 0. Sobre los tres
+archivos tocados: `dart format --output=none --set-exit-if-changed` da "Formatted 3 files (0 changed)", código 0;
+`flutter analyze` da "No issues found!", código 0. `flutter build web` no se corrió.
+
+### Pruebas (225 de antes y 4 nuevas; ninguna borrada, ningún caso editado)
+- **`test/package_addresses_test.dart` (4, nuevo; `testWidgets`).** Monta `EcoturApp` por una dirección, a
+  1280 × 800, con su propia `SessionService()` sin sesión abierta, el `CatalogService` y el `ApiClient` reales, y la
+  red doblada con el doble generado (`HeldNetwork`, de `test/catalog_service_test.dart`), que no responde hasta que
+  la prueba lo dice. Corrida sola: 4 en verde.
+  - (21) `/paquetes/1`: 1 petición del catálogo y, con él, 1 de disponibilidad del paquete 1.
+  - (22) `/paquetes/1/fotos`: 1 petición del catálogo y 1 de disponibilidad del paquete 1.
+  - (23) `/paquetes/1/fotos/2`: 1 petición del catálogo; el visor abre en la segunda foto ("2 / 5"); "siguiente"
+    deja la dirección en `/paquetes/1/fotos/3` y la tecla de flecha, en `/paquetes/1/fotos/4`, sin otra petición y
+    sustituyendo la entrada del historial (`replace`: verdadero, verdadero); "Cerrar" deja `/paquetes/1/fotos`, con
+    una entrada propia (falso).
+  - (24) `/paquetes/1/fotos/9`, con cinco fotos: `Key('viewer_no_photo')`, la dirección no cambia, y su botón lleva
+    a `/paquetes/1/fotos`.
+- **Comprobado que puede fallar, y que el bloqueante era real.** En una copia de `9b86af6` fuera del repositorio
+  (`git archive`, con un `.env` de relleno que solo dice `API_URL=http://localhost:8000`; el del repositorio no se
+  leyó ni se copió) y la prueba dentro: **0 en verde y 4 en rojo,** con "RenderBox was not laid out:
+  RenderFractionalTranslation…" bajo `MultiSelectableSelectionContainerDelegate._flushAdditions`
+  (`widgets/selectable_region.dart:2446`). En el repositorio, con el arreglo: 4 en verde. No repetí la corrida del
+  auditor sin el filtro de `NetworkImageLoadException` (`gaps.md`: fallan la 23 y la 24): la doy por buena.
+- `flutter-test-sanitizer`, como checklist, sobre la prueba nueva: lo único doblado es la red, con el doble
+  generado (1, 2); la aplicación se monta entera, con su tema (5); se busca por `Key` y por tipo, y lo único que se
+  afirma como texto es el contador del visor y la dirección de cada foto (6); cada espera es un `pump` o un
+  `pumpAndSettle` tras soltar una respuesta (7); los ayudantes de la red se importan, no se repiten (8); los
+  nombres dicen el caso (9); las cuatro pueden fallar (10). No reescribí ninguna prueba: el plan pedía no
+  cambiarle nada.
+
+### Qué cambia a la vista, y qué mirar a mano
+**Ningún agente vio el pie en un navegador.** Lo que el código hace ahora, y lo que hay que confirmar:
+
+| Pantalla | Estado | Teléfono (375 px) | Escritorio (1280 px) |
+|---|---|---|---|
+| Pie (el mismo en la portada, el detalle y las fotos) | Con los cinco datos | Debe verse como antes de este commit: la placa, la frase y los cinco datos, centrados, en una columna, sin cortar un correo. **Lo único que cambia:** mantener el dedo sobre un correo ya no lo selecciona | Como antes: centrado, dos filas (tres datos y dos). **Lo único que cambia:** arrastrar el ratón sobre un dato ya no lo selecciona (antes salía un fondo verde claro) ni Ctrl+C lo copia. No son enlaces: lo serán en la fase G |
+| Detalle, página de fotos y visor | Abiertos o recargados por su dirección (`#/paquetes/83`, `#/paquetes/83/fotos`, `#/paquetes/83/fotos/2`) | — | Con la consola del navegador abierta: **no debe salir "RenderBox was not laid out"**. Si antes de este commit salía, ya no; si nunca salió en el navegador, tampoco ahora. Vuelve a la portada con la flecha y baja al pie: se ve entero |
+
+Lo demás de la parada visual de F3 no cambia: las tablas "Qué mirar a mano" de este documento y de
+`handoff-F2.md`, y los bloques "Revisión visual" de `gaps.md`, con dos filas que este cierre deja viejas: en este
+documento, la última de "Qué mirar a mano" ("Pie de la portada, tras recargar en un paquete (el hallazgo)"); en
+`handoff-F2.md:113`, "se seleccionan y se copian"; y en `plan.md:2199`, "un correo se puede seleccionar y copiar".
+La fila corregida es la de `gaps.md`, "Pie (fila de F2, corregida por la enmienda 8)".
+
+### Textos que lee la persona
+Ninguno cambia: ni uno entra ni uno sale. Los cinco datos y la frase del pie, letra a letra, como los dejó F2.
+
+### Desviaciones respecto del plan
+1. **`progress.json` lleva dos hashes en `commit` de la fase:** `"2cd436b, b5b92e1"`. La fase tiene dos commits
+   de código, cada uno con el mensaje que el plan le fija (el de la fase y el de la enmienda 8). El protocolo
+   habla de "hash corto", uno; preferí que el archivo diga los dos a que calle uno.
+2. **Este handoff se amplía, no se reescribe.** El protocolo dice "escribe `handoff-<fase>.md`"; el de la pasada
+   parcial tiene las decisiones, las medidas y el anexo que `gaps.md` cita por número de línea
+   (`handoff-F3.md:525-753`, `:576-585`). Cambié la cabecera (los mismos renglones, 3 y 5 a 7, para no mover
+   ninguna línea) y añadí esta sección al final.
+3. **El comentario de la clase `AppFooter` cambia,** además de quitarse los dos widgets: decía que los datos se
+   pueden seleccionar y copiar, y habría quedado falso (`AGENTS.md` §5). No nombra el widget quitado por su
+   nombre, para que el criterio `grep -rn 'SelectionArea' lib` dé 0.
+4. **El criterio de F3 sobre `git diff --stat` da una línea en el commit de cierre** (`app_footer.dart`): ver
+   arriba. Lo autoriza la enmienda 8.
+
+### Residuales y dudas
+- **Qué hace el arreglo en un navegador y en un cliente compilado, no lo sabe nadie.** Ni el defecto ni su
+  arreglo se han visto fuera del motor de pruebas.
+- **Que los datos ya no se pueden seleccionar ni copiar lo deduzco del código** (un `Text` sin región de
+  selección alrededor no se selecciona); no lo medí con un gesto en el motor de pruebas.
+- **El filtro de `NetworkImageLoadException`** sigue en la prueba, en sus cuatro casos; el auditor lo aceptó y
+  dejó como residual lo que hay detrás: una foto que falla al descargar mientras su página está tapada deja un
+  error en la consola (`gaps.md`, bloque de F3).
+- **Con la letra del sistema al doble, el pie desborda 42 px a 1280 × 800** (`gaps.md`, bloque de F2, sexto
+  hallazgo). No lo toqué ni lo volví a medir: no es de este cierre.
+- **`plan.md:2199` y `:2203`** ("Revisión visual") siguen con las dos celdas que las enmiendas 7 y 8 dejaron
+  viejas. El plan no es mío: lo anotó el auditor y queda para la sesión Mentor.
+- **`handoff-F2.md` y el bloque "Auditoría Fase F2" de `gaps.md`** siguen nombrando `selectionOnForest` y el
+  `SelectionArea` del pie: son historia de aquella fase y no se editan.
+- **La skill `design-system`** nunca listó `selectionOnForest`: con él fuera del tema, ahí no queda nada por hacer
+  sobre ese valor (Residual 13 sigue por lo demás).
+- **Para la fase G:** el correo y los celulares del pie pasan a ser enlaces (enmienda 7, punto 3); `_ContactLine`
+  sigue pintando cada valor con un `Text`.
+- **Línea base para lo que siga:** formato 0, análisis 0, 229 pruebas, 34 `testWidgets`.
+
+### Comprobaciones añadidas (no quedan en el repositorio)
+Carpeta temporal, que se puede perder:
+`C:\Users\dalde\AppData\Local\Temp\claude\s\149021431502\scratchpad\f3close\`.
+- `footer_probe_test.dart` (se corre desde el repositorio con `flutter test <ruta>`, sin copiar nada dentro):
+  monta `AppShell` con una página vacía y con una larga, en 7 tamaños de ventana, con las fuentes del
+  repositorio, e imprime las cajas del pie. Salidas: `footer_before.txt` y `footer_after.txt`.
+- `pre\`: copia de `9b86af6` (`lib`, `test`, `assets`, `pubspec.yaml`, `pubspec.lock` y
+  `analysis_options.yaml`), con el `.env` de relleno y la prueba nueva. Salida: `pre-addresses.txt` (4 en rojo).
+- `addresses_after.txt` (la prueba sola, en el repositorio: 4 en verde); `gate-after.txt` y, un nivel arriba,
+  `f3close-gate-before.txt` (las dos corridas de la compuerta); `plan_msg.txt` y `real_msg.txt` (el mensaje).
+
+### Qué no pude comprobar
+- Cómo se ve el pie, ni nada de esta fase: ningún agente ve una pantalla.
+- El defecto y su arreglo en un navegador (Chrome, cliente de depuración y compilado).
+- `flutter build web`.
