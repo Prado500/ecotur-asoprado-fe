@@ -13,17 +13,22 @@
   tener dirección propia, y con las peticiones repetidas arregladas), y una sola parada, al final de F3. Las fases A a F,
   ya hechas, no cambian; de G a L cambian una frase de la H y dos mínimos que gana la G. Con ellas son quince fases y
   cuatro paradas.
-- **Qué se hará:** quince fases, un commit cada una. A pone una pantalla de carga en `web/index.html`. B, C y D son la base, sin
+  **Sexta revisión (28 dic, tras la parada visual de F2 y F3; segunda adenda, punto 12, apartado G):** entra la fase
+  F4, un retoque del marco con su parada: el logo como una sola pieza con "Ecotur" dentro, la barra del teléfono más
+  alta, el pie ordenado, 48 px entre la portada y la franja y el enlace "Más información" del detalle. La fase H gana
+  tres líneas (el inicio de sesión es un diálogo solo) y la G escribe sus enlaces sobre el pie nuevo y suma el correo
+  de ese diálogo. Las fases A a F3, ya hechas, no cambian. Con ella son dieciséis fases y cinco paradas.
+- **Qué se hará:** dieciséis fases, un commit cada una. A pone una pantalla de carga en `web/index.html`. B, C y D son la base, sin
   pantallas nuevas: una sola sesión que un 401 cierra, los datos con el contrato de hoy (paquete, reservas, disponibilidad) y
   direcciones propias con `go_router`, sin bienvenida. E hace el marco común y la portada con el catálogo; E2 las retoca tras
   la parada de E; F, el detalle con sus fotos y fechas; tras la parada de F, F2 reforma la portada y retoca el marco, y F3
-  retoca el detalle y las fotos. **Tras E, tras E2, tras F y tras F3 se para y miras** (F2 no para: lo suyo se mira con
-  F3). G confirma y paga en dos toques; H trae el inicio de sesión sobre la página, la verificación y la sesión vencida;
+  retoca el detalle y las fotos; tras la parada de F3, F4 compone el logo en una pieza y ordena el marco. **Tras E,
+  tras E2, tras F, tras F3 y tras F4 se para y miras** (F2 no para: lo suyo se mira con F3). G confirma y paga en dos toques; H trae el inicio de sesión sobre la página, la verificación y la sesión vencida;
   I, mis reservas y el perfil. J, K y L son la administración: marco, panel y listado; formulario de paquete; tablero,
   formulario de usuario y auditoría.
 - **Por qué:** las pantallas funcionan y no se ven profesionales, y el cliente no reserva, no paga ni muestra una reserva.
 - **Riesgo principal:** el tamaño (13 pantallas, 7 rutas nuevas, entrega el 11 de enero) y que ningún agente ve una pantalla. Lo
-  acotan las cuatro paradas, que fijan la dirección visual antes de las otras diez pantallas. Se suma un enrutador nuevo, sin ensayar:
+  acotan las cinco paradas, que fijan la dirección visual antes de las otras diez pantallas. Se suma un enrutador nuevo, sin ensayar:
   desde D conviven pantallas con dirección y pantallas viejas que se apilan como hoy, hasta que cada una pasa por su fase.
 - **Entre fases la aplicación queda a medias** (pantallas nuevas junto a viejas; en F, "Reservar" pintado y sin acción hasta G).
 - **Lo que haces antes de E:** la sesión Mentor deja `assets/images/portada-01.jpg` en un commit propio. Sin ella, E no arranca.
@@ -42,8 +47,14 @@
   foto que no existe y con "atrás"; cómo se comparten las peticiones y qué no arreglan; y lo que arrastran los dos
   mínimos que llevaste a la fase G. Quedan cuatro cosas por decidir, y ninguna bloquea F2 ni F3. Las dos fotos nuevas ya
   están en el repositorio (`178cef3`); los textos nuevos de los seis paquetes los cargas tú antes de la parada.
+- **Lo que confirmas al aprobar la fase F4** (puntos 21 a 24 de esa sección): lo que decidiste en la parada de F2 y
+  F3 (punto 12 G) se aplica sin volver a preguntarlo. Confirmas doce propuestas del redactor, que dicen cómo: el logo
+  se compone en el código, no con un archivo nuevo; cuánto crece la barra del teléfono, que el punto 12 G.2 no dice;
+  el tamaño del logo del pie y su orden en teléfono; y cómo llega a ser enlace, en G, el correo del diálogo. Quedan
+  tres cosas por decidir, y solo la primera condiciona F4: el alto de la barra en teléfono. **Las medidas del logo son
+  de una maqueta de la sesión Mentor,** no de una pantalla: se juzgan en la parada de F4.
 - **Qué NO se toca:** la paleta y las fuentes (la fase F2 añade al tema, por decisión de David, dos velos negros y los
-  tamaños de letra de la portada y de la franja, y la F3, el negro del visor), la pantalla de contraseña (solo su marco),
+  tamaños de letra de la portada y de la franja; la F3, el negro del visor; y la F4, el verde y la letra de la palabra del logo), la pantalla de contraseña (solo su marco),
   la casilla de la política de datos, el número de versión, `AGENTS.md`, los pipelines, ni las filas FE-10 (se queda con
   la búsqueda de paquetes), FE-15, FE-19, FE-27 y FE-28.
 
@@ -96,8 +107,8 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
   al pulsar "Reservar" o "Iniciar sesión", no antes. **Fase: D (sin bienvenida, direcciones), E (la portada es la entrada),
   F2 (la portada reformada) y H (el inicio de sesión aparece sobre la página).**
 - (2) **navegación:** en escritorio, barra superior con el logotipo, "Experiencias" y la cuenta, sin barra inferior ni menú de
-  tres rayas; en teléfono, sin desbordes y con zonas de toque de 48 px; "Mapa" no aparece. **Fase: E, E2, F2 y F3 (turista;
-  F2, la placa del logo; F3, la flecha de volver), G (los días del calendario en un teléfono estrecho), J (administración)
+  tres rayas; en teléfono, sin desbordes y con zonas de toque de 48 px; "Mapa" no aparece. **Fase: E, E2, F2, F3 y F4 (turista;
+  F2, la placa del logo; F3, la flecha de volver; F4, el logo en una pieza y la barra del teléfono), G (los días del calendario en un teléfono estrecho), J (administración)
   y L (se van las últimas barras inferiores). De forma.**
 - (3) **"Experiencias":** lista las categorías de la API que tienen algún paquete activo, y elegir una deja solo sus paquetes.
   **Fase: E. De forma.**
@@ -123,7 +134,7 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
   pantalla en reservar, pagar, el inicio de sesión al reservar y la sesión vencida (`AGENTS.md` §6). **Fase: todas; reservar y
   pagar en G; el inicio de sesión al reservar y la sesión vencida en H.**
 - (13) **mirado:** cada pantalla, a 375 px y a 1280 px, por la sesión Mentor y por David; la primera fase de pantallas lleva
-  parada visual. **Fase: paradas tras E, tras E2, tras F y tras F3; lo demás, al terminar L ("Revisión visual"). Ningún agente lo cumple.**
+  parada visual. **Fase: paradas tras E, tras E2, tras F, tras F3 y tras F4; lo demás, al terminar L ("Revisión visual"). Ningún agente lo cumple.**
 
 **Lo que el plan cubre a medias o no puede demostrar:**
 - **(9), "contra `develop` sin 422":** el plan lo demuestra con pruebas del cuerpo que se envía; contra `develop` lo prueba David
@@ -140,7 +151,7 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
 - **(1), con sesión abierta al arrancar:** el criterio solo habla de "sin sesión". Se aplica la propuesta de la adenda, sin
   confirmar.
 - **(13):** con el cliente y el backend locales, la sesión Mentor no puede mirar pantallas con datos (`docs/CONTEXT.md` §6). En las
-  cuatro paradas mira David; la sesión Mentor, lo que no pide datos y, tras el merge, el cliente desplegado.
+  cinco paradas mira David; la sesión Mentor, lo que no pide datos y, tras el merge, el cliente desplegado.
 - **(1), tras la fase F2:** el criterio dice "una portada con el catálogo". Con la portada al 84 % del alto y la franja de
   400 px, el primer paquete queda a pantalla y media de desplazamiento; David lo aceptó (segunda adenda, punto 12 C), y
   "Experiencias" sigue en la barra.
@@ -151,6 +162,12 @@ la fila del 26 dic (10:02 y 10:42) no cambian los trece: dicen cómo se cumplen 
   contacto (F2); y el visor con su dirección, "qué incluye" y que abrir una página por su dirección no repita peticiones
   (F3). Salen de la parada visual de F y de lo que David decidió al leer el retoque (punto 12 A, B y D), y se comprueban
   con el criterio de cada fase. Lo mismo los dos mínimos que gana la G (punto 12 D.3).
+- **Lo que la fase F4 añade y ningún criterio de la fila nombra:** el logo en una pieza con "Ecotur" dentro, el pie
+  ordenado, la separación bajo la portada y el enlace "Más información". Salen de la parada visual de F2 y F3 (punto
+  12 G) y se comprueban con el criterio de la fase. Lo mismo el mínimo 7 de H (el inicio de sesión es un diálogo solo)
+  y, en G, el correo del diálogo "Más información" como enlace.
+- **(11), tras la fase F4:** el verde de la palabra del logo no es de la paleta "Arrozal" y da 3,9:1 sobre blanco
+  (cuenta del redactor). Manda la decisión de David (punto 12 G.1); el valor va al tema, una vez (Residual 31).
 
 ## Lo que David confirma al aprobar
 
@@ -326,6 +343,112 @@ ninguna fase mientras no lo digas.
     - **F2 no para:** `/implementar-item` sigue de F2 a F3 y se detiene tras F3. Lo que F2 cambia (la portada, la
       franja, el pie y la placa) lo miras entonces, con lo de F3. F3 no construye sobre la portada ni sobre el pie.
 
+**Sexta revisión (28 dic): la fase F4, tras la parada visual de F2 y F3** (segunda adenda de la verificación, punto 12,
+apartado G, entero). David miró la portada, la franja y el pie en su navegador, a 2560 px, y la sesión Mentor le
+llevó una maqueta del logo, de la barra, del pie y de la separación. Aprobar la fase es confirmar el punto 22. El 21 ya
+lo decidiste; del 23, solo el primer renglón condiciona F4.
+
+21. **Ya decidido por ti: las fases lo aplican y no lo vuelven a preguntar.**
+    - **G.1, el logo es una sola pieza que se lee "Ecotur ASOPRADO"** ("un logo entero, compuesto por lo que el logo
+      ya trae y justo arriba un texto ecotur"; "sobre el logo, nos vamos con A"): el logo de ASOPRADO entero, sin
+      tocar, y "Ecotur" dentro, en el hueco blanco sobre "SOPRADO", en Bricolage Grotesque 800 y en el verde del
+      campo del logo. Sustituye al "Ecotur ASOPRADO" que F2 puso al lado. Cuentas con el permiso de ASOPRADO. F4,
+      mínimo 1.
+    - **G.2, en teléfono la barra gana alto** para que "Ecotur" se lea ("prefiero que se le de mas altura en la
+      barra"). F4, mínimo 2. Cuánto, el punto no lo dice (punto 23).
+    - **G.3, el pie, ordenado** ("así tal cual como tú lo propones estoy de acuerdo"): de izquierda a derecha, la
+      placa con el logo nuevo; el contacto sin rótulos (los dos celulares en un renglón, la dirección y el correo); y
+      "Atención" (el horario) y "Quejas y reclamos" (su correo); debajo, pequeña y centrada, la frase. Los cinco
+      datos, letra a letra. F4, mínimo 3.
+    - **G.4, 48 px entre la portada y la franja,** del color de la página, "para probar". F4, mínimo 4.
+    - **G.5, el inicio de sesión es un diálogo solo** ("ok, dialogo solo"): con el logo nuevo; se cierra con una equis
+      a la vista, con Escape y pulsando fuera, y deja a la persona donde estaba; sin foto, ni carrusel, ni el nombre
+      sobre una imagen. Fase H, mínimo 7.
+    - **G.6, lo demás de F2 y F3, dado por bueno:** "qué incluye" leído de la descripción (ADR-0009), la flecha de
+      volver, la página de fotos y el visor (también sin flechas en teléfono), el velo de la portada al 54 % y la
+      ruta gastronómica del arroz. Ninguna fase lo vuelve a tocar.
+    - **G.7, "Más información"** ("que más información entre y de acuerdo con lo que propones para el enlace y el
+      subrayado"): un enlace subrayado tras la última etiqueta de "Qué incluye", solo donde hay bloque; abre un
+      diálogo titulado "Más información", que dice "¿Quieres saber más sobre este paquete? Escríbenos a
+      asoprado2008@yahoo.es y te responderemos." y tiene un botón "Cerrar"; el correo es el dato del pie, escrito
+      una vez. F4, mínimo 5. El correo pasa a ser enlace con los del pie: fase G, mínimo 8.
+    - **G.8, la franja se queda como está:** se detiene con el puntero encima ("que el carrousel se quede así").
+      Ninguna fase la toca.
+    - **G.9, a Residuales** lo que las auditorías dejaron para la parada y no señalaste: la tarjeta de reserva que se
+      queda a la vista y empieza 36 px más abajo; el precio con "Para N personas" debajo; el párrafo `Incluye:` en la
+      tarjeta del catálogo; y la franja con la letra del sistema al doble (Residuales 27 a 30). **Y el pie nuevo no
+      desborda con la letra del sistema al doble.** F4, mínimo 3.
+    - **Con ello, del punto 19 ya no queda nada por decidir:** el calendario a 320 px, los dos mínimos de G y la
+      página de confirmar la reserva los cerró la Enmienda 7; lo que la auditoría de F dejó para la parada, el G.9.
+22. **Propuesto por el redactor: lo confirmas al aprobar F4.** El apartado G dice qué quieres; esto es cómo, y en cada
+    una va lo que cuesta.
+    - **(s) El logo se compone en el código, no con un archivo nuevo.** `AppLogo` pinta el archivo de ASOPRADO, que no
+      cambia, y la palabra "Ecotur" encima, como texto, en su sitio. Así la palabra sale de la fuente del
+      repositorio y del tema, se ve nítida a cualquier tamaño y densidad, y nadie tiene que fabricar ni mantener una
+      imagen. Cuesta que su sitio son tres fracciones medidas sobre una maqueta, que ningún agente ve: se juzga en la
+      parada. Un archivo nuevo sería idéntico a la maqueta, pero deja la palabra hecha píxeles, pide rehacerlo en
+      cada cambio y que la sesión Mentor lo deje en el repositorio antes de la fase.
+    - **(t) En teléfono, el logo a 64 px de alto y la barra a 88 px: los de escritorio.** El punto 12 G.2 da la
+      cuenta (a 64 px la "E" mide 11,9 px; a 44, 8,2; a 32, 6,0) y no elige. De las tres, solo la de 64 pide más barra
+      (un logo de 44 cabe en los 64 px de hoy), y "prefiero que se le de mas altura" la señala. Queda una sola barra
+      para todos los anchos, y dos constantes menos. Cuesta 24 px de alto en el teléfono.
+    - **(u) El logo del pie, también a 64 px** (hoy 40). El punto 12 G.3 no da su tamaño; a 40 px la "E" mediría
+      7,5 px, menos que los 8,2 que no te bastaron en la barra.
+    - **(v) El pie en teléfono, apilado en el mismo orden:** la placa, el contacto, "Atención" y "Quejas y
+      reclamos", y la frase. El punto 12 G.3 describe el pie "de izquierda a derecha", que es el de escritorio; a
+      375 px las tres columnas no caben. La alineación en teléfono la compone el ejecutor y la declara.
+    - **(w) La banda de 48 px va con la franja:** se pinta cuando se pinta la franja o su marcador de carga. Sin
+      franja (la API apagada, sin paquetes o sin fotos) no hay banda: el catálogo ya trae 48 px sobre su título, y
+      con las dos serían 96. No añade ningún valor al tema: 48 px ya es `AppSpacing.section`.
+    - **(x) El correo se queda escrito en el pie** (`lib/widgets/common/app_footer.dart`), en una constante pública
+      que el diálogo lee. Es el cambio más chico que lo deja escrito una vez. La otra forma, un archivo de datos de
+      contacto en `lib/utils/`, es más limpia y mueve una línea de la "Verificación final" (la de los datos del pie).
+    - **(y) El enlace subrayado pasa a ser un componente común.** Hoy es privado de la casilla de datos del registro
+      (`_InlineLink`, `lib/widgets/auth/consent_checkbox.dart:111-145`); F4 lo saca a
+      `lib/widgets/common/app_link.dart`, sin cambiarle el aspecto, y lo usan la casilla y "Más información". En G
+      lo usan los enlaces del pie. Cuesta tocar la casilla; su cadena no cambia.
+    - **(z) F4 no añade pruebas** (`AGENTS.md` §6: solo cambia el aspecto, y un diálogo con un texto y un botón no
+      tiene lógica). Que el pie no desborda con la letra al doble lo demuestra una tabla del handoff, medida fuera
+      del repositorio, que el auditor repite. Cuesta que ninguna prueba del repositorio lo guarda. Si prefieres una
+      prueba del pie, dilo: es un archivo más, y roza la regla de no probar que algo "no lanza".
+    - **(aa) Dos valores nuevos en el tema y uno que sale:** el verde de la palabra (un color con nombre por uso; no
+      es de la paleta "Arrozal") y su letra (Bricolage Grotesque 800, a la medida del archivo del logo); sale
+      `AppTextStyles.brandCompact`, que solo usaba el nombre bajo el logo.
+    - **(ab) En la fase G, el correo del diálogo se abre por el mismo camino que los del pie:** lo pide al
+      `ShellViewModel` del marco, a través de `AppShell`, que ya enmarca el bloque "Qué incluye". No suma archivos a
+      G ni le da el servicio a `DetailsViewModel`. La otra forma (dárselo) son dos archivos más, y con ellos los
+      enlaces ya no caben en G.
+    - **(ac) En la fase H, la equis lleva `Key('login_close')`** y la prueba de pantalla del inicio de sesión al
+      reservar gana un caso: cerrar deja el detalle debajo y no abre la confirmación.
+    - **(ad) F4 es una fase, con su parada al final,** y va antes de G: `progress.json` pasa a apuntar a ella.
+23. **Por decidir.**
+    - **Cuánto crece la barra en teléfono** (punto 12 G.2). Es lo único que condiciona F4. La fase está escrita con la
+      propuesta (t), 64 px de logo y 88 de barra; si quieres otro número, son dos constantes, y lo dices al aprobar
+      o en la parada.
+    - **La prueba 2 de `test/ui_render_test.dart`,** que la auditoría de F2 dejó a tu decisión (su primer hallazgo) y
+      el punto 12 G no recoge. Hoy encuentra el mensaje del catálogo vacío porque asoman 32 px de su caja en la
+      ventana de 800 × 600 de las pruebas; con la barra de 88 px asomarán 8 (cuenta del redactor, sin medir). F4 no
+      edita la prueba: si deja de pasar, se detiene y lo dice. Decides: dejarlo así, o que la fase H, que ya edita
+      ese archivo, le dé una ventana más alta. El redactor recomienda lo segundo.
+    - **Cómo es el inicio de sesión en un teléfono** (punto 12 G.5). Dices "diálogo solo"; el mínimo 1 de H deja el
+      teléfono al ejecutor ("lo que el ejecutor resuelva"), y a 375 px casi no queda "fuera" donde pulsar. H queda
+      escrita así: en teléfono lo compone el ejecutor, siempre con la equis a la vista y sin foto. Si quieres otra
+      cosa, dilo antes de H.
+24. **Cinco avisos.**
+    - **Las medidas del logo son de una maqueta** que la sesión Mentor compuso fuera del repositorio (punto 12 G.1):
+      no salen del código ni de una pantalla. El redactor midió el archivo del logo (920 × 525 px) y la fuente: el
+      hueco donde va la palabra está en blanco, la "E" mide los 98 px que dice la maqueta, y el azul de "ASOPRADO"
+      acaba en el 95,7 % del ancho, no en el 96,1 % (4 px del archivo; medio píxel con el logo a 64 px). El handoff de F4
+      trae dónde queda la palabra de verdad.
+    - **El verde de "Ecotur" sobre blanco da 3,9:1** (cuenta del redactor con el `#009614` de la maqueta), por debajo
+      del 4,5:1 de la skill. Es la palabra de un logotipo, y el color lo elegiste tú; se anota (Residual 31).
+    - **La primera vista cambia.** A 1280 × 800 la franja ya no asoma: asoman 40 px de la banda. El título del
+      catálogo pasa de 1,51 a 1,57 ventanas en escritorio y de 1,43 a 1,54 en un teléfono de 375 × 667 (cuenta sobre
+      las medidas de `handoff-F2.md`). Aceptaste "pantalla y media" (punto 12 C).
+    - **Ningún agente ve la pantalla,** y esta fase es casi toda aspecto: por eso para.
+    - **`progress.json`:** entra `Fase_F4`, pendiente, y `current_target` pasa a ella. `last_handoff` no se toca (es
+      de quien ejecuta una fase) y sigue diciendo que el objetivo era la fase G.
+
 ## Contrato de la API
 Transcrito del punto 5 de la adenda, de las filas FE-13, FE-18 y FE-21, del punto 4 de la segunda adenda (los seis datos que el
 primer plan daba por faltantes; leídos en el backend local el 26 dic) y de su punto 7 (BE-97: los dos listados de cuentas).
@@ -404,6 +527,18 @@ ensayado. **La fase G gana dos mínimos** (los días del calendario en teléfono
 ellos roza el tope de 25 archivos: lleva su regla de parada. El punto 12 A contradice la skill `design-system` en cuatro
 reglas: manda David (punto 12 D.5), y la skill queda vieja (Residual 13).
 
+**Qué se leyó para la fase F4 (sexta revisión, 28 dic, sobre `ff9a549`) y qué arrastra.** `lib/`, `test/`, `assets/` y
+`pubspec.yaml` no cambian desde el cierre de F3 (`b5b92e1`). Se leyeron el logo, la barra, el pie, el marco, la
+portada, el bloque "Qué incluye", el tema y el inicio de sesión, y se midieron el archivo del logo y la palabra con la
+fuente del repositorio: las rutas y las líneas están en "Leído para esta fase" de F4. **F4** son 2 pantallas (la
+portada y el detalle) y el marco, 9 archivos previstos y 11 como mucho (ADR-0001), y ninguna prueba nueva. Lo que el
+ejecutor tiene delante: un logo cuya palabra se coloca con tres fracciones medidas sobre una maqueta que ningún
+agente vio; un pie al que el marco le pregunta el alto con un ancho y lo pinta con otro; y una prueba, la 2 de
+`test/ui_render_test.dart`, que con la barra más alta pasa por 8 px. **La fase G no gana archivos** con el correo del
+diálogo, porque lo abre el marco; **la H gana un mínimo, el 7,** sin archivos nuevos. El punto 12 G.1 mete una palabra
+dentro del logo de ASOPRADO y un verde que no es de "Arrozal": manda David, que cuenta con el permiso de ASOPRADO, y
+la skill queda más vieja (Residual 31).
+
 **Orden y dependencias.**
 - A no toca Dart: es la de menor riesgo y sustituye a la bienvenida, que D quita.
 - B antes que D: la función que guarda las direcciones decide con la sesión. C antes que E: la tarjeta necesita `party_size`, el precio con formato y
@@ -413,6 +548,9 @@ reglas: manda David (punto 12 D.5), y la skill queda vieja (Residual 13).
   ese detalle. F2 antes que F3: F3 monta la portada debajo de sus páginas en una prueba, y la franja de F2 no debe impedir
   que termine; en lo demás no dependen una de otra (comparten un archivo, `lib/theme/app_colors.dart`). F2 deja el
   catálogo a pantalla y media de la primera vista: por eso el aviso de la sesión terminada, que es de H, va arriba.
+- F4 después de F3 y antes de G: rehace la placa del logo y el pie de F2 con lo que David vio en la parada, y G
+  escribe sus enlaces sobre ese pie y sobre el diálogo "Más información", que nace en F4. H usa el logo de F4 en su
+  diálogo. De lo que hizo F3, F4 solo toca el bloque "Qué incluye", que gana un enlace.
 - G antes que H: el inicio de sesión "vuelve a la reserva", y la reserva (la página de confirmar) nace en G. Entre G y H,
   "Reservar" sin sesión abre la página vieja de inicio de sesión, que lleva a la portada.
 - I reutiliza el panel de pago de G. J da a la administración el marco de E; K y L lo usan.
@@ -440,6 +578,9 @@ reglas: manda David (punto 12 D.5), y la skill queda vieja (Residual 13).
   2 de `test/ui_render_test.dart`, sin editarse, comprueba que la portada nueva termina de pintarse. En F3 ganan casos
   `test/details_viewmodel_test.dart` y `test/app_router_test.dart`, y `test/ui_render_test.mocks.dart` no se regenera: el
   parámetro nuevo del constructor de `CatalogService` no cambia la forma de su doble.
+- En F4 no entra ni se edita ninguna prueba. La 2 de `test/ui_render_test.dart` sigue comprobando, sin editarse,
+  que el catálogo vacío está en la página: con la barra de 88 px, por 8 px (cuenta). En H, `test/auth_flow_test.dart`
+  gana el caso de cerrar el diálogo.
 
 **Riesgos que el ejecutor tiene delante.**
 - En las pruebas la ventana mide 800 × 600 y cada letra es un cuadrado: una fila con texto sin `Expanded`, `Flexible` o `Wrap`
@@ -1566,6 +1707,258 @@ contacto del pie pasan a texto corriente, sin `SelectionArea`. Con eso entra `te
   "Reservar" is wired in the next commit.
   ```
 
+### Fase F4 — Componer el logo en una pieza y ordenar el marco
+**Encargo de diseño,** como E (decisión bloqueada 2; segunda adenda de la verificación, punto 12, **apartado G entero:**
+léelo antes de empezar, con `handoff-F2.md`, `handoff-F3.md` y los bloques "Auditoría Fase F2" y "Auditoría Fase F3"
+de `gaps.md`). Es el retoque que sale de la parada visual de F2 y F3 (28 dic, de 16:23 a 17:20): el logo, la barra del
+teléfono, el pie, la separación bajo la portada y el enlace "Más información". **Donde el apartado G y una fase
+anterior no coincidan, manda el apartado G:** sustituye lo que F2 fijó de la placa del logo (las palabras "Ecotur
+ASOPRADO" junto al logo, su mínimo 4) y del pie (centrado, con cinco datos rotulados, su mínimo 3). **Las medidas del
+logo son de la sesión Mentor, tomadas sobre una maqueta** que compuso fuera del repositorio con el archivo del logo y
+las fuentes del cliente (punto 12 G.1): no salen del código ni de una pantalla. Lo que el redactor sí midió, sobre el
+archivo y la fuente, va en "Leído para esta fase". Lo que el apartado G no dice y la fase propone va marcado como
+propuesta, con su letra del punto 22 de "Lo que David confirma al aprobar".
+**Enmienda 9 (David, 28 dic, 18:06; sección "Enmiendas aprobadas"): la fase está aprobada con la propuesta (t), el
+logo a 64 px y la barra de 88 px también en teléfono. Y si la prueba 2 de `test/ui_render_test.dart` deja de pasar
+con la barra más alta, esta fase no se detiene: le da una ventana más alta, sin cambiar lo que comprueba, y lo
+declara.**
+- **Leído para esta fase** (28 dic, sobre `ff9a549`. `git diff --stat b5b92e1 ff9a549 -- lib test pubspec.yaml assets web`
+  no da salida: el código es el del cierre de F3, y cada ruta y cada línea se leyó ese día):
+  - *El logo.* `AppLogo` (`lib/widgets/common/app_logo.dart:17-94`) pinta el archivo (`:69-74`;
+    `assets/images/asoprado_logo.jpeg`, `:33`) y, a su lado desde 900 px o debajo por debajo, las palabras "Ecotur
+    ASOPRADO" (`:31` y `:76-85`), que no crecen con la letra del sistema (`:83`), en una placa `surface` con 4 px de
+    relleno (`:27` y `:56-62`). Lo usan la barra (`lib/widgets/common/app_top_bar.dart:122`) y el pie
+    (`lib/widgets/common/app_footer.dart:55`), y nadie más: el inicio de sesión pinta el archivo suelto
+    (`lib/screens/auth_screen.dart:255-261`), y eso es de la fase H. `AppTextStyles.brandCompact`
+    (`lib/theme/app_text_style.dart:101-108`) no tiene otro uso (`grep -rn brandCompact lib`, 2 líneas).
+  - *El archivo del logo, medido por el redactor* (su cabecera JPEG y sus píxeles, con Pillow): 920 × 525 px y
+    132 555 bytes. En el rectángulo donde la maqueta pone la palabra, con margen para sus letras altas (columnas 397
+    a 884, filas 167 a 297), no hay un solo píxel que no sea blanco (umbral 235 sobre 255). Las letras "SOPRADO"
+    empiezan en la fila 311: 19 px bajo la línea base de la maqueta (fila 292). El azul de "ASOPRADO" acaba en la
+    columna 880, el 95,7 % del ancho; la maqueta alinea la palabra al 96,1 % (columna 884). El verde más repetido
+    del campo es `#009A14`, y el de la maqueta, `#009614` (el archivo es un JPEG). Con el de la maqueta, la palabra
+    sobre blanco da 3,91:1 (cuenta).
+  - *La palabra, medida por el redactor* con la fuente del repositorio
+    (`assets/fonts/bricolage_grotesque/BricolageGrotesque_24pt-ExtraBold.ttf`, el peso 800 de `pubspec.yaml:43-44`;
+    con Pillow, que no es el motor de Flutter): a 150 px, "Ecotur" mide 490 px de ancho, el 53,3 % del ancho del logo
+    (la maqueta le da el 52,9 %, de 43,2 a 96,1), y la "E", 98 px de alto, como dice la maqueta.
+  - *La barra.* 88 px de alto y logo de 64 desde 900 px; 64 y 32 por debajo (`app_top_bar.dart:51-57`, `:68` y `:72`).
+    Medido por el ejecutor de F2 (`handoff-F2.md`, "La placa y 'Experiencias' en la barra"): por debajo de 900 px la
+    placa mide 123,3 × 60 px; a 375 px "Experiencias" se lee entera, y a 320 px le quedan 52,7 de sus 88,2 px, con
+    puntos suspensivos. Cuenta del redactor, con las constantes: con el logo a 64 px y sin palabras al lado, la placa
+    mide 120,2 × 72 px (64 × 920 / 525 más dos rellenos de 4).
+  - *El pie.* `AppFooter` (`app_footer.dart:16-86`): centrado; la placa con el logo a 40 px (`:20` y `:55`), la frase
+    (`:57-63`) y los cinco datos, cada uno con su nombre encima (`_contact`, `:28-34`; `_ContactLine`, `:107-131`),
+    en una columna por debajo de 900 px y en dos filas, de tres y de dos, desde 900 (`:69-78`). Son texto corriente
+    (Enmienda 8). Medido en el cierre de F3: 494 px de alto a 375 px de ancho y 273 a 1280.
+  - *Por qué el pie desbordaba con la letra al doble* (auditoría de F2, sexto hallazgo: 42 px a 1280 × 800 con la
+    letra a 2,0), leído en el SDK local, 3.38.9 (`packages/flutter/lib/src/`). El marco pide al pie su alto con el
+    ancho de la ventana y lo pinta con ese alto (`lib/widgets/common/app_shell.dart:100-106`;
+    `rendering/sliver_fill.dart:150-166`). `AppContent` estrecha el contenido a 1120 px con un `ConstrainedBox`
+    (`lib/widgets/common/app_content.dart:30-38`), y ese componente, cuando le preguntan un alto, pasa el ancho sin
+    recortar (`rendering/proxy_box.dart:272-282`). En una ventana de más de 1168 px, al pie se le pregunta el alto
+    con más ancho del que va a tener: con la letra grande, los renglones se parten distinto en uno y en otro. Un
+    `Padding` sí descuenta sus lados en esa pregunta (`rendering/shifted_box.dart:186-205`), y un `LayoutBuilder`
+    no la responde.
+  - *La portada y la franja.* Van seguidas (`lib/screens/catalog_screen.dart:145-154`): tras la portada, la franja o,
+    mientras carga el catálogo, su marcador; si no hay fotos, ninguno de los dos. El catálogo ya trae 48 px sobre su
+    título (`:433-437`). 48 px es `AppSpacing.section` (`lib/theme/app_dimens.dart:46-47`), y el fondo de la página,
+    `canvas` (`lib/theme/app_theme.dart:35`). Medido en F2: a 1280 × 800 la portada va del píxel 88 al 760 y la
+    franja del 760 al 1160; a 375 × 667, del 64 al 624 y del 624 al 904.
+  - *"Qué incluye".* `_Includes` (`lib/screens/details_screen.dart:565-598`) pinta el título y un `Wrap` con una
+    etiqueta por cosa (`:587-593`), y lo usan las dos composiciones del detalle (`:241` y `:317`). En `lib` hay un
+    solo diálogo, el de confirmar un paquete (`lib/screens/admin_create_package_screen.dart:109-133`: `showDialog`
+    con `AlertDialog` y `AppButton`), y el tema ya le da forma (`dialogTheme`, `app_theme.dart:139-145`). Hay un solo
+    enlace subrayado, privado de la casilla de datos (`_InlineLink`,
+    `lib/widgets/auth/consent_checkbox.dart:111-145`; `grep -rn 'TextDecoration.underline' lib`, 1 línea). El correo
+    está escrito una vez (`app_footer.dart:30`; `grep -rn 'asoprado2008@yahoo.es' lib`, 1 línea).
+  - *Pruebas.* Ninguna nombra `AppLogo`, `AppFooter` ni `AppTopBar` (`grep -rn` en `test`, 0 líneas). La prueba 2 de
+    `test/ui_render_test.dart` (`:71-98`) monta la portada a 800 × 600 con el catálogo vacío y busca `AppEmptyState`
+    (`:95`): lo encuentra porque asoman 32 px de su caja (auditoría de F2, primer hallazgo).
+  - *Línea base:* formato 0, análisis 0, 229 pruebas y 34 `testWidgets` (la que declara el cierre de `handoff-F3.md`;
+    el redactor contó los 34 con `grep` y no corrió la compuerta).
+- **Archivos (previstos 9, y hasta 11; 2 pantallas y el marco):** `lib/widgets/common/app_logo.dart`,
+  `lib/widgets/common/app_top_bar.dart`, `lib/widgets/common/app_footer.dart`, nuevo
+  `lib/widgets/common/app_link.dart`, `lib/widgets/auth/consent_checkbox.dart` (solo pasa a usar ese enlace),
+  `lib/screens/catalog_screen.dart`, `lib/screens/details_screen.dart`, `lib/theme/app_colors.dart` y
+  `lib/theme/app_text_style.dart`. Solo si hacen falta: `lib/theme/app_dimens.dart` (si el alto del logo pasa a ser
+  un valor compartido) y `lib/widgets/catalog/photo_strip.dart` (si la banda se pinta con la franja y no en la
+  pantalla). Ninguno de `test/`. **Cuenta: 9 de `lib/`; con los dos opcionales, 11, de 25** (ADR-0001).
+- **Mínimos:**
+  1. **El logo, una sola pieza que se lee "Ecotur ASOPRADO"** (punto 12 G.1). `AppLogo` pinta el archivo del logo de
+     ASOPRADO entero, sin tocarlo, y la palabra "Ecotur" (la E en mayúscula) dentro de él, en el hueco blanco que
+     queda sobre "SOPRADO". **Se compone en el código** (propuesta (s)): no entra ninguna imagen y `pubspec.yaml` no
+     cambia.
+     - *Dónde va la palabra* (medidas de la maqueta de la sesión Mentor, sobre el archivo de 920 × 525 px): acaba en
+       el 96,1 % del ancho, alineada por la derecha con el final de "ASOPRADO"; su línea base está al 55,6 % del
+       alto; y su tamaño de letra es el 28,6 % del alto del logo (150 px sobre 525; la "E" mide 98 px). Con eso
+       empieza hacia el 43,2 % del ancho: es una consecuencia, y el handoff la mide. Las tres fracciones son
+       constantes con nombre en `app_logo.dart`.
+     - *Con qué letra y con qué color.* Bricolage Grotesque 800, en un estilo nuevo de
+       `lib/theme/app_text_style.dart`, y en el verde del campo del logo, un color nuevo de
+       `lib/theme/app_colors.dart` (en la maqueta, `#009614`); los dos, con nombre por uso (propuesta (aa)). El
+       color no es de la paleta "Arrozal": lo decidió David.
+     - *Cómo crece.* La palabra crece y encoge con el logo, a cualquier `height`, y no con la letra del sistema (como
+       hoy, `app_logo.dart:83`). **En `lib/widgets/` no se escribe ningún tamaño de letra** (`AGENTS.md` §4): una
+       forma es componer la pieza a la medida del archivo, con la palabra sentada en su línea base, y escalarla
+       entera; si el ejecutor lo resuelve de otra, lo declara.
+     - *Qué sustituye.* Se van las palabras "Ecotur ASOPRADO" de al lado y de debajo del logo (`app_logo.dart:63-88`)
+       y sus tres separaciones (`:38-46`); `AppTextStyles.brandCompact` sale del tema, porque no le queda uso. La
+       pieza es la misma a todos los anchos. La placa `surface`, con su relleno, se queda: el archivo es un JPEG de
+       fondo blanco.
+     - Un lector de pantalla sigue oyendo "Ecotur ASOPRADO" una vez por placa (`app_logo.dart:52-55`).
+     - *Contraste.* El verde de la maqueta sobre el blanco del logo da 3,9:1 (cuenta del redactor): el handoff lo mide
+       con el valor que quede en el tema y lo declara. Es la palabra de un logotipo: ese color no se usa en ningún
+       otro texto.
+  2. **En teléfono la barra gana alto, para que "Ecotur" se lea** (punto 12 G.2). El punto da la cuenta de la sesión
+     Mentor sobre la maqueta (con el logo a 64 px de alto la "E" mide 11,9 px y el logo, 112 px de ancho; a 44 px,
+     8,2; a 32 px, 6,0) y no fija el número. **Propuesta (t):** por debajo de 900 px, el logo a 64 px y la barra a
+     88, los de escritorio (`app_top_bar.dart:51` y `:53`): queda una sola barra para todos los anchos y se van
+     `_heightCompact` y `_logoHeightCompact` (`:52` y `:57`). Si David fija otro número, son esas dos constantes.
+     **A 375 px la barra no desborda y "Experiencias" se lee entera; a 320 px no desborda;** la cuenta sigue midiendo
+     48 px. Cuenta del redactor con las constantes, sin medir: la placa queda en 120,2 × 72 px, 3,1 px más estrecha
+     que la de hoy, y "Experiencias" gana ese ancho (a 320 px sigue cortada con puntos suspensivos, como hoy).
+  3. **El pie, ordenado** (punto 12 G.3) **y sin desbordar con la letra del sistema al doble** (punto 12 G.9).
+     - *Escritorio (desde 900 px), de izquierda a derecha:* la placa blanca con el logo nuevo; una columna con el
+       contacto **sin rótulos** (los dos celulares en un renglón, la dirección y el correo, en ese orden); y otra
+       con lo único que lleva una palabra delante: "Atención" (el horario) y "Quejas y reclamos" (su correo).
+       Debajo, pequeña y centrada, la frase "Paquetes turísticos de ASOPRADO en Prado, Tolima.". Dentro de 1120 px.
+       Ya no va centrado en una columna con cinco datos rotulados.
+     - *Los datos, letra a letra,* los cinco del punto 12 A.4: "318 390 25 25 - 318 415 20 37", "Km 1 vía Prado -
+       Purificación", "asoprado2008@yahoo.es", "7:00 am - 12:30 pm y 2:00 pm - 6:00 pm" y
+       "atencionalciudadanoasoprado@gmail.com". Se van los rótulos "Dirección", "Correo electrónico", "Celular" y
+       "Horario de atención" (`app_footer.dart:29-32`); "Atención" es nuevo y "Quejas y reclamos" se queda. Siguen
+       siendo texto corriente: ni enlaces (serán de G) ni una región de selección (Enmienda 8).
+     - *Teléfono (por debajo de 900 px).* El punto 12 G.3 no lo describe. **Propuesta (v):** los mismos bloques,
+       apilados en ese orden (la placa, el contacto, "Atención" y "Quejas y reclamos", la frase); cómo se alinean lo
+       compone el ejecutor y lo declara. A 320 px, con la letra normal, ningún correo se corta.
+     - *El logo del pie.* El punto 12 G.3 no da su tamaño. **Propuesta (u):** a 64 px de alto, como en la barra
+       (hoy 40, `app_footer.dart:20`: ahí la "E" mediría 7,5 px).
+     - **No desborda con la letra del sistema al doble.** El alto que el marco le pide al pie y el alto con el que lo
+       pinta coinciden a cualquier ancho y con cualquier tamaño de letra: ninguna excepción de desborde con la letra a
+       1,0, a 1,5 y a 2,0, a 320, 360, 375, 414, 600, 899, 900, 1024, 1280, 1366, 1920 y 2560 px de ancho, bajo una
+       página más alta que la ventana y bajo una vacía. La causa del desborde de hoy está en "Leído para esta fase".
+       Una forma leída en el SDK y sin ensayar: que el pie lleve su contenido a su ancho con un relleno lateral
+       calculado del ancho de la ventana, en lugar de `AppContent`. El pie no usa `LayoutBuilder`. **No se tocan
+       `app_shell.dart` ni `app_content.dart`:** si no se puede cumplir sin tocarlos, el ejecutor se detiene y lo
+       dice. Con la letra al doble un correo puede partirse en dos renglones; lo que no puede es salirse.
+     - Sigue siendo el mismo pie en todas las páginas del marco.
+  4. **48 px entre la portada y la franja** (punto 12 G.4): una banda del color de la página, con
+     `AppSpacing.section`, que ya es 48 px; el tema no gana ningún valor. **Propuesta (w): la banda va con la
+     franja.** Se pinta cuando se pinta la franja o su marcador de carga; sin franja no hay banda, porque el catálogo
+     ya trae 48 px sobre su título. David dijo "para probar": cambiar el número en la parada es cambiar ese valor.
+     Cuenta del redactor sobre las medidas de F2, con la barra de 88 px: a 1280 × 800 la franja empieza en el píxel
+     808 y ya no asoma en la primera vista (asoman 40 px de la banda), y el título del catálogo pasa del 1208 al
+     1256; a 375 × 667, la portada va del 88 al 648, la franja empieza en el 696 y el título pasa del 952 al 1024.
+  5. **El enlace "Más información" y su diálogo** (punto 12 G.7).
+     - *El enlace.* "Más información", subrayado, después de la última etiqueta de "Qué incluye" y solo donde hay
+       bloque (`_Includes`, `details_screen.dart:565-598`): en el mismo `Wrap`, así que pasa al renglón siguiente si
+       no cabe. `Key('details_more_info')`, zona de toque de 48 px, y un lector de pantalla lo oye como enlace.
+     - *El componente.* **Propuesta (y):** es el enlace subrayado que el cliente ya tiene, hoy privado de la casilla
+       de datos (`_InlineLink`, `consent_checkbox.dart:111-145`): sale a `lib/widgets/common/app_link.dart` como
+       `AppLink`, con el mismo aspecto, y la casilla lo usa desde ahí. No se dibuja un segundo enlace. La cadena de
+       la casilla no cambia.
+     - *El diálogo.* Título "Más información"; texto "¿Quieres saber más sobre este paquete? Escríbenos a
+       asoprado2008@yahoo.es y te responderemos."; y un botón "Cerrar", que no es naranja. Se cierra también con
+       Escape y pulsando fuera. Usa el diálogo del tema y `AppButton`.
+     - *El correo.* Es el dato del pie y sigue escrito una sola vez en `lib/`. **Propuesta (x):** queda en una
+       constante pública de `app_footer.dart`, que el diálogo lee; ni el texto del diálogo ni un comentario lo
+       repiten. En esta fase es texto: pasa a ser enlace en G, con los del pie.
+- **Decidido por David en la parada de F2 y F3** (punto 12 G; ya no se pregunta): el logo en una pieza, la forma A de
+  la maqueta, con el permiso de ASOPRADO (G.1); más alto en la barra del teléfono (G.2); el pie como lo propuso la
+  sesión (G.3); 48 px, para probar (G.4); "Más información", con su enlace subrayado, su diálogo y su texto (G.7); la
+  franja se queda como está (G.8); y el pie nuevo aguanta la letra del sistema al doble (G.9). Lo que el redactor
+  propone encima, (s) a (aa), está en el punto 22 de "Lo que David confirma al aprobar".
+- **Límites:**
+  - Ningún color, tamaño de letra, peso, radio ni espaciado a mano (`AGENTS.md` §4): el verde y la letra de la
+    palabra son valores de `lib/theme/`, con nombre por uso, y su contraste se mide y se declara. Las fracciones del
+    logo y el alto de la barra son constantes con nombre en su archivo.
+  - Ningún paquete nuevo y ninguna imagen nueva: `pubspec.yaml`, `pubspec.lock` y `assets/` no cambian, y
+    `assets/images/asoprado_logo.jpeg` no se toca.
+  - Capas (`AGENTS.md` §3): el diálogo solo pinta y se cierra; no llama a nada. Ningún ViewModel cambia.
+  - No se tocan `AppShell`, `AppContent`, `ShellViewModel`, `lib/app_router.dart`, `lib/main.dart`, `lib/services/`,
+    `lib/view_models/`, `lib/screens/auth_screen.dart` (su logo y su foto son de H), la página de fotos, el visor,
+    `tourist_card.dart`, `booking_card.dart`, `app_calendar.dart` ni ninguna prueba. De `catalog_screen.dart` solo
+    cambia lo que hay entre la portada y la franja; de `details_screen.dart`, el bloque "Qué incluye" y su diálogo;
+    de `consent_checkbox.dart`, de dónde sale su enlace. La portada y lo que hace la franja (cambiar sola,
+    detenerse con el puntero, su control) no cambian (punto 12 G.6 y G.8).
+  - Ningún botón naranja nuevo.
+- **Pruebas** (`AGENTS.md` §6): **ninguna: las existentes siguen pasando.** La fase solo cambia el aspecto, y el
+  diálogo es un texto y un botón (propuesta (z)). Las 229 de hoy pasan sin editar ni una y sin tocar una espera.
+  **La prueba 2 de `test/ui_render_test.dart` no se edita:** con la barra de 88 px, la caja del catálogo empieza en el
+  píxel 592 de una ventana de 600 (88 de barra y 504 de portada), y asoman 8 px donde hoy asoman 32 (cuenta del
+  redactor, sin medir). Si deja de pasar, el ejecutor se detiene y lo dice: no edita la prueba ni vuelve a ordenar
+  el código de la portada para ella (punto 23). Lo que la fase pide medir (el logo, la barra y el pie) va en el
+  handoff, con comprobaciones que no entran en el repositorio, como en F2 y en F3.
+- **Parada visual: sí.** David mira el logo, la barra, el pie, la separación y "Más información" antes de que entre el
+  dinero (G): G escribe sus enlaces sobre este pie, y H pone este logo en su diálogo.
+- **Criterio de aceptación:** la comprobación de interfaz da 0 en `lib/screens/catalog_screen.dart` y en
+  `lib/screens/details_screen.dart` (hoy 0); `grep -nE
+  'Color\(0x|\bColors\.|fontSize:|fontFamily:|circular\(|FontWeight\.|broken_image' lib/widgets/common/app_logo.dart
+  lib/widgets/common/app_top_bar.dart lib/widgets/common/app_footer.dart lib/widgets/common/app_link.dart
+  lib/widgets/auth/consent_checkbox.dart | grep -v 'Colors\.transparent'`, 0 líneas (hoy 0, sin el archivo nuevo);
+  **el logo:** `grep -cE "['\"]Ecotur['\"]" lib/widgets/common/app_logo.dart` da 1 o más (hoy 0),
+  `grep -c 'Ecotur ASOPRADO' lib/widgets/common/app_logo.dart` da 1 o más (hoy 1: el nombre para el lector de
+  pantalla), `grep -c 'TextScaler.noScaling' lib/widgets/common/app_logo.dart` da 1 o más (hoy 1),
+  `grep -rn 'brandCompact' lib | wc -l` da 0 (hoy 2) y `git diff --stat <hash>~1 <hash> -- assets pubspec.yaml
+  pubspec.lock` no da salida; **la barra:** `grep -c '_logoHeightCompact = 32' lib/widgets/common/app_top_bar.dart`
+  da 0 (hoy 1); **el pie:** `grep -cE "['\"](Dirección|Correo electrónico|Celular|Horario de atención)['\"]"
+  lib/widgets/common/app_footer.dart` da 0 (hoy 4), `grep -cE "['\"]Atención['\"]" lib/widgets/common/app_footer.dart`
+  da 1 o más (hoy 0), `grep -c 'Quejas y reclamos' lib/widgets/common/app_footer.dart` da 1 o más (hoy 1), los cinco
+  `grep -c` de los datos del pie que trae el criterio de F2 y `grep -c 'Paquetes turísticos de ASOPRADO en Prado,
+  Tolima\.' lib/widgets/common/app_footer.dart` dan 1 o más cada uno (hoy 1), y `grep -rn 'SelectionArea' lib | wc -l`
+  y `grep -c 'LayoutBuilder' lib/widgets/common/app_footer.dart` dan 0 (hoy 0 y 0); **"Más información":**
+  `grep -c 'Más información' lib/screens/details_screen.dart`, `grep -c 'Quieres saber más'
+  lib/screens/details_screen.dart`, `grep -c 'te responderemos' lib/screens/details_screen.dart` y
+  `grep -rn "Key('details_more_info')" lib | wc -l` dan 1 o más cada uno (hoy 0), y
+  `grep -rn 'asoprado2008@yahoo.es' lib | wc -l` da 1 (hoy 1: escrito una vez); **el enlace:**
+  `git ls-files lib/widgets/common/app_link.dart | wc -l` da 1 (hoy 0), `grep -rn '_InlineLink' lib | wc -l` da 0
+  (hoy 3), `grep -rn 'TextDecoration.underline' lib | wc -l` da 1 (hoy 1) y `git diff <hash>~1 <hash> --
+  lib/widgets/auth | grep -cE '^[+-].*Acepto la política de privacidad'` da 0;
+  `grep -rnE 'mailto:|tel:|url_launcher' lib | wc -l` da 0 (hoy 0);
+  `grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l` da 34 (hoy 34);
+  `git diff --stat <hash>~1 <hash> -- test lib/widgets/common/app_shell.dart lib/widgets/common/app_content.dart
+  lib/view_models lib/services lib/models lib/abstractions lib/app_router.dart lib/main.dart
+  lib/screens/auth_screen.dart lib/screens/photo_gallery_screen.dart lib/screens/photo_viewer_screen.dart
+  lib/widgets/catalog/photo_viewer.dart lib/widgets/catalog/tourist_card.dart lib/widgets/catalog/booking_card.dart
+  lib/widgets/common/app_calendar.dart pubspec.yaml pubspec.lock assets` no da salida; compuerta en PASS, con 229
+  pruebas. El handoff trae: dónde queda la palabra dentro del logo (su borde izquierdo, su borde derecho y su línea
+  base, en tanto por ciento del logo) junto a las medidas de la maqueta, y el alto de la "E" con el logo de la barra y
+  con el del pie; la placa, la barra y el rótulo "Experiencias" a 320, 360, 375, 600, 899, 900 y 1280 px; la tabla
+  del pie (alto pedido, alto pintado y desborde, por ancho y por tamaño de letra) y su alto a 375 y a 1280 px con
+  la letra normal (hoy 494 y 273); dónde empiezan la franja y el título del catálogo a 375 × 667 y a 1280 × 800; el
+  margen de la prueba 2; cada valor nuevo del tema con su contraste; los textos que entran y los que se van; y las
+  desviaciones de forma.
+- **Fuera de alcance de esta fase:** que el correo y los celulares, en el pie y en el diálogo, sean enlaces (G); el
+  inicio de sesión, su logo y su foto (H); la franja con la letra del sistema al doble, la tarjeta de reserva que se
+  queda a la vista, el precio con "Para N personas" y el párrafo `Incluye:` en la tarjeta del catálogo (punto 12 G.9:
+  Residuales 27 a 30); editar la prueba 2 de `test/ui_render_test.dart` (punto 23); "Experiencias" cortada a 320 px
+  (Residual 33); una foto de portada vertical para teléfono; y poner al día la skill `design-system` (Residual 31,
+  de David).
+- **Commit:**
+  ```text
+  feat(ui): make the logo one piece and tidy the frame
+
+  At the visual stop the name of the client sat beside ASOPRADO's logo
+  as loose words, too small to read on a phone, and the footer read as
+  a list of labelled data with no order.
+  - The logo is one piece: ASOPRADO's logo, untouched, with "Ecotur"
+    inside it in the heading font. It is composed in code, so the word
+    stays sharp at any size and no new image is needed.
+  - Below 900 px the top bar gains height, so the word can be read.
+  - The footer goes from left to right: the logo, the contact data
+    without labels, and the opening hours and the complaints address
+    with theirs. The height it is asked for is the height it is
+    painted with, so it no longer overflows when the system doubles
+    the size of the text.
+  - The cover and the strip of photos are 48 px apart.
+  - "Qué incluye" ends with a "Más información" link that opens a
+    dialog with ASOPRADO's e-mail address. The underlined link becomes
+    a shared widget.
+
+  The contact data become links in the checkout phase.
+  ```
+
 ### Fase G — Confirmar una reserva y llevar al turista a pagar
 **Encargo de diseño** (adenda, punto 6: pantalla 5; punto 3: "Reservar", "Pagar" y "Volver de la pasarela"; segunda adenda,
 punto 1.3: pagar son dos toques).
@@ -1576,6 +1969,9 @@ criterio. Con ellos la fase pasa de "20 a 23" a 24 archivos previstos; el resto 
 **Enmienda 7 (David, 28 dic, 14:15 y 14:19; sección "Enmiendas aprobadas"): los dos mínimos nuevos se quedan en esta
 fase, y la página de confirmar la reserva recibe el mismo `CatalogService` que la tabla entrega a las páginas
 públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la petición del catálogo.**
+**Sexta revisión (segunda adenda, punto 12 G.3 y G.7; 28 dic): el mínimo 8 se escribe sobre el pie que deja la fase
+F4, que ya no rotula el contacto, y gana un enlace: el correo del diálogo "Más información" del detalle. No suma
+archivos: los cuatro del mínimo siguen siendo cuatro, y uno más solo si el enlace sobre el verde pide una variante.**
 - **Archivos (previstos 20 a 23; 1 pantalla):** nuevos `lib/screens/checkout_screen.dart`, `lib/view_models/checkout_viewmodel.dart`,
   `lib/view_models/payment_viewmodel.dart`, `lib/widgets/reservations/payment_panel.dart` y `lib/services/url_opener_service.dart`;
   `lib/screens/details_screen.dart` (la acción de "Reservar"), `lib/app_router.dart`, `pubspec.yaml`, `pubspec.lock` y los archivos
@@ -1647,6 +2043,14 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
     en `_top` en Safari y sin nombre en los demás navegadores (`url_launcher_web` 2.4.3, leído en la caché local:
     `lib/url_launcher_web.dart:16` y `:81-87`; la versión la fija `flutter pub add`). El mínimo 1 de esta fase fija
     `_blank`, que es lo que la página de pago necesita y lo que ese cuidado de Safari dejaría sin efecto.
+  - *Para la sexta revisión* (28 dic, sobre `ff9a549`). El pie pinta hoy cada dato con un `Text`
+    (`lib/widgets/common/app_footer.dart:107-131`) y los dos celulares en uno solo (`:31`); la fase F4 lo reordena (su
+    mínimo 3) y deja el correo en una constante pública de ese archivo. El bloque "Qué incluye", que desde F4 trae el
+    enlace "Más información", se pinta dentro del marco (`lib/screens/details_screen.dart:146`, `:241` y `:317`): por
+    eso quien abre un correo desde su diálogo puede ser el ViewModel del marco. `ShellViewModel` recibe hoy solo la
+    sesión (`lib/view_models/shell_viewmodel.dart:12`), y `AppShell` lo crea en
+    `lib/widgets/common/app_shell.dart:58`. El enlace subrayado del cliente es, desde F4,
+    `lib/widgets/common/app_link.dart`.
 - **Mínimos que suma:**
   7. **Los días del calendario, de 48 px en un teléfono estrecho** (criterio (2), "zonas de toque de 48 px"). De 336 a
      367 px de ancho de ventana, cada día mide 48 px de ancho o más: por debajo de 900 px, el bloque de las fechas del
@@ -1664,6 +2068,15 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
      `AppShell` lo acepta como parámetro opcional y, sin él, crea el suyo. **Para `mailto:` y `tel:` el servicio no
      fija nombre de ventana:** `UrlOpenerService` gana para ello un segundo método; `open`, el de la página de pago,
      no cambia. Si el enlace no se abre, no pasa nada más: el dato sigue a la vista.
+     **Sobre el pie de la fase F4, y con el diálogo (sexta revisión; punto 12 G.3 y G.7).** El pie ya no rotula el
+     contacto: donde arriba dice 'la de "Correo electrónico"', es el correo de la columna de contacto; la otra sigue
+     bajo "Quejas y reclamos". Los dos celulares van en un renglón ("318 390 25 25 - 318 415 20 37"): cada número es
+     un enlace y el guion entre ellos, texto. La dirección, y "Atención" con su horario, siguen siendo texto. **Es
+     enlace también el correo del diálogo "Más información" del detalle:** abre `mailto:` con la misma dirección, que
+     sigue escrita una vez, en el pie. El diálogo no abre nada por su cuenta y `DetailsViewModel` no recibe el
+     servicio: pide la acción al mismo `ShellViewModel`, a través de `AppShell`, que enmarca el bloque "Qué incluye"
+     y la ofrece a lo que enmarca (propuesta (ab)). Los enlaces son el `AppLink` que deja F4; sobre el verde del
+     pie, su color sale del tema y su contraste se mide y se declara. Tras abrir el correo, el diálogo sigue abierto.
 - **Archivos que suman (4):** `lib/widgets/common/app_footer.dart`, `lib/widgets/common/app_shell.dart`,
   `lib/view_models/shell_viewmodel.dart` y `test/shell_viewmodel_test.dart` (gana casos), los cuatro por los enlaces.
   El calendario se arregla en `lib/screens/details_screen.dart`, que ya es de la fase; solo si hace falta, uno más
@@ -1687,6 +2100,17 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
   `grep -c '318 415 20 37' lib/widgets/common/app_footer.dart` dan 1 o más; `grep -rl 'package:url_launcher' lib` sigue
   dando solo `lib/services/url_opener_service.dart`; y el handoff trae la tabla de anchos del calendario, con 48 px o
   más de 336 px en adelante.
+- **Lo que cambia con la sexta revisión, en archivos, pruebas y criterio.** *Archivos:* el enlace del diálogo no
+  suma ninguno; se escribe en `lib/screens/details_screen.dart` y en `lib/widgets/common/app_shell.dart`, que ya
+  están en la cuenta. Solo si el enlace sobre el verde pide una variante, `lib/widgets/common/app_link.dart`: 25
+  previstos en lugar de 24. Si el mínimo 8 sale a su commit propio, se lleva también el enlace del diálogo.
+  *Pruebas:* ninguna más; el correo del diálogo usa el mismo método de `ShellViewModel` que el del pie. *Criterio que
+  suma:* `grep -c 'UrlOpenerService' lib/screens/details_screen.dart`, `grep -c 'UrlOpenerService'
+  lib/view_models/details_viewmodel.dart` y `grep -c 'mailto:' lib/screens/details_screen.dart` dan 0;
+  `grep -rn 'asoprado2008@yahoo.es' lib | wc -l` sigue dando 1; `grep -cE "['\"](Dirección|Correo
+  electrónico|Celular|Horario de atención)['\"]" lib/widgets/common/app_footer.dart` sigue dando 0 (el pie no vuelve
+  a rotular el contacto); y `grep -c 'AppLink' lib/widgets/common/app_footer.dart` y `grep -c 'AppLink'
+  lib/screens/details_screen.dart` dan 1 o más.
 - **Se mira** en la revisión final, tras L (filas "Calendario en un teléfono estrecho" y "Pie: enlaces" de la
   "Revisión visual"): la fase sigue sin parada.
 - **Los dos mínimos en el commit:** el mensaje de la fase, justo debajo, gana dos renglones, uno por mínimo. **Si el
@@ -1695,14 +2119,17 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
   ```text
   feat(ui): open the e-mails and phones of the footer as links
 
-  The footer showed ASOPRADO's e-mail addresses and phones as text to
-  copy, because nothing in the client could open an address until
-  url_launcher came in with the payment.
+  The footer and the "Más información" dialog showed ASOPRADO's e-mail
+  addresses and phones as plain text, because nothing in the client
+  could open an address until url_launcher came in with the payment.
   - The two e-mail addresses open the mail program and the two phones
     open the dialer. The street address and the opening hours stay text.
   - The footer does not open anything itself: it asks ShellViewModel,
     which asks UrlOpenerService. That service gets a second method that
     sets no window name, because mailto: and tel: must not open a tab.
+  - The address in the "Más información" dialog of a package opens the
+    mail program too: the dialog asks the same ViewModel through the
+    frame.
   ```
 - **Commit:**
   ```text
@@ -1724,14 +2151,18 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
     can replace it.
   - On a narrow phone the days of the calendar keep their 48 px: below
     368 px of width the block of the dates gives up its side margin.
-  - The e-mail addresses and the phones of the footer become links. The
-    footer asks ShellViewModel, which asks UrlOpenerService.
+  - The e-mail addresses and the phones of the footer become links, and
+    so does the address in the "Más información" dialog. Both ask
+    ShellViewModel, which asks UrlOpenerService.
 
   Without a session "Reservar" still opens the old sign-in page; the dialog
   that returns to the reservation comes next. See ADR-0006.
   ```
 
 ### Fase H — Iniciar sesión sobre la página, verificar el correo y avisar de la sesión terminada
+**Enmienda 9 (David, 28 dic, 18:06; sección "Enmiendas aprobadas"): la prueba 2 de `test/ui_render_test.dart` gana en
+esta fase una ventana más alta, si la fase F4 no se la dio ya; y en teléfono el inicio de sesión lo compone el
+ejecutor, siempre con la equis a la vista y sin foto.**
 **Encargo de diseño** (adenda, punto 6: pantallas 3 y 4; punto 3: "Pedir otro enlace de verificación").
 - **Archivos (previstos 22; 3 pantallas):** `lib/screens/auth_screen.dart`, los cinco de `lib/widgets/auth/` (solo si lo necesitan),
   `lib/view_models/login_viewmodel.dart`, `lib/screens/verification_screen.dart`, `lib/view_models/verification_viewmodel.dart`,
@@ -1762,6 +2193,18 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
      sobre ella, donde se ve sin bajar: desde F2 el catálogo empieza a pantalla y media (segunda adenda, punto 12 C), y
      un aviso puesto junto a él no se vería, y la prueba de pantalla podría no encontrarlo.
   6. La foto de collage se va con la página vieja: `prado_splash.jpeg` sale de `pubspec.yaml` y del repositorio.
+  7. **El inicio de sesión es un diálogo solo** (segunda adenda, punto 12 G.5; David, 28 dic, 16:56 y 17:02: "ok,
+     dialogo solo"). Tres cosas que los mínimos 1 y 6 no decían. En teléfono lo sigue componiendo el ejecutor
+     (mínimo 1), con las tres:
+     - **no lleva foto,** ni carrusel, ni el nombre sobre una imagen: con `prado_splash.jpeg` se van `_BrandPhoto` y
+       sus dos rótulos "ECOTUR ASOPRADO" (`lib/screens/auth_screen.dart:185-190`, `:225-231` y `:398`);
+     - **lleva el logo nuevo,** el de una pieza que deja la fase F4: `AppLogo`, en lugar del archivo suelto
+       (`auth_screen.dart:255-261`), a 64 px de alto o más, para que "Ecotur" se lea;
+     - **se cierra con una equis a la vista** (`Key('login_close')`, 48 px, icono `_outlined`, con nombre para el
+       lector de pantalla), **con Escape y pulsando fuera,** y deja a la persona donde estaba. Cerrar no es iniciar
+       sesión: quien lo abrió desde "Reservar" se queda en el detalle, con su fecha, y no sigue a la confirmación;
+       abierto por su dirección, cerrar deja la portada. Con `go_router`: la página del mínimo 1 lleva
+       `barrierDismissible: true`, y con ello la cierran el toque fuera y Escape.
 - **Límites:** las reglas de validación y los nombres de las `Key` que ya usan las pruebas (`login_email`, `login_password`,
   `login_submit`, `auth_tab_login`, `register_error`, `verification_submit`) se conservan.
 - **Pruebas:**
@@ -1774,6 +2217,8 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
     rechazada pinta `Key('login_error')` y no cierra; un inicio correcto cierra y abre la confirmación con esa fecha) y **la
     sesión vencida** (con sesión de turista en una pantalla que la pide, `expire()` sobre la sesión de la prueba lleva a la
     portada, que pinta `Key('session_ended_notice')` y ofrece iniciar sesión).
+  - **Por el mínimo 7,** en `test/auth_flow_test.dart`, dentro del inicio de sesión al reservar: cerrar con la equis
+    (`Key('login_close')`) deja el detalle debajo, con su fecha elegida, y no abre la confirmación.
   - `ui_render_test.dart`, pruebas 1 y 3: se adaptan a la forma nueva sin perder lo que comprueban.
 - **Parada visual:** no.
 - **Criterio de aceptación:** `grep -rn 'UIHelpers.showSnackBar' lib/screens/auth_screen.dart lib/screens/verification_screen.dart`,
@@ -1781,6 +2226,12 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
   `grep -c 'reenviar-verificacion' lib/services/auth_service.dart` da 1; `grep -c 'sessionExpired' lib/main.dart` da 1 o más;
   `grep -rnE 'import .*(screens|widgets)/|BuildContext|Navigator\.|go_router' lib/view_models`, 0 líneas; `grep -c
   'SessionService.shared' test/auth_flow_test.dart` da 0; la comprobación de interfaz da 0; compuerta en PASS.
+- **Criterio que suma el mínimo 7:** `grep -rn '_BrandPhoto' lib | wc -l` da 0 (hoy 4);
+  `grep -rn 'ECOTUR' lib | wc -l` da 0 (hoy 2); `grep -rl 'asoprado_logo' lib` da solo
+  `lib/widgets/common/app_logo.dart` (hoy, también `lib/screens/auth_screen.dart`); `grep -rn 'AppLogo(' lib/screens
+  lib/widgets/auth | wc -l` da 1 o más (hoy 0); y `grep -rn "Key('login_close')" lib | wc -l` da 1 o más (hoy 0). Lo
+  que con la foto quede sin uso en `lib/theme/` (`AppColors.photoVeil`, `lib/theme/app_colors.dart:72`) sale del tema
+  o el handoff lo declara.
 - **Fuera de alcance de esta fase:** la recuperación de contraseña; la política de datos (FE-28); leer el vencimiento del token.
 - **Commit:**
   ```text
@@ -1797,6 +2248,9 @@ públicas desde F3 (ADR-0007, punto 3): abierta por su dirección, no repite la 
   - When the API ends a session with a 401 the app goes back to the entry
     and says so.
   - The collage used behind the old sign-in goes away with it.
+  - The dialog carries the one-piece logo and no photo, and it closes
+    with a visible cross, with Escape or with a tap outside, leaving the
+    person where they were.
   ```
 
 ### Fase I — Mostrar mis reservas y el perfil con los datos de la cuenta
@@ -2061,7 +2515,8 @@ superadministrador, y "Crear usuario" solo a quien puede crear. Donde esta fase 
 Base: `5eaae73`. Tras la fase L. Los números cuentan el texto que este plan dicta (las cadenas de la fase B, "Estamos confirmando
 tu pago", "Mostrar todas las fotos", el aviso de la sesión terminada, y los cuatro textos de la portada y de la franja y
 los cinco datos del pie de la fase F2; la frase de la portada de la fase E2 se va con F2); ningún comentario dictado
-contiene un patrón que deba dar 0.
+contiene un patrón que deba dar 0. De la fase F4 cuentan "Ecotur", "Atención", "Más información" y la
+frase del diálogo, que no escribe el correo: lo lee de la constante del pie.
 ```bash
 dart tool/check.dart                       # COMPUERTA: PASS, código 0, 0 issues; las 44 de la línea base y las de este plan
 D="lib/screens lib/widgets"
@@ -2142,6 +2597,21 @@ grep -rnE 'showDialog|Dialog\.fullscreen' lib/screens/photo_viewer_screen.dart l
 grep -rn "Key('viewer_no_photo')" lib | wc -l ; grep -rn "Key('details_includes')" lib | wc -l   # 1 o más y 1 o más
 git ls-files test/photo_strip_test.dart test/photo_viewer_test.dart test/catalog_service_test.dart test/package_addresses_test.dart | wc -l   # 4
 grep -c 'mailto:' lib/view_models/shell_viewmodel.dart ; grep -c 'tel:' lib/view_models/shell_viewmodel.dart   # 1 o más y 1 o más
+# segunda adenda, punto 12 G: el retoque del marco (fase F4) y lo que ganan con él las fases G y H
+grep -cE "['\"]Ecotur['\"]" lib/widgets/common/app_logo.dart                             # 1 o más
+grep -rn 'brandCompact' lib | wc -l                                                      # 0
+git ls-files assets/images | wc -l                                                       # 3 (el logo y las dos fotos de portada: F4 no añade ninguna imagen y H quita el collage)
+grep -c '_logoHeightCompact = 32' lib/widgets/common/app_top_bar.dart                    # 0
+grep -cE "['\"](Dirección|Correo electrónico|Celular|Horario de atención)['\"]" lib/widgets/common/app_footer.dart   # 0
+grep -cE "['\"]Atención['\"]" lib/widgets/common/app_footer.dart ; grep -c 'Quejas y reclamos' lib/widgets/common/app_footer.dart   # 1 o más y 1 o más
+grep -rn 'SelectionArea' lib | wc -l                                                     # 0
+grep -c 'Más información' lib/screens/details_screen.dart                                # 1 o más
+grep -rn 'Quieres saber más' lib | wc -l ; grep -rn 'te responderemos' lib | wc -l       # 1 o más y 1 o más
+grep -rn 'asoprado2008@yahoo.es' lib | wc -l                                             # 1 (escrito una vez: el pie y el diálogo leen la misma constante)
+git ls-files lib/widgets/common/app_link.dart | wc -l ; grep -rn '_InlineLink' lib | wc -l   # 1 y 0
+grep -rn '_BrandPhoto' lib | wc -l ; grep -rn 'ECOTUR' lib | wc -l                       # 0 y 0
+grep -rl 'asoprado_logo' lib                                                             # solo lib/widgets/common/app_logo.dart
+grep -rn "Key('login_close')" lib | wc -l                                                # 1 o más
 # lo que no se toca
 grep -c '^version: 0.2.0+1' pubspec.yaml                                                 # 1
 git diff --stat 5eaae73 HEAD -- tool .azure-pipelines android web/manifest.json AGENTS.md CLAUDE.md .claude   # sin salida
@@ -2189,6 +2659,10 @@ cortado, ningún control que no lleve a algo, y que todo se vea de la misma apli
 parada). **Antes de mirar:** reinicia el cliente local y carga en tu backend local los textos nuevos de los seis paquetes
 (`actualizar_textos.py`, fuera del repositorio): sin el párrafo `Incluye:`, ningún paquete enseña "Qué incluye". La
 portada mírala además en tu monitor de 2560 px.
+**Hecha el 28 dic** (segunda adenda, punto 12 G): David dio por buenos la portada con el velo al 54 %, la franja, la
+flecha de volver, la página de fotos, el visor y "qué incluye"; la placa del logo y el pie los rehace la fase F4
+(tabla siguiente). Las celdas "Pie" y "Dirección del visor" se corrigieron en la sexta revisión, con las Enmiendas 8
+y 7.
 
 | Qué | A 375 px | A 1280 px | Estados |
 |---|---|---|---|
@@ -2196,23 +2670,37 @@ portada mírala además en tu monitor de 2560 px.
 | Franja de fotos | Bajo la portada; las letras caben; se pasa con el dedo; el control de pausa se toca bien | 400 px de alto; cambia sola cada 5 s deslizándose a la izquierda, con su texto; se detiene con el puntero encima | Con los seis paquetes, y tras la última vuelve la primera; el control la pausa y la reanuda; con la red lenta, un bloque de carga en su sitio; con la API apagada no aparece; al volver de un paquete sigue donde iba. **¿Se lee el texto sobre las fotos más claras?** |
 | Primera vista | La portada | A 1280 × 800, la portada y el borde de la franja; el primer paquete queda a pantalla y media (lo aceptaste) | "Experiencias", en la barra, baja al catálogo |
 | Placa del logo | El logo y "Ecotur ASOPRADO" dentro de la placa blanca; "Experiencias" entera y la cuenta, sin desbordes | Lo mismo, en la barra y en el pie | Sin sesión y con sesión |
-| Pie | Centrado, en una columna: la placa, la frase y los cinco datos, sin cortar un correo | Centrado | Los cinco datos, letra a letra; un correo se puede seleccionar y copiar (todavía no es un enlace: lo será en G); el mismo pie en la portada, en el detalle y en las fotos |
+| Pie | Centrado, en una columna: la placa, la frase y los cinco datos, sin cortar un correo | Centrado | Los cinco datos, letra a letra; **ya no se pueden seleccionar ni copiar** (Enmienda 8) y todavía no son enlaces (lo serán en G): mantener el dedo sobre un correo, o arrastrar el ratón sobre él, no selecciona nada; el mismo pie en la portada, en el detalle y en las fotos |
 | Volver | La flecha, arriba a la izquierda, se lee sobre la foto del carrusel | Arriba a la izquierda | Del detalle, a la portada (**mira si conserva la categoría elegida y por dónde ibas: nadie lo ha visto en un navegador**); de las fotos, al paquete, con el día elegido puesto; también mientras carga, con error y con un paquete que no está |
 | Página de fotos | Sin "5 fotos"; una sola forma de volver arriba; cada foto se puede pulsar | Lo mismo | Con cinco fotos y con una |
 | Visor | La foto, ajustada al ancho, sobre negro, sin barra ni pie; se pasa con el dedo; "Cerrar" y el contador, arriba | La foto, ajustada a la ventana y sin recortar; una flecha a cada lado; "2 / 5" arriba; "Cerrar", arriba a la izquierda | Abrirlo por la tercera foto; las teclas de flecha y Escape; en la primera no hay anterior y en la última no hay siguiente; al cambiar el tamaño de la ventana la foto se reajusta; con una sola foto, ni flechas ni contador; "Cerrar" deja la página de fotos como estaba |
-| Dirección del visor | — | Con la foto 3 abierta, la barra dice `#/paquetes/83/fotos/3`, y cambia al pasar de foto. **Recargar vuelve a abrir el visor en esa misma foto** (mientras llega el catálogo, su estado de carga). `#/paquetes/83/fotos/99` dice que esa foto no existe y lleva a la página de fotos; `#/paquetes/83/fotos/abc` abre la portada | **"Atrás" del navegador: tras pasar tres fotos, vuelve por ellas una a una y después a la página de fotos. ¿Te vale, o prefieres que "atrás" salga del visor de una vez?** (propuesta (m)). "Adelante" lo vuelve a abrir. Con la API apagada, recargar en el visor: el error y su reintento. **Nadie lo probó en un navegador** |
+| Dirección del visor | — | Con la foto 3 abierta, la barra dice `#/paquetes/83/fotos/3`, y cambia al pasar de foto. **Recargar vuelve a abrir el visor en esa misma foto** (mientras llega el catálogo, su estado de carga). `#/paquetes/83/fotos/99` dice que esa foto no existe y lleva a la página de fotos; `#/paquetes/83/fotos/abc` abre la portada | **Tras pasar tres fotos, "atrás" del navegador sale del visor de una vez,** a la página de fotos (Enmienda 7; ADR-0008). "Adelante" lo vuelve a abrir. Con la API apagada, recargar en el visor: el error y su reintento. **Nadie lo probó en un navegador** |
 | Qué incluye | El bloque "Qué incluye", bajo la franja de datos y antes de "Sobre esta experiencia", con sus etiquetas, todas a la vista y sin cortar | Lo mismo; **mira dónde queda la tarjeta de reserva** (el handoff de F3 dice en qué píxel empieza) | Los seis de la demostración; un paquete sin ese párrafo no enseña el bloque; "Sobre esta experiencia" ya no repite el párrafo; la última etiqueta no lleva punto. **Si no te gusta cómo se ve, dilo:** la otra forma son etiquetas fijas en el código |
 | Peticiones | — | Con las herramientas del navegador abiertas en "Red" y el filtro `servicios`: recargar en `#/paquetes/83`, en `#/paquetes/83/fotos` y en `#/paquetes/83/fotos/2` deja, cada vez, **una sola petición de `servicios/` y una sola de `servicios/83/disponibilidad`** (más una de disponibilidad por cada uno de los otros paquetes, de la portada) | Desde una tarjeta de la portada no sale ninguna del catálogo (sí la disponibilidad de ese paquete, una); "Reintentar" sí vuelve a pedir; "adelante" del navegador hacia una página ya cerrada pide el catálogo una vez (propuesta (o)) |
+
+**Parada tras F4** (el logo, la barra, el pie, la separación y "Más información"). **Antes de mirar:** reinicia el
+cliente local; los seis paquetes de la demostración tienen que seguir con su párrafo `Incluye:`. Además de a 375 y a
+1280 px, mira la barra y el pie en tu monitor de 2560 px. **Las medidas del logo vienen de una maqueta:** si la
+palabra no cae donde la viste en ella, dilo.
+
+| Qué | A 375 px | A 1280 px | Estados |
+|---|---|---|---|
+| Logo | Una sola pieza en la placa blanca de la barra: el logo de ASOPRADO entero y "Ecotur" dentro, en verde, sobre "SOPRADO", acabando donde acaba "ASOPRADO". Ya no hay "Ecotur ASOPRADO" debajo. **¿Se lee "Ecotur"?** | Lo mismo; ya no hay palabras a su derecha | En la barra y en el pie; sin sesión y con sesión; con la letra del sistema agrandada, la palabra no crece ni se sale del logo. **¿Cae la palabra como en la maqueta (la forma A)?** |
+| Barra | Más alta que antes (88 px; eran 64), con el logo a 64 px; "Experiencias" entera y el icono de la cuenta, sin desbordes | Como estaba (88 px) | A 360 px, "Experiencias" entera; a 320 px sale cortada ("Exper…"), como antes. **¿Te vale ese alto en el teléfono, o quieres otro?** (punto 23) |
+| Pie | Apilado y en el mismo orden: la placa con el logo; los dos celulares en un renglón, la dirección y el correo, sin rótulos; "Atención" con el horario y "Quejas y reclamos" con su correo; la frase, pequeña. Ningún correo cortado | De izquierda a derecha: la placa; el contacto sin rótulos; "Atención" y "Quejas y reclamos"; debajo, pequeña y centrada, la frase. Dentro de 1120 px, también a 2560 px | Los cinco datos, letra a letra; no se seleccionan ni son enlaces (lo serán en G); el mismo pie en la portada, en el detalle y en las fotos. **Con la letra del sistema al doble no se corta por abajo** (antes se salía 42 px a 1280 px) |
+| Separación | Entre la portada y la franja, una banda de 48 px del color de la página | Lo mismo. **A 1280 × 800 la franja ya no asoma en la primera vista:** asoman 40 px de la banda | Con la red lenta, la banda está también sobre el bloque de carga de la franja; con la API apagada no hay franja ni banda, y el catálogo empieza donde antes. **¿48 px, o pruebas otro número?** |
+| Más información | En "Qué incluye", tras la última etiqueta, un enlace subrayado "Más información"; si no cabe en el renglón, pasa al siguiente; se toca bien | Lo mismo, a la derecha de la última etiqueta | Abre un diálogo titulado "Más información", con "¿Quieres saber más sobre este paquete? Escríbenos a asoprado2008@yahoo.es y te responderemos." y el botón "Cerrar"; se cierra también con Escape y pulsando fuera; el correo todavía no es un enlace (lo será en G); un paquete sin "Qué incluye" no tiene enlace |
+| Lo demás | La portada, la franja, el catálogo, el detalle y el registro (su casilla de datos, con el enlace de su frase) se ven como antes | Lo mismo | — |
 
 **Al terminar, tras L**
 
 | Pantalla | Qué mirar, a los dos anchos | Estados |
 |---|---|---|
-| Inicio de sesión y registro | Se abren sobre la página y la devuelven; el registro conserva lo suyo | Contraseña equivocada: el error junto al formulario; una cuenta sin verificar ve el mensaje de la API (403) y el camino para pedir otro correo; "Reservar" sin sesión lleva a la confirmación tras entrar |
+| Inicio de sesión y registro | Un diálogo solo, sobre la página, con el logo de una pieza y sin foto; se cierra con la equis, con Escape y pulsando fuera, y deja a la persona donde estaba; el registro conserva lo suyo | Contraseña equivocada: el error junto al formulario; una cuenta sin verificar ve el mensaje de la API (403) y el camino para pedir otro correo; "Reservar" sin sesión lleva a la confirmación tras entrar |
 | Verificación | El mensaje es el de la API | Enlace usado dos veces; enlace caducado (400) y pedir otro; el mensaje del reenvío; tras verificar, la dirección ya no lleva el token |
 | Confirmar y pagar | Resumen y un solo camino, en dos toques: confirmar y abrir la página de pago | Fecha ya tomada (409); tras confirmar, sin otro toque, se ven el importe, la hora límite y un solo botón, y el backend no deja nada de más (lo que David quería comprobar al conectar); el botón abre Wompi en otra pestaña; "Estamos confirmando tu pago"; tras pagar, "Confirmada" |
 | Calendario en un teléfono estrecho (fase G) | A 360 px de ancho, y a 336, cada día del calendario del detalle mide 48 px y se toca bien. A 375 px y en escritorio, sin cambios | A 320 px los días miden menos de 48 px, de borde a borde (lo declara el handoff de G; punto 19 de "Lo que David confirma al aprobar") |
-| Pie: enlaces (fase G) | Las dos direcciones de correo y los dos celulares son enlaces y se distinguen de un texto; la dirección y el horario siguen siendo texto. Los cinco datos dicen lo mismo, letra a letra | Un correo abre el programa de correo con esa dirección; un celular, en el teléfono, abre el marcador con ese número; en el navegador no queda una pestaña vacía; el mismo pie en todas las páginas del marco |
+| Pie: enlaces (fase G) | Las dos direcciones de correo y los dos celulares son enlaces y se distinguen de un texto; la dirección y el horario siguen siendo texto. Los cinco datos dicen lo mismo, letra a letra. En el diálogo "Más información" del detalle, el correo también es un enlace | Un correo abre el programa de correo con esa dirección; un celular, en el teléfono, abre el marcador con ese número; en el navegador no queda una pestaña vacía; el mismo pie en todas las páginas del marco |
 | Mis reservas | Los cuatro grupos | Vacío; una pendiente con "Pagar" y su hora límite; una vencida |
 | Perfil | Los datos de la cuenta | Editar el teléfono; cambiar el correo cierra la sesión y lo dice; eliminar pide confirmación |
 | Sesión terminada | Con un token caducado, cualquier acción lleva a la portada con el aviso | — |
@@ -2322,6 +2810,43 @@ pantallas ya rehechas: se anotan allí.
     12 D.4 nombra el paquete, sus fotos y el visor, y esta revisión no toca la fase G más que en sus dos mínimos nuevos.
     Destino: decisión de David (punto 19); si dice que sí, es un renglón en el mínimo 2 de G (la ruta recibe ese mismo
     servicio).
+27. **La tarjeta de reserva que se queda a la vista (`_PinnedInColumn`) y que empieza 36 px más abajo** desde F3 (a
+    1280 px, en el píxel 814; antes, en el 778: `handoff-F3.md`, decisión 6). Las auditorías de F y de F3 lo dejaron
+    para la parada y David no lo señaló (punto 12 G.9): se queda como está. Cierra, en esto, el Residual 18. Destino:
+    ninguno; si molesta más adelante, fila nueva, baja (la otra forma es la flecha en el renglón del nombre).
+28. **El precio con "Para N personas" debajo** ("$85.000" y "Para 4 personas"). Lo mismo (punto 12 G.9): se queda.
+    Cierra, en esto, el Residual 18. Destino: ninguno.
+29. **La tarjeta del catálogo pinta el párrafo `Incluye:`** cuando la descripción es muy corta (Residual 19). David no
+    lo señaló (punto 12 G.9): se queda. Destino: `(backlog FE-31)`, que quita el marcador.
+30. **La franja desborda con la letra del sistema al doble a 360 y a 375 px de ancho:** su texto pide 306 px en una
+    franja de 280 (26 px; auditoría de F2, sexto hallazgo). No es de F4: el punto 12 G.9 solo pide que el pie nuevo
+    la aguante. Destino: fila nueva, baja.
+31. **La skill `design-system` queda más vieja con la fase F4** (punto 12 G.1): el logo lleva dentro una palabra del
+    cliente (sus líneas 55-56 solo piden que vaya entero, y va entero); el verde de esa palabra no está en su tabla
+    de colores y, sobre blanco, da 3,9:1 (cuenta del redactor con `#009614`), por debajo de su regla 8, que no
+    distingue un logotipo; y su letra es un tamaño fuera de la escala (regla 6). David eligió el color y cuenta con
+    el permiso de ASOPRADO. Destino: un PR de David, con los Residuales 12 y 13.
+32. **La prueba 2 de `test/ui_render_test.dart` pasa por poco, y con F4 por menos** (auditoría de F2, primer hallazgo;
+    sin decidir: punto 23 de "Lo que David confirma al aprobar"). Encuentra el mensaje del catálogo vacío porque
+    asoma el borde de su caja en la ventana de 800 × 600 de las pruebas: 32 px hoy y 8 con la barra de 88 px
+    (cuenta). Destino: decisión de David; el redactor propone que la fase H, que ya edita ese archivo, le dé una
+    ventana más alta.
+33. **A 320 px de ancho "Experiencias" sigue cortada en la barra** ("Exper…"), como desde F2 (su desviación de forma
+    1; auditoría de F2, segundo hallazgo). David no lo señaló en la parada. Con la placa de F4 gana unos 3 px
+    (cuenta), que no bastan. Destino: se acepta y se anota, como el corte de la auditoría de E; o fila nueva, baja.
+34. **Lo que las auditorías de F2 y F3 mandaron a Residuales y este plan no recogía:** ninguna prueba fija los 5 s ni
+    los 0,5 s de la franja (F2, quinto hallazgo); el visor dibuja sus propios controles, sin los componentes base,
+    que están hechos para fondo claro (F3, cuarto opcional); una foto que falla al descargar mientras su página está
+    tapada deja un error en la consola, y por eso `test/package_addresses_test.dart` deja pasar
+    `NetworkImageLoadException` (F3, sexto opcional); y `test/catalog_service_test.dart` deja públicos cinco
+    ayudantes que otra prueba importa (F3, quinto opcional). Destino: fila nueva, baja, o la fase que vuelva a tocar
+    cada archivo.
+35. **Residuales de este plan que ya tienen respuesta** (se dejan escritos como estaban): el 14 y el 20, porque los
+    ADR 0009 (propuesta) y 0007 (aceptado) ya existen; el 22, porque "atrás" sale del visor de una vez (Enmienda 7;
+    ADR-0008); el 23, el 24 y el 26, que cerró la Enmienda 7 (los dos mínimos se quedan en G, los 45,7 px a 320 px
+    se aceptan y la página de confirmar comparte las peticiones); y el 18 y el 19, en los Residuales 27 a 29.
+    `docs/CONTEXT.md` (líneas 151-152) sigue diciendo que el planificador tiene que escribir esta fase. Destino: la
+    sesión Mentor, al registrar la aprobación de F4.
 
 ## Referencias
 Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7, salvo donde se dice.
@@ -2397,6 +2922,22 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
 - **Fase G, los dos mínimos del punto 12 D.3:** `url_launcher_web` 2.4.3 (en la caché local; no está en `pubspec.lock`:
   la versión la fija la fase G) · https://pub.dev/packages/url_launcher_web · `lib/url_launcher_web.dart:16` y `:81-87`:
   sin nombre de ventana, `mailto:`, `tel:` y `sms:` se abren en `_top` en Safari.
+- **Fase F4, y lo que ganan con ella G y H** (28 dic; Flutter 3.38.9, leído en el SDK local,
+  `packages/flutter/lib/src/`; Context7, `/websites/api_flutter_dev`, consultado para `Baseline` y para `showDialog`,
+  dice lo mismo y no marca ninguno como obsoleto):
+  - `Baseline`, para sentar la palabra del logo en su línea base sin conocer la altura de la letra · Flutter 3.38.9
+    (el SDK; no está en `pubspec.lock`) · https://api.flutter.dev/flutter/widgets/Baseline-class.html ·
+    `widgets/basic.dart:3816`.
+  - Por qué el pie desbordaba: `RenderSliverFillRemaining` pide `getMaxIntrinsicHeight` con el ancho de la ventana
+    (`rendering/sliver_fill.dart:150-166`); `RenderConstrainedBox` pasa ese ancho sin recortar
+    (`rendering/proxy_box.dart:272-282`); `RenderPadding` sí descuenta sus lados (`rendering/shifted_box.dart:186-205`)
+    · https://api.flutter.dev/flutter/widgets/SliverFillRemaining-class.html
+  - `showDialog`: `barrierDismissible` es verdadero si no se dice otra cosa, y con él cierran el toque fuera y Escape ·
+    https://api.flutter.dev/flutter/material/showDialog.html · `widgets/routes.dart:949-957`, `:1175` y `:1694-1697`;
+    Escape es `DismissIntent` en los atajos por defecto (`widgets/app.dart:1268`).
+  - Fase H, el diálogo que se cierra pulsando fuera: `CustomTransitionPage.barrierDismissible`, falso si no se dice
+    otra cosa · `go_router` 17.5.0 (`pubspec.lock:283-290`) · https://pub.dev/packages/go_router/versions/17.5.0 ·
+    leído en la caché local, `lib/src/pages/custom_transition_page.dart:23-26`.
 
 ## Enmiendas aprobadas
 
@@ -2545,3 +3086,28 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   6. **Orden:** `/auditar FE-29 F3` (deja el bloqueante en `gaps.md` y audita el resto de la fase);
      `/implementar FE-29 F3`, que con un bloqueante registrado solo lo resuelve; `/auditar FE-29 F3` otra vez; y la
      parada visual, que David puede ir haciendo desde ya: el código de F3 está entero.
+- **Enmienda 9 (28 dic, 18:06): David aprueba la fase F4 y lo añadido a la fase H.** La sesión Mentor le llevó a las
+  17:54 la sexta revisión del plan: la fase F4 (el logo en una pieza, la barra del teléfono, el pie ordenado, la
+  banda de 48 px y "Más información") y el mínimo 7 de la fase H (el inicio de sesión, un diálogo solo), con lo que
+  confirmaba al aprobarlas (punto 22 de "Lo que David confirma al aprobar") y tres cosas por decidir (punto 23),
+  cada una con su recomendación. Le preguntó: "¿Apruebas la fase F4 y lo añadido a la H, con las tres
+  recomendaciones?". Respuesta de David, a las 18:06: **"de acuerdo con tus recomendaciones en las 3 desicines.
+  apruebo la fase f4 y lo añadido a la H, con las 3 recoemdacionnes".** Queda así:
+  1. **En teléfono, el logo a 64 px de alto y la barra de 88 px,** los de escritorio (propuesta (t)).
+  2. **La prueba 2 de `test/ui_render_test.dart` gana una ventana más alta,** sin cambiar lo que comprueba. Lo hace
+     la fase H, que ya edita ese archivo. **Añadido de la sesión, para que una corrida no se detenga por esto:** si
+     la prueba deja de pasar ya en F4, con la barra más alta, F4 le da esa ventana y lo declara en su handoff, en
+     lugar de detenerse (la fase decía "si deja de pasar, se detiene y lo dice"); entonces la fase H no tiene
+     nada que hacer ahí. Si sigue pasando, F4 no la toca.
+  3. **En teléfono el inicio de sesión lo compone el ejecutor de H,** siempre con la equis a la vista y sin foto;
+     David lo juzga al verlo.
+  4. **Confirmado con la aprobación,** como la sesión se lo listó: el logo se compone en el código, con la palabra
+     como texto (s); el logo del pie, también a 64 px (u); el pie en teléfono, apilado en el mismo orden (v); la
+     banda de 48 px, solo cuando hay franja (w); el correo, escrito una vez, en el pie (x); el enlace subrayado
+     pasa a componente común (y); F4 no añade pruebas (z); los dos valores nuevos del tema y el que sale (aa); en
+     G, el correo del diálogo se abre por el mismo camino que los del pie (ab); en H, `Key('login_close')` y su
+     caso de prueba (ac); y F4 es una fase con su parada, antes de G (ad).
+  5. **El ADR-0009** ("qué incluye" se lee de la descripción) pasa a aceptado: David dio por bueno cómo se ve
+     (17:17) y la fase que lo completa con "Más información" queda aprobada.
+  6. **Lo que la sesión leyó antes de pedir la aprobación:** los puntos 21 a 24, la cabecera y la lista de mínimos
+     de F4, y el mínimo 7 de H. No leyó el texto de cada mínimo de F4, su criterio ni los cambios de la fase G.

@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_G",
+  "current_target": "Fase_F4",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -47,15 +47,20 @@
       "commit": "2cd436b, b5b92e1",
       "description": "Retoque tras la parada visual de F, segunda mitad: flecha de volver en el detalle y en la página de fotos, sin el rótulo de fotos, visor de fondo oscuro con dirección propia (/paquetes/<id>/fotos/<n>; recargar abre la misma foto), \"qué incluye\" bajo la franja de datos, leído de la descripción, y una sola petición del catálogo y de la disponibilidad al abrir por su dirección el paquete, sus fotos o el visor (CatalogService comparte la petición en curso entre las cuatro páginas públicas). 14 archivos previstos. Parada visual: sí, la única del retoque."
     },
+    "Fase_F4": {
+      "status": "pending",
+      "commit": null,
+      "description": "Retoque tras la parada visual de F2 y F3 (segunda adenda, punto 12 G): el logo como una sola pieza, compuesto en el código (el logo de ASOPRADO entero con \"Ecotur\" dentro; sus medidas son de una maqueta de la sesión Mentor); la barra del teléfono más alta (propuesta: logo a 64 px y barra de 88, los de escritorio); el pie ordenado de izquierda a derecha, sin rótulos de más y sin desbordar con la letra del sistema al doble; 48 px entre la portada y la franja; y el enlace \"Más información\" del detalle, con su diálogo. 9 archivos previstos, 11 como mucho; ninguna prueba nueva. Parada visual: sí."
+    },
     "Fase_G": {
       "status": "pending",
       "commit": null,
-      "description": "Confirmar una reserva y pagar en dos toques: url_launcher, panel de pago y pruebas de pantalla de reservar y pagar (ADR-0006). Además, por el punto 12 D.3 de la segunda adenda: los días del calendario de 48 px en teléfonos estrechos (de 336 a 367 px de ancho) y el correo y los celulares del pie como enlaces. 24 archivos previstos, de 25: lleva regla de parada."
+      "description": "Confirmar una reserva y pagar en dos toques: url_launcher, panel de pago y pruebas de pantalla de reservar y pagar (ADR-0006). Además, por el punto 12 D.3 de la segunda adenda: los días del calendario de 48 px en teléfonos estrechos (de 336 a 367 px de ancho) y el correo y los celulares del pie como enlaces. Por el punto 12 G.3 y G.7: esos enlaces se escriben sobre el pie que deja F4, y el correo del diálogo \"Más información\" pasa a ser enlace con ellos, por el mismo ShellViewModel. 24 archivos previstos, de 25: lleva regla de parada."
     },
     "Fase_H": {
       "status": "pending",
       "commit": null,
-      "description": "Inicio de sesión sobre la página, verificación con reenvío y aviso de sesión terminada; pruebas de pantalla de las dos."
+      "description": "Inicio de sesión sobre la página, verificación con reenvío y aviso de sesión terminada; pruebas de pantalla de las dos. Por el punto 12 G.5: el inicio de sesión es un diálogo solo, con el logo de una pieza de F4 y sin foto, que se cierra con una equis a la vista, con Escape y pulsando fuera."
     },
     "Fase_I": {
       "status": "pending",

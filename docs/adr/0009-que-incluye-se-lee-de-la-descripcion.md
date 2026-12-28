@@ -1,10 +1,10 @@
 # ADR-0009 — "Qué incluye" se lee de la descripción del paquete mientras la API no lo sirva
 
-- **Estado:** propuesta (sesión Mentor, 28 dic 2026). David eligió un marcador en el cliente el 28 dic a las 09:25
+- **Estado:** aceptada (David, 28 dic 2026, 18:06, al aprobar la fase F4 del plan de FE-29; bitácora
+  `2026-12-28`). Lo redactó la sesión Mentor. David eligió un marcador en el cliente el 28 dic a las 09:25
   ("elijo marcador en el cliente, para no depender que el backend acabe"), aceptó leerlo de la descripción a las
   09:56 con una condición ("si no me gusta como se ve, hacemos la que yo había dicho") y, al verlo en la parada
-  visual, dijo a las 17:17: "que incluye luce bien para mí". Se acepta con la aprobación de la fase de retoque
-  que sale de esa parada.
+  visual, dijo a las 17:17: "que incluye luce bien para mí".
 - **Ámbito:** de dónde saca el cliente las etiquetas de "Qué incluye" que pinta en el detalle de un paquete.
 
 ## Contexto

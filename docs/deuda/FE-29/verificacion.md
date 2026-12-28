@@ -1033,6 +1033,11 @@ del repositorio, fuera de él). Nada de esto entra en el cierre de F3, que solo 
    la franja desborde con la letra del sistema al doble a 360 y 375 px. **El pie nuevo (punto 3) no debe
    desbordar con la letra del sistema al doble,** como hacía el que se sustituye (auditoría de F2).
 
+10. **David aprobó la fase F4 y lo añadido a la fase H a las 18:06** ("apruebo la fase f4 y lo añadido a la H,
+    con las 3 recoemdacionnes"): en teléfono, el logo a 64 px y la barra de 88; la prueba 2 de
+    `test/ui_render_test.dart` gana una ventana más alta; y el inicio de sesión en teléfono lo compone el
+    ejecutor. Queda en la Enmienda 9 del plan, y el ADR-0009 pasa a aceptado.
+
 **Visto por la sesión en el navegador integrado (16:24, cliente local de David, 1280 × 800, sin datos):** la portada
 nueva, con sus textos subiendo al aparecer; y, al recargar en `#/paquetes/83`, el error "RenderBox was not laid
 out" en la consola, con `MultiSelectableSelectionContainerDelegate` en la traza: el fallo del pie de la Enmienda
