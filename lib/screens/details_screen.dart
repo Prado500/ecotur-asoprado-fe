@@ -16,6 +16,7 @@ import '../widgets/catalog/booking_card.dart';
 import '../widgets/catalog/image_carousel.dart';
 import '../widgets/catalog/package_unavailable.dart';
 import '../widgets/catalog/photo_mosaic.dart';
+import '../widgets/common/app_back_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_error_state.dart';
 import '../widgets/common/app_shell.dart';
@@ -30,13 +31,14 @@ const double _phonePhotoAspectRatio = 4 / 3;
 const double _widePhotoAspectRatio = 7 / 3;
 
 /// The page of one package, with an address of its own: its photos, what
-/// the API says about it, the days on which it can be booked and the button
-/// that books it.
+/// the API says about it, what it includes, the days on which it can be
+/// booked and the button that books it.
 ///
 /// It has four states. With the package: the page. While the catalog is
 /// asked for it: placeholders. When asking failed: the message and a way to
 /// try again. And when the catalog answered without it: that the package is
-/// not available, and the way to the cover.
+/// not available, and the way to the cover. In all four an arrow at the top
+/// left goes back to the cover, the parent of this page.
 ///
 /// From 900 px the card that books stands beside the text and stays in view
 /// while the text scrolls by; below, the days go at the end of the page and
@@ -100,6 +102,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
     super.dispose();
   }
 
+  /// Goes back to the cover, the parent of this page, whatever page the
+  /// person came from.
+  void _openCover() => context.go(AppRoutes.home);
+
   /// Opens the page with all the photos, handing the package over so that
   /// page does not ask for it again.
   void _openGallery() {
@@ -161,36 +167,58 @@ class _DetailsScreenState extends State<DetailsScreen> {
     );
   }
 
-  /// What the page paints while it has no package: the error, that the
-  /// package is not available, or the placeholders.
+  /// What the page paints while it has no package: the way back and, under
+  /// it, the error, that the package is not available, or the placeholders.
   Widget _buildWithoutPackage() {
     final errorMessage = _viewModel.errorMessage;
+    final Widget state;
 
     if (errorMessage != null) {
-      return AppContent(
+      state = AppContent(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.section),
           child: AppErrorState(message: errorMessage, onRetry: _viewModel.load),
         ),
       );
+    } else if (_viewModel.isUnavailable) {
+      state = const PackageUnavailable();
+    } else {
+      state = const _DetailsSkeleton();
     }
-    if (_viewModel.isUnavailable) return const PackageUnavailable();
-    return const _DetailsSkeleton();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppContent(
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: _BackRow(onBack: _openCover),
+          ),
+        ),
+        state,
+      ],
+    );
   }
 
-  /// From 900 px: the name, the photos and the strip of data across the
-  /// page and, under them, the text with the card that books beside it.
+  /// From 900 px: the way back, the name, the photos and the strip of data
+  /// across the page and, under them, what the package includes and its
+  /// text, with the card that books beside them.
   Widget _buildDesktop(TouristService service) {
+    final parts = descriptionParts(service.description);
+
     return AppContent(
       child: Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.xl,
+          top: AppSpacing.xs,
           bottom: AppSpacing.section,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
+            _BackRow(onBack: _openCover),
+            const SizedBox(height: AppSpacing.xxs),
             _PackageName(name: service.name),
             const SizedBox(height: AppSpacing.lg),
             _buildPhotos(service, bleeds: false),
@@ -206,7 +234,14 @@ class _DetailsScreenState extends State<DetailsScreen> {
                   Expanded(
                     child: Align(
                       alignment: Alignment.topLeft,
-                      child: _Description(text: service.description),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _Includes(labels: parts.included),
+                          _Description(paragraphs: parts.paragraphs),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.section),
@@ -230,26 +265,47 @@ class _DetailsScreenState extends State<DetailsScreen> {
   }
 
   /// Below 900 px: one column. On a phone the photos go first, from edge to
-  /// edge; from 600 px the name goes over them, as on a desktop. The days
-  /// close the page, and the bar at the bottom leads to them.
+  /// edge, with the way back over them; from 600 px the way back and the
+  /// name go over the photos, as on a desktop. The days close the page, and
+  /// the bar at the bottom leads to them.
   Widget _buildCompact(TouristService service) {
     final isPhone = ResponsiveHelper.isMobile(context);
+    final parts = descriptionParts(service.description);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (isPhone) _buildPhotos(service, bleeds: true),
+        if (isPhone)
+          Stack(
+            children: [
+              _buildPhotos(service, bleeds: true),
+              // On its plate the arrow reads over any photo.
+              Positioned(
+                top: AppSpacing.xs,
+                left: AppSpacing.xs,
+                child: AppBackButton(
+                  key: const Key('details_back'),
+                  overPhoto: true,
+                  onPressed: _openCover,
+                ),
+              ),
+            ],
+          ),
         AppContent(
           child: Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.xl,
+            padding: EdgeInsets.only(
+              top: isPhone ? AppSpacing.xl : AppSpacing.xs,
               bottom: AppSpacing.section,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (!isPhone) ...[
+                  _BackRow(onBack: _openCover),
+                  const SizedBox(height: AppSpacing.xxs),
+                ],
                 _PackageName(name: service.name),
                 const SizedBox(height: AppSpacing.lg),
                 if (!isPhone) ...[
@@ -258,7 +314,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 ],
                 _DataStrip(service: service),
                 const SizedBox(height: AppSpacing.xl),
-                _Description(text: service.description),
+                _Includes(labels: parts.included),
+                _Description(paragraphs: parts.paragraphs),
                 Column(
                   key: _datesKey,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,6 +359,21 @@ class _DetailsScreenState extends State<DetailsScreen> {
       imageUrls: service.imageUrls,
       onOpenGallery: _openGallery,
       showAllPhotosButton: layout == PhotoLayout.mosaic,
+    );
+  }
+}
+
+/// The way back to the cover, at the top left of the page.
+class _BackRow extends StatelessWidget {
+  const _BackRow({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: AppBackButton(key: const Key('details_back'), onPressed: onBack),
     );
   }
 }
@@ -483,19 +555,99 @@ class _Fact extends StatelessWidget {
   }
 }
 
-/// The whole description of the package, one paragraph for each line break
-/// the API brings. A package without description paints nothing here.
-class _Description extends StatelessWidget {
-  const _Description({required this.text});
+/// What the package includes, in view without a tap: a title and a label
+/// for each thing, all of them whole. The labels that do not fit in a line
+/// go on to the next one.
+///
+/// A label is not a button: it has the corners of a card, not the shape of
+/// a pill, and neither ink nor focus. Without labels nothing is painted,
+/// not even the title.
+class _Includes extends StatelessWidget {
+  const _Includes({required this.labels});
 
-  final String text;
+  /// What the description lists as included, as it is written there.
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    if (labels.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      child: Column(
+        key: const Key('details_includes'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            header: true,
+            child: const Text('Qué incluye', style: AppTextStyles.h2),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final label in labels) _IncludedLabel(label: label),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One thing the package includes: a check mark and its name, which goes
+/// on to another line inside the label when it is longer than the page.
+class _IncludedLabel extends StatelessWidget {
+  const _IncludedLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadii.card,
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.check_outlined,
+              size: AppSizes.iconSmall,
+              color: AppColors.positive,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(child: Text(label, style: AppTextStyles.bodySmall)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The text of the package, one paragraph for each line break the API
+/// brings, without the one that lists what it includes. A package without
+/// text paints nothing here.
+class _Description extends StatelessWidget {
+  const _Description({required this.paragraphs});
+
+  /// The paragraphs to paint, in their order.
+  final List<String> paragraphs;
 
   /// Widest the lines get, so they stay easy to read in a wide column.
   static const double _maxWidth = 720;
 
   @override
   Widget build(BuildContext context) {
-    final paragraphs = descriptionParagraphs(text);
     if (paragraphs.isEmpty) return const SizedBox.shrink();
 
     return Padding(

@@ -342,6 +342,89 @@ void main() {
     });
   });
 
+  // The labels are asserted letter by letter: cutting them out of the text
+  // is all the function does.
+  group('descriptionParts', () {
+    test('turns a last paragraph that starts with "Incluye:" into its '
+        'labels, without the full stop, and leaves it out of the text', () {
+      final parts = descriptionParts(
+        'Sales temprano.\nVuelves al atardecer.\n'
+        'Incluye: guía, chaleco salvavidas, refrigerio.',
+      );
+
+      expect(parts.included, ['guía', 'chaleco salvavidas', 'refrigerio']);
+      expect(parts.paragraphs, ['Sales temprano.', 'Vuelves al atardecer.']);
+    });
+
+    test('gives no labels and keeps every paragraph for a description '
+        'without that paragraph', () {
+      final parts = descriptionParts('Sales temprano.\nVuelves al atardecer.');
+
+      expect(parts.included, isEmpty);
+      expect(parts.paragraphs, ['Sales temprano.', 'Vuelves al atardecer.']);
+    });
+
+    test('leaves as text an "Incluye:" paragraph that is not the last '
+        'one', () {
+      final parts = descriptionParts(
+        'Incluye: guía, refrigerio.\nVuelves al atardecer.',
+      );
+
+      expect(parts.included, isEmpty);
+      expect(parts.paragraphs, [
+        'Incluye: guía, refrigerio.',
+        'Vuelves al atardecer.',
+      ]);
+    });
+
+    test('takes "incluye:" whatever its capitals', () {
+      expect(descriptionParts('Un día.\nincluye: guía, refrigerio').included, [
+        'guía',
+        'refrigerio',
+      ]);
+      expect(descriptionParts('INCLUYE: guía').included, ['guía']);
+    });
+
+    test('takes no empty piece for a label', () {
+      final parts = descriptionParts('Un día.\nIncluye: guía, , refrigerio,.');
+
+      expect(parts.included, ['guía', 'refrigerio']);
+      expect(parts.paragraphs, ['Un día.']);
+    });
+
+    test('gives no labels and leaves the paragraph as text when nothing '
+        'follows "Incluye:"', () {
+      for (final ending in ['Incluye:', 'Incluye: .', 'Incluye: , ,']) {
+        final parts = descriptionParts('Un día.\n$ending');
+
+        expect(parts.included, isEmpty, reason: ending);
+        expect(parts.paragraphs, ['Un día.', ending], reason: ending);
+      }
+    });
+  });
+
+  group('photoIndexFor', () {
+    test('counts from 1: with five photos the 1 is the first and the 5 the '
+        'last', () {
+      expect(photoIndexFor(1, 5), 0);
+      expect(photoIndexFor(3, 5), 2);
+      expect(photoIndexFor(5, 5), 4);
+    });
+
+    test('finds no photo for the 0, for one past the last and for a '
+        'negative number', () {
+      expect(photoIndexFor(0, 5), isNull);
+      expect(photoIndexFor(6, 5), isNull);
+      expect(photoIndexFor(-1, 5), isNull);
+    });
+
+    test('finds no photo, whatever the number, in a package without '
+        'photos', () {
+      expect(photoIndexFor(0, 0), isNull);
+      expect(photoIndexFor(1, 0), isNull);
+    });
+  });
+
   // The texts are asserted letter by letter because producing them is all
   // the functions do.
   group('minLeadDaysLabel', () {

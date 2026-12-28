@@ -105,4 +105,21 @@ class AppColors {
   /// Where a photo should be and there is none to show: it has no address
   /// or it did not download. The icon over it uses [onForestMuted], 9.6:1.
   static const photoMissing = forest;
+
+  /// Background of the photo viewer: black, so nothing but the photo asks
+  /// to be looked at.
+  ///
+  /// Like the two veils, it is not part of the "Arrozal" palette: David
+  /// chose it at the visual stop of the package page.
+  static const viewerBackdrop = Color(0xFF000000);
+
+  /// Text and icons over [viewerBackdrop], 21:1.
+  static const onViewer = Color(0xFFFFFFFF);
+
+  /// The tone a control of the viewer takes under the pointer, with the
+  /// keyboard focus and while it is pressed: [onViewer] at 20 %. The tone
+  /// Material gives by default is a dark one, which black hides. Over
+  /// [viewerBackdrop] it tells itself apart at 1.7:1, and [onViewer] text
+  /// over it stays at 12.6:1.
+  static const viewerOverlay = Color(0x33FFFFFF);
 }

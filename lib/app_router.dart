@@ -8,6 +8,7 @@ import 'screens/catalog_screen.dart';
 import 'screens/details_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/photo_gallery_screen.dart';
+import 'screens/photo_viewer_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/verification_screen.dart';
 import 'services/auth_service.dart';
@@ -57,6 +58,14 @@ abstract final class AppRoutes {
 
   /// Last part of the address of the page of the photos.
   static const String _photosSegment = 'fotos';
+
+  /// Name of the path parameter that carries the number of a photo.
+  static const String photoNumberParameter = 'foto';
+
+  /// The photo [number] of the package [id], large on the viewer. The
+  /// first photo is the 1, which is what the counter of the viewer says.
+  static String packagePhoto(int id, int number) =>
+      '${packagePhotos(id)}/$number';
 
   /// The home of the administrator.
   static const String admin = '/admin';
@@ -115,8 +124,10 @@ abstract final class AppRoutes {
 /// The services the route table hands to the screens it mounts.
 ///
 /// Every one is optional: left out, each screen builds its own, as it does
-/// when it is mounted alone. A test passes its doubles here to mount the
-/// whole application with them and with a session of its own.
+/// when it is mounted alone; only the public pages get one catalog service
+/// for all of them, which the table builds (ADR-0007). A test passes its
+/// doubles here to mount the whole application with them and with a session
+/// of its own.
 class AppServices {
   /// Creates the set; whatever is left out falls back to the real service.
   const AppServices({
@@ -156,6 +167,15 @@ int _packageIdOf(GoRouterState state) =>
 /// An id no package has.
 const int _noPackageId = -1;
 
+/// The number of a photo the route of the viewer carries in its address.
+/// The route only matches digits; a number too long is one no photo has.
+int _photoNumberOf(GoRouterState state) =>
+    int.tryParse(state.pathParameters[AppRoutes.photoNumberParameter] ?? '') ??
+    _noPhotoNumber;
+
+/// A number no photo has: the first photo is the 1.
+const int _noPhotoNumber = 0;
+
 /// The package a card handed over when it navigated, or `null` when the
 /// address was opened by itself. `extra` belongs to the whole stack an
 /// address builds and is lost on a reload, so it is read by its type.
@@ -171,8 +191,16 @@ TouristService? _packageIn(Object? extra) =>
 ///
 /// The router does not listen to the session: whoever changes it also
 /// navigates, so the guard only runs when an address is asked for.
+///
+/// The public pages (the cover, a package, its photos and the viewer) get
+/// the same catalog service: opened by its address, each one is mounted
+/// over its parents and all of them ask for the catalog, so the one the
+/// table builds shares a request that is still in flight (ADR-0007). The
+/// administration keeps its own, which never shares.
 GoRouter buildAppRouter(AppServices services) {
   final session = services.session;
+  final publicCatalog =
+      services.catalogService ?? CatalogService(sharesRequestsInFlight: true);
 
   return GoRouter(
     initialLocation: AppRoutes.initialLocation(session.userRole),
@@ -187,7 +215,7 @@ GoRouter buildAppRouter(AppServices services) {
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => CatalogScreen(
-          catalogService: services.catalogService,
+          catalogService: publicCatalog,
           sessionService: session,
         ),
         routes: [
@@ -231,7 +259,7 @@ GoRouter buildAppRouter(AppServices services) {
                 key: ValueKey<int>(id),
                 serviceId: id,
                 service: _packageIn(state.extra),
-                catalogService: services.catalogService,
+                catalogService: publicCatalog,
                 sessionService: session,
               );
             },
@@ -244,10 +272,29 @@ GoRouter buildAppRouter(AppServices services) {
                     key: ValueKey<int>(id),
                     serviceId: id,
                     service: _packageIn(state.extra),
-                    catalogService: services.catalogService,
+                    catalogService: publicCatalog,
                     sessionService: session,
                   );
                 },
+                routes: [
+                  GoRoute(
+                    // Only digits are the number of a photo.
+                    path: ':${AppRoutes.photoNumberParameter}(\\d+)',
+                    builder: (context, state) {
+                      final id = _packageIdOf(state);
+                      return PhotoViewerScreen(
+                        // The number of the photo stays out of the key:
+                        // another photo of the same package is the same
+                        // viewer, which only changes what it shows.
+                        key: ValueKey<int>(id),
+                        serviceId: id,
+                        photoNumber: _photoNumberOf(state),
+                        service: _packageIn(state.extra),
+                        catalogService: publicCatalog,
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

@@ -116,6 +116,11 @@ void main() {
       test('stays, with its photos, for a visitor without a session', () {
         expect(redirectFor('/paquetes/8/fotos'), isNull);
       });
+
+      test('stays, on one of its photos, for a visitor without a '
+          'session', () {
+        expect(redirectFor('/paquetes/8/fotos/3'), isNull);
+      });
     });
   });
 
@@ -123,6 +128,10 @@ void main() {
     test('carry its id', () {
       expect(AppRoutes.package(8), '/paquetes/8');
       expect(AppRoutes.packagePhotos(8), '/paquetes/8/fotos');
+    });
+
+    test('carry the number of a photo, counted from 1', () {
+      expect(AppRoutes.packagePhoto(8, 3), '/paquetes/8/fotos/3');
     });
   });
 
@@ -183,6 +192,18 @@ void main() {
     test('has a route for a package and for its photos', () {
       expect(hasRoute(router, '/paquetes/8'), isTrue);
       expect(hasRoute(router, '/paquetes/8/fotos'), isTrue);
+    });
+
+    test('has a route for one photo of a package', () {
+      expect(hasRoute(router, '/paquetes/8/fotos/3'), isTrue);
+    });
+
+    test('has no route for a photo whose number is not a number, for '
+        'anything under a photo, or under a package whose id is not a '
+        'number', () {
+      expect(hasRoute(router, '/paquetes/8/fotos/abc'), isFalse);
+      expect(hasRoute(router, '/paquetes/8/fotos/3/x'), isFalse);
+      expect(hasRoute(router, '/paquetes/abc/fotos/3'), isFalse);
     });
 
     test('has no route for a package whose id is not a number', () {

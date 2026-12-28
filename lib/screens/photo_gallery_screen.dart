@@ -4,13 +4,12 @@ import '../app_router.dart';
 import '../models/tourist_service_model.dart';
 import '../services/catalog_service.dart';
 import '../services/session_service.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
 import '../utils/responsive_helper.dart';
 import '../view_models/details_viewmodel.dart';
 import '../widgets/catalog/package_unavailable.dart';
-import '../widgets/common/app_button.dart';
+import '../widgets/common/app_back_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_empty_state.dart';
 import '../widgets/common/app_error_state.dart';
@@ -22,9 +21,6 @@ import '../widgets/common/app_skeleton.dart';
 /// page from 600 px, and of any other (one of a pair, or one on a phone).
 const double _wideAspectRatio = 16 / 9;
 const double _photoAspectRatio = 3 / 2;
-
-/// How many photos the page of a package says it shows.
-String _photoCountLabel(int count) => count == 1 ? '1 foto' : '$count fotos';
 
 /// The rows of the page for [count] photos, each with the positions of its
 /// photos. On a phone every photo has its row. From 600 px the page is laid
@@ -41,8 +37,9 @@ List<List<int>> _photoRows(int count, {required bool pairs}) {
   return rows;
 }
 
-/// The page with all the photos of a package, large and one after another,
-/// and the way back to the package.
+/// The page with all the photos of a package, large and one after another.
+/// A tap on a photo opens it on the viewer, and the arrow at the top left
+/// goes back to the package, in every state of the page.
 ///
 /// It has the address of its package, so it has the same states: the
 /// photos, placeholders while the catalog is asked for the package, the
@@ -99,9 +96,18 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
     super.dispose();
   }
 
-  /// Goes back to the page of the package, handing it over.
+  /// Goes back to the page of the package, its parent, handing it over.
   void _openPackage() {
     context.go(AppRoutes.package(widget.serviceId), extra: _viewModel.service);
+  }
+
+  /// Opens the photo at [index] on the viewer, handing the package over so
+  /// the viewer does not ask for it again. The address counts from 1.
+  void _openPhoto(int index) {
+    context.go(
+      AppRoutes.packagePhoto(widget.serviceId, index + 1),
+      extra: _viewModel.service,
+    );
   }
 
   @override
@@ -110,7 +116,31 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
       listenable: _viewModel,
       builder: (context, _) => AppShell(
         sessionService: widget.sessionService,
-        slivers: [SliverToBoxAdapter(child: _buildState(context))],
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // The only way back at the top of the page, whatever the
+                // page has to show under it.
+                AppContent(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: AppBackButton(
+                        key: const Key('gallery_back'),
+                        onPressed: _openPackage,
+                      ),
+                    ),
+                  ),
+                ),
+                _buildState(context),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -147,20 +177,13 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
     return AppContent(
       child: Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.xl,
+          top: AppSpacing.xxs,
           bottom: AppSpacing.section,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppButton.secondary(
-              key: const Key('gallery_back'),
-              label: 'Volver al paquete',
-              icon: Icons.arrow_back_outlined,
-              onPressed: _openPackage,
-            ),
-            const SizedBox(height: AppSpacing.md),
             Semantics(
               header: true,
               child: Text(service.name, style: AppTextStyles.h1),
@@ -171,11 +194,6 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                 icon: Icons.landscape_outlined,
               )
             else ...[
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                _photoCountLabel(photos.length),
-                style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
-              ),
               const SizedBox(height: AppSpacing.md),
               for (final row in rows)
                 Padding(
@@ -189,6 +207,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                           child: _GalleryPhoto(
                             url: photos[index],
                             label: 'Foto ${index + 1} de ${photos.length}',
+                            onTap: () => _openPhoto(index),
                             aspectRatio: row.length == 1 && !isPhone
                                 ? _wideAspectRatio
                                 : _photoAspectRatio,
@@ -207,27 +226,41 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
 }
 
 /// One photo of the page, with the corners of every photo of the client.
+/// A tap opens it on the viewer; the ink goes over the photo, so the
+/// pointer and the keyboard focus can be seen on it.
 class _GalleryPhoto extends StatelessWidget {
   const _GalleryPhoto({
     required this.url,
     required this.label,
     required this.aspectRatio,
+    required this.onTap,
   });
 
   final String url;
   final String label;
   final double aspectRatio;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: label,
       image: true,
+      button: true,
       child: ClipRRect(
         borderRadius: AppRadii.card,
         child: AspectRatio(
           aspectRatio: aspectRatio,
-          child: AppPhoto(url: url),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AppPhoto(url: url),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(onTap: onTap),
+              ),
+            ],
+          ),
         ),
       ),
     );

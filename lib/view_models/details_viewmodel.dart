@@ -28,6 +28,15 @@ PhotoLayout photoLayoutFor(int photoCount) => switch (photoCount) {
   _ => PhotoLayout.mosaic,
 };
 
+/// The position, from 0, of the photo an address names with [photoNumber]
+/// among the [photoCount] photos of a package, or `null` when no photo has
+/// that number.
+///
+/// The address counts as the counter of the viewer does: the first photo
+/// is the 1.
+int? photoIndexFor(int photoNumber, int photoCount) =>
+    photoNumber >= 1 && photoNumber <= photoCount ? photoNumber - 1 : null;
+
 /// The paragraphs of a [description]: one for each line break it brings,
 /// in their order and without empty ones.
 ///
@@ -37,6 +46,53 @@ List<String> descriptionParagraphs(String description) => [
   for (final line in const LineSplitter().convert(description))
     if (line.trim().isNotEmpty) line.trim(),
 ];
+
+/// What the last paragraph of a description starts with when it lists what
+/// the package includes. Capitals do not matter.
+const String _includedPrefix = 'Incluye:';
+
+/// A description told apart: the [paragraphs] that describe the package
+/// and the labels of what it has [included].
+typedef DescriptionParts = ({List<String> paragraphs, List<String> included});
+
+/// Tells apart, in a [description], the text from what the package
+/// includes.
+///
+/// The labels come out of the last paragraph when it starts with
+/// `Incluye:`: what follows is cut at each comma, and each piece is a
+/// label, written as it came. The full stop that ends the paragraph is not
+/// part of the last one, and an empty piece is no label. That paragraph is
+/// then left out of the text.
+///
+/// An `Incluye:` paragraph that is not the last one, or that leaves no
+/// label, stays in the text as any other.
+///
+/// It is a stopgap: the API has no field for what a package includes, so
+/// the client reads it from free text. When the API serves the labels they
+/// are read from there (backlog FE-31).
+DescriptionParts descriptionParts(String description) {
+  final paragraphs = descriptionParagraphs(description);
+  if (paragraphs.isEmpty) return (paragraphs: paragraphs, included: const []);
+
+  final last = paragraphs.last;
+  final listsWhatIsIncluded = last.toLowerCase().startsWith(
+    _includedPrefix.toLowerCase(),
+  );
+  if (!listsWhatIsIncluded) return (paragraphs: paragraphs, included: const []);
+
+  var listed = last.substring(_includedPrefix.length).trim();
+  if (listed.endsWith('.')) listed = listed.substring(0, listed.length - 1);
+  final included = [
+    for (final piece in listed.split(','))
+      if (piece.trim().isNotEmpty) piece.trim(),
+  ];
+  if (included.isEmpty) return (paragraphs: paragraphs, included: const []);
+
+  return (
+    paragraphs: paragraphs.sublist(0, paragraphs.length - 1),
+    included: included,
+  );
+}
 
 /// State of the page of one package: the package, the days on which it can
 /// be booked and the day the person chose.
