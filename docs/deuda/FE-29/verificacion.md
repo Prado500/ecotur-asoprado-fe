@@ -1004,6 +1004,35 @@ del repositorio, fuera de él). Nada de esto entra en el cierre de F3, que solo 
    Escape y pulsando fuera, y deja a la persona donde estaba; y no lleva foto, ni carrusel, ni el nombre sobre
    una imagen. Va a la fase H, no al retoque.
 
+6. **Lo demás de F2 y F3, visto por David y dado por bueno (17:17; ocho capturas, a 2560 px y a 375 px):**
+   - **"Qué incluye":** "luce bien para mí". Con ello se queda la lectura desde la descripción (apartado B.1; su
+     condición era que le gustara cómo se ve). Queda en el ADR-0009, como propuesta;
+   - **la flecha de volver:** "luce bien para mí, no tengo nada que decir";
+   - **la página de fotos y el visor,** en escritorio ("es lo que yo quería") y a 375 px ("tampoco encuentro nada
+     que decir"): con ello acepta el visor sin flechas en teléfono, que el ejecutor declaró como desviación;
+   - **el velo de la portada al 54 %:** "me gusta". No baja al 40 %;
+   - **la ruta gastronómica del arroz con sus fotos:** "me gusta también".
+7. **Un enlace "Más información" junto a las etiquetas de "Qué incluye"** (17:17: "tal vez agregaría un más
+   información subrayado justo a la derecha del último ítem"), que abre un diálogo con un texto como "si quieres
+   saber más información sobre este paquete, escríbenos a <correo de asoprado> y te responderemos". **Confirmado
+   por David a las 17:20:** "que más información entre y de acuerdo con lo que propones para el enlace y el
+   subrayado". Lo que la sesión propuso y él aceptó:
+   el enlace va subrayado, después de la última etiqueta, y solo donde hay bloque; el diálogo se titula "Más
+   información", dice "¿Quieres saber más sobre este paquete? Escríbenos a asoprado2008@yahoo.es y te
+   responderemos." y tiene un botón "Cerrar"; el correo es el mismo dato del pie, escrito una sola vez en el
+   código (hoy, `lib/widgets/common/app_footer.dart:30`); y pasa a ser enlace con los del pie, en la fase G.
+8. **La franja se detiene con el puntero encima, y eso es lo que David notó** ("me da la impresión que cuando
+   hago hover sobre el botón de pausa dejan de moverse las imágenes", "depende de a dónde dejo de hacer scroll").
+   Leído en el código: toda la franja está dentro de un `MouseRegion` que la pausa al entrar el puntero y la
+   reanuda al salir (`lib/widgets/catalog/photo_strip.dart:139-141`); así lo pedía el punto 12 B.3, como en FR
+   Hotel. Si el puntero queda sobre la franja al terminar de desplazar la página, se detiene. **Deducido de ese
+   código; no medido en su navegador.** **Se queda así (David, 17:20: "que el carrousel se quede así").**
+9. **Lo que las auditorías de F, F2 y F3 dejaron para esta parada y David no señaló, a Residuales:** la tarjeta de
+   reserva que se queda a la vista (`_PinnedInColumn`) y que empieza 36 px más abajo; el precio con "Para N
+   personas" debajo; que la tarjeta del catálogo pinte el párrafo `Incluye:` en una descripción muy corta; y que
+   la franja desborde con la letra del sistema al doble a 360 y 375 px. **El pie nuevo (punto 3) no debe
+   desbordar con la letra del sistema al doble,** como hacía el que se sustituye (auditoría de F2).
+
 **Visto por la sesión en el navegador integrado (16:24, cliente local de David, 1280 × 800, sin datos):** la portada
 nueva, con sus textos subiendo al aparecer; y, al recargar en `#/paquetes/83`, el error "RenderBox was not laid
 out" en la consola, con `MultiSelectableSelectionContainerDelegate` en la traza: el fallo del pie de la Enmienda
