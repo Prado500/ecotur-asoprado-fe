@@ -1,11 +1,15 @@
+import 'package:ecotur_app/app_router.dart';
 import 'package:ecotur_app/models/tourist_service_model.dart';
+import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/utils/labels.dart';
 import 'package:ecotur_app/view_models/catalog_viewmodel.dart';
 import 'package:ecotur_app/view_models/details_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'catalog_viewmodel_test.dart' show packageWith;
+import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
 /// A package as the catalog lists it; these tests only care about its [id].
@@ -294,6 +298,116 @@ void main() {
 
       expect(viewModel.selectedDay, isNull);
       expect(viewModel.canBook, isFalse);
+    });
+  });
+
+  // The session is not doubled: a double would not tell its listeners, and
+  // passing its changes on is half of what is tested here. It is a real one
+  // of its own, on the in-memory storage shared_preferences gives to tests.
+  // The rule is the one the page hands over, a pure function.
+  group('bookingAccess', () {
+    late SessionService session;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      session = SessionService();
+    });
+
+    /// The ViewModel of the page that books: it is handed the session and
+    /// the rule that guards the address of the confirmation.
+    DetailsViewModel ofThePageThatBooks() {
+      final viewModel = DetailsViewModel(
+        catalogService,
+        serviceId: packageId,
+        service: package(packageId),
+        session: session,
+        allowsBooking: AppRoutes.allowsBooking,
+      );
+      addTearDown(viewModel.dispose);
+      return viewModel;
+    }
+
+    test('a visitor has to sign in first', () {
+      expect(ofThePageThatBooks().bookingAccess, BookingAccess.signInNeeded);
+    });
+
+    test('a signed-in tourist may book', () async {
+      await session.establishSession(tokenWith({'role': 'tourist'}));
+
+      expect(ofThePageThatBooks().bookingAccess, BookingAccess.granted);
+    });
+
+    test('an administrator may not book', () async {
+      await session.establishSession(tokenWith({'role': 'admin'}));
+
+      expect(ofThePageThatBooks().bookingAccess, BookingAccess.denied);
+    });
+
+    test('a superadministrator may not book', () async {
+      await session.establishSession(tokenWith({'role': 'superadmin'}));
+
+      expect(ofThePageThatBooks().bookingAccess, BookingAccess.denied);
+    });
+
+    test('when someone signs in on an open page it tells the page once and '
+        'answers for the new session', () async {
+      final viewModel = ofThePageThatBooks();
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      await session.establishSession(tokenWith({'role': 'admin'}));
+
+      expect(viewModel.bookingAccess, BookingAccess.denied);
+      expect(notifications, 1);
+    });
+
+    test('when the API stops accepting the session of a tourist it tells '
+        'the page once and asks to sign in again', () async {
+      await session.establishSession(tokenWith({'role': 'tourist'}));
+      final viewModel = ofThePageThatBooks();
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      await session.expire();
+
+      expect(viewModel.bookingAccess, BookingAccess.signInNeeded);
+      expect(notifications, 1);
+    });
+
+    // Here the session is a double: what is asserted is what the ViewModel
+    // asks of it, which the real one does not let a test see.
+    test('stops listening to the session when the page is closed', () {
+      final watchedSession = MockSessionService();
+      final viewModel = DetailsViewModel(
+        catalogService,
+        serviceId: packageId,
+        session: watchedSession,
+        allowsBooking: AppRoutes.allowsBooking,
+      );
+      final listener = verify(
+        watchedSession.addListener(captureAny),
+      ).captured.single;
+
+      viewModel.dispose();
+
+      verify(watchedSession.removeListener(listener)).called(1);
+    });
+
+    test('without the rule nobody may book, not even a signed-in '
+        'tourist', () async {
+      await session.establishSession(tokenWith({'role': 'tourist'}));
+      final viewModel = DetailsViewModel(
+        catalogService,
+        serviceId: packageId,
+        session: session,
+      );
+      addTearDown(viewModel.dispose);
+
+      expect(viewModel.bookingAccess, BookingAccess.denied);
+    });
+
+    test('without a session nobody is known to be signed in', () {
+      expect(openedFromCard().bookingAccess, BookingAccess.signInNeeded);
     });
   });
 

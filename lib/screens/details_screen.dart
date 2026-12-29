@@ -102,11 +102,6 @@ class _DetailsScreenState extends State<DetailsScreen> {
   final GlobalKey _datesKey = GlobalKey();
 
   late final DetailsViewModel _viewModel;
-  late final SessionService _session;
-
-  /// The package and the session: the page is painted again when either
-  /// changes, because who may book depends on who is signed in.
-  late final Listenable _state;
 
   @override
   void initState() {
@@ -115,9 +110,12 @@ class _DetailsScreenState extends State<DetailsScreen> {
       widget.catalogService ?? CatalogService(),
       serviceId: widget.serviceId,
       service: widget.service,
+      session: widget.sessionService ?? SessionService.shared,
+      // Who may book is the rule that guards the address of the
+      // confirmation, so the page never offers a button that address would
+      // turn away.
+      allowsBooking: AppRoutes.allowsBooking,
     );
-    _session = widget.sessionService ?? SessionService.shared;
-    _state = Listenable.merge([_viewModel, _session]);
     _viewModel.load();
   }
 
@@ -158,17 +156,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
   /// Why the person cannot book, or `null` when they can or when signing in
   /// is all it takes. Only a signed-in administrator is told: a visitor
   /// keeps the button, which leads to the sign-in.
-  ///
-  /// Who may book is the rule that guards the address of the confirmation,
-  /// so the page never offers a button that address would turn away.
-  String? get _blockedMessage {
-    final isSignedIn = _session.isAuthenticated;
-    final mayBook = AppRoutes.allowsBooking(
-      isAuthenticated: isSignedIn,
-      role: _session.userRole,
-    );
-    return isSignedIn && !mayBook ? _touristOnlyMessage : null;
-  }
+  String? get _blockedMessage =>
+      _viewModel.bookingAccess == BookingAccess.denied
+      ? _touristOnlyMessage
+      : null;
 
   /// What "Reservar" does with the chosen day: it opens the page that
   /// confirms the reservation, handing the package over, or the sign-in
@@ -176,7 +167,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
   void _book() {
     final day = _viewModel.selectedDay;
     if (day == null) return;
-    if (!_session.isAuthenticated) {
+    if (_viewModel.bookingAccess == BookingAccess.signInNeeded) {
       context.go(AppRoutes.login);
       return;
     }
@@ -202,7 +193,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
     final isDesktop = ResponsiveHelper.isDesktop(context);
 
     return ListenableBuilder(
-      listenable: _state,
+      // The ViewModel also passes on the changes of the session: who may
+      // book depends on who is signed in.
+      listenable: _viewModel,
       builder: (context, _) {
         final service = _viewModel.service;
 

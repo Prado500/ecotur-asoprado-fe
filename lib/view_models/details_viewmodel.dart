@@ -3,7 +3,33 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../models/tourist_service_model.dart';
 import '../services/catalog_service.dart';
+import '../services/session_service.dart';
 import 'catalog_viewmodel.dart';
+
+/// Says whether a session may book a package, from whether someone is
+/// signed in and with which role.
+///
+/// The rule is written once, where the address of the confirmation is
+/// guarded. A ViewModel cannot import the route table, which imports the
+/// screens, so the page hands the rule over.
+typedef BookingRule =
+    bool Function({required bool isAuthenticated, required String role});
+
+/// The rule of a page that hands none over: for it nobody may book.
+bool _nobodyMayBook({required bool isAuthenticated, required String role}) =>
+    false;
+
+/// What booking takes from whoever looks at the page of a package.
+enum BookingAccess {
+  /// Nobody is signed in: booking starts by signing in.
+  signInNeeded,
+
+  /// Whoever is signed in may book.
+  granted,
+
+  /// Someone is signed in with an account that may not book.
+  denied,
+}
 
 /// What the photos of a package ask for, by how many there are.
 enum PhotoLayout {
@@ -95,23 +121,38 @@ DescriptionParts descriptionParts(String description) {
 }
 
 /// State of the page of one package: the package, the days on which it can
-/// be booked and the day the person chose.
+/// be booked, the day the person chose and what booking takes from whoever
+/// is signed in.
 ///
 /// The catalog hands the package over when the person comes from a card.
 /// Opened by its address there is none: the API has no route for a single
 /// package, so the ViewModel asks for the catalog and looks for the id.
+///
+/// It listens to the session it is handed and passes its changes on, so the
+/// page changes by itself when someone signs in or out.
 class DetailsViewModel extends ChangeNotifier {
   /// Creates the ViewModel of the package [serviceId]. A [service] with
   /// another id is not the one of this page and is left out.
+  ///
+  /// The page that books hands over the [session] and the rule that says
+  /// who may book, [allowsBooking]. The pages that only show the package
+  /// leave both out: they do not ask for [bookingAccess].
   DetailsViewModel(
     this._catalogService, {
     required this.serviceId,
     TouristService? service,
-  }) : _service = service?.id == serviceId ? service : null {
+    SessionService? session,
+    BookingRule allowsBooking = _nobodyMayBook,
+  }) : _service = service?.id == serviceId ? service : null,
+       _session = session,
+       _allowsBooking = allowsBooking {
     _setRangeFromToday();
+    _session?.addListener(_notify);
   }
 
   final CatalogService _catalogService;
+  final SessionService? _session;
+  final BookingRule _allowsBooking;
 
   /// The id the address of the page carries.
   final int serviceId;
@@ -170,6 +211,23 @@ class DetailsViewModel extends ChangeNotifier {
 
   /// Whether the API listed [day] among those that can be booked.
   bool isBookable(DateTime day) => _availableDays.contains(_dayOf(day));
+
+  /// What booking takes from whoever looks at the page. The page decides
+  /// what to do with it: where its button leads and whom it is offered to.
+  ///
+  /// Without a session nobody is known to be signed in. With someone signed
+  /// in, the rule handed to the constructor says whether they may book.
+  BookingAccess get bookingAccess {
+    final session = _session;
+    if (session == null || !session.isAuthenticated) {
+      return BookingAccess.signInNeeded;
+    }
+    final mayBook = _allowsBooking(
+      isAuthenticated: session.isAuthenticated,
+      role: session.userRole,
+    );
+    return mayBook ? BookingAccess.granted : BookingAccess.denied;
+  }
 
   /// Brings what the page needs: the package, unless the catalog already
   /// handed it over, and then its days.
@@ -255,6 +313,7 @@ class DetailsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _session?.removeListener(_notify);
     super.dispose();
   }
 }
