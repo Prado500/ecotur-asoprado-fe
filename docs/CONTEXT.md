@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 2.9 — 28 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`.
+> **Versión 3.0 — 29 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`. La 3.0 saca de §5 lo que va al backend, que pasa a `docs/para-el-backend.md`, y pone al día §3 y §4: bitácora `2026-12-29`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -129,6 +129,7 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 28 dic | Tras la parada visual de la fase F de FE-29: la portada se reforma (foto del embalse de Prado, velo negro al 54 %, "VIVE TU TERRITORIO" centrado y animado, 84 % del alto) con una franja de fotos en movimiento debajo; el pie lleva los datos de ASOPRADO; el detalle gana flecha de volver, visor de fotos de fondo oscuro con dirección propia y "qué incluye", leído de la descripción mientras el backend no lo sirva. Mandan sobre la skill `design-system` ("esta por encima de la skill mi criterio") | `docs/deuda/FE-29/verificacion.md`, segunda adenda, punto 12; Enmienda 7 del plan; bitácora `2026-12-28` |
 | 28 dic | Las páginas públicas comparten la petición del catálogo que está en curso `(ADR-0007)`, y "atrás" sale del visor de fotos de una vez `(ADR-0008)` | bitácora `2026-12-28` (11:28, 14:15 y 14:19) |
 | 28 dic | Tras la parada visual de F2 y F3: el logo del cliente es el de ASOPRADO con "Ecotur" dentro, en verde (David cuenta con el permiso de ASOPRADO); el pie se ordena como el de FR Hotel, sin rótulos en lo obvio; sus datos son texto corriente; el inicio de sesión será un diálogo solo, sin foto; el velo de la portada se queda en el 54 %; y "qué incluye" se lee de la descripción `(ADR-0009)` | `docs/deuda/FE-29/verificacion.md`, segunda adenda, punto 12, apartados F y G; Enmienda 8 del plan; bitácora `2026-12-28` |
+| 29 dic | El backend y el cliente trabajan a la par. Lo que el cliente necesita del backend se acumula en `docs/para-el-backend.md`, que David lleva a su sesión Mentor; cuando el backend cumpla con el documento de requisitos y el cliente tenga los caminos del turista y del administrador terminados y verificados contra él, cada uno recibe el traspaso del otro y David decide qué se hace | bitácora `2026-12-29` (08:25) |
 
 ## 4. Próximo paso
 
@@ -148,9 +149,8 @@ página de fotos, el visor y "qué incluye" (ADR-0009, propuesta), y pidió un r
 se lea "Ecotur ASOPRADO" (la forma A de la maqueta de la sesión), el pie ordenado como el de FR Hotel, una
 separación entre la portada y la franja y un enlace "Más información" en el detalle; y que el inicio de sesión,
 que es de la fase H, sea un diálogo solo. Lo que decidió está en el punto 12, apartado G, de la segunda adenda.
-**Lo que sigue, en este orden:** (1) `/implementar-item FE-29`, que corre la fase de retoque, F4
-(aprobada por David el 28 dic, 18:06; Enmienda 9 del plan), y para en su parada visual; (2) la parada: el logo, la
-barra del teléfono, el pie, la separación y "Más información"; (3) después, de G a L. Desde `e55dd03`, solo el
+**Lo que sigue, en este orden:** (1) `/implementar-item FE-29`, de G a L. La fase de retoque, F4
+(`c689e0d`; PASS, 9 opcionales), pasó su parada visual el 29 dic (09:05): David no señaló nada. Desde `e55dd03`, solo el
 ejecutor de fases nombra su modelo (`model: fable`); los demás agentes usan el de la sesión que los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
 de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
@@ -183,7 +183,7 @@ y el contenido de FE-23); David lo confirma al abrirla. **La entrega es el 11 de
 **David aceptó el orden de 1 a 7 el 23 dic (09:31),** y con él cambió su decisión del 19 nov de que FE-18 iba
 primero; el 25 dic puso FE-29 en el tercer lugar. Preguntó si cubre todo el documento de requisitos, y la
 respuesta es que no: cubre lo que el cliente puede hacer con la API de hoy. **Lo que el orden no cubre:** lo
-que cuatro historias piden y la API no hace (§5); la antelación configurable de HU-07, que espera a la fila
+que cuatro historias piden y la API no hace (`docs/para-el-backend.md`, apartado A); la antelación configurable de HU-07, que espera a la fila
 BE-92 del backend; y el texto de la política de datos de RNF-01, que espera al backend `(backlog FE-28)` (los
 términos ya se muestran en el registro). **Sin comprobar todavía contra el código:** los criterios de HU-01 y
 de HU-02 en `lib/screens/auth_screen.dart`.
@@ -193,39 +193,13 @@ de HU-02 en `lib/screens/auth_screen.dart`.
 - Los criterios de aceptación de cada fila, salvo los de FE-24 y los de FE-12 (§3); la sesión que abre un ítem
   se los lleva en tres grupos.
 - La severidad de FE-22, FE-23, FE-25 (hecha dentro de FE-12), FE-26, FE-27, FE-28 y FE-30.
-- **Un cuarto texto para el backend (26 dic), sin llevar:** la dirección de pago de Wompi no lleva `redirect-url`,
-  así que la pasarela no devuelve al turista a la aplicación (fila FE-13); y el nombre de un paquete se guarda con
-  cada palabra en mayúscula ("Ruta Del Arroz Por El Distrito De Riego").
-- **Un quinto texto para el backend (26 dic), sin llevar:** la auditoría responde quién hizo cada acción con su
-  cédula (`performed_by`) y no con su nombre, y el cliente no puede resolverlo: un administrador corriente solo
-  lista turistas. David quiere ver el nombre; mientras tanto se muestra la cédula
-  (`docs/deuda/FE-29/verificacion.md`, segunda adenda, punto 3).
-- **Un sexto texto para el backend (26 dic), sin llevar:** David quiere que el detalle de un paquete diga qué
-  incluye, dónde empieza (el punto de encuentro), sus paradas, cada una con su foto y unas líneas, y preguntas
-  frecuentes. La API da un solo texto (`description`, 1000 caracteres) y de cada foto solo su dirección: hacen
-  falta campos nuevos. Hasta entonces el cliente presenta la descripción por párrafos y los datos que sí hay.
-- **Un séptimo texto para el backend (28 dic), sin llevar:** (1) David quiere que ciertas fechas queden cerradas
-  para todos los paquetes (24, 25 y 31 de diciembre; 1 al 6 de enero), tengan la disponibilidad que tengan: los
-  días reservables los da `GET /servicios/{id}/disponibilidad` y el cliente solo deja elegir esos, así que la
-  regla va allá; (2) lo que incluye un paquete, como etiquetas de hasta cinco palabras (refrigerio, transporte,
-  guía), con su lugar en el alta y en la edición: precisa el sexto texto. Mientras tanto el cliente las lee de
-  un párrafo de la descripción `(backlog FE-31)`.
+- **Lo que el cliente necesita decirle al backend vive en `docs/para-el-backend.md`** desde el 29 dic (decisión
+  de David): lo que el documento de requisitos pide y la API no hace, los fallos vistos desde el cliente, lo que
+  David quiere y pide un cambio en la API, y lo que conviene saber. Todo, sin llevar todavía. Los textos "cuarto"
+  a "séptimo" y los "tres textos" que este apartado traía están ahí.
 - **La recuperación de contraseña:** David dijo el 25 dic (15:25) que "sí se tendrá", y por eso su pantalla se
   queda; el backend no tiene fila que la haga entrar (su backlog, BE-11 y BE-52). Cuándo y con qué ruta, sin decidir.
 - El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.
-- **Tres textos para el backend, que su sesión Mentor no tiene mientras David no se los lleve** (este
-  repositorio no escribe allí): (1) la política de tratamiento de datos: una ruta pública que responda versión
-  y texto, como `GET /usuarios/terminos`, y decidir si se guarda qué versión autorizó cada cuenta
-  `(backlog FE-28)`; (2) un 500 por excepción sin manejar sale sin cabeceras CORS, y el cliente web lo recibe
-  como fallo de red `(backlog FE-01)`; (3) `README.es.md:224` dice `docker-compose exec web alembic upgrade
-  head`, y el servicio de `docker-compose.yml` se llama `api`. El primero se lo dio la sesión el 24 dic; los
-  otros dos, el 25. Si ya los llevó, no consta aquí.
-- **Lo que el documento de requisitos pide y la API no hace hoy** (David, 23 dic: se deja anotado y todavía
-  no recibe filas en el backend): el detalle de una reserva con la fecha y la referencia de su pago, y el
-  filtro del historial por fechas (HU-09); las visualizaciones por paquete, las cuentas por paquete y el valor
-  total de lo confirmado (HU-08); el nombre y el correo del turista en el listado del administrador, y la
-  búsqueda por ellos (HU-10); y los filtros de la auditoría por usuario, acción y fechas (HU-12). Hasta que
-  él lo decida, el cliente muestra lo que la API da.
 
 ## 6. Notas de entorno para la sesión Mentor
 

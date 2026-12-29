@@ -1042,3 +1042,11 @@ del repositorio, fuera de él). Nada de esto entra en el cierre de F3, que solo 
 nueva, con sus textos subiendo al aparecer; y, al recargar en `#/paquetes/83`, el error "RenderBox was not laid
 out" en la consola, con `MultiSelectableSelectionContainerDelegate` en la traza: el fallo del pie de la Enmienda
 8, reproducido fuera del motor de pruebas.
+
+**H. Parada visual de F4: David la da por buena (29 dic, 09:05).** Miró el cliente local, reiniciado, a 2560 px y a
+375 px, y mandó ocho capturas: la portada con el logo nuevo en la barra, en escritorio y en teléfono; el pie,
+ordenado en tres columnas en escritorio y apilado en teléfono; la banda de 48 px entre la portada y la franja;
+"Más información" bajo las etiquetas de "Qué incluye"; y su diálogo, en los dos anchos. **"La verdad no tengo nada
+que decir."** Con ello quedan como están el logo en una pieza, la barra de 88 px en teléfono, el pie, la separación
+de 48 px (que David dejó "para probar") y "Más información". Lo que la auditoría de F4 anotó como opcional no lo
+señaló: va a Residuales.
