@@ -34,6 +34,8 @@ class AppTopBar extends StatelessWidget {
   final bool isSignedIn;
 
   /// Whether the account also offers the way to the administrator home.
+  /// Whoever is signed in and is not offered it is a tourist, and gets the
+  /// way to their reservations instead.
   final bool canOpenAdminPanel;
 
   /// Closes the session; the bar does not know how.
@@ -187,7 +189,8 @@ class _ExperiencesLink extends StatelessWidget {
 }
 
 /// The account: the sign-in without a session; with one, a menu with the
-/// profile, the administrator home for whoever has one, and the way out.
+/// administrator home for whoever has one or the reservations of a tourist,
+/// the profile and the way out.
 ///
 /// As an icon it is the same one in both cases. Without a session it leads
 /// straight to the sign-in and is named after it, for a screen reader and
@@ -234,6 +237,13 @@ class _Account extends StatelessWidget {
             leadingIcon: const Icon(Icons.dashboard_outlined),
             onPressed: () => context.go(AppRoutes.admin),
             child: const Text('Panel de administración'),
+          )
+        else
+          // Only a tourist has reservations of their own.
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.event_outlined),
+            onPressed: () => context.go(AppRoutes.myReservations),
+            child: const Text('Mis reservas'),
           ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.person_outlined),

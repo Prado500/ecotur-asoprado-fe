@@ -7,6 +7,7 @@ import 'screens/auth_screen.dart';
 import 'screens/catalog_screen.dart';
 import 'screens/checkout_screen.dart';
 import 'screens/details_screen.dart';
+import 'screens/my_reservations_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/photo_gallery_screen.dart';
 import 'screens/photo_viewer_screen.dart';
@@ -49,6 +50,10 @@ abstract final class AppRoutes {
 
   /// The profile of whoever is signed in.
   static const String profile = '/perfil';
+
+  /// The reservations of the tourist who is signed in. Only they can open
+  /// it: an administrator books nothing, and the API lists none for them.
+  static const String myReservations = '/mis-reservas';
 
   /// Where the pages of the packages hang from. It has no page of its own:
   /// the packages are listed on the cover.
@@ -120,10 +125,11 @@ abstract final class AppRoutes {
   /// It is a pure function, so which screen an address leads to for each
   /// kind of session is tested without mounting a screen. An address that
   /// needs a session, or a role the person lacks, opens the entry, which
-  /// asks for nothing. The page that confirms a reservation is only for a
-  /// signed-in tourist; without a day to book it opens the page of its
-  /// package, where one is chosen. An address that has no route is not its
-  /// business: the router sends it to the entry on its own.
+  /// asks for nothing. The tourist's own reservations and the page that
+  /// confirms one are only for a signed-in tourist; without a day to book,
+  /// that page opens the one of its package, where a day is chosen. An
+  /// address that has no route is not its business: the router sends it to
+  /// the entry on its own.
   ///
   /// The guard runs when an address is asked for, not when a page is closed:
   /// a route must never ask for more than the routes declared under it.
@@ -141,6 +147,11 @@ abstract final class AppRoutes {
     }
     if (path == profile) {
       return isAuthenticated ? null : home;
+    }
+    if (path == myReservations) {
+      return allowsBooking(isAuthenticated: isAuthenticated, role: role)
+          ? null
+          : home;
     }
     if (path == admin || path.startsWith('$admin/')) {
       return isAdmin ? null : home;
@@ -183,9 +194,11 @@ abstract final class AppRoutes {
       role == 'admin' || role == 'superadmin';
 }
 
-/// What the entry tells whoever was sent to it without asking: it travels
-/// to the cover as the `extra` of the navigation, and the cover paints it
-/// above everything else.
+/// What the entry tells whoever was left without a session and sent to it:
+/// because the API ended the session, because the person changed the e-mail
+/// address they sign in with, or because they deleted their account. It
+/// travels to the cover as the `extra` of the navigation, and the cover
+/// paints it above everything else.
 ///
 /// It is told once: `extra` is lost on a reload and when the person leaves
 /// the cover.
@@ -201,6 +214,14 @@ class EntryNotice {
   /// deactivated or its e-mail changed.
   static const EntryNotice sessionEnded = EntryNotice(
     'Tu sesión terminó. Inicia sesión de nuevo para continuar.',
+  );
+
+  /// The notice for a session the client closed after the API saved a new
+  /// e-mail address for the account: the token in use carried the old one
+  /// and the API no longer takes it.
+  static const EntryNotice emailChanged = EntryNotice(
+    'Guardamos tu correo nuevo y cerramos tu sesión. Inicia sesión de nuevo '
+    'con ese correo.',
   );
 }
 
@@ -365,7 +386,8 @@ GoRouter buildAppRouter(AppServices services) {
           ),
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.passwordRecovery),
-            builder: (context, state) => const PasswordScreen(),
+            builder: (context, state) =>
+                PasswordScreen(sessionService: session),
           ),
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.emailVerification),
@@ -381,7 +403,18 @@ GoRouter buildAppRouter(AppServices services) {
           ),
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.profile),
-            builder: (context, state) => ProfileScreen(sessionService: session),
+            builder: (context, state) => ProfileScreen(
+              userService: services.userService,
+              sessionService: session,
+            ),
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.home, AppRoutes.myReservations),
+            builder: (context, state) => MyReservationsScreen(
+              reservationService: services.reservationService,
+              urlOpenerService: services.urlOpenerService,
+              sessionService: session,
+            ),
           ),
           GoRoute(
             // Only digits are an id: any other text has no route here.

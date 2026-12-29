@@ -1,119 +1,434 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../app_router.dart';
+import '../models/user_model.dart';
 import '../services/session_service.dart';
+import '../services/user_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
+import '../utils/labels.dart';
+import '../utils/validators.dart';
 import '../view_models/profile_viewmodel.dart';
 import '../widgets/common/app_back_button.dart';
 import '../widgets/common/app_button.dart';
-import '../widgets/common/app_card.dart';
 import '../widgets/common/app_content.dart';
+import '../widgets/common/app_error_state.dart';
+import '../widgets/common/app_notice.dart';
+import '../widgets/common/app_shell.dart';
+import '../widgets/common/app_skeleton.dart';
+import '../widgets/common/app_text_field.dart';
 
-/// The profile of whoever is signed in: for now, a card and the way to close
-/// the session.
+/// The profile of whoever is signed in: the account as the API gives it, in
+/// a form that changes its names, its phone and its e-mail address, the way
+/// to close the session and, for a tourist, the way to delete the account.
 ///
-/// It delegates the session to [ProfileViewModel] and decides where to go
-/// once it is closed.
+/// It paints the state of [ProfileViewModel] and decides where to go: to
+/// the cover after the session is closed, with a notice when it was closed
+/// because the e-mail address changed or the account was deleted. What goes
+/// wrong is painted next to the form, never floating.
 class ProfileScreen extends StatefulWidget {
-  /// Holds the session that this screen closes.
-  final SessionService? sessionService;
+  /// Creates the profile screen; a test may pass its own services.
+  const ProfileScreen({super.key, this.userService, this.sessionService});
 
-  /// Creates the profile screen; a test may pass its own [sessionService].
-  const ProfileScreen({super.key, this.sessionService});
+  /// Brings, changes and deletes the account; a test may pass its own.
+  final UserService? userService;
+
+  /// The session this screen closes; a test may pass its own.
+  final SessionService? sessionService;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  /// Height of a placeholder: about the one of a field with its label.
+  static const double _skeletonHeight = 72;
+
+  /// How many placeholders stand for the form while the account loads.
+  static const int _skeletonCount = 4;
+
+  final _formKey = GlobalKey<FormState>();
+  final Map<ProfileField, TextEditingController> _controllers = {
+    for (final field in ProfileField.values) field: TextEditingController(),
+  };
+
   late final ProfileViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    // Dependency injection: a test may pass its own session service.
     _viewModel = ProfileViewModel(
+      widget.userService ?? UserService(),
       widget.sessionService ?? SessionService.shared,
     );
-
-    // Fire-and-forget invocation for future profile data hydration
-    _viewModel.loadUserProfile();
+    _load();
   }
 
   @override
   void dispose() {
-    // Release resources safely when the view is popped
     _viewModel.dispose();
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  void _handleLogout() async {
-    // Delegate the business logic to the ViewModel
-    await _viewModel.performLogout();
+  /// Asks for the account and writes its values in the form.
+  Future<void> _load() async {
+    await _viewModel.loadProfile();
+    if (!mounted) return;
+    _fillForm();
+  }
 
-    // Security check to prevent Context exceptions
+  /// Writes the values of the account in the form, over what was typed.
+  void _fillForm() {
+    final user = _viewModel.user;
+    if (user == null) return;
+    _controllers[ProfileField.firstName]!.text = user.firstName;
+    _controllers[ProfileField.lastName]!.text = user.lastName;
+    _controllers[ProfileField.phone]!.text = user.phone ?? '';
+    _controllers[ProfileField.email]!.text = user.email;
+  }
+
+  /// Sends what changed. A new e-mail address closes the session: the page
+  /// leaves for the cover, which says so.
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final result = await _viewModel.save(
+      firstName: _controllers[ProfileField.firstName]!.text,
+      lastName: _controllers[ProfileField.lastName]!.text,
+      phone: _controllers[ProfileField.phone]!.text,
+      email: _controllers[ProfileField.email]!.text,
+    );
     if (!mounted) return;
 
-    // go() replaces the whole stack: nothing of the closed session stays
-    // below the sign-in.
-    context.go(AppRoutes.login);
+    switch (result) {
+      case ProfileSaveResult.emailChanged:
+        // go() replaces the stack: nothing of the closed session stays.
+        context.go(AppRoutes.home, extra: EntryNotice.emailChanged);
+      case ProfileSaveResult.saved:
+        // The form shows the account as the API saved it.
+        _fillForm();
+      case ProfileSaveResult.notSent ||
+          ProfileSaveResult.unchanged ||
+          ProfileSaveResult.failed:
+        break;
+    }
   }
+
+  /// Closes the session and goes to the cover, the page anyone can see.
+  Future<void> _signOut() async {
+    await _viewModel.signOut();
+    if (!mounted) return;
+    context.go(AppRoutes.home);
+  }
+
+  /// Asks whether to delete the account and, with a yes, deletes it. The
+  /// cover then shows what the API said about it.
+  Future<void> _deleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        // With large system text on a small phone the dialog scrolls and
+        // its buttons stay in view.
+        scrollable: true,
+        title: const Text('¿Eliminar tu cuenta?'),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+          child: const Text(
+            'Si la eliminas, cerraremos tu sesión en este dispositivo.',
+          ),
+        ),
+        actions: [
+          AppButton.text(
+            key: const Key('profile_delete_cancel'),
+            label: 'Cancelar',
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+          AppButton.secondary(
+            key: const Key('profile_delete_confirm'),
+            label: _deleteLabel,
+            isDanger: true,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final message = await _viewModel.deleteAccount();
+    if (message == null || !mounted) return;
+    context.go(AppRoutes.home, extra: EntryNotice(message));
+  }
+
+  /// What the button that deletes the account says, here and in its dialog.
+  static const String _deleteLabel = 'Eliminar mi cuenta';
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: const Text('Mi perfil'),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-          child: AppContent.form(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.person_outlined,
-                        size: AppSizes.iconLarge,
-                        color: AppColors.inkMuted,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      const Text(
-                        'Usuario del sistema',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.h2,
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        'Configuración y cuenta',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.inkMuted,
-                        ),
-                      ),
-                    ],
+    return AppShell(
+      sessionService: widget.sessionService,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppContent(
+                child: Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.xs),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AppBackButton(key: Key('profile_back')),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                AppButton.secondary(
-                  label: 'Cerrar sesión',
-                  icon: Icons.logout_outlined,
-                  isDanger: true,
-                  onPressed: _handleLogout,
+              ),
+              // The profile is one column of form, also on a desktop.
+              AppContent.form(
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.xxs,
+                    bottom: AppSpacing.section,
+                  ),
+                  child: ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: const Text(
+                            'Mi perfil',
+                            style: AppTextStyles.h1,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        _buildState(),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
+      ],
+    );
+  }
+
+  /// The account, in the one of its three states it is in. There is no
+  /// empty one: whoever is signed in has an account.
+  Widget _buildState() {
+    final user = _viewModel.user;
+    final loadError = _viewModel.loadErrorMessage;
+
+    if (user != null) return _buildAccount(user);
+    if (loadError != null) {
+      return AppErrorState(
+        key: const Key('profile_error'),
+        message: loadError,
+        onRetry: _load,
+      );
+    }
+    return const AppSkeletonList(
+      key: Key('profile_loading'),
+      itemHeight: _skeletonHeight,
+      count: _skeletonCount,
+    );
+  }
+
+  Widget _buildAccount(UserModel user) {
+    final deleteError = _viewModel.deleteErrorMessage;
+    // While one request runs the other actions wait for it.
+    final isBusy = _viewModel.isSaving || _viewModel.isDeleting;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _AccountFact(caption: 'Cédula', value: user.cedula),
+        _AccountFact(caption: 'Tipo de cuenta', value: roleLabel(user.role)),
+        const SizedBox(height: AppSpacing.xl),
+        Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.md,
+            children: [
+              _buildField(
+                ProfileField.firstName,
+                label: 'Nombres',
+                keyboardType: TextInputType.name,
+                textCapitalization: TextCapitalization.words,
+                autofillHints: const [AutofillHints.givenName],
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(Validators.nameMaxLength),
+                ],
+              ),
+              _buildField(
+                ProfileField.lastName,
+                label: 'Apellidos',
+                keyboardType: TextInputType.name,
+                textCapitalization: TextCapitalization.words,
+                autofillHints: const [AutofillHints.familyName],
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(Validators.nameMaxLength),
+                ],
+              ),
+              _buildField(
+                ProfileField.phone,
+                label: 'Celular (opcional)',
+                keyboardType: TextInputType.phone,
+                autofillHints: const [AutofillHints.telephoneNumberNational],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(Validators.phoneLength),
+                ],
+              ),
+              _buildField(
+                ProfileField.email,
+                label: 'Correo electrónico',
+                helper:
+                    'Si lo cambias, cerraremos tu sesión para que entres '
+                    'con el correo nuevo.',
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ..._buildSaveNotice(),
+        AppButton.primary(
+          key: const Key('profile_save'),
+          label: 'Guardar cambios',
+          expand: true,
+          isLoading: _viewModel.isSaving,
+          onPressed: isBusy ? null : _save,
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: Divider(),
+        ),
+        AppButton.secondary(
+          key: const Key('profile_sign_out'),
+          label: 'Cerrar sesión',
+          icon: Icons.logout_outlined,
+          expand: true,
+          onPressed: isBusy ? null : _signOut,
+        ),
+        if (_viewModel.canDeleteAccount) ...[
+          const SizedBox(height: AppSpacing.md),
+          if (deleteError != null) ...[
+            AppNotice(
+              key: const Key('profile_delete_error'),
+              type: AppNoticeType.error,
+              message: deleteError,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          AppButton.secondary(
+            key: const Key('profile_delete'),
+            label: _deleteLabel,
+            icon: Icons.delete_outlined,
+            isDanger: true,
+            expand: true,
+            isLoading: _viewModel.isDeleting,
+            onPressed: isBusy ? null : _deleteAccount,
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// What became of the last attempt to save, next to the button that
+  /// saves. A value the API rejected by its name says so under its field
+  /// instead.
+  List<Widget> _buildSaveNotice() {
+    final saveError = _viewModel.saveErrorMessage;
+
+    final AppNotice? notice = switch (_viewModel.saveResult) {
+      ProfileSaveResult.saved => const AppNotice(
+        key: Key('profile_saved'),
+        type: AppNoticeType.success,
+        message: 'Guardamos tus datos.',
+      ),
+      ProfileSaveResult.unchanged => const AppNotice(
+        key: Key('profile_unchanged'),
+        message: 'No cambiaste ningún dato.',
+      ),
+      ProfileSaveResult.failed when saveError != null => AppNotice(
+        key: const Key('profile_save_error'),
+        type: AppNoticeType.error,
+        message: saveError,
+      ),
+      _ => null,
+    };
+
+    return [
+      if (notice != null) ...[
+        Semantics(liveRegion: true, child: notice),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    ];
+  }
+
+  /// One input of the form. Its rule and what the API said about it come
+  /// from the ViewModel.
+  Widget _buildField(
+    ProfileField field, {
+    required String label,
+    String? helper,
+    TextInputType? keyboardType,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+    Iterable<String> autofillHints = const <String>[],
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return AppTextField(
+      key: Key('profile_${field.name}'),
+      label: label,
+      helper: helper,
+      controller: _controllers[field]!,
+      validator: (value) => _viewModel.validate(field, value),
+      errorText: _viewModel.rejectionOf(field),
+      keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
+      autofillHints: autofillHints,
+      inputFormatters: inputFormatters,
+      onChanged: (_) => _viewModel.onFieldEdited(field),
+    );
+  }
+}
+
+/// A value of the account that cannot be changed here: what it is, and the
+/// value under it, so neither runs out of width with large system text. A
+/// screen reader says both at once.
+class _AccountFact extends StatelessWidget {
+  const _AccountFact({required this.caption, required this.value});
+
+  final String caption;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              caption,
+              style: AppTextStyles.label.copyWith(color: AppColors.inkMuted),
+            ),
+            Text(value, style: AppTextStyles.bodyStrong),
+          ],
         ),
       ),
     );

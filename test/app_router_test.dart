@@ -76,6 +76,33 @@ void main() {
       });
     });
 
+    // Only a tourist has reservations of their own to list.
+    group('the reservations of a tourist', () {
+      test('stay for a tourist who is signed in', () {
+        expect(redirectFor(AppRoutes.myReservations, signedIn: true), isNull);
+      });
+
+      test('open the entry without a session', () {
+        expect(redirectFor(AppRoutes.myReservations), AppRoutes.home);
+      });
+
+      test('open the entry for an administrator and for a '
+          'superadministrator', () {
+        expect(
+          redirectFor(AppRoutes.myReservations, signedIn: true, role: 'admin'),
+          AppRoutes.home,
+        );
+        expect(
+          redirectFor(
+            AppRoutes.myReservations,
+            signedIn: true,
+            role: 'superadmin',
+          ),
+          AppRoutes.home,
+        );
+      });
+    });
+
     group('the administration', () {
       test('opens the entry for a tourist', () {
         expect(redirectFor(AppRoutes.admin, signedIn: true), AppRoutes.home);
@@ -276,6 +303,7 @@ void main() {
         AppRoutes.passwordRecovery,
         '${AppRoutes.emailVerification}?token=abc',
         AppRoutes.profile,
+        AppRoutes.myReservations,
         AppRoutes.admin,
         AppRoutes.adminPackages,
         AppRoutes.adminUsers,
