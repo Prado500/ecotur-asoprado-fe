@@ -127,6 +127,13 @@ void main() {
 
   final signIn = find.byKey(const Key('login_submit'));
 
+  /// The account of the bar without a session, on a desktop: a button that
+  /// leads to the sign-in.
+  final barSignIn = find.descendant(
+    of: find.byType(AppTopBar),
+    matching: find.byType(AppButton),
+  );
+
   group('signing in to book', () {
     /// Opens the page of the package without a session, chooses the day and
     /// presses "Reservar".
@@ -258,6 +265,26 @@ void main() {
     });
   });
 
+  group('the sign-in opened from the bar', () {
+    testWidgets('stands over the page of the package, and closing it leaves '
+        'that page, not the cover', (tester) async {
+      await openAt(tester, AppRoutes.package(packageId));
+
+      await tapOn(tester, barSignIn);
+
+      expect(signIn, findsOneWidget);
+      // The page the person was on is still painted, below the sign-in.
+      expect(find.byType(DetailsScreen), findsOneWidget);
+
+      await tap(tester, 'login_close');
+
+      expect(signIn, findsNothing);
+      expect(find.byType(DetailsScreen), findsOneWidget);
+      expect(address(tester), AppRoutes.package(packageId));
+      expect(session.isAuthenticated, isFalse);
+    });
+  });
+
   group('the sign-in opened by its address', () {
     testWidgets('stands over the cover, and closing it leaves the '
         'cover', (tester) async {
@@ -303,13 +330,7 @@ void main() {
 
       // Without a session the account of the bar is a button, and it leads
       // to the sign-in.
-      await tapOn(
-        tester,
-        find.descendant(
-          of: find.byType(AppTopBar),
-          matching: find.byType(AppButton),
-        ),
-      );
+      await tapOn(tester, barSignIn);
       expect(signIn, findsOneWidget);
     });
 

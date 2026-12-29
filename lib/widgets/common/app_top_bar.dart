@@ -211,7 +211,10 @@ class _Account extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!isSignedIn) {
-      void openSignIn() => context.go(AppRoutes.login);
+      // Pushed, not gone to: the sign-in stands over the page the person is
+      // on, and closing it leaves them there. Nothing is done with what it
+      // gives back: the bar follows the session by itself.
+      void openSignIn() => context.push(AppRoutes.login);
 
       // Below 900 px the account is the same person icon with and without
       // a session; its name says what a tap does.
