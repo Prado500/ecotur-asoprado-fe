@@ -946,3 +946,115 @@ Ninguno se cierra: `b862376` no toca nada de lo que describen. Conservan el dest
 
 ### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
 **Parada visual de G: no.** Se mira en la parada de la fase I (Enmienda 10). Valen las filas y la lista de decisiones del bloque anterior. La corrección no añade nada que mirar; de la página del paquete, en teléfono y en escritorio, conviene pasar por: sin sesión, "Reservar" abre el inicio de sesión; con un turista, "Confirma tu reserva" de ese día; con un administrador no hay botón y se lee "Para reservar necesitas una cuenta de turista."; y al cerrar la sesión con la página abierta, cambia sin recargar.
+
+## Auditoría Fase H — 2026-12-29
+**Veredicto Fase H: PASS (0 bloqueantes, 7 opcionales).**
+[OPCIONAL] — Fase H — **Si la respuesta de la API llega mientras el diálogo se está cerrando (los 200 ms del desvanecido), la sesión se abre aunque la persona lo haya cerrado, y la saca de su página. No está en el handoff.** El mínimo 7 dice "cerrar no es iniciar sesión" y "deja a la persona donde estaba". Medido con la aplicación montada en un paquete: enviar el formulario, cerrar y responder 0, 50, 100 o 190 ms después deja la sesión abierta y a la persona en la portada (un turista) o en el panel (un administrador); a los 250 ms ya funciona bien. Pasa igual con la equis, con Escape y pulsando fuera. Sobre la portada no la mueve, pero la sesión se abre y salta un `GoError: There is nothing to pop`. Causa: `_isDisposed` y `mounted` solo cambian cuando el desvanecido acaba, y `context.pop(true)` cierra entonces la página de debajo. La prueba `an answer that arrives after the sign-in was closed` cubre el ViewModel ya desechado, no ese tramo. **Por qué no es bloqueante, a juicio del auditor:** pide cerrar con la petición en curso y que la respuesta caiga en ese tramo; no se pierde ningún dato, y el cierre normal y lo que exigen las pruebas y el criterio se cumplen. Destino: David; el auditor recomienda corregirlo antes del PR, y la fase I no nombra estos archivos — `lib/screens/auth_screen.dart:129-147`, `lib/view_models/login_viewmodel.dart:66-86`, `lib/app_router.dart:347-357`.
+[OPCIONAL] — Fase H (Enmienda 11) — **En la página de verificación, entrar como turista desde "Iniciar sesión" de la barra deja la dirección con el token del enlace. No está en el handoff.** Medido a 375 y a 1280 px: la dirección sigue siendo `/usuarios/verificar-email?token=…`. Es lo que pide la enmienda (quedarse en la página), pero el punto 7 del ADR-0005 dice que salir del inicio de sesión quita el token. El botón "Iniciar sesión" de la propia página sí lo quita (medido), y un administrador va a su panel sin él. Destino: David; en el ADR o en la barra — `lib/widgets/common/app_top_bar.dart:214-217`.
+[OPCIONAL] — Fase H — **Desviaciones de forma declaradas. Se aceptan.** Al administrador lo lleva a su panel el propio diálogo (`AppRoutes.signInDestination`); `VerificationViewModel` sirve también al reenvío del inicio de sesión; `EntryNotice` viaja en `extra`; la página de verificación vuelve a su comienzo tras el 200. Ninguna contradice un mínimo ni una regla de capas. Destino: ninguno — `handoff-H.md`, "Desviaciones respecto del plan", 2 a 7.
+[OPCIONAL] — Fase H — **Tres comportamientos sin prueba que los proteja.** Con cada uno roto en una copia, las cinco suites de la fase siguen en verde: que el aviso de sesión terminada se vaya al iniciar sesión; que la página de verificación pinte el `message` de la API; y que ofrezca el reenvío tras un fallo. Los tres funcionan hoy (medido). Ni el plan ni `AGENTS.md` §6 piden esas pruebas. Destino: ninguno obligatorio — `lib/app_router.dart:334-336`, `lib/screens/verification_screen.dart:135-138` y `:196`.
+[OPCIONAL] — Fase H — **En los teléfonos más pequeños, parte del inicio de sesión queda por debajo de la primera vista. Declarado (Residual 2); el auditor no repitió esa medida.** Según el handoff, a 320 × 568 el botón queda 38 px por debajo, y a 360 × 640, el enlace del reenvío, 22 px. Destino: David, en la parada de I — `lib/screens/auth_screen.dart:340-346`.
+[OPCIONAL] — Fase H — **Restos menores. Declarados.** Los ayudantes de `test/auth_flow_test.dart` repiten los de `test/booking_flow_test.dart`; dos comentarios del tema siguen diciendo "Brand over a photo"; y el diálogo no pone el cursor en el primer campo. Destino: `docs/backlog.md`, baja — `lib/theme/app_text_style.dart:18` y `:27`.
+[OPCIONAL] — Fase H — **Ninguno de los dos ejecutores leyó el plan entero. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+De la segunda auditoría de G, su primer hallazgo (nada probaba que "Reservar" lleve al inicio de sesión) queda **RESUELTO (`d6d31fc`):** roto en una copia, `test/auth_flow_test.dart` falla.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Qué se auditó:** la fase entera, `d6d31fc` (19 archivos, +1551 −464) y `7133cdd` (2 archivos, +32 −8), sobre `HEAD` = `c3c3b86`.
+- **Árbol y commits:** `git status --short` sin salida al empezar, tras la compuerta y antes de escribir este bloque. Los dos hashes existen y sus `--stat` son los del handoff. Los dos mensajes, comparados con `diff` contra el plan: idénticos, más la línea `Co-Authored-By`. `2475da8` y `c3c3b86` tocan solo `handoff-H.md` y `progress.json`; `136d366`, el plan y la bitácora. `origin/develop` y el `merge-base`, `5eaae73`, sin refrescar.
+- **Archivos:** los de `d6d31fc` son de la fase, más un widget nuevo en `lib/widgets/auth/` y `lib/theme/app_colors.dart`, que admite la regla de alcance. Los de `7133cdd`, los que admite la Enmienda 11. 20 distintos, de 25. Los cinco de `lib/widgets/auth/` que ya existían, sin tocar; el registro conserva lo suyo.
+- **`progress.json`:** `Fase_H` en `completed` con los dos hashes; `current_target` en `Fase_I`; `last_handoff` presente y con cifras que coinciden; `edit_rules` idéntico (mismo `sha256`) al de antes de la fase.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (326 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de `verificacion.md`: formato 0, análisis 0, 44 pruebas; la de antes de la fase, 297. Sobre los 18 archivos Dart de la fase: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo,** sobre los dos commits: los tres `grep`, 0 líneas.
+- **Criterio de la fase, del mínimo 7 y de la Enmienda 11:** todos los `grep` dan lo que pide el plan. La comprobación de interfaz, 0, 0 y 0 en las cuatro pantallas y en los seis de `lib/widgets/auth/`. Las seis `Key` de "Límites", una vez cada una. 57 `testWidgets`. Ninguna prueba ni aserción borrada.
+- **Pruebas exigidas:** existen y pasan las de `LoginViewModel`, las de `VerificationViewModel` y las de pantalla, incluida la de la equis (mínimo 7) y la de la barra (Enmienda 11).
+- **Medido con la aplicación montada, en una copia:**
+  - *La barra,* a 375 y a 1280 px, desde el paquete, sus fotos, la portada y la verificación (24 casos): el diálogo queda sobre esa página; cerrar o entrar como turista la deja ahí; un administrador va a `/admin`.
+  - *Sesión terminada:* desde un paquete lleva a la portada con el aviso; el aviso sigue bajo el diálogo y al cerrarlo, se va al iniciar sesión y no vuelve al cerrarla.
+  - *"¿Olvidaste tu contraseña?"* vuelve al diálogo, con el paquete debajo.
+  - *Verificación:* fallo, reenvío, éxito y paso al inicio de sesión pintan lo que responde la API.
+  - *Doble pulsación de la equis y doble Escape:* no cierran la página de debajo.
+  - *Desbordes:* ninguno en 12 combinaciones (de 320 × 568 a 2560 × 1440, con la letra a 1,0 y a 2,0; letra de las pruebas), con error, reenvío y registro. La equis no se mueve y mide 48 × 48 px.
+- **Las pruebas fallan cuando deben:** de 13 roturas hechas en la copia, 9 ponen en rojo alguna prueba. De las cuatro que no, tres son el cuarto hallazgo; la otra (que "Reservar" no mire si volvió `true`) no cambia nada, porque `bookingAccess` ya lo impide.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; ninguna pantalla ni widget lee la sesión.
+- **Verificación final:** no aplica; la fase H no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador (la dirección con el diálogo abierto, "atrás"), en Android ni contra un backend.
+- **Las comprobaciones** (carpeta temporal, que se puede perder: `C:\Users\dalde\AppData\Local\Temp\claude\s\474432185190\scratchpad\`): `auditH\`, la copia con un `.env` de relleno (el del repositorio no se leyó), `auditH\test\zz_probe_test.dart`, `probe.txt`, `probe2.txt` y `mut.sh`.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de H: no.** Se mira en la parada de la fase I (Enmienda 10). Del plan, a 375 y a 1280 px:
+
+| Pantalla | Qué mirar, a los dos anchos | Estados |
+|---|---|---|
+| Inicio de sesión y registro | Un diálogo solo, sobre la página, con el logo de una pieza y sin foto; se cierra con la equis, con Escape y pulsando fuera, y deja a la persona donde estaba; el registro conserva lo suyo | Contraseña equivocada: el error junto al formulario; una cuenta sin verificar ve el mensaje de la API (403) y el camino para pedir otro correo; "Reservar" sin sesión lleva a la confirmación tras entrar |
+| Verificación | El mensaje es el de la API | Enlace usado dos veces; enlace caducado (400) y pedir otro; el mensaje del reenvío; tras verificar, la dirección ya no lleva el token |
+| Sesión terminada | Con un token caducado, cualquier acción lleva a la portada con el aviso | — |
+
+Además, las dos tablas "Qué mirar a mano" de `handoff-H.md` y su tabla de textos nuevos. Lo que pide una decisión: en teléfono el diálogo ocupa toda la pantalla y no hay "fuera" donde pulsar; en escritorio cuelga de arriba en lugar de ir centrado; y una sesión que termina mientras se mira una página pública también lleva a la portada.
+
+## Auditoría Fase I — 2026-12-29
+**Veredicto Fase I: PASS (0 bloqueantes, 9 opcionales).**
+[OPCIONAL] — Fase I — **"Guardamos tus datos." sigue a la vista cuando el intento siguiente no pasa la validación. No está en el handoff.** Medido con la aplicación montada: guardar bien, escribir un celular de tres dígitos y pulsar "Guardar cambios" deja a la vez el aviso de éxito junto al botón y el error bajo el campo; el segundo intento no se envió. Causa: `_save` sale antes de llamar al ViewModel, que es quien retira el resultado anterior. Destino: David; una corrección corta — `lib/screens/profile_screen.dart:98` y `:356`.
+[OPCIONAL] — Fase I — **Lo que se escribe mientras se guarda se pierde. No está en el handoff.** Medido: con el `PATCH` en curso los campos siguen abiertos, y al llegar el 200 el formulario se rellena con la respuesta; un nombre escrito en ese rato vuelve al anterior, sin aviso. Destino: `docs/backlog.md`, baja — `lib/screens/profile_screen.dart:114`.
+[OPCIONAL] — Fase I — **Una reserva repetida entre dos páginas da "Duplicate keys found". No está en el handoff.** Medido, en modo de depuración, con una segunda página que repite la última fila de la primera. Puede pasar si, con más de 20 reservas en un grupo, se crea otra (en otra pestaña) antes de pulsar "Ver más": la API ordena por fecha y todo se corre un puesto. En una compilación de producción no se comprobó. Destino: `docs/backlog.md`, baja; basta con descartar los `id` ya traídos — `lib/view_models/my_reservations_viewmodel.dart:137`, `lib/screens/my_reservations_screen.dart:156`.
+[OPCIONAL] — Fase I — **Cambiar solo las mayúsculas del correo cierra la sesión y dice "Guardamos tu correo nuevo". No está en el handoff.** Leído, no medido: el cliente compara letra a letra, y el backend guarda el correo en minúsculas (`app/schemas/user.py`, `LowercaseEmail`), así que ahí el correo no cambió. Destino: `docs/backlog.md`, baja — `lib/view_models/profile_viewmodel.dart:192` y `:220`.
+[OPCIONAL] — Fase I — **Con varias reservas pendientes hay un botón naranja por cada una, y el total sale dos veces en cada pendiente. Declarado (Residuales 1 y 2).** La decisión bloqueada 3 pide el naranja "una por pantalla", y el mínimo 1 pide el `PaymentPanel` en cada pendiente: los dos textos del plan chocan. Destino: David, en la parada — `lib/widgets/reservations/payment_panel.dart` (fase G), `lib/widgets/reservations/reservation_card.dart`.
+[OPCIONAL] — Fase I — **Cinco comportamientos sin prueba que los proteja; el primero, declarado (Residual 8).** Con cada uno roto en una copia, las 356 pruebas siguen en verde: que una pendiente ofrezca pagar en "Mis reservas"; que "Mis reservas" de la barra lleve a su página; que eliminar la cuenta espere el sí del diálogo; que la portada diga que cambió el correo; y que el perfil no avise después de cerrarse. Los cinco funcionan hoy (medido, o leído el último). El plan no lista prueba de pantalla para esta fase, pero `AGENTS.md` §6 nombra "pagar". Destino: David decide si la primera entra — `lib/screens/my_reservations_screen.dart:158`, `lib/widgets/common/app_top_bar.dart:245`, `lib/screens/profile_screen.dart:111` y `:160`.
+[OPCIONAL] — Fase I — **La barra decide quién es turista por descarte ("con sesión y sin panel"). Declarado (desviación 1).** Funciona con los tres roles de hoy; el sitio de esa decisión es `ShellViewModel`, que no estaba entre los archivos de la fase. Destino: fase J — `lib/widgets/common/app_top_bar.dart:235-245`.
+[OPCIONAL] — Fase I — **Restos menores. Declarados (Residuales 4 a 7 y 9).** La clave `session_ended_notice` sirve también a los dos avisos nuevos; guardar valida los cuatro campos, también los que no cambiaron; `UserModel` pone "Usuario" y "Desconocido" si faltan los nombres; una reserva recién pagada sigue en su grupo hasta recargar; y la contraseña, abierta desde el diálogo, tiene debajo ese diálogo. Destino: `docs/backlog.md`, baja.
+[OPCIONAL] — Fase I — **El ejecutor no leyó el cuerpo de F, F2, F3 y F4 del plan. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+**Duda 3 del handoff, cerrada por el auditor:** el backend acepta `"phone": null`. En `origin/develop` del backend local (sin refrescar), `UserUpdate` dice "An explicit null is accepted only on phone" (`app/schemas/user.py:206-208`). Leído; no se ejecutó contra un backend.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** al empezar, solo este `gaps.md` modificado (el bloque de H, que se conserva). `e8c04f2` existe, con 11 archivos (+1978 −126), como dice el handoff. Su mensaje, comparado con `diff` contra el plan: idéntico, más la línea `Co-Authored-By`. `ee21c7c` toca solo `handoff-I.md` y `progress.json`. `origin/develop` y el `merge-base`, `5eaae73`, sin refrescar.
+- **Archivos:** los 11 están entre los 14 previstos; ninguno de otra fase. `pubspec.yaml`, `lib/theme/` y `lib/services/`, sin tocar.
+- **`progress.json`:** `Fase_I` en `completed` con su hash; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` idéntico (mismo `sha256`) al de antes de la fase.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `ee21c7c`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (356 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de `verificacion.md`: formato 0, análisis 0, 44 pruebas; la de antes de la fase, 326. Sobre los 11 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, 0 líneas.
+- **Criterio de la fase:** `Future.delayed` en `lib/view_models`, 0; `Usuario del sistema`, 0; `fetchMyProfile`, 1; `reservas/mias`, 1; comprobación de interfaz sobre las tres pantallas y la tarjeta, 0, 0 y 0. Los cuatro textos de la contraseña, leídos en el diff: idénticos.
+- **Mínimos:** los cuatro, presentes en el diff. **Pruebas:** existen y pasan todas las que lista el plan para los dos ViewModels; ninguna línea de prueba borrada; 57 `testWidgets`, como antes.
+- **Medido con la aplicación montada, en una copia:**
+  - La prueba temporal del ejecutor, repetida: sus 25 casos pasan.
+  - Desbordes: ninguno en 12 combinaciones (de 320 × 568 a 2560 × 1440, con la letra a 1,0 y a 2,0; letra de las pruebas), con nombres y correo largos, el error de guardar y un pago rechazado con 409.
+  - Pagar desde "Mis reservas": pedir, abrir, actualizar y ver "Confirmada" en la tarjeta. Cambiar de grupo con el pago en curso no da ningún error.
+  - Un administrador que llega al perfil desde su panel y cambia el correo acaba en la portada, con el aviso.
+  - La API termina la sesión en `/mis-reservas` y en `/perfil`: portada con el aviso. "Cerrar sesión" desde la barra: portada.
+  - Salir del perfil mientras carga no da ningún error; doble pulsación de "Guardar cambios", un solo `PATCH`.
+- **Las pruebas fallan cuando deben:** de 15 roturas hechas en la copia, 10 ponen en rojo alguna prueba; las otras cinco son el sexto hallazgo.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; ningún ViewModel navega.
+- **Verificación final:** no aplica; la fase I no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend.
+- **Las comprobaciones** (carpeta temporal, que se puede perder: `C:\Users\dalde\AppData\Local\Temp\claude\s\474432185190\scratchpad\`): `auditI\`, la copia con un `.env` de relleno (el del repositorio no se leyó), `auditI\test\zz_probe_test.dart` y `probeI.txt`.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I: sí** (Enmienda 10). David mira G, H e I a 375 y a 1280 px antes de la fase J. Del plan:
+
+| Pantalla | Qué mirar, a los dos anchos | Estados |
+|---|---|---|
+| Confirmar y pagar (G) | Resumen y un solo camino, en dos toques: confirmar y abrir la página de pago | Fecha ya tomada (409); tras confirmar, sin otro toque, se ven el importe, la hora límite y un solo botón, y el backend no deja nada de más (lo que David quería comprobar al conectar); el botón abre Wompi en otra pestaña; "Estamos confirmando tu pago"; tras pagar, "Confirmada" |
+| Inicio de sesión y registro, Verificación, Sesión terminada (H) | Las tres filas del bloque de la auditoría de H | Los de ese bloque |
+| Mis reservas | Los cuatro grupos | Vacío; una pendiente con "Pagar" y su hora límite; una vencida |
+| Perfil | Los datos de la cuenta | Editar el teléfono; cambiar el correo cierra la sesión y lo dice; eliminar pide confirmación |
+| Contraseña | El aviso de siempre, dentro del marco | — |
+| Direcciones (lo de I) | Recargar conserva la página; `#/mis-reservas`, sin sesión, abre la portada | — |
+
+Además, la tabla "Qué mirar a mano" de `handoff-I.md` y su tabla de textos nuevos. Lo que pide una decisión: un botón naranja por cada reserva pendiente; el total dos veces en una pendiente; si una reserva sin pago se ve vacía a la derecha a 1280 px; y que, tras eliminar la cuenta, la portada muestra el mensaje de la API, que lleva el correo y la cédula (`app/api/routers/user.py:61-63` del backend).

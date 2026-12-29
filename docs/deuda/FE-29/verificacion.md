@@ -1050,3 +1050,91 @@ ordenado en tres columnas en escritorio y apilado en teléfono; la banda de 48 p
 que decir."** Con ello quedan como están el logo en una pieza, la barra de 88 px en teléfono, el pie, la separación
 de 48 px (que David dejó "para probar") y "Más información". Lo que la auditoría de F4 anotó como opcional no lo
 señaló: va a Residuales.
+
+### 13. Parada visual tras la fase I y contrato nuevo del backend: lo que David decidió (29 dic, 15:03, 15:15 y 15:39)
+
+David recorrió con su backend local y el sandbox de Wompi la reserva, un pago rechazado y uno aprobado, y mandó 17
+capturas; después, tres del detalle a 375 px. "En general, me gusto el trabajo". **No reportó el perfil ni las demás
+pantallas a 375 px:** se miran en la parada siguiente.
+
+**A. Decidido por David.**
+
+1. **El logo del diálogo de ingreso** se quita en escritorio y se queda en teléfono, donde el diálogo ocupa toda la
+   pantalla y tapa la barra (`lib/screens/auth_screen.dart:184` y `:192`). "De acuerdo, quitemoslo de escritorio y
+   dejémoslo en teléfono". Cambia el mínimo G.5 del punto 12 solo en escritorio.
+2. **Con una reserva sin pagar, el rechazo de otra lleva a ella.** "De acuerdo con ese boton, pero sin que se vea
+   atiborrado". Forma que lo cumple, propuesta por la sesión: el botón **sustituye** a los que hay, no se suma. Con ese
+   aviso, "Ver mi reserva" ocupa el sitio de "Confirmar reserva" y "Elegir otra fecha" se va, porque ninguna fecha
+   serviría. Quedan un aviso y un botón.
+   - **Cómo se sabe que es ese caso:** la API responde 409 también por otras causas (fecha ocupada, tres reservas
+     vencidas en 24 horas) y no manda un código que las distinga. No se compara el texto: tras un 409, el cliente pide
+     sus reservas `pending`; si hay una, es esta; si no, queda como hoy.
+   - Al crear la reserva, una línea dice que, si sale de ahí, la encuentra en "Mis reservas".
+3. **Un pago rechazado se avisa, "siempre y cuando no se preste para falsos positivos".** **La señal que propuso la
+   sesión a las 15:10 (pedir otra vez el pago y ver si cambia `reference`) no cumple esa condición y se retira:** Wompi
+   deja pagar otra vez en la misma página después de un rechazo, con la misma referencia, y David lo hizo ese día
+   (rechazado 14:55, aprobado 14:57; es el caso de ADR-0036 del backend). Mientras el aviso de ese segundo pago viaja,
+   la referencia ya cambió y la reserva sigue pendiente: el cliente diría "rechazado" a quien acaba de pagar.
+   - **La regla que sí la cumple:** el cliente solo afirma un rechazo de **la transacción con la que el turista vuelve**
+     (Wompi añade su `id` a la dirección de vuelta) y solo si la API dice que esa transacción terminó sin aprobarse.
+     Si la API todavía no la conoce, "Estamos confirmando tu pago". Si el turista vuelve sin `id`, no se afirma nada.
+     Una reserva `confirmed` manda sobre todo lo demás.
+   - Necesita un dato que la API no da al turista: `docs/para-el-backend.md`, A2.
+4. **El pago se abre en la misma pestaña y Wompi devuelve a "Mis reservas".** Su razón: con el primer toque sale un aviso
+   "pero no pasa nada hasta el siguiente clic/toque despues del aviso, y se siente poco fluido". **Consecuencia: pagar
+   pasa a ser un solo toque.** Los dos toques de ADR-0006 (punto 3) existían porque los navegadores bloquean una pestaña
+   nueva abierta sin un toque; en la misma pestaña esa razón no existe. HU-04 pide que, tras crear la reserva, el
+   sistema dirija al turista al pago. El total y el plazo de 30 minutos se dicen antes de ese toque. Cambia ADR-0006
+   (puntos 2, 3 y 4) con un ADR nuevo.
+   - Necesita `redirect-url` en la dirección de Wompi: `docs/para-el-backend.md`, A1. **Sin eso no se hace:** en la misma
+     pestaña y sin vuelta, el turista se queda en Wompi.
+   - En Android la página se abre en el navegador, y la vuelta cae en el cliente web de ese navegador, no en la
+     aplicación. La aplicación relee la reserva al volver a primer plano, como hoy.
+5. **La barra con el precio y "Reservar", en menos de 900 px, se detiene encima del pie.** "hagamos que se quede sobre el
+   pie: de alguna forma siempre esta cerquita". Acompaña mientras hay contenido por leer y, al llegar el pie, sube con él.
+   Hoy es el `bottomNavigationBar` del `Scaffold` (`lib/widgets/common/app_shell.dart:113`). David vio un montaje.
+6. **Todo el contrato nuevo del backend entra en FE-29,** y en este orden, que sustituye al del 29 dic a las 08:25:
+   (1) que lo que ya hay del camino del turista funcione entero, de punta a punta; (2) lo que le falte a ese camino para
+   permitir todo lo que el backend permite a un turista; (3) los caminos del administrador y del superadministrador, con
+   el backend y el cliente a la par, hasta lo mismo; (4) la validación contra el documento de requisitos.
+   **El orden del cliente, fijado por David a las 18:20:** todo el turista y después todo el administrador, para saltar lo menos
+   posible de un camino al otro ("conviene hacer todo lo de los turistas primero, y despues todo lo de los admins super
+   admins"): **I2, I3, I4, J, K, L.** Sustituye al que había salido a las 16:14, con J antes de I4.
+
+**B. Lo que permite hoy el backend a un visitante y a un turista, y lo que usa el cliente** (medido el 29 dic a las 15:41,
+backend `6e3251c` en `item/be-102`, cliente `ee21c7c`): 16 rutas. Once en uso; una en uso y rota; una a medias; tres sin usar.
+
+| Ruta | Cliente |
+|---|---|
+| `GET /usuarios/terminos`, `GET /usuarios/verificar-email`, `POST /usuarios/reenviar-verificacion`, `POST /usuarios/login`, `GET /usuarios/mi-perfil`, `PATCH` y `DELETE /usuarios/{cedula}`, `GET /servicios/`, `GET /servicios/{id}/disponibilidad`, `POST /reservas/`, `POST /reservas/{id}/pagos` | En uso |
+| `POST /usuarios/registro` | **Rota:** 422 siempre, falta `accepted_privacy_policy_version` |
+| `GET /usuarios/politica-de-datos` | Sin usar |
+| `GET /reservas/mias` | A medias: los cuatro grupos; sin `group=all`, `status`, `date_from` ni `date_to` |
+| `GET /reservas/mias/{id}` | Sin usar |
+| `POST /servicios/{id}/vistas` | Sin usar |
+
+**C. Fases nuevas que se encargan al planificador.** Van después de I y antes de J. Contrato de cada una:
+`docs/para-el-cliente.md` del backend, el bloque que se cita.
+
+- **I2 — La cuenta y la barra.** El registro con las dos versiones leídas de sus dos rutas, dos casillas y sin
+  `data_consent` (bloque 1; `(backlog FE-28)`), con el trato que el bloque da a 409, 422 y 400; A.1; A.5. Se ejecuta ya.
+- **I3 — "Mis reservas" completa.** Los filtros por estado y por rango de fechas, y el detalle de una reserva con
+  dirección propia y la fecha y la referencia del pago (bloque 4; HU-09, con su mensaje y su acceso al catálogo cuando no
+  hay resultados); A.2; y el aviso de cada vista de un paquete (bloque 10). Se ejecuta ya. **Parada visual: sí,** y
+  recoge también I2, el perfil y los 375 px.
+- **I4 — Pagar en la misma pestaña y volver.** A.3 y A.4, con su ADR. **No se ejecuta hasta que A1 y A2 estén en el
+  backend de David** y hasta tener el resultado de la prueba de la vuelta (apartado D). **Parada visual: sí.**
+- **J, K y L van después de I4.** Antes de correrlas se reescriben sobre el contrato de hoy (bloques 5 a 9), con un encargo
+  aparte: J dice que la API no da el nombre, el correo ni la búsqueda, y L excluye los filtros de la auditoría. Ningún punto del
+  backend las frena. Si al terminar I3 el backend no tuviera A1 y A2, David elige entre esperar o adelantar J.
+- **Dentro del cliente, una fase a la vez.** I2 y L cambian `lib/services/user_service.dart`; I4 y J, `lib/app_router.dart` y
+  `test/ui_render_test.dart`: dos ejecutores a la vez en la misma rama se pisan.
+
+**D. Propuesto por la sesión y sin decidir por David.**
+
+1. **Un PR a `develop` al terminar el camino del turista,** antes de J: el cliente desplegado tampoco puede crear cuentas
+   (bloque 1). A cambio, el administrador se ve unos días con su aspecto anterior.
+2. **"Precio" pasa a "Total"** al confirmar la reserva, y el total sale una sola vez en una reserva sin pagar.
+3. **La prueba de la vuelta de Wompi,** a mano y sin código: la firma no cubre `redirect-url`, así que se añade al final de
+   la dirección. Falta saber si Wompi respeta el `#` y si también vuelve tras un rechazo. Pedida a David a las 15:10; sin
+   resultado. El cliente abre la misma ruta con `?id=…` antes o después del `#` (probado a las 15:07).
