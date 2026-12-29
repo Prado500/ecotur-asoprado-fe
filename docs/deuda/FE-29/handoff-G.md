@@ -1,15 +1,375 @@
 # Handoff — FE-29, fase G: confirmar una reserva y llevar al turista a pagar
 
-**Estado: PARCIAL, por la regla de parada que la fase trae escrita.** Commit de la fase: `cc89bd9`
-(`feat(booking): confirm a reservation and take the tourist to pay`). Fecha: 2026-12-29. Rama `item/fe-29`.
-**Hecho:** los mínimos 1 a 7 (reservar, pagar en dos toques y los días del calendario en un teléfono estrecho).
-**Falta: el mínimo 8 entero** (el correo y los celulares del pie, y el correo del diálogo "Más información", como
-enlaces), que sale a un commit propio. `current_target` sigue en `Fase_G`.
+**Estado: COMPLETA, en dos commits.** Fecha: 2026-12-29. Rama `item/fe-29`.
+- `cc89bd9` (`feat(booking): confirm a reservation and take the tourist to pay`): los mínimos 1 a 7 (reservar, pagar
+  en dos toques y los días del calendario en un teléfono estrecho). La fase quedó ahí **parcial,** por la regla de
+  parada que trae escrita.
+- `f61492c` (`feat(ui): open the e-mails and phones of the footer as links`): **el mínimo 8** (el correo y los
+  celulares del pie, y el correo del diálogo "Más información", como enlaces), en su commit propio, como manda esa
+  regla. Lo ejecutó otra sesión, con contexto nuevo: su parte es la sección "Cierre del mínimo 8", justo debajo.
+
+`current_target` pasa a `Fase_H`.
 **Parada visual: no** (plan, fase G; se mira en la parada de la fase I, Enmienda 10).
 **Ningún agente vio estas pantallas en un navegador.** Lo que este documento da son medidas e imágenes del motor de
 pruebas, con las fuentes del repositorio.
 
+**Cómo leer este documento.** "Cierre del mínimo 8" es lo nuevo, del segundo commit. Todo lo que va desde "Por qué
+se detuvo" en adelante es el handoff del primer commit, tal como se escribió sobre `cc89bd9`: se conserva entero, y
+donde decía que el mínimo 8 faltaba lleva ahora una nota entre corchetes que remite al cierre.
+
+## Cierre del mínimo 8 (`f61492c`)
+
+### Arranque
+- `git status --short`: sin salida. `HEAD` en `d032e76`; `current_target` en `Fase_G`, `partial`, con `cc89bd9`.
+- `git fetch origin` terminó bien (código 0). `git rev-parse --short origin/develop` y el `merge-base` con `HEAD` dan
+  `5eaae73`, igual que `Base develop` en `verificacion.md:330`.
+- Compuerta antes de tocar nada (`dart tool/check.dart`, código 0): formato 0, análisis 0, **285 pruebas.** Es la
+  línea base que dejó `cc89bd9`; no es peor que la de la verificación. `git status` siguió limpio tras correrla.
+- **Leído:** `AGENTS.md`; `progress.json`; este handoff entero; del plan, el resumen, las decisiones bloqueadas, los
+  criterios, "Lo que David confirma al aprobar" (puntos 1 a 24), el contrato, el análisis del redactor, la regla de
+  alcance, **la fase F4 entera y la fase G entera,** la "Verificación final", la "Revisión visual", los
+  "Residuales", las "Referencias" y las "Enmiendas aprobadas" (1 a 10); de `handoff-F4.md`, "El pie", "Más
+  información" y los valores del tema; las skills `design-system` y `flutter-test-sanitizer`; y el ADR-0006.
+- **No leído:** el cuerpo de las fases A a F3 y H a L del plan; `verificacion.md`, salvo la línea de `Base develop`
+  (el punto 12 G lo conozco por lo que el plan transcribe de él); los ADR 0001 a 0005 y 0007 a 0009;
+  `docs/CONTEXT.md`. El ADR-0006 lo leí después de escribir el código, no antes: no cambió nada (no habla de
+  `mailto:` ni de `tel:`). Mi protocolo dice "`plan.md` completo".
+
+### Qué se leyó para las API
+- **`url_launcher` 6.3.2,** en la caché local (`lib/src/url_launcher_uri.dart:16-58`): `launchUrl(Uri)` sin más
+  argumentos va con `LaunchMode.platformDefault` y sin nombre de ventana. Context7
+  (`/websites/pub_dev_packages_url_launcher`; avisa de que no sabe si su página es la de la 6.3.2) trae los dos
+  esquemas en su tabla y los abre así: `launchUrl(emailLaunchUri)` y `launchUrl(Uri(scheme: 'tel', path: …))`.
+- **`url_launcher_web` 2.4.3,** en la caché local (`lib/url_launcher_web.dart:16` y `:81-87`): sin nombre de
+  ventana, el destino de `window.open` es `_top` en Safari para `mailto`, `tel` y `sms`, y `''` en los demás
+  navegadores. Es lo que el plan ya había leído. **Qué hace Chrome con ese `''` no lo sé:** ver "Qué no pude
+  comprobar".
+- `AlertDialog.scrollable`, en el SDK local, 3.38.9 (`material/dialog.dart:754-761`): envuelve el título y el
+  contenido en una zona que se desplaza y deja los botones a la vista. No está marcado como obsoleto.
+
+### Archivos tocados (9) frente a los que prevé el plan
+`git show --stat f61492c`:
+```
+ lib/screens/details_screen.dart      |  34 ++++++++---
+ lib/services/url_opener_service.dart |  23 ++++++-
+ lib/theme/app_colors.dart            |   7 +++
+ lib/view_models/shell_viewmodel.dart |  24 ++++++--
+ lib/widgets/common/app_footer.dart   | 113 +++++++++++++++++++++++++++++------
+ lib/widgets/common/app_link.dart     |  42 ++++++++++---
+ lib/widgets/common/app_shell.dart    |  48 +++++++++++++--
+ test/shell_viewmodel_test.dart       |  52 ++++++++++++++--
+ test/ui_render_test.mocks.dart       |   8 +++
+ 9 files changed, 301 insertions(+), 50 deletions(-)
+```
+- **Los 4 del mínimo** (`plan.md:2080-2081`): `app_footer.dart`, `app_shell.dart`, `shell_viewmodel.dart` y
+  `test/shell_viewmodel_test.dart`.
+- **Los 4 que este handoff ya anunciaba** ("Por qué se detuvo"), todos nombrados por la fase:
+  `url_opener_service.dart` (el segundo método, `plan.md:2068-2070`), `test/ui_render_test.mocks.dart` (se regenera
+  al cambiar la forma del servicio; `dart run build_runner build` escribió ese archivo y ningún otro),
+  `details_screen.dart` (el correo del diálogo, `plan.md:2103-2106`) y `app_link.dart` (la variante sobre el verde,
+  `plan.md:2105`).
+- **Uno que nadie había contado: `lib/theme/app_colors.dart`,** con un valor nuevo, `forestOverlay` (abajo, "El valor
+  nuevo del tema"). La fase lista "`lib/theme/` (lo que falte)" (`plan.md:1978`) y la regla de alcance deja añadir
+  valores al tema declarándolo (`plan.md:622-624`). Con él el commit son 9 archivos, y la fase, **27 archivos
+  distintos entre sus dos commits** (21 y 9; `details_screen.dart`, `url_opener_service.dart` y
+  `test/ui_render_test.mocks.dart` están en los dos). El plan preveía 24 "y hasta 28", con el tope en 25
+  (ADR-0001): por eso la regla de parada la partió, y ninguno de los dos commits pasa de 25. **Lo juzga el
+  auditor.**
+- `lib/screens/checkout_screen.dart`, `photo_gallery_screen.dart` y `catalog_screen.dart`, que montan el marco, no
+  cambian: no le pasan el servicio, y el marco crea el suyo.
+
+### Qué se hizo
+1. **`UrlOpenerService.openContact(String url)`,** el segundo método: `launchUrl(Uri.parse(url))`, sin nombre de
+   ventana y sin fijar el modo; devuelve si se entregó, y falso si el paquete lanza. `open`, el de la página de
+   pago, no cambia (su cuerpo no tiene una línea tocada).
+2. **`ShellViewModel` recibe el servicio por constructor** (`ShellViewModel(sesión, abridor)`) y gana dos métodos:
+   `openEmail(dirección)` llama a `openContact('mailto:<dirección>')`, y `openPhone(celular)`, a
+   `openContact('tel:<dígitos>')`, quitando los espacios con los que el celular se pinta. Los dos devuelven lo que
+   responde el servicio y no avisan a quien escucha: nada del marco cambia.
+3. **`AppShell` acepta `urlOpenerService` como parámetro opcional** y, sin él, crea un `UrlOpenerService()`. Entrega
+   al pie dos acciones (`onOpenEmail` y `onOpenPhone`), que llaman al ViewModel y no esperan su respuesta: si no se
+   abre, no pasa nada más. Y ofrece la del correo a lo que enmarca con `AppShell.emailOpenerOf(context)`.
+4. **El pie (`AppFooter`) no llama a ningún servicio:** recibe esas dos acciones, obligatorias. Los dos correos y
+   cada uno de los dos celulares son `AppLink.onForest`; el guion entre los celulares, la dirección y el horario
+   siguen siendo `Text`. Los dos celulares van en un `Wrap`: si no caben en un renglón, el segundo pasa al
+   siguiente. El fondo verde pasa de `ColoredBox` a `Material` (decisión 4).
+5. **`AppLink.onForest`,** la variante sobre el verde: el mismo control (48 px de alto como mínimo, `Semantics(link:
+   true)`, subrayado, foco), en blanco (`onForest`) y en el peso del texto del pie, con un tono claro bajo el
+   puntero, con el foco y al pulsar. `AppLink(...)`, el de fondo claro, pinta lo mismo que antes.
+6. **El correo del diálogo "Más información" es un `AppLink`** (`Key('details_more_info_email')`). La frase queda en
+   tres piezas dentro de un `Wrap`: "¿Quieres saber más sobre este paquete? Escríbenos a", el enlace y "y te
+   responderemos.". `_Includes` pide la acción al marco antes de abrir el diálogo (el diálogo se pinta fuera del
+   marco) y se la pasa; el diálogo sigue abierto tras el toque. `DetailsScreen` y `DetailsViewModel` no reciben el
+   servicio. El diálogo pasa a `scrollable: true` (desviación 3).
+
+### El pie, medido (M8-L3 y M8-L1)
+Motor de pruebas, con las fuentes del repositorio, ventana de 800 px de alto. "Pedido" es lo que el marco le
+pregunta al pie (`getMaxIntrinsicHeight` con el ancho del visor); "pintado", lo que mide dentro del marco;
+"necesita", lo que mide el mismo pie suelto. **En las 72 combinaciones los tres coinciden y no hay ninguna excepción
+de desborde** (12 anchos; letra a 1,0, 1,5 y 2,0; bajo una página más alta que la ventana y bajo una vacía): es la
+misma comprobación de F4, que la fase pedía conservar.
+
+| Ancho | Letra 1,0 (antes, F4) | Letra 1,5 (antes) | Letra 2,0 (antes) | Desborde |
+|---|---|---|---|---|
+| 320 px | 486 (413) | 639 (596) | 851 (847) | 0 |
+| 360 px | 486 (413) | 591 (565) | 851 (847) | 0 |
+| 375 px | **467** (394) | 591 (565) | 815 (805) | 0 |
+| 414 px | 467 (394) | 591 (565) | 734 (724) | 0 |
+| 600 px | 467 (394) | 517 (474) | 644 (640) | 0 |
+| 899 px | 467 (394) | 517 (474) | 569 (559) | 0 |
+| 900 px | 234 (207) | 319 (319) | 399 (395) | 0 |
+| 1024 px | 234 (207) | 319 (319) | 393 (393) | 0 |
+| 1280 px | **234** (207) | 274 (257) | 393 (393) | 0 |
+| 1366 px | 234 (207) | 274 (257) | 393 (393) | 0 |
+| 1920 px | 234 (207) | 274 (257) | 393 (393) | 0 |
+| 2560 px | 234 (207) | 274 (257) | 393 (393) | 0 |
+
+- **El pie crece, porque cada enlace mide 48 px de alto y su texto, 21:** con la letra normal, **de 394 a 467 px a
+  375 px de ancho (73 más) y de 207 a 234 a 1280 (27 más).** Los números "antes" son los de `handoff-F4.md`; no los
+  volví a medir.
+- **Cada enlace:** 48 px de alto y el ancho de su texto: 94,8 px ("318 390 25 25"), 89,7 ("318 415 20 37"), 173,3
+  (`asoprado2008@yahoo.es`) y 286,3 (el de quejas). La zona de toque no es más ancha que lo que se lee.
+- **Dónde queda cada cosa, a 375 px** (letra normal; "y" desde el borde superior del pie; todo centrado): la placa
+  en y = 32; los dos celulares y su guion en un renglón, texto en 141,5 (su zona, de 128 a 176); la dirección en
+  176; el correo en 210,5 (zona de 197 a 245); "Atención" en 265 y su horario en 284; "Quejas y reclamos" en 317 y
+  su correo en 349,5 (zona de 336 a 384); la frase en 416, en un renglón (a 320 y a 360 px, en dos). Los tres
+  renglones del contacto quedan a 34,5 px uno de otro (antes, a 25).
+- **A 1280 px:** la placa de 80 a 200,2; el contacto desde x = 456,8, con el texto de los celulares en y = 45,5, la
+  dirección en 80 y el correo en 114,5; "Atención" desde x = 913,7, en y = 32, su horario en 51, "Quejas y
+  reclamos" en 84 y su correo en 116,5 (zona de 103 a 151, hasta x = 1200); la frase en 183. A 2560 px, lo mismo,
+  de 720 a 1840. A 900 px el contacto empieza en 266,8 y los rotulados en 589,7.
+- **Los correos y los celulares, con la letra normal:** cada uno en un renglón en los 8 anchos medidos (320, 360,
+  375, 600, 899, 900, 1280 y 2560), y los dos celulares, juntos en el mismo. A 320 px el correo de quejas va de
+  16,8 a 303,2, como en F4.
+- **Con la letra del sistema al doble** (M8-L1b; a 320, 375 y 1280 px): cada celular cabe en un renglón, y a 320
+  y a 375 px el segundo pasa al renglón siguiente; `asoprado2008@yahoo.es` se parte en dos a 320 px, y el de
+  quejas, en los tres anchos. Ninguno sale del pie; ninguna excepción. Ver Residual M8-3.
+
+### Los enlaces: toque, teclado y lector de pantalla (M8-L2 y M8-L5)
+Con el marco montado y el servicio doblado, a 375 y a 1280 px: **4 enlaces en el pie.**
+
+| Enlace | Un toque, o Enter con el foco, pide | Semántica |
+|---|---|---|
+| 318 390 25 25 | `tel:3183902525` | nombre "318 390 25 25", enlace, con acción de pulsar |
+| 318 415 20 37 | `tel:3184152037` | nombre "318 415 20 37", enlace, con acción de pulsar |
+| asoprado2008@yahoo.es | `mailto:asoprado2008@yahoo.es` | nombre "asoprado2008@yahoo.es", enlace, con acción de pulsar |
+| atencionalciudadanoasoprado@gmail.com | `mailto:atencionalciudadanoasoprado@gmail.com` | nombre, su dirección; enlace, con acción de pulsar |
+
+- `open`, el método que fija `_blank`, no se llama nunca desde el pie (`verifyNever`).
+- **Con el tabulador** el foco pasa por los cuatro, en ese orden, y Enter abre el que lo tiene.
+- **Con el servicio real** y una plataforma de prueba que anota lo que recibe (sin pasarle nada al marco): los
+  cuatro llegan tal cual, con `mode=platformDefault` y `window=null`. Si la plataforma responde falso, o lanza, la
+  página no lanza nada y los cuatro enlaces siguen ahí.
+- El tono bajo el puntero, con el foco y al pulsar es `forestOverlay` en los tres casos, y el `Material` más
+  cercano sobre cada enlace es el del pie (`#123524`). **Que ese tono se vea no lo sé:** es una cuenta de contraste.
+
+### El diálogo "Más información" (M8-L4)
+Sobre `DetailsScreen`, con cinco etiquetas de prueba y **el servicio real** (el detalle no recibe el doble):
+
+| Ventana | Diálogo (antes, F4) | Cómo cae la frase | Zona del enlace |
+|---|---|---|---|
+| 320 × 568 | 240 × 303 (240 × 279) | La primera parte en 3 renglones; el correo, solo; "y te responderemos.", solo | 176,9 × 48 |
+| 375 × 667 | 295 × 279 (295 × 255) | La primera parte en 2 renglones; el correo, solo; "y te responderemos.", solo | 176,9 × 48 |
+| 1280 × 800 | 528 × 231 (528 × 207) | La primera parte en un renglón; en el siguiente, el correo y "y te responderemos." | 176,9 × 48 |
+
+- Un toque en el correo entrega a la plataforma `mailto:asoprado2008@yahoo.es`, con `mode=platformDefault` y
+  `window=null`, **y el diálogo sigue abierto.** Después se cierra con Escape (los tres anchos; "Cerrar" y el toque
+  fuera no los volví a medir: su código no cambió). Semántica: nombre "asoprado2008@yahoo.es", enlace, con acción
+  de pulsar.
+- **El correo va en 14 px, negrita, y la frase en 16:** es el `AppLink` de fondo claro, sin cambios, dentro del
+  texto del diálogo. Ver "Qué mirar a mano".
+- **Con la letra del sistema al doble:** a 320 × 568 el diálogo mide 240 × 520 (todo el alto que tiene) y el texto
+  **se desplaza 134 px;** "Cerrar" queda debajo, a la vista. A 375 × 667 (295 × 608) y a 1280 × 800 (496 × 382) cabe
+  entero. Ninguna excepción en las seis combinaciones.
+
+### El valor nuevo del tema, con su contraste
+| Valor | Dónde | Qué es | Contraste (cuenta con la fórmula de WCAG, `contrast.dart`) |
+|---|---|---|---|
+| `AppColors.forestOverlay` | `app_colors.dart` | `0x33FFFFFF`, `onForest` al 20 %: el tono de un enlace del pie bajo el puntero, con el foco y al pulsar. El que Material da por defecto es oscuro y el verde lo esconde | Sobre `forest` se distingue a **1,87:1**; el texto `onForest` encima queda a **7,19:1** |
+
+Pares que el enlace usa y ya existían: `onForest` sobre `forest`, **13,46:1** (el texto de cada enlace del pie);
+`info` sobre `surface`, 9,04:1 (el enlace del diálogo, que es blanco). **Por qué hace falta la variante:** `info`
+sobre `forest` da **1,49:1.** Es el mismo valor y el mismo motivo que `viewerOverlay`, del visor de fotos; es un
+valor aparte porque el tema nombra por uso.
+
+### Decisiones de composición, y por qué
+1. **Sobre el verde el enlace es blanco, subrayado y en peso normal (400), no en negrita.** Medido suelto (M8-L6),
+   el correo de quejas pide 277,1 px en peso normal y **295,7 en negrita,** y un teléfono de 320 px deja 288: en
+   negrita se partiría en dos renglones con la letra normal, que es lo que F4 dejó resuelto. (Dentro del pie el
+   texto hereda un espacio entre letras y el peso normal mide 286,3; la negrita ahí no la medí.) En peso normal
+   mide lo mismo que en F4. Lo que dice que es un enlace es el subrayado: el color es el del texto de al lado.
+2. **El nombre de cada enlace para el lector de pantalla es lo que se lee** (el número o la dirección), con el papel
+   de enlace. No añadí "Llamar al…" ni "Escribir a…": serían textos nuevos que nadie pidió.
+3. **Entre los renglones del contacto ya no hay separación propia** (antes, 4 px): los 48 px de cada enlace dejan
+   13,5 px de aire sobre su texto y bajo él.
+4. **El fondo del pie es un `Material` verde, no un `ColoredBox`.** Un enlace pinta su tono de foco en el `Material`
+   más cercano; con una caja de color por medio, ese tono quedaba pintado detrás del verde.
+5. **En escritorio las tres piezas del pie siguen alineadas por arriba, y por eso el primer renglón del contacto
+   queda 13,5 px más abajo que "Atención"** (45,5 frente a 32): es el aire del enlace. Los últimos renglones casi
+   coinciden (114,5 y 116,5). La otra forma, bajar la columna de "Atención" ese mismo aire, obliga al pie a conocer
+   cuánto mide por dentro un enlace: no la hice. Es de "Qué mirar a mano".
+6. **Bajo "Quejas y reclamos" su correo queda más separado que el horario bajo "Atención"** (32,5 px del rótulo a
+   su dato, frente a 19). Mismo motivo.
+7. **La acción llega a lo que el marco enmarca con `context.findAncestorStateOfType`,** en un método estático de
+   `AppShell`, y no con un `InheritedWidget`: es una acción, no un dato que obligue a repintar. Fuera de un marco no
+   hace nada.
+8. **En el diálogo el correo es una pieza aparte de la frase** (un `Wrap`, como la casilla de datos del registro), no
+   un tramo dentro del renglón: así es un control con sus 48 px y su foco. A cambio, en teléfono queda solo en su
+   renglón.
+
+### Desviaciones de forma (criterios 2, 3 y 5)
+**Ninguna.** El criterio (2), "zonas de toque de 48 px", se cumple a lo alto en los cinco enlaces nuevos. A lo
+ancho cada zona mide lo que su texto: 89,7 px la más estrecha.
+
+### Desviaciones respecto del plan
+1. **9 archivos, y el plan cuenta "sus 4" para este commit** (arriba, "Archivos tocados"). Cuatro de los otros
+   cinco los nombra la fase; el noveno es `app_colors.dart`.
+2. **`AppLink.onForest` cambia el peso además del color** (decisión 1). El plan dice "su color sale del tema"; del
+   peso no habla.
+3. **El diálogo pasa a `scrollable: true`.** El plan no lo pide. Con la letra al doble, a 320 × 568, y sin ese
+   parámetro, el último renglón de la frase se pintaba en el sitio del botón "Cerrar" (medido antes de ponerlo: la
+   frase de 438 a 534 y el botón de 436 a 484, sin ninguna excepción). Cómo quedaba ahí el diálogo de F4 no lo medí.
+4. **`ColoredBox` → `Material` en el pie** (decisión 4) y **la separación del contacto, de 4 a 0 px** (decisión 3).
+5. **Una `Key` nueva, `details_more_info_email`,** que el plan no nombra.
+6. **`test/shell_viewmodel_test.dart`: además de ganar casos, cambian su `setUp`** (el constructor recibe ahora el
+   servicio) **y su comentario de cabecera** (decía "nada se dobla aquí"). El cuerpo de las seis pruebas que había
+   no tiene una línea tocada.
+7. **El ADR-0006 lo leí tarde, y el plan no lo leí entero** (arriba, "No leído").
+
+### Textos nuevos que lee la persona
+**Ninguno.** Los cinco datos del pie dicen lo mismo, letra a letra; entre los dos celulares, donde había
+" - " dentro de una sola cadena, hay ahora un guion con 4 px a cada lado. La frase del diálogo es la misma, partida
+en tres piezas en el código.
+
+### Criterio de aceptación del mínimo 8 (salida real, sobre `f61492c`)
+```
+grep -c 'mailto:' lib/view_models/shell_viewmodel.dart                     -> 1   (antes 0)
+grep -c 'tel:' lib/view_models/shell_viewmodel.dart                        -> 1   (antes 0)
+grep -c 'UrlOpenerService' lib/widgets/common/app_footer.dart              -> 0
+grep -c 'Km 1 vía Prado - Purificación' lib/widgets/common/app_footer.dart -> 1
+grep -c '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm' …/app_footer.dart         -> 1
+grep -c 'asoprado2008@yahoo.es' lib/widgets/common/app_footer.dart         -> 1
+grep -c 'atencionalciudadanoasoprado@gmail.com' …/app_footer.dart          -> 1
+grep -c '318 390 25 25' lib/widgets/common/app_footer.dart                 -> 1
+grep -c '318 415 20 37' lib/widgets/common/app_footer.dart                 -> 1
+grep -rl 'package:url_launcher' lib                                        -> lib/services/url_opener_service.dart
+grep -c 'UrlOpenerService' lib/screens/details_screen.dart                 -> 0
+grep -c 'UrlOpenerService' lib/view_models/details_viewmodel.dart          -> 0
+grep -c 'mailto:' lib/screens/details_screen.dart                          -> 0
+grep -rn 'asoprado2008@yahoo.es' lib | wc -l                               -> 1
+grep -cE "['\"](Dirección|Correo electrónico|Celular|Horario de atención)['\"]" …/app_footer.dart -> 0
+grep -c 'AppLink' lib/widgets/common/app_footer.dart                       -> 2   (antes 0)
+grep -c 'AppLink' lib/screens/details_screen.dart                          -> 2   (antes 1)
+```
+Y lo que la fase y F4 ya pedían, que sigue igual: `canLaunchUrl` en `lib`, 0; `Future.delayed` en
+`lib/view_models`, 1; `SelectionArea` en `lib`, 0; `LayoutBuilder` en `app_footer.dart`, 0;
+`TextDecoration.underline` en `lib`, 1; `'Atención'`, "Quejas y reclamos" y la frase del pie, 1 cada uno; "Más
+información" en `details_screen.dart`, 2; "Quieres saber más" y "te responderemos", 1 y 1; las tres comprobaciones
+de capas, 0, 0 y 0; `^version: 0.2.0+1`, 1; `testWidgets`, 47. La comprobación de interfaz sobre
+`details_screen.dart`: 0, 0 y 0 líneas; sobre `app_footer.dart`, `app_link.dart` y `app_shell.dart` (colores,
+tamaños, pesos y radios; medidas a mano): 0 y 0. `grep -rnE 'mailto:|tel:' lib | wc -l` da 4: dos en
+`shell_viewmodel.dart` y dos en los comentarios de `url_opener_service.dart`; en `lib/screens` y `lib/widgets`, 0.
+
+El mensaje del commit es el del plan (`plan.md:2120-2132`) más la línea `Co-Authored-By`: el `diff` entre los dos
+solo da eso. Los 9 archivos se añadieron uno a uno.
+
+### Compuerta al terminar (`dart tool/check.dart`, código de salida 0)
+```
+==================== RESUMEN ====================
+format    PASS  (0 files need formatting)
+analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+tests     PASS  (288 passed, 0 failed)
+=================================================
+COMPUERTA: PASS
+```
+Corrida sobre el árbol que es `f61492c`, justo antes del commit; antes de tocar nada dio formato 0, análisis 0 y
+285 pruebas. Sobre los 9 archivos Dart tocados: `dart format --output=none --set-exit-if-changed` da "Formatted 9
+files (0 changed)", código 0; `flutter analyze` da "No issues found!", código 0. `flutter build web` no se corrió.
+
+### Pruebas (3 nuevas: de 285 a 288; ninguna borrada)
+- **`test/shell_viewmodel_test.dart` (3 más, 9),** las que la fase lista (`plan.md:2089-2092`), con
+  `MockUrlOpenerService`, el doble generado: abrir un correo llama al servicio con `mailto:` y la dirección exacta,
+  una vez, y a nada más; abrir un celular, con `tel:` y los diez dígitos, sin los espacios con los que se pinta; y
+  si el servicio responde falso, los dos métodos responden falso, no lanzan y no avisan a quien escucha.
+- **Ninguna de pantalla,** como manda la fase ("ninguna más"; `AGENTS.md` §6: abrir un correo no cuesta dinero ni
+  deja a nadie fuera). Que el pie y el diálogo llegan hasta el servicio lo dicen las comprobaciones de fuera.
+- `flutter-test-sanitizer`, como checklist, sobre las 3: doble generado y regenerado en el mismo commit; se dobla
+  el borde y la sesión es la real; el ViewModel se prueba sin widgets; se afirman las llamadas con sus argumentos
+  (`mailto:` y `tel:` son el contrato del ViewModel) y lo que devuelve; ningún `Future.delayed`.
+- **Sin prueba en el repositorio:** `UrlOpenerService.openContact` (envuelve un complemento, como `open`).
+
+### Comprobaciones añadidas (no quedan en el repositorio)
+Carpeta temporal, que se puede perder:
+`C:\Users\dalde\AppData\Local\Temp\claude\s\121478539723\scratchpad\fe29-G8-probe\`. Se corren desde la raíz del
+repositorio con `flutter test <ruta>`, sin copiar nada dentro. Todas en verde sobre `f61492c`.
+- **`foot_probe_test.dart`** (`run-foot.txt`): M8-L3, la tabla del pie. Es la de F4, con el pie nuevo.
+- **`links_probe_test.dart`** (`run-links.txt`): M8-L1 y L1b, dónde queda cada texto y cada enlace del pie, a 8
+  anchos y con la letra al doble; M8-L2, el toque, el tabulador y la semántica; M8-L4, el diálogo a tres ventanas
+  y dos tamaños de letra; M8-L5, el servicio real sobre una plataforma que anota.
+- **`width_probe_test.dart`** (`run-width.txt`): M8-L6, el ancho de cada enlace en peso 400 y en 700.
+- **`contrast.dart`** (se corre con `dart run`): las cuentas de contraste.
+- `criteria.sh` y `criteria.txt`; `gate-after.txt`; `commit-msg.txt`.
+- **No hice imágenes** del motor de pruebas: no enseñan lo que este commit cambia (el subrayado y el tono del foco
+  hay que verlos en un navegador).
+
+### Qué mirar a mano (en la parada de la fase I; fila "Pie: enlaces" de la "Revisión visual" del plan)
+**Ningún agente vio estas pantallas en un navegador.** La tabla dice lo que el código está escrito para pintar y lo
+que hay que confirmar. Con el cliente local reiniciado, en Chrome, a **375 px** y a **1280 px**; el pie es el mismo
+en la portada, en el detalle, en las fotos y en la página de confirmar.
+
+| Pantalla | Estado | Teléfono (375 px) | Escritorio (1280 px) |
+|---|---|---|---|
+| Pie | Cualquier página del marco | Los dos celulares y los dos correos, en blanco y **subrayados;** la dirección y el horario, sin subrayar. Los cinco datos, letra a letra. **El pie mide 73 px más de alto: ¿se ve suelto?** | Lo mismo. **El primer renglón del contacto empieza 13,5 px más abajo que "Atención" y que el borde de la placa: ¿molesta?** (decisión 5; la otra forma está escrita ahí) |
+| Pie | "Quejas y reclamos" | Su correo queda más separado del rótulo que el horario de "Atención" (decisión 6) | Lo mismo |
+| Pie | Un toque en un correo | Abre el programa de correo con esa dirección. **Mira que no quede una pestaña vacía** | Lo mismo. Si el equipo no tiene programa de correo, puede no pasar nada: el dato sigue a la vista |
+| Pie | Un toque en un celular | **En un teléfono de verdad (Android):** abre el marcador con los diez dígitos, sin prefijo de país (Residual 25 del plan) | En un ordenador, lo que el sistema tenga para `tel:`, o nada. **Mira que no quede una pestaña vacía** |
+| Pie | Con el tabulador | — | El foco pasa por los dos celulares y los dos correos, en ese orden, y **se ve cuál lo tiene** (un tono claro sobre el verde, 1,87:1); Enter lo abre. Con el ratón encima, el mismo tono |
+| Más información | El diálogo | El correo, azul y subrayado, solo en su renglón, entre las dos partes de la frase. **Va en 14 px, negrita, y la frase en 16: ¿se ve bien, o prefieres el correo al tamaño de la frase?** | La primera parte en un renglón y, debajo, el correo y "y te responderemos." |
+| Más información | Un toque en el correo | Abre el programa de correo y **el diálogo sigue abierto;** se cierra con "Cerrar", con Escape y pulsando fuera | Lo mismo |
+| Safari (si lo tienes a mano) | Un correo o un celular | El paquete pide abrirlo en la misma ventana, sin pestaña nueva | Lo mismo |
+
+### Residuales y dudas
+- **M8-1. Qué hace Chrome con un `mailto:` o un `tel:` abierto sin nombre de ventana no lo comprobé.** El paquete
+  llama a `window.open(url, '', 'noopener,noreferrer')` fuera de Safari. El mensaje del commit, que es el del plan,
+  dice "must not open a tab"; lo que el código garantiza es que no se pide `_blank`. Si en Chrome quedara una
+  pestaña vacía, habría que volver a `openContact` y decidir qué nombre de ventana pedir para estos dos esquemas:
+  no lo ensayé. Destino: David, al mirarlo; fila "Pie: enlaces" de la revisión visual.
+- **M8-2. En la web `launchUrl` responde verdadero siempre** (Residual 1 de abajo): lo que devuelven `openEmail` y
+  `openPhone` ahí no dice si se abrió algo. Nadie lo usa: el marco no hace nada con la respuesta.
+- **M8-3. Un enlace que se parte en dos renglones alinea el segundo a la izquierda de su caja,** también en
+  teléfono, donde el pie va centrado: lo dice el código de `AppLink`, que no centra su texto. Solo pasa con la
+  letra del sistema agrandada (medido a 2,0). Antes, como texto, iba centrado. Arreglarlo es un parámetro más en
+  `AppLink`. Destino: se acepta, o fila nueva, baja.
+- **M8-4. Los celulares no llevan prefijo de país** (Residual 25 del plan): `tel:3183902525`. Destino: David.
+- **M8-5. La desalineación de 13,5 px en escritorio** (decisión 5) y el aire bajo "Quejas y reclamos" (decisión 6):
+  los juzga David al mirar.
+- **M8-6. `AppShell.urlOpenerService` no lo pasa hoy ninguna pantalla:** lo pide la fase (`plan.md:2067-2068`) para
+  que una prueba pueda doblarlo, y las comprobaciones de fuera lo usan. Ninguna prueba del repositorio lo usa
+  todavía.
+- **M8-7. `docs/CONTEXT.md`** puede seguir diciendo que la fase G está por ejecutar o parcial: no es mío.
+
+### Qué no pude comprobar
+- Cómo se ve nada de esto: ni el subrayado, ni el tono del foco, ni el pie más alto.
+- Que un correo abre el programa de correo y un celular el marcador, en ningún navegador ni en Android. Lo medido
+  llega hasta lo que el cliente entrega a la plataforma.
+- Si Chrome deja una pestaña vacía (M8-1), y lo que hace Safari.
+- `flutter build web`.
+
+### Para las fases H e I
+- **Línea base para lo que siga: formato 0, análisis 0, 288 pruebas, 47 `testWidgets`.**
+- **`ShellViewModel` recibe dos argumentos:** una prueba que lo construya le pasa `MockUrlOpenerService`.
+- **`AppFooter` ya no es `const`** y pide sus dos acciones; solo lo monta `AppShell`.
+- **Fase H:** el diálogo de inicio de sesión se pinta fuera del marco, como el de "Más información": si necesitara
+  abrir un correo, la acción se toma dentro del marco con `AppShell.emailOpenerOf(context)` y se le pasa.
+- `AppLink.onForest` es para el verde del pie y nada más: sobre otro fondo oscuro no está medido.
+
+---
+*De aquí en adelante, el handoff del primer commit (`cc89bd9`), como se escribió.*
+
 ## Por qué se detuvo
+*[Cerrado: el mínimo 8 está hecho en `f61492c`; ver "Cierre del mínimo 8". Lo que sigue explica por qué salió a un
+commit propio.]*
+
 La fase dice (`plan.md:2086-2088`): "Si al ejecutarla la fase llega a 25 archivos, se detiene antes del mínimo 8, que
 sale entero (sus 4 archivos) a un commit propio después de G, y lo dice; el mínimo 7 se queda." La Enmienda 7,
 punto 2, lo repite.
@@ -194,7 +554,8 @@ un botón naranja como mucho y ningún botón de menos de 48 px de alto.
 2. **De los criterios (3) y (5): ninguna.**
 
 ## Desviaciones respecto del plan
-1. **El mínimo 8 no está hecho** (arriba, "Por qué se detuvo"). La fase queda `partial`.
+1. **El mínimo 8 no está hecho** (arriba, "Por qué se detuvo"). La fase queda `partial`. *[Cerrado en `f61492c`:
+   la fase queda `completed`.]*
 2. **Antes de confirmar, el resumen dice "Precio", no "Total".** El mínimo 3 pide "total con `formatCop`". Antes
    del 201 lo único que el cliente tiene es `base_price`, y el detalle ya lo pinta sin decir si es por persona o por
    todo, porque el contrato no lo dice (`details_screen.dart`, comentario de `_DataStrip`). "Total" aparece con el
@@ -264,6 +625,7 @@ grep -rnE '^\s*testWidgets\(' test | grep -v mocks | wc -l                 -> 47
 Del "criterio que suma", lo del mínimo 7 se cumple (la tabla de anchos, con 48 px o más de 336 px en adelante). **Lo
 del mínimo 8 no,** porque no está hecho: `grep -rnE 'mailto:|tel:' lib | wc -l` da 0 y `grep -c 'AppLink'
 lib/widgets/common/app_footer.dart` da 0. `grep -rn 'asoprado2008@yahoo.es' lib | wc -l` sigue dando 1.
+*[Sobre `f61492c` se cumple: la salida está en "Criterio de aceptación del mínimo 8".]*
 
 El mensaje del commit es el del plan (`plan.md:2136-2159`) sin los tres renglones del mínimo 8 y con la línea
 `Co-Authored-By`: el `diff` entre los dos solo da eso. `git show --check cc89bd9`: sin avisos. Los 21 archivos se
@@ -380,11 +742,15 @@ todo el ancho (752 px a 800 px de ventana).
    la portada con el aviso es de la fase H.
 5. **La vista lee la sesión** (desviación 4): lo juzga el auditor.
 6. **En qué grupo sale una reserva pendiente vencida** (desviación 6): no leído en el backend.
-7. **El contacto del pie y el correo del diálogo siguen siendo texto:** es el mínimo 8, pendiente.
-8. **La fila "Pie: enlaces (fase G)" de la "Revisión visual" del plan** no se puede mirar hasta ese commit.
+7. **El contacto del pie y el correo del diálogo siguen siendo texto:** es el mínimo 8, pendiente. *[Cerrado en
+   `f61492c`.]*
+8. **La fila "Pie: enlaces (fase G)" de la "Revisión visual" del plan** no se puede mirar hasta ese commit. *[Ya
+   se puede: "Cierre del mínimo 8", "Qué mirar a mano".]*
 9. **`docs/CONTEXT.md`** puede seguir diciendo que la fase G está por ejecutar: no es mío.
 
 ## Para quien cierre el mínimo 8, y para las fases H e I
+*[El mínimo 8 está cerrado. La línea base vigente es la de "Cierre del mínimo 8": 288 pruebas.]*
+
 - **Mínimo 8.** `UrlOpenerService` solo tiene `open`, que fija `_blank`; el segundo método va sin nombre de
   ventana. `AppLink` no admite otro color: sobre `forest` hace falta una variante (`onForest` da 13,46:1 y
   `onForestMuted`, 9,64:1, medidos en `handoff-F4.md`). `ShellViewModel` no recibe todavía el servicio. Tras cambiar
