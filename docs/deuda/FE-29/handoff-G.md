@@ -1,6 +1,10 @@
 # Handoff — FE-29, fase G: confirmar una reserva y llevar al turista a pagar
 
-**Estado: COMPLETA, en dos commits.** Fecha: 2026-12-29. Rama `item/fe-29`.
+**Estado: COMPLETA, en tres commits.** Fecha: 2026-12-29. Rama `item/fe-29`.
+- `b862376` (`refactor(booking): read the session through the package ViewModel`): **el bloqueante de la auditoría
+  de la fase G** (`gaps.md`, bloque "Auditoría Fase G — 2026-12-29"). Lo ejecutó una tercera sesión, con contexto
+  nuevo: su parte es la sección "Cierre del bloqueante de la auditoría", justo debajo. El hallazgo sigue escrito
+  como [BLOQUEANTE] en `gaps.md`: marcarlo como resuelto le toca al auditor.
 - `cc89bd9` (`feat(booking): confirm a reservation and take the tourist to pay`): los mínimos 1 a 7 (reservar, pagar
   en dos toques y los días del calendario en un teléfono estrecho). La fase quedó ahí **parcial,** por la regla de
   parada que trae escrita.
@@ -13,9 +17,231 @@
 **Ningún agente vio estas pantallas en un navegador.** Lo que este documento da son medidas e imágenes del motor de
 pruebas, con las fuentes del repositorio.
 
-**Cómo leer este documento.** "Cierre del mínimo 8" es lo nuevo, del segundo commit. Todo lo que va desde "Por qué
+**Cómo leer este documento.** "Cierre del bloqueante de la auditoría" es lo nuevo, del tercer commit. "Cierre del
+mínimo 8" es del segundo, y se conserva entero. Todo lo que va desde "Por qué
 se detuvo" en adelante es el handoff del primer commit, tal como se escribió sobre `cc89bd9`: se conserva entero, y
-donde decía que el mínimo 8 faltaba lleva ahora una nota entre corchetes que remite al cierre.
+donde decía que el mínimo 8 faltaba lleva ahora una nota entre corchetes que remite al cierre. Las dos líneas de
+ese handoff que dejaban al auditor la lectura de la sesión en la vista (desviación 4 y Residual 5) llevan otra nota
+entre corchetes, que remite al cierre del bloqueante.
+
+## Cierre del bloqueante de la auditoría (`b862376`)
+
+### Qué pedía el hallazgo, y qué se hizo
+El único [BLOQUEANTE] de la auditoría de G (`gaps.md:843`): la página del detalle leía la sesión del servicio, sin
+pasar por su ViewModel (`AGENTS.md` §3). Alcance, tal como lo escribe el hallazgo, y lo hecho:
+
+| Lo que pide el hallazgo | Lo hecho | Dónde |
+|---|---|---|
+| `DetailsViewModel` recibe la sesión por constructor, opcional | Parámetro con nombre `SessionService? session`. La página de fotos, el visor y la de confirmar no lo pasan y no se tocaron | `lib/view_models/details_viewmodel.dart:140-151` |
+| la escucha | `_session?.addListener(_notify)` en el constructor. `_notify` es el aviso que el ViewModel ya tenía, el que calla tras `dispose` | `:150` |
+| la suelta en `dispose` | `_session?.removeListener(_notify)` | `:313-318` |
+| expone lo que la vista necesita | `BookingAccess get bookingAccess`: `signInNeeded` (nadie con sesión), `granted` (puede reservar) o `denied` (con sesión, y su cuenta no reserva) | `:215-230`; el `enum`, `:22-32` |
+| `details_screen.dart` deja de leerla (solo la entrega) | Se van el campo `_session`, `Listenable.merge` y las tres lecturas de `isAuthenticated` y `userRole`. La pantalla entrega `widget.sessionService ?? SessionService.shared` al ViewModel, como ya hacen `admin_user_form_screen.dart:65`, `auth_screen.dart:93` y `profile_screen.dart:38`, y escucha solo a su ViewModel | `lib/screens/details_screen.dart:106-120`, `:156-178` y `:194-198` |
+| `test/details_viewmodel_test.dart` gana los casos (visitante, turista, administrador y un cambio de sesión) | 9 pruebas, en el grupo `bookingAccess` (abajo, "Pruebas") | `test/details_viewmodel_test.dart:304-413` |
+| el ViewModel no puede importar `lib/app_router.dart` | No lo importa. Sus importaciones: `dart:convert`, `flutter/foundation`, el modelo, `catalog_service`, `session_service` y `catalog_viewmodel` | `details_viewmodel.dart:1-7` |
+| la regla no se escribe dos veces | Sigue escrita una vez, en `AppRoutes.allowsBooking` (`lib/app_router.dart:100-103`). La pantalla, que ya importaba la tabla de rutas, se la entrega al ViewModel como una función (`allowsBooking: AppRoutes.allowsBooking`); el ViewModel la aplica a la sesión | `details_screen.dart:114-117`; el tipo `BookingRule`, `details_viewmodel.dart:9-16` |
+
+**El trade-off de entregar la regla como función.** La otra forma de no escribirla dos veces era bajarla a un
+archivo que tanto la tabla de rutas como el ViewModel pudieran importar (`lib/utils/` o la propia sesión). Eso toca
+`lib/app_router.dart` y crea o cambia otro archivo, y el hallazgo admite tres. Con la función entregada, el arreglo
+cabe en esos tres y la guarda de la dirección y la página siguen respondiendo con la misma función, que es lo que
+la pantalla ya cuidaba ("the page never offers a button that address would turn away"). Lo que cuesta: el ViewModel
+tiene un parámetro más, y un valor para cuando no se le da (abajo, decisión 2).
+
+### Arranque
+- `git status --short`: sin salida. `HEAD` en `c568a11`.
+- **`current_target` estaba en `Fase_H`, no en `Fase_G`.** Mi protocolo pide detenerme si no es mi fase. No me
+  detuve: la fase G se cerró (`cc89bd9`, `f61492c`) antes de su auditoría, la auditoría dejó un bloqueante, y el
+  encargo de esta sesión (`/implementar FE-29 G`, con el alcance "resolver el único bloqueante de la auditoría de G,
+  y nada más") dice que esa diferencia es la esperada. `current_target` se queda en `Fase_H`.
+- `git fetch origin` terminó bien (código 0). `git rev-parse --short origin/develop` y el `merge-base` con `HEAD` dan
+  `5eaae73`, igual que `Base develop` en `verificacion.md:330`.
+- Compuerta antes de tocar nada (`dart tool/check.dart`, código 0): formato 0, análisis 0, **288 pruebas.** Es la
+  línea base que dejó `f61492c`. `git status` siguió limpio tras correrla.
+- **Leído:** `AGENTS.md`; `progress.json`; de `gaps.md`, el bloque de la auditoría de G entero; del plan, el
+  resumen, las decisiones bloqueadas, los criterios del ítem, la regla de alcance, **la fase G entera** y las
+  enmiendas 1 a 7, con el comienzo de la 8 (la 2 es la que el hallazgo cita); de este handoff, la cabecera, las desviaciones y los
+  residuales del primer commit; las skills `design-system`, `flutter-test-sanitizer` y `commit-author`; y, del
+  código, `details_screen.dart`, `details_viewmodel.dart` y su prueba, `app_router.dart`, `session_service.dart`,
+  `shell_viewmodel.dart` y su prueba, y la cabecera de `admin_user_form_viewmodel.dart` y de `booking_flow_test.dart`.
+- **No leído:** del plan, "Lo que David confirma al aprobar", el contrato, el análisis del redactor, el cuerpo de
+  las demás fases, la "Verificación final", la "Revisión visual", los "Residuales", las "Referencias" y las
+  enmiendas 8 a 10; `verificacion.md`, salvo la línea de `Base develop`; los ADR; `docs/CONTEXT.md`. Mi protocolo
+  dice "`plan.md` completo": es la tercera sesión de esta fase que no lo lee entero.
+- **Context7:** no se consultó. El arreglo no usa ninguna API de un paquete que el código no usara ya
+  (`ChangeNotifier.addListener` y `removeListener`, que `ShellViewModel` ya llama).
+
+### Archivos tocados (3), los que admite el hallazgo
+```
+$ git show --stat --format='%h %s' b862376
+b862376 refactor(booking): read the session through the package ViewModel
+
+ lib/screens/details_screen.dart        |  33 ++++------
+ lib/view_models/details_viewmodel.dart |  63 +++++++++++++++++-
+ test/details_viewmodel_test.dart       | 114 +++++++++++++++++++++++++++++++++
+ 3 files changed, 188 insertions(+), 22 deletions(-)
+```
+Ningún otro archivo. `git show --check b862376`: sin avisos. No se tocaron `lib/app_router.dart`, las otras tres
+pantallas que crean un `DetailsViewModel` (`photo_gallery_screen.dart:84`, `photo_viewer_screen.dart:58`,
+`checkout_screen.dart:99`), `booking_card.dart`, ninguna otra prueba, `pubspec.yaml`, ni `gaps.md`.
+
+### El mensaje del commit es mío
+El plan no trae un mensaje para este commit: los dos que trae para G ya se usaron (`plan.md:2120-2132` y
+`:2136-2159`). Lo escribí con `AGENTS.md` §10 y la skill `commit-author`. Tipo `refactor`: cambia la estructura y no
+lo que hace la aplicación. Ámbito `booking`, el de `cc89bd9`. Entero, con `git log -1 --format=%B b862376`:
+```text
+refactor(booking): read the session through the package ViewModel
+
+The page of a package read the session service itself to decide what
+"Reservar" does and whom it is offered to. A view paints the state of
+its ViewModel and does not call a service (AGENTS.md section 3); it was
+the only screen that did, and the audit of phase G blocked on it.
+- DetailsViewModel takes the session through its constructor, listens
+  to it, lets go of it when the page closes and says what booking
+  takes from whoever looks at the page: signing in first, nothing more,
+  or an account that may book.
+- Who may book stays written once, in AppRoutes.allowsBooking. The
+  ViewModel cannot import the route table, which imports the screens,
+  so the page hands the rule over together with the session.
+- The pages that only show the package (its photos, the viewer and the
+  confirmation) hand over neither, and are not touched.
+
+What the person sees does not change: a visitor is still taken to the
+sign-in, a tourist to the confirmation, and an administrator still gets
+the notice instead of the button.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+```
+
+### Decisiones, y por qué
+1. **Un `enum` de tres valores, no dos booleanos.** La vista necesita saber dos cosas (si "Reservar" lleva al
+   inicio de sesión, y si a esta persona no se le ofrece), que son tres casos que se excluyen. Es la forma que ya
+   usa `AdminUserFormAccess` (`admin_user_form_viewmodel.dart:7-16`), y de ahí salen `granted` y `denied`.
+2. **Sin la regla, nadie puede reservar; sin la sesión, nadie tiene sesión.** El hallazgo pide la sesión opcional,
+   porque otras tres páginas crean este ViewModel. La regla tiene que ser opcional por lo mismo. Su valor por
+   omisión es una función privada que responde siempre que no (`_nobodyMayBook`, `details_viewmodel.dart:18-20`):
+   no es una segunda copia de la regla, es la respuesta cerrada de una página que no reserva. Esas tres páginas no
+   leen `bookingAccess`. Las dos omisiones tienen su prueba.
+3. **El ViewModel no cae en `SessionService.shared`.** Ningún archivo de `lib/view_models/` la nombra
+   (`grep -rn 'SessionService.shared' lib/view_models`, 0 líneas): la resuelve la pantalla y la entrega. Así las tres
+   páginas que no reservan no escuchan nada que antes no escucharan.
+4. **`_book` conserva su forma.** Si hace falta iniciar sesión, abre `/ingresar`; si no, abre la confirmación. No
+   añadí un tercer camino para `denied`: a esa persona no se le pinta el botón, igual que antes.
+5. **El ViewModel no dice nada de direcciones.** `bookingAccess` devuelve un valor; adónde lleva el botón y a quién
+   se le pinta lo sigue decidiendo la pantalla (`AGENTS.md` §3: "devuelve un resultado y la vista decide").
+
+### Lo que ve la persona no cambia: evidencia
+Ningún texto, ninguna `Key`, ningún widget ni ninguna medida cambian: el diff de `details_screen.dart` son tres
+tramos, los tres de dónde sale el dato. **Ningún agente vio la pantalla.** Medido en el motor de pruebas:
+- Las dos pruebas de pantalla que ya cubrían esto siguen pasando sin tocarlas (`test/booking_flow_test.dart:248-266`):
+  un turista con un día elegido llega a la confirmación de ese día; un administrador no tiene `booking_submit` y sí
+  `booking_blocked`.
+- Una comprobación añadida, que no queda en el repositorio (abajo), monta la aplicación entera en la dirección del
+  paquete, a 1280 × 800 y a 375 × 667: **sin sesión,** con un día elegido, "Reservar" deja la dirección en
+  `/ingresar`; y **con la página abierta,** si entra un administrador se va `booking_submit` y aparece
+  `booking_blocked`, y al cerrar la sesión vuelve el botón y se va el aviso. Los cuatro casos pasan (dos por
+  tamaño de ventana).
+
+### Criterio (salida real, sobre `b862376`)
+| Comprobación | Resultado |
+|---|---|
+| `grep -rnE 'isAuthenticated\|userRole' lib/screens lib/widgets \| wc -l` (lo que el auditor contó en `cc89bd9~1`) | 0 |
+| `grep -nE '_session\|Listenable\.merge' lib/screens/details_screen.dart` | sin salida |
+| `grep -n 'SessionService' lib/screens/details_screen.dart` | 2 líneas: el parámetro del widget (`:78`) y la entrega al ViewModel (`:113`) |
+| `grep -cE "app_router\|/screens/\|/widgets/\|BuildContext\|SessionService\.shared" lib/view_models/details_viewmodel.dart` | 0 |
+| `grep -rn 'allowsBooking' lib`: dónde se escribe la regla | definida en `app_router.dart:100`, usada por la guarda en `:146`, entregada en `details_screen.dart:117`; en el ViewModel, solo el parámetro y su uso |
+| `grep -cE "'admin'\|'superadmin'"` en `details_viewmodel.dart` y `details_screen.dart` | 0 y 0 |
+| Del criterio de G: `grep -c 'UrlOpenerService'` en el detalle y en su ViewModel; `grep -c 'mailto:'` y `grep -c 'AppLink'` en el detalle | 0, 0, 0 y 2 (sin cambio) |
+| Comprobación de interfaz del plan sobre `details_screen.dart` (los tres `grep`) | 0, 0 y 0 |
+| `grep -rn 'testWidgets(' test \| wc -l` | 47 (sin cambio) |
+| `dart format --output=none --set-exit-if-changed` sobre los 3 archivos | "Formatted 3 files (0 changed)" |
+| `flutter analyze` sobre los 3 archivos | "No issues found!" |
+| `git diff --stat c568a11 b862376 -- pubspec.yaml pubspec.lock android` | sin salida |
+
+### Compuerta al terminar (`dart tool/check.dart`, código de salida 0)
+```
+==================== RESUMEN ====================
+format    PASS  (0 files need formatting)
+analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+tests     PASS  (297 passed, 0 failed)
+=================================================
+COMPUERTA: PASS
+```
+Antes de tocar nada: formato 0, análisis 0, 288 pruebas. Después: 0, 0 y **297** (288 + 9).
+
+### Pruebas (9 nuevas: de 288 a 297; ninguna borrada ni editada)
+Todas en `test/details_viewmodel_test.dart`, grupo `bookingAccess`; el archivo pasa de 38 a 47. La sesión es una
+`SessionService()` real sobre `SharedPreferences.setMockInitialValues` (decisión 10 del plan: un doble no avisa a
+quien lo escucha), salvo en la séptima. La regla es la real, `AppRoutes.allowsBooking`: es una función pura, no sale
+del proceso y es la que la pantalla entrega.
+1. Un visitante: `signInNeeded`.
+2. Un turista con sesión: `granted`.
+3. Un administrador: `denied`.
+4. Un superadministrador: `denied`.
+5. **Cambio de sesión:** con la página abierta entra un administrador; el ViewModel avisa una vez y responde `denied`.
+6. **Sesión vencida** (`SessionService.expire`, el borde de `AGENTS.md` §6): un turista deja de tener sesión; avisa
+   una vez y responde `signInNeeded`.
+7. Al cerrarse la página deja de escuchar la sesión: con el doble generado `MockSessionService` (el de
+   `test/ui_render_test.mocks.dart`, sin regenerar: la firma de `SessionService` no cambió), `removeListener` recibe
+   una vez la misma función que recibió `addListener`. Aquí sí va un doble, y la prueba lo dice: la sesión real no
+   deja ver a quién escucha (`hasListeners` es un miembro protegido).
+8. Sin la regla, ni un turista con sesión puede reservar: `denied`.
+9. Sin sesión entregada: `signInNeeded`.
+
+Checklist de `flutter-test-sanitizer`, sobre estas nueve: dobles generados (1); el ViewModel es el real (2); sin
+widgets (3); con sus bordes, la sesión vencida y las dos omisiones (4); 5 y 6 no aplican, no hay pantalla ni se
+busca nada; ninguna espera (7); un ayudante para montar el ViewModel de la página que reserva, y `tokenWith` de
+`session_service_test.dart` (8); nombres que dicen el caso (9); ninguna afirma solo que algo "no lanza" (10).
+
+**El hallazgo no pide una prueba de pantalla, y no añadí ninguna.** "Sin sesión, 'Reservar' abre `/ingresar`" sigue
+sin prueba en el repositorio: la midió el auditor y la medí yo, fuera de él. La prueba de pantalla del inicio de
+sesión que aparece al reservar es de la fase H (criterio (12) del ítem).
+
+### Comprobaciones añadidas (no quedan en el repositorio)
+En la carpeta temporal, que se puede perder:
+`C:\Users\dalde\AppData\Local\Temp\claude\s\121478539723\scratchpad\fixG_scratch_test.dart` (se corrió desde `test/`
+y se sacó de ahí antes del commit), con cinco casos que pasan: los cuatro de "Lo que ve la persona no cambia" y uno
+sobre la sesión real, que tiene quien la escuche tras crear el ViewModel y nadie tras `dispose`, y que cambia
+después sin que nada lance. Junto a él, `fixG-gate-before.txt` y `fixG-gate-after.txt`, la salida entera de la
+compuerta antes y después.
+
+### Qué mirar a mano
+Nada nuevo: esta corrección no cambia lo que se ve. Sirve la fila "Confirmar y pagar" de la "Revisión visual" del
+plan, en la parada de la fase I, con tres cosas de la página del paquete, en teléfono y en escritorio:
+
+| Con qué sesión | Qué tiene que pasar |
+|---|---|
+| Sin sesión | Con un día elegido, "Reservar" abre el inicio de sesión |
+| Turista | Con un día elegido, "Reservar" abre "Confirma tu reserva" de ese día |
+| Administrador | No hay botón de reservar; se lee "Para reservar necesitas una cuenta de turista." |
+| Cualquiera, cerrando la sesión desde la barra con la página abierta | El botón o el aviso cambian sin recargar |
+
+### Desviaciones
+1. **`current_target` no era mi fase al arrancar** (arriba, "Arranque"): no me detuve, por el encargo.
+2. **No leí el plan entero** (arriba, "No leído").
+3. **El mensaje del commit no es del plan** (arriba).
+4. **Dos pruebas más que los casos que lista el hallazgo** (las dos omisiones, 8 y 9) y dos que detallan los suyos
+   (el superadministrador, 4, y la sesión vencida, 6); la 7 es la de "la suelta en `dispose`".
+De forma (criterios 2, 3 y 5): ninguna.
+
+### Residuales y dudas
+1. **`gaps.md` sigue diciendo [BLOQUEANTE].** No lo edité: le toca al auditor (`/auditar FE-29 G`). Hasta entonces
+   la fase H no debe empezar, aunque `current_target` diga `Fase_H`.
+2. **Qué roles son de administrador está escrito en dos sitios desde antes de esta fase:**
+   `lib/app_router.dart:170-171` (`_isAdminRole`) y `lib/view_models/shell_viewmodel.dart:28-30`
+   (`canOpenAdminPanel`). No es de este hallazgo y no lo toqué. Destino: `docs/backlog.md`, si David lo quiere, o la
+   fase L, que lleva la sesión al ViewModel del tablero (Enmienda 2).
+3. **Los 11 opcionales de la auditoría de G siguen como estaban.** No se tocó ninguno.
+4. **`docs/CONTEXT.md`** no se leyó ni se tocó.
+
+### Qué no pude comprobar
+Cómo se ve nada; nada en un navegador, en Android ni contra un backend.
+
+### Para la fase H
+- **Línea base: formato 0, análisis 0, 297 pruebas; 47 `testWidgets`.**
+- `DetailsViewModel.bookingAccess` es lo que la página del paquete lee para saber si hace falta iniciar sesión
+  (`BookingAccess.signInNeeded`). Hoy `_book` abre entonces `AppRoutes.login` (`details_screen.dart:164-178`): el
+  diálogo que vuelve a la reserva es de H, y ese es el punto donde entra.
 
 ## Cierre del mínimo 8 (`f61492c`)
 
@@ -567,7 +793,8 @@ un botón naranja como mucho y ningún botón de menos de 48 px de alto.
    "Reservar" y a quién no se lo ofrece. La regla no vive en la pantalla: es `AppRoutes.allowsBooking`, la misma
    función pura que guarda la dirección, con sus pruebas. La otra forma, que `DetailsViewModel` reciba la sesión,
    son dos archivos que la fase no nombra (`details_viewmodel.dart` y su prueba). **Lo juzga el auditor** (`AGENTS.md`
-   §3: "la vista no llama a un servicio").
+   §3: "la vista no llama a un servicio"). *[El auditor lo dejó como bloqueante. Cerrado en `b862376`: "Cierre del
+   bloqueante de la auditoría".]*
 5. **Una dirección de confirmar sin fecha, o con algo que no es un día** (`?fecha=2027-02-30`, `?fecha=mañana`),
    abre la página de su paquete, donde se elige. El plan no lo dice. Sin sesión, o con un administrador, manda lo
    otro: la entrada.
@@ -740,7 +967,7 @@ todo el ancho (752 px a 800 px de ventana).
    reservas". Destino: se acepta, o fila nueva, baja.
 4. **Si la sesión vence mientras se confirma** (401), la página pinta el mensaje de la API y no se mueve: llevar a
    la portada con el aviso es de la fase H.
-5. **La vista lee la sesión** (desviación 4): lo juzga el auditor.
+5. **La vista lee la sesión** (desviación 4): lo juzga el auditor. *[Cerrado en `b862376`.]*
 6. **En qué grupo sale una reserva pendiente vencida** (desviación 6): no leído en el backend.
 7. **El contacto del pie y el correo del diálogo siguen siendo texto:** es el mínimo 8, pendiente. *[Cerrado en
    `f61492c`.]*
