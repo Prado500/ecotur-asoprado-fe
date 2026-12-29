@@ -657,28 +657,48 @@ class _Fact extends StatelessWidget {
 ///
 /// A label is not a button: it has the corners of a card, not the shape of
 /// a pill, and neither ink nor focus. After the last one, a link opens a
-/// dialog that says where to ask for more. Without labels nothing is
-/// painted, not even the title or the link.
+/// dialog that says where to ask for more, with the address as a link that
+/// opens the mail program. Without labels nothing is painted, not even the
+/// title or the link.
 class _Includes extends StatelessWidget {
   const _Includes({required this.labels});
 
   /// What the description lists as included, as it is written there.
   final List<String> labels;
 
-  /// Says where to ask what the page does not answer. The dialog only
-  /// paints and closes: with its button, with Escape or with a tap outside.
+  /// Says where to ask what the page does not answer. The dialog closes
+  /// with its button, with Escape or with a tap outside, and opens nothing
+  /// by itself: a tap on the address asks the frame around the page, as the
+  /// foot does, and leaves the dialog open.
   void _showMoreInfo(BuildContext context) {
+    // Taken here, inside the frame: the dialog is painted outside it.
+    final openEmail = AppShell.emailOpenerOf(context);
+
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        // With large system text on a small phone the sentence is taller
+        // than the dialog: it scrolls, and the button stays in view.
+        scrollable: true,
         title: const Text('Más información'),
         // A dialog is as wide as its text asks for: without a limit, a
         // desktop would paint the sentence in one line across the window.
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-          child: const Text(
-            '¿Quieres saber más sobre este paquete? Escríbenos a '
-            '${AppFooter.contactEmail} y te responderemos.',
+          // The sentence, with the address as a control of its own in the
+          // middle: what does not fit in a line goes on to the next one.
+          child: Wrap(
+            spacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text('¿Quieres saber más sobre este paquete? Escríbenos a'),
+              AppLink(
+                key: const Key('details_more_info_email'),
+                label: AppFooter.contactEmail,
+                onTap: () => openEmail(AppFooter.contactEmail),
+              ),
+              const Text('y te responderemos.'),
+            ],
           ),
         ),
         actions: [

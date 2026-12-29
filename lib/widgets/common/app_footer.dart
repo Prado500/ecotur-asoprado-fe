@@ -5,6 +5,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text_style.dart';
 import '../../utils/responsive_helper.dart';
+import 'app_link.dart';
 import 'app_logo.dart';
 
 /// The foot of every page of the frame, over the dark green: the logo on
@@ -16,13 +17,29 @@ import 'app_logo.dart';
 /// where to complain. Below 900 px the same blocks go one under another,
 /// in that order, centred.
 ///
-/// The data are written as ASOPRADO gives them. They are plain text: not
-/// links, and they cannot be selected. A selectable region around them
-/// threw when a page was first mounted under another one, as the cover is
-/// when a package is opened by its address.
+/// The data are written as ASOPRADO gives them. The two e-mail addresses
+/// and each of the two phones are links: the first open the mail program
+/// and the others the dialer. The street address and the opening hours are
+/// plain text. The foot opens nothing itself: it tells the frame which
+/// address or phone was tapped ([onOpenEmail], [onOpenPhone]).
+///
+/// Nothing here can be selected. A selectable region around the data threw
+/// when a page was first mounted under another one, as the cover is when a
+/// package is opened by its address.
 class AppFooter extends StatelessWidget {
-  /// Creates the foot.
-  const AppFooter({super.key});
+  /// Creates the foot, which hands a tapped address to [onOpenEmail] and a
+  /// tapped phone to [onOpenPhone].
+  const AppFooter({
+    super.key,
+    required this.onOpenEmail,
+    required this.onOpenPhone,
+  });
+
+  /// Called with the e-mail address that was tapped, as it is shown.
+  final ValueChanged<String> onOpenEmail;
+
+  /// Called with the phone that was tapped, as it is shown.
+  final ValueChanged<String> onOpenPhone;
 
   /// The address ASOPRADO reads its mail at. It is written here and nowhere
   /// else: whatever else shows it reads it from here.
@@ -30,7 +47,8 @@ class AppFooter extends StatelessWidget {
 
   static const double _logoHeight = 64;
 
-  static const String _phones = '318 390 25 25 - 318 415 20 37';
+  static const String _firstPhone = '318 390 25 25';
+  static const String _secondPhone = '318 415 20 37';
   static const String _address = 'Km 1 vía Prado - Purificación';
   static const String _openingHours = '7:00 am - 12:30 pm y 2:00 pm - 6:00 pm';
   static const String _complaintsEmail =
@@ -58,13 +76,23 @@ class AppFooter extends StatelessWidget {
       (MediaQuery.sizeOf(context).width - AppSizes.contentMaxWidth) / 2,
     );
 
+    // A link is 48 px high around its text: that is all the air the lines
+    // of the contact need between them.
     final contact = _FootColumn(
       isCentred: !isWide,
-      spacing: AppSpacing.xxs,
+      spacing: 0,
       children: [
-        _FootLine(value: _phones, isCentred: !isWide),
+        _PhonesLine(
+          phones: const [_firstPhone, _secondPhone],
+          isCentred: !isWide,
+          onOpenPhone: onOpenPhone,
+        ),
         _FootLine(value: _address, isCentred: !isWide),
-        _FootLine(value: contactEmail, isCentred: !isWide),
+        _FootLine(
+          value: contactEmail,
+          isCentred: !isWide,
+          onTap: () => onOpenEmail(contactEmail),
+        ),
       ],
     );
     final service = _FootColumn(
@@ -76,11 +104,15 @@ class AppFooter extends StatelessWidget {
           name: 'Quejas y reclamos',
           value: _complaintsEmail,
           isCentred: !isWide,
+          onTap: () => onOpenEmail(_complaintsEmail),
         ),
       ],
     );
 
-    return ColoredBox(
+    // A Material, and not a box of colour, so the links have where to paint
+    // the tone they take under the pointer and with the focus: over a plain
+    // box that tone would be painted behind the green.
+    return Material(
       color: AppColors.forest,
       // The green reaches the bottom edge of the window; only the content
       // keeps clear of the system bar of a phone.
@@ -160,24 +192,69 @@ class _FootColumn extends StatelessWidget {
   }
 }
 
+/// The two phones in one line, as ASOPRADO writes them: each one is a link
+/// and the dash between them is text. When the line does not fit, the
+/// second phone goes on to the next one.
+class _PhonesLine extends StatelessWidget {
+  const _PhonesLine({
+    required this.phones,
+    required this.isCentred,
+    required this.onOpenPhone,
+  });
+
+  final List<String> phones;
+  final bool isCentred;
+  final ValueChanged<String> onOpenPhone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: isCentred ? WrapAlignment.center : WrapAlignment.start,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.xxs,
+      children: [
+        for (final (index, phone) in phones.indexed) ...[
+          if (index > 0)
+            Text(
+              '-',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.onForest,
+              ),
+            ),
+          AppLink.onForest(label: phone, onTap: () => onOpenPhone(phone)),
+        ],
+      ],
+    );
+  }
+}
+
 /// One way to reach ASOPRADO: its value and, over it, what it is when the
-/// value does not say so by itself.
+/// value does not say so by itself. With [onTap] the value is a link.
 class _FootLine extends StatelessWidget {
-  const _FootLine({required this.value, required this.isCentred, this.name});
+  const _FootLine({
+    required this.value,
+    required this.isCentred,
+    this.name,
+    this.onTap,
+  });
 
   final String? name;
   final String value;
   final bool isCentred;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final name = this.name;
+    final onTap = this.onTap;
     final textAlign = isCentred ? TextAlign.center : TextAlign.start;
-    final text = Text(
-      value,
-      textAlign: textAlign,
-      style: AppTextStyles.bodySmall.copyWith(color: AppColors.onForest),
-    );
+    final Widget text = onTap != null
+        ? AppLink.onForest(label: value, onTap: onTap)
+        : Text(
+            value,
+            textAlign: textAlign,
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.onForest),
+          );
     if (name == null) return text;
 
     return _FootColumn(

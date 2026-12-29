@@ -67,6 +67,13 @@ class AppColors {
   /// four contrasts is 5.4:1.
   static const onForest = Color(0xFFFFFFFF);
 
+  /// The tone a link over [forest] takes under the pointer, with the
+  /// keyboard focus and while it is pressed: [onForest] at 20 %. The tone
+  /// Material gives by default is a dark one, which the green hides. Over
+  /// [forest] it tells itself apart at 1.9:1, and [onForest] text over it
+  /// stays at 7.2:1.
+  static const forestOverlay = Color(0x33FFFFFF);
+
   /// Veil of [forest] that rises from the bottom of a photo so the text placed
   /// over it can be read.
   static const photoVeil = LinearGradient(

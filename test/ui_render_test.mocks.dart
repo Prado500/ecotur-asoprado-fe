@@ -535,4 +535,12 @@ class MockUrlOpenerService extends _i1.Mock implements _i14.UrlOpenerService {
             returnValue: _i4.Future<bool>.value(false),
           )
           as _i4.Future<bool>);
+
+  @override
+  _i4.Future<bool> openContact(String? url) =>
+      (super.noSuchMethod(
+            Invocation.method(#openContact, [url]),
+            returnValue: _i4.Future<bool>.value(false),
+          )
+          as _i4.Future<bool>);
 }
