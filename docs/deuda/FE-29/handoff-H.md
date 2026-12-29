@@ -1,12 +1,180 @@
 # Handoff — FE-29, fase H: iniciar sesión sobre la página, verificar el correo y avisar de la sesión terminada
 
-- **Estado: PARCIAL.** Commit `d6d31fc` (`feat(auth): sign in over the page and handle ended sessions`), el mensaje
-  del plan letra a letra, más la línea `Co-Authored-By` de la herramienta.
-- **Qué falta: una línea, en un archivo que la fase no nombra** (abajo, "Por qué queda parcial"). Todo lo demás de la
-  fase está hecho, con sus pruebas, y la compuerta pasa.
-- Rama `item/fe-29`. `current_target` se queda en `Fase_H`.
+**Estado: COMPLETA, en dos commits.** Fecha: 2026-12-29. Rama `item/fe-29`.
+- `d6d31fc` (`feat(auth): sign in over the page and handle ended sessions`): toda la fase salvo una entrada del
+  mínimo 1. Quedó ahí **parcial.**
+- `7133cdd` (`fix(auth): open the sign-in from the bar over the current page`): **esa entrada,** en su commit
+  propio, como manda la Enmienda 11 del plan (David, 29 dic, 11:36). Lo ejecutó otra sesión, con contexto nuevo: su
+  parte es la sección "Cierre de la Enmienda 11", justo debajo.
+
+`current_target` pasa a `Fase_I`.
+**Parada visual: no** (plan, fase H; se mira en la parada de la fase I, Enmienda 10).
+**Ningún agente vio estas pantallas en un navegador.**
+
+**Cómo leer este documento.** "Cierre de la Enmienda 11" es lo nuevo, del segundo commit. Todo lo que va desde "Por
+qué queda parcial" en adelante es el handoff del primer commit, tal como se escribió sobre `d6d31fc`: se conserva
+entero, y donde decía que la línea de la barra faltaba lleva ahora una nota entre corchetes que remite al cierre.
+
+## Cierre de la Enmienda 11 (`7133cdd`)
+
+### Qué pedía, y qué se hizo
+- **Pedía** (plan, "Enmiendas aprobadas", Enmienda 11, punto 1): en `lib/widgets/common/app_top_bar.dart`, que
+  "Iniciar sesión" abra el diálogo con `context.push(AppRoutes.login)` en lugar de `context.go`, y nada más de ese
+  archivo.
+- **Hecho:** esa llamada, en `lib/widgets/common/app_top_bar.dart:217`, y tres renglones de comentario encima que
+  dicen por qué es `push` y que la barra no hace nada con lo que el diálogo devuelve. `git diff 7133cdd~1 7133cdd --
+  lib`:
+  ```
+  -      void openSignIn() => context.go(AppRoutes.login);
+  +      // Pushed, not gone to: the sign-in stands over the page the person is
+  +      // on, and closing it leaves them there. Nothing is done with what it
+  +      // gives back: the bar follows the session by itself.
+  +      void openSignIn() => context.push(AppRoutes.login);
+  ```
+- **La prueba de pantalla que la enmienda ofrecía ("si... puede comprobarlo sin tocar otro archivo de `lib/`... la
+  gana"): entra,** en `test/auth_flow_test.dart`, grupo `the sign-in opened from the bar`. Monta la aplicación en la
+  dirección de un paquete, sin sesión, pulsa "Iniciar sesión" de la barra y comprueba que el inicio de sesión está
+  abierto con `DetailsScreen` pintada debajo; cierra con `Key('login_close')` y comprueba que sigue `DetailsScreen`,
+  que la dirección es la del paquete y que no hay sesión.
+
+### Arranque
+- `git status --short`: sin salida. `HEAD` en `136d366`. `current_target`: `Fase_H` (`partial`).
+- **Línea base vigente.** `Base develop` en `verificacion.md:330`: `5eaae73`. `git fetch origin` terminó bien
+  (refrescado). `git rev-parse --short origin/develop`: `5eaae73`. `git merge-base HEAD origin/develop`: `5eaae73`.
+  Los dos coinciden.
+- **Compuerta antes de tocar nada** (`dart tool/check.dart`, código de salida 0):
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (325 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Igual a lo que dejó `d6d31fc` (formato 0, análisis 0, 325 pruebas).
+
+### Leído, y no leído
+- **Leído:** `AGENTS.md`; de `plan.md`, la regla de alcance, la fase H entera y "Enmiendas aprobadas" (las once);
+  `progress.json`; `verificacion.md` entera, con sus dos adendas; este handoff, como estaba sobre `d6d31fc`; del
+  ADR-0005, la decisión, las consecuencias y las alternativas (sus puntos 4 y 8 son los de este cambio); y las
+  skills `design-system` y `flutter-test-sanitizer`.
+- **No leído: el resto del plan** (pesa unos 308 KB y la herramienta no lo entrega de una vez), ni los demás ADR, ni
+  `gaps.md`, ni `docs/CONTEXT.md`. Leí lo que gobierna este cambio.
+- **No se consultó Context7:** `context.push` ya se usa en el repositorio (`lib/screens/details_screen.dart:177`,
+  `lib/screens/auth_screen.dart:150`, `lib/screens/admin_dashboard_screen.dart:101`); no entra ninguna API nueva.
+
+### Archivos tocados (2)
+`git show --stat 7133cdd`:
+```
+ lib/widgets/common/app_top_bar.dart |  5 ++++-
+ test/auth_flow_test.dart            | 35 ++++++++++++++++++++++++++++-------
+ 2 files changed, 32 insertions(+), 8 deletions(-)
+```
+- `app_top_bar.dart`: el que admite la Enmienda 11. `test/auth_flow_test.dart`: ya era de la fase H.
+- Ningún otro archivo de `lib/`, ni `pubspec.yaml`, ni generados.
+
+### Criterio de la Enmienda 11, punto 2 (salida real, sobre `7133cdd`)
+| Comprobación | Pide | Da |
+|---|---|---|
+| `grep -c 'context.go(AppRoutes.login)' lib/widgets/common/app_top_bar.dart` | 0 (era 1) | 0 |
+| `grep -c 'context.push' lib/widgets/common/app_top_bar.dart` | 1 o más (era 0) | 1 |
+| `git diff --stat 7133cdd~1 7133cdd -- lib` | solo ese archivo | `lib/widgets/common/app_top_bar.dart \| 5 ++++-` |
+| Compuerta | PASS | PASS |
+| Prueba de pantalla desde la barra en un paquete | si se puede sin tocar otro archivo de `lib/` | entra (abajo) |
+
+**El criterio de la fase H, entero, otra vez sobre `7133cdd`:**
+
+| Comprobación | Pide | Da |
+|---|---|---|
+| `grep -rn 'UIHelpers.showSnackBar' lib/screens/auth_screen.dart lib/screens/verification_screen.dart` | 0 líneas | 0 |
+| `grep -rn 'Verificación de seguridad' lib` | 0 líneas | 0 |
+| `grep -rn 'prado_splash' lib pubspec.yaml` | 0 líneas | 0 |
+| `grep -c 'reenviar-verificacion' lib/services/auth_service.dart` | 1 | 1 |
+| `grep -c 'sessionExpired' lib/main.dart` | 1 o más | 1 |
+| `grep -rnE 'import .*(screens\|widgets)/\|BuildContext\|Navigator\.\|go_router' lib/view_models` | 0 líneas | 0 |
+| `grep -c 'SessionService.shared' test/auth_flow_test.dart` | 0 | 0 |
+| Comprobación de interfaz (los tres `grep` de la regla de alcance) sobre `auth_screen.dart`, `verification_screen.dart`, `catalog_screen.dart`, `details_screen.dart` y los seis de `lib/widgets/auth/` | 0 líneas | 0, 0 y 0 |
+| `grep -rn '_BrandPhoto' lib \| wc -l` | 0 | 0 |
+| `grep -rn 'ECOTUR' lib \| wc -l` | 0 | 0 |
+| `grep -rl 'asoprado_logo' lib` | solo `app_logo.dart` | `lib/widgets/common/app_logo.dart` |
+| `grep -rn 'AppLogo(' lib/screens lib/widgets/auth \| wc -l` | 1 o más | 1 |
+| `grep -rn "Key('login_close')" lib \| wc -l` | 1 o más | 1 |
+| `grep -rn 'photoVeil' lib \| wc -l` | sale o se declara | 0 |
+
+Además: `grep -rnE 'isAuthenticated|userRole|sessionExpired|readToken' lib/screens lib/widgets`, 0 líneas.
+
+### Compuerta al terminar (`dart tool/check.dart`, código de salida 0)
+```
+==================== RESUMEN ====================
+format    PASS  (0 files need formatting)
+analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+tests     PASS  (326 passed, 0 failed)
+=================================================
+COMPUERTA: PASS
+```
+Sobre los dos archivos tocados: `dart format --output=none --set-exit-if-changed`, "Formatted 2 files (0 changed)";
+`flutter analyze`, "No issues found!". Totales: formato 0 y análisis 0, como la línea base.
+
+### Pruebas (1 nueva: de 325 a 326; ninguna borrada; 57 `testWidgets`, eran 56)
+- **Nueva,** `test/auth_flow_test.dart`: `the sign-in opened from the bar` / `stands over the page of the package,
+  and closing it leaves that page, not the cover`.
+- **Que puede fallar:** con `context.go` otra vez en la barra (puesto a mano y devuelto a su sitio), esa prueba
+  falla y las otras nueve del archivo pasan:
+  ```
+  Expected: exactly one matching candidate
+    Actual: _TypeWidgetFinder:<Found 0 widgets with type "DetailsScreen": []>
+  00:03 +9 -1: Some tests failed.
+  ```
+- **Una prueba que ya existía cambia una expresión, no lo que comprueba:** el buscador del botón de la cuenta
+  (`find.descendant(of: find.byType(AppTopBar), matching: find.byType(AppButton))`) pasa a una variable, `barSignIn`,
+  que usan la prueba nueva y la de la sesión vencida, que lo tenía escrito dentro. Es para no repetirlo (checklist,
+  punto 8).
+- **Checklist de `flutter-test-sanitizer`.** 1, sin dobles nuevos. 2, se doblan los servicios; la aplicación y la
+  sesión son las reales. 5, la aplicación montada con su tema. 6, por `Key` y por tipo; ningún texto. 7, sin esperas
+  a ciegas. 8, el buscador compartido (arriba); lo que el handoff de `d6d31fc` anotó de los ayudantes repetidos con
+  `test/booking_flow_test.dart` sigue igual. 9 y 10: sí. Los puntos 3 y 4 no aplican: no cambia ningún ViewModel.
+
+### Qué mirar a mano (en la parada de la fase I)
+A 375 px y a 1280 px, en Chrome. **No afirmo cómo se ve nada de esto.**
+
+| Pantalla | Estado | Qué mirar |
+|---|---|---|
+| Un paquete, sin sesión | Pulsar "Iniciar sesión" de la barra (en teléfono, el icono de persona) | Que el diálogo quede sobre el paquete y no sobre la portada; al cerrarlo con la equis, con Escape o pulsando fuera, que sigas en el paquete |
+| La página de fotos de un paquete, sin sesión | Igual | Lo mismo, sobre la página de fotos |
+| Un paquete, sin sesión | Entrar como turista desde la barra | Que el diálogo se cierre, sigas en el paquete y la barra pase a ofrecer la cuenta |
+| Un paquete, sin sesión | Entrar como administrador desde la barra | Que vayas al panel |
+| Cualquiera de las anteriores | La barra de direcciones del navegador y el botón "atrás" | Qué dirección queda con el diálogo abierto y qué hace "atrás" tras cerrarlo |
+| Portada, tras una sesión terminada | Pulsar "Iniciar sesión" de la barra y cerrar el diálogo | Si el aviso de la sesión terminada sigue arriba |
+
+### Desviaciones
+Ninguna respecto de la Enmienda 11. El mensaje del commit es el suyo, letra a letra, más la línea `Co-Authored-By`
+de la herramienta.
+
+### Residuales y dudas
+1. **La prueba nueva cubre un paquete, en escritorio (1280 × 800), y cerrar con la equis.** No cubre la página de
+   fotos, ni el icono de persona por debajo de 900 px (es la misma función, `openSignIn`), ni iniciar sesión desde
+   la barra: el cierre con `pop(true)` y el paso del administrador a su panel están probados desde "Reservar".
+2. **Lo que el handoff de `d6d31fc` esperaba de esta línea, sin comprobar por mí:** que el aviso de la sesión
+   terminada se quede bajo el diálogo abierto desde la barra (su Residual 3) y que `#/ingresar` deje de quedar en el
+   historial del navegador (su Residual 7). Lo primero lo midió aquel ejecutor con una comprobación de fuera; lo
+   segundo no lo vio nadie. Ninguna prueba del repositorio afirma ninguno de los dos.
+3. **La pantalla vieja de perfil sigue yendo a `/ingresar` con `context.go`** (`lib/screens/profile_screen.dart:61`,
+   según el handoff de `d6d31fc`; no la abrí): es de la fase I.
+
+### Qué no pude comprobar
+- Cómo se ve. Nada en un navegador ni en Android; nada contra un backend; `flutter build web`.
+
+### Comprobaciones añadidas (no quedan en el repositorio)
+En la carpeta temporal, que se puede perder: `C:\Users\dalde\AppData\Local\Temp\claude\s\474432185190\scratchpad\`
+- `gate-before.txt` y `gate-after.txt`, la salida entera de la compuerta.
+
+### Para la fase I
+- **Línea base: formato 0, análisis 0, 326 pruebas; 57 `testWidgets`.**
+- `app_top_bar.dart`, que la fase I también nombra, ya abre el inicio de sesión con `push`.
 
 ## Por qué queda parcial
+[Cerrado en `7133cdd`: sección "Cierre de la Enmienda 11", arriba.]
+
 **El mínimo 1 dice que `/ingresar` "se pinta encima de la pantalla en la que estaba la persona". Desde "Reservar" lo
 cumple. Desde "Iniciar sesión" de la barra, no del todo.**
 
@@ -207,7 +375,7 @@ letras, sin excepciones.
 Ninguna. La equis, las dos píldoras del selector y los enlaces miden 48 px de alto.
 
 ## Desviaciones respecto del plan
-1. **El mínimo 1 no se cumple desde la barra fuera de la portada** (arriba).
+1. **El mínimo 1 no se cumple desde la barra fuera de la portada** (arriba). [Cerrado en `7133cdd`.]
 2. **Al administrador lo lleva a su panel el propio diálogo,** con `context.go`, no "la pantalla que lo abrió". El
    diálogo se abre también desde la barra y por su dirección, donde nadie espera su respuesta. La regla es una
    función pura nueva, `AppRoutes.signInDestination`, con sus pruebas; `initialLocation` ya no dice "y tras iniciar
@@ -346,7 +514,7 @@ A 375 px y a 1280 px, en Chrome. **No afirmo cómo se ve nada de esto.**
 | Inicio de sesión | Cerrar con la equis, con Escape y pulsando fuera | Sigues en el paquete, con el día marcado. En teléfono no hay "fuera": la equis y "atrás" |
 | Inicio de sesión | Entrar como turista desde "Reservar" | Se cierra y abre "Confirma tu reserva" de ese día |
 | Inicio de sesión | Entrar como administrador | Vas al panel |
-| **Inicio de sesión desde la barra, en un paquete** | Pulsar "Iniciar sesión" arriba | **Hoy debajo queda la portada, no el paquete: es lo que falta** |
+| **Inicio de sesión desde la barra, en un paquete** | Pulsar "Iniciar sesión" arriba | **Hoy debajo queda la portada, no el paquete: es lo que falta** [Cerrado en `7133cdd`: qué mirar ahora, en "Cierre de la Enmienda 11".] |
 | Registro | Dentro del diálogo, las dos pestañas | El selector no salta al cambiar; el formulario largo se desplaza y la equis se queda; términos, casilla de datos y requisitos, como antes |
 | Verificación | Abrir el enlace del correo | Dentro del marco, con barra y pie; columna centrada en escritorio |
 | Verificación | Enlace caducado (400) | El mensaje de la API sobre el botón y, debajo, el formulario para pedir otro enlace |
@@ -354,7 +522,7 @@ A 375 px y a 1280 px, en Chrome. **No afirmo cómo se ve nada de esto.**
 | Sesión terminada | Con un token caducado, cualquier acción | Vuelves a la portada con el aviso azul claro arriba, antes de la foto; la barra ofrece "Iniciar sesión" |
 
 ## Residuales y dudas
-1. **La barra** (arriba). Bloquea que la fase esté completa.
+1. **La barra** (arriba). Bloquea que la fase esté completa. [Cerrado en `7133cdd`.]
 2. **A 320 × 568 el botón "Iniciar sesión" queda 38 px por debajo de la primera vista;** a 360 × 640, el enlace del
    reenvío, 22 px. Se llega bajando. Lo provoca que el título y la frase ocupen dos renglones. Destino: David, al
    mirar; arreglarlo es quitar la frase o achicar el título en teléfono.
@@ -386,7 +554,8 @@ A 375 px y a 1280 px, en Chrome. **No afirmo cómo se ve nada de esto.**
 - **El aviso de la entrada ya existe:** `context.go(AppRoutes.home, extra: EntryNotice('texto'))`
   (`lib/app_router.dart:192`). La portada lo pinta con `Key('session_ended_notice')`, sea cual sea el texto, y la
   tabla no lo entrega si hay sesión: quien navegue con él tiene que haber cerrado la sesión antes.
-- **`app_top_bar.dart:214`** es la línea que falta de H, si David decide que vaya con la fase I.
+- **`app_top_bar.dart:214`** es la línea que falta de H, si David decide que vaya con la fase I. [Ya no falta:
+  `7133cdd`, por la Enmienda 11.]
 - `LoginViewModel` ya no tiene `clearError()`. `VerificationViewModel` recibe `token` con nombre.
 - `MockAuthService` ya trae `resendVerification`.
 - La pantalla vieja de perfil sigue yendo a `/ingresar` con `context.go` (`profile_screen.dart:61`): abre el diálogo

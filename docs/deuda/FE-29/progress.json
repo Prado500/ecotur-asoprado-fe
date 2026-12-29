@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_H",
+  "current_target": "Fase_I",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -58,8 +58,8 @@
       "description": "Confirmar una reserva y pagar en dos toques: url_launcher, panel de pago y pruebas de pantalla de reservar y pagar (ADR-0006). Además, por el punto 12 D.3 de la segunda adenda: los días del calendario de 48 px en teléfonos estrechos (de 336 a 367 px de ancho) y el correo y los celulares del pie como enlaces. Por el punto 12 G.3 y G.7: esos enlaces se escriben sobre el pie que deja F4, y el correo del diálogo \"Más información\" pasa a ser enlace con ellos, por el mismo ShellViewModel. 24 archivos previstos, de 25: lleva regla de parada."
     },
     "Fase_H": {
-      "status": "partial",
-      "commit": "d6d31fc",
+      "status": "completed",
+      "commit": "d6d31fc, 7133cdd",
       "description": "Inicio de sesión sobre la página, verificación con reenvío y aviso de sesión terminada; pruebas de pantalla de las dos. Por el punto 12 G.5: el inicio de sesión es un diálogo solo, con el logo de una pieza de F4 y sin foto, que se cierra con una equis a la vista, con Escape y pulsando fuera."
     },
     "Fase_I": {
@@ -84,6 +84,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase H PARCIAL en d6d31fc (feat(auth): sign in over the page and handle ended sessions): todo lo de la fase está hecho y probado salvo una entrada del mínimo 1, que pide un archivo que la fase no nombra. FALTA: 'Iniciar sesión' de la barra sigue abriendo el diálogo con context.go (lib/widgets/common/app_top_bar.dart:214), así que desde un paquete o sus fotos el diálogo queda sobre la portada y no sobre la página en la que estaba la persona; el arreglo es una línea (context.push en lugar de context.go) en un archivo de las fases I y J, que este ejecutor no puede tocar: lo decide David o el auditor (en un commit propio de H, o en la fase I, que ya nombra ese archivo). current_target se queda en Fase_H. HECHO, en 19 archivos de los 22 previstos (ninguno de los cinco de lib/widgets/auth hizo falta; entra uno nuevo, resend_verification_form.dart, y un valor al tema, AppColors.dialogScrim; sale AppColors.photoVeil): /ingresar es una página no opaca (CustomTransitionPage<bool>, barrierDismissible) con un Dialog que cuelga del 6 % del alto desde 600 px y ocupa la ventana en teléfono, con AppLogo a 64 px, sin foto y con la equis Key('login_close') fija; 'Reservar' sin sesión lo abre con context.push<bool> y, con un turista dentro, sigue a la confirmación con su fecha; un administrador va a su panel (AppRoutes.signInDestination); el error del inicio de sesión va junto al formulario (Key('login_error')) y debajo queda siempre el camino para pedir otro correo de verificación; la verificación vive en AppShell, muestra el message de la API y, ante un fallo, ofrece el mismo formulario de reenvío (AuthService.resendVerification); EcoturApp escucha la sesión y, cuando sessionExpired sube, baja la marca y va a / con EntryNotice.sessionEnded en extra, que la portada pinta arriba de la foto (Key('session_ended_notice')); prado_splash.jpeg sale del repositorio y de pubspec.yaml. Compuerta: formato 0, análisis 0, 325 pruebas (297 + 28: 7 de LoginViewModel, 9 de VerificationViewModel, 9 de pantalla en test/auth_flow_test.dart y 3 de AppRoutes.signInDestination); 56 testWidgets. El criterio de la fase y el del mínimo 7 dan lo que piden. Medido en el motor de pruebas con las fuentes del repositorio, no visto: a 1280 x 800 el diálogo va de y = 48 a 675 y todo el inicio de sesión cabe sin desplazar; a 375 x 667 también; a 320 x 568 el botón queda 38 px por debajo de la primera vista. Ningún agente vio estas pantallas en un navegador. Detalle en handoff-H.md. Lo anterior, de la fase G: completa en cc89bd9, f61492c y b862376, auditada con PASS (gaps.md).",
+  "last_handoff": "Fase H COMPLETA en d6d31fc (feat(auth): sign in over the page and handle ended sessions) y 7133cdd (fix(auth): open the sign-in from the bar over the current page). El segundo cierra lo que faltaba, por la Enmienda 11: \"Iniciar sesión\" de la barra abre el diálogo con context.push en lugar de context.go (lib/widgets/common/app_top_bar.dart:217), así que queda sobre la página en la que está la persona y cerrarlo la deja ahí. Dos archivos: ese y test/auth_flow_test.dart, que gana una prueba de pantalla (desde la barra en un paquete, cerrar con la equis deja el paquete; con context.go otra vez, falla). Criterio de la enmienda: 0 y 1; el de la fase H, entero. Compuerta: formato 0, análisis 0, 326 pruebas (325 + 1); 57 testWidgets. Sin comprobar por nadie en un navegador: cómo se ve, la dirección con el diálogo abierto y \"atrás\". Parada visual: no (se mira en la de la fase I, Enmienda 10). current_target pasa a Fase_I. Detalle en handoff-H.md, sección \"Cierre de la Enmienda 11\".",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
