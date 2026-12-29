@@ -2282,7 +2282,9 @@ ejecutor, siempre con la equis a la vista y sin foto.**
   - `ProfileViewModel`: carga correcta y fallida; guardar envía solo los campos que cambiaron y no llama si no cambió ninguno; un
     422 con campo lo marca; cambiar el correo cierra la sesión y lo indica; eliminar la cuenta cierra la sesión y devuelve el
     mensaje; si eliminar falla, la sesión sigue.
-- **Parada visual:** no.
+- **Parada visual: sí** (Enmienda 10; David, 29 dic, 09:10). Con esta fase queda entero el camino del turista: David
+  mira reservar y pagar (G), el inicio de sesión, la verificación y la sesión terminada (H), y mis reservas y el
+  perfil (I), a 375 y a 1280 px, antes de que entre la administración (J, K y L).
 - **Criterio de aceptación:** `grep -rn 'Future.delayed' lib/view_models` y `grep -rn 'Usuario del sistema' lib`, 0 líneas;
   `grep -c 'fetchMyProfile' lib/view_models/profile_viewmodel.dart` da 1 o más; `grep -rn 'reservas/mias' lib/services | wc -l` da
   1 o más; `git diff --stat <hash>~1 <hash> -- lib/screens/password_screen.dart` no toca sus textos (lo lee el auditor); la comprobación
@@ -3111,3 +3113,10 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
      (17:17) y la fase que lo completa con "Más información" queda aprobada.
   6. **Lo que la sesión leyó antes de pedir la aprobación:** los puntos 21 a 24, la cabecera y la lista de mínimos
      de F4, y el mínimo 7 de H. No leyó el texto de cada mínimo de F4, su criterio ni los cambios de la fase G.
+- **Enmienda 10 (29 dic, 09:10): una parada visual tras la fase I.** Con la parada de F4 dada por buena (29 dic,
+  09:05: "la verdad no tengo nada que decir"; segunda adenda de la verificación, punto 12, apartado H), quedaban
+  seis fases, de la G a la L, sin ninguna parada. La sesión Mentor le llevó a David dos formas de correrlas (de
+  corrido hasta la L, o con una parada tras la I, cuando el camino del turista queda entero) y recomendó la
+  segunda. Respuesta de David, a las 09:10: **"ok, vamos con parada tras la I".** La fase I pasa a llevar "Parada
+  visual: sí"; las fases G y H no paran, y lo suyo se mira en esa parada. Nada más cambia. Con ella las paradas son
+  seis: tras E, E2, F, F3, F4 e I; y la revisión final, tras la L.
