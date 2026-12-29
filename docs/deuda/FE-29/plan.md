@@ -2163,6 +2163,10 @@ archivos: los cuatro del mínimo siguen siendo cuatro, y uno más solo si el enl
 **Enmienda 9 (David, 28 dic, 18:06; sección "Enmiendas aprobadas"): la prueba 2 de `test/ui_render_test.dart` gana en
 esta fase una ventana más alta, si la fase F4 no se la dio ya; y en teléfono el inicio de sesión lo compone el
 ejecutor, siempre con la equis a la vista y sin foto.**
+**Enmienda 11 (David, 29 dic, 11:36; sección "Enmiendas aprobadas"): para cerrar esta fase, que quedó parcial en
+`d6d31fc`, se puede tocar `lib/widgets/common/app_top_bar.dart`, y solo para que "Iniciar sesión" de la barra abra
+el diálogo encima de la página en la que está la persona (`context.push` en lugar de `context.go`), en un commit
+propio.**
 **Encargo de diseño** (adenda, punto 6: pantallas 3 y 4; punto 3: "Pedir otro enlace de verificación").
 - **Archivos (previstos 22; 3 pantallas):** `lib/screens/auth_screen.dart`, los cinco de `lib/widgets/auth/` (solo si lo necesitan),
   `lib/view_models/login_viewmodel.dart`, `lib/screens/verification_screen.dart`, `lib/view_models/verification_viewmodel.dart`,
@@ -3120,3 +3124,31 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   segunda. Respuesta de David, a las 09:10: **"ok, vamos con parada tras la I".** La fase I pasa a llevar "Parada
   visual: sí"; las fases G y H no paran, y lo suyo se mira en esa parada. Nada más cambia. Con ella las paradas son
   seis: tras E, E2, F, F3, F4 e I; y la revisión final, tras la L.
+- **Enmienda 11 (29 dic, 11:36): la fase H puede tocar la barra para cerrar su mínimo 1.** La fase H quedó
+  **parcial** en `d6d31fc`: todo lo suyo está hecho y probado salvo una entrada del mínimo 1 (`handoff-H.md`, "Por
+  qué queda parcial"). "Iniciar sesión" de la barra abre el diálogo con `context.go(AppRoutes.login)`
+  (`lib/widgets/common/app_top_bar.dart:214`; visto por la sesión Mentor), que sustituye la pila: desde un paquete o
+  sus fotos el diálogo queda sobre la portada y, al cerrarlo, la persona queda en la portada, contra el mínimo 1,
+  el punto 8 del ADR-0005 y la "Revisión visual". El ejecutor no lo tocó porque ese archivo no es de la fase H
+  (lo nombran las fases I y J). La sesión le llevó a David dos sitios para esa línea (un commit propio de H, o la
+  fase I) y recomendó el primero. Respuesta de David, a las 11:36: **"tienes mi sí".** Queda así:
+  1. **El cambio, y nada más de ese archivo:** en `app_top_bar.dart`, "Iniciar sesión" abre el diálogo con
+     `context.push(AppRoutes.login)` en lugar de `context.go`. Con un turista dentro la barra cambia sola (su
+     ViewModel escucha la sesión), y a un administrador lo lleva a su panel el propio diálogo: la barra no hace
+     nada con lo que el diálogo devuelve.
+  2. **Criterio:** `grep -c 'context.go(AppRoutes.login)' lib/widgets/common/app_top_bar.dart` da 0 (hoy 1) y
+     `grep -c 'context.push' lib/widgets/common/app_top_bar.dart` da 1 o más (hoy 0); el criterio de la fase H pasa
+     entero; `git diff --stat` de este commit sobre `lib/` toca solo ese archivo; y la compuerta, en PASS. Si una
+     prueba de pantalla de la fase puede comprobarlo sin tocar otro archivo de `lib/` (abrir el diálogo desde la
+     barra en un paquete y cerrarlo deja el paquete), la gana; si no, el handoff lo dice y se mira en la parada.
+  3. **Commit:**
+     ```text
+     fix(auth): open the sign-in from the bar over the current page
+
+     "Iniciar sesión" in the bar replaced the page stack, so from a package
+     or its photos the dialog sat over the cover, and closing it left the
+     person on the cover instead of where they were. It is pushed over the
+     current page now, as "Reservar" already does.
+     ```
+  4. **Orden:** `/implementar-item FE-29`, que retoma la fase H, la audita entera y sigue con la I, que lleva
+     parada visual (Enmienda 10).
