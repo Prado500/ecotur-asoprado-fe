@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_I",
+  "current_target": "Fase_J",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -63,8 +63,8 @@
       "description": "Inicio de sesión sobre la página, verificación con reenvío y aviso de sesión terminada; pruebas de pantalla de las dos. Por el punto 12 G.5: el inicio de sesión es un diálogo solo, con el logo de una pieza de F4 y sin foto, que se cierra con una equis a la vista, con Escape y pulsando fuera."
     },
     "Fase_I": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "e8c04f2",
       "description": "Mis reservas (cuatro grupos, pagar una pendiente) y perfil con datos reales, edición y eliminación; la contraseña, en el marco."
     },
     "Fase_J": {
@@ -84,6 +84,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase H COMPLETA en d6d31fc (feat(auth): sign in over the page and handle ended sessions) y 7133cdd (fix(auth): open the sign-in from the bar over the current page). El segundo cierra lo que faltaba, por la Enmienda 11: \"Iniciar sesión\" de la barra abre el diálogo con context.push en lugar de context.go (lib/widgets/common/app_top_bar.dart:217), así que queda sobre la página en la que está la persona y cerrarlo la deja ahí. Dos archivos: ese y test/auth_flow_test.dart, que gana una prueba de pantalla (desde la barra en un paquete, cerrar con la equis deja el paquete; con context.go otra vez, falla). Criterio de la enmienda: 0 y 1; el de la fase H, entero. Compuerta: formato 0, análisis 0, 326 pruebas (325 + 1); 57 testWidgets. Sin comprobar por nadie en un navegador: cómo se ve, la dirección con el diálogo abierto y \"atrás\". Parada visual: no (se mira en la de la fase I, Enmienda 10). current_target pasa a Fase_I. Detalle en handoff-H.md, sección \"Cierre de la Enmienda 11\".",
+  "last_handoff": "Fase I COMPLETA en e8c04f2 (feat(account): add my reservations and a profile with real data). 11 archivos de los 14 previstos (no hizo falta tocar catalog_screen.dart, lib/theme/ ni los dobles generados). /mis-reservas (solo turista con sesión; ruta hija de /) lista los cuatro grupos de 20 en 20 con \"Ver más\", y una pendiente lleva el PaymentPanel de G; /perfil carga GET /usuarios/mi-perfil, edita con PATCH solo lo que cambió, cierra sesión y, a un turista, le deja eliminar la cuenta tras confirmar; cambiar el correo y eliminar cierran la sesión y la portada lo dice (EntryNotice en extra); la contraseña vive dentro de AppShell con sus textos. Criterio de la fase: entero. Compuerta: formato 0, análisis 0, 356 pruebas (326 + 30); 57 testWidgets (ninguna nueva: el plan no pide de pantalla aquí). PARADA VISUAL: sí (Enmienda 10): David mira G, H e I a 375 y a 1280 px antes de J. Dudas para David en handoff-I.md: un botón naranja \"Pagar\" por cada reserva pendiente; el total sale dos veces en una pendiente; un teléfono vaciado viaja como phone: null (el contrato no lo dice). current_target pasa a Fase_J.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
