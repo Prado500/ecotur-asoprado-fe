@@ -22,6 +22,7 @@ import '../widgets/common/app_content.dart';
 import '../widgets/common/app_error_state.dart';
 import '../widgets/common/app_footer.dart';
 import '../widgets/common/app_link.dart';
+import '../widgets/common/app_notice.dart';
 import '../widgets/common/app_shell.dart';
 import '../widgets/common/app_skeleton.dart';
 
@@ -47,6 +48,11 @@ const double _widePhotoAspectRatio = 7 / 3;
 /// while the text scrolls by; below, the days go at the end of the page and
 /// a bar at the bottom of the window keeps the price and the button within
 /// reach. The photos are a mosaic from 600 px and a carousel on a phone.
+///
+/// "Reservar" opens the page that confirms the reservation of the chosen
+/// day for a tourist who is signed in, and the sign-in for a visitor. An
+/// administrator gets no button: the page says that booking takes a
+/// tourist's account.
 class DetailsScreen extends StatefulWidget {
   /// Creates the page of the package [serviceId]. A card hands over the
   /// [service] it already has; without it the page asks for the catalog.
@@ -67,7 +73,8 @@ class DetailsScreen extends StatefulWidget {
   /// Brings the package and its days; a test may pass its own.
   final CatalogService? catalogService;
 
-  /// The session the frame shows in the bar; a test may pass its own.
+  /// The session the frame shows in the bar, and the one that says who
+  /// may book; a test may pass its own.
   final SessionService? sessionService;
 
   @override
@@ -75,10 +82,18 @@ class DetailsScreen extends StatefulWidget {
 }
 
 class _DetailsScreenState extends State<DetailsScreen> {
+  /// Width the calendar needs for each of its seven days to be as wide as
+  /// a touch target.
+  static const double _calendarTouchWidth = AppSizes.touchTarget * 7;
+
   /// Width of the column of the card that books: seven days of 48 px and
   /// the padding of the card.
   static const double _bookingColumnWidth =
-      AppSizes.touchTarget * 7 + AppSpacing.xl * 2;
+      _calendarTouchWidth + AppSpacing.xl * 2;
+
+  /// What an administrator reads where the button that books would go.
+  static const String _touristOnlyMessage =
+      'Para reservar necesitas una cuenta de turista.';
 
   /// How long the page takes to scroll down to the days.
   static const Duration _scrollDuration = Duration(milliseconds: 300);
@@ -87,6 +102,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
   final GlobalKey _datesKey = GlobalKey();
 
   late final DetailsViewModel _viewModel;
+  late final SessionService _session;
+
+  /// The package and the session: the page is painted again when either
+  /// changes, because who may book depends on who is signed in.
+  late final Listenable _state;
 
   @override
   void initState() {
@@ -96,6 +116,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
       serviceId: widget.serviceId,
       service: widget.service,
     );
+    _session = widget.sessionService ?? SessionService.shared;
+    _state = Listenable.merge([_viewModel, _session]);
     _viewModel.load();
   }
 
@@ -133,22 +155,61 @@ class _DetailsScreenState extends State<DetailsScreen> {
     );
   }
 
-  /// What "Reservar" does with the chosen day. Nothing yet: confirming the
-  /// reservation is the next step of the plan, and it is wired there.
-  void _book() {}
+  /// Why the person cannot book, or `null` when they can or when signing in
+  /// is all it takes. Only a signed-in administrator is told: a visitor
+  /// keeps the button, which leads to the sign-in.
+  ///
+  /// Who may book is the rule that guards the address of the confirmation,
+  /// so the page never offers a button that address would turn away.
+  String? get _blockedMessage {
+    final isSignedIn = _session.isAuthenticated;
+    final mayBook = AppRoutes.allowsBooking(
+      isAuthenticated: isSignedIn,
+      role: _session.userRole,
+    );
+    return isSignedIn && !mayBook ? _touristOnlyMessage : null;
+  }
+
+  /// What "Reservar" does with the chosen day: it opens the page that
+  /// confirms the reservation, handing the package over, or the sign-in
+  /// when nobody is signed in.
+  void _book() {
+    final day = _viewModel.selectedDay;
+    if (day == null) return;
+    if (!_session.isAuthenticated) {
+      context.go(AppRoutes.login);
+      return;
+    }
+    context.go(
+      AppRoutes.packageCheckout(widget.serviceId, day),
+      extra: _viewModel.service,
+    );
+  }
+
+  /// Side margin of the days below 900 px: the margin of the page, less
+  /// what a narrow phone lacks for seven days of 48 px.
+  ///
+  /// From 368 px of width it is the margin of the page; at 360 px each side
+  /// gives up 4 px; from 336 px down there is none left, and the calendar
+  /// goes from edge to edge.
+  double _datesSideMargin(double pageMargin) {
+    final width = MediaQuery.sizeOf(context).width;
+    return ((width - _calendarTouchWidth) / 2).clamp(0.0, pageMargin);
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveHelper.isDesktop(context);
 
     return ListenableBuilder(
-      listenable: _viewModel,
+      listenable: _state,
       builder: (context, _) {
         final service = _viewModel.service;
 
         return AppShell(
           sessionService: widget.sessionService,
-          bottomBar: service == null || isDesktop
+          // Without a button to offer, the bar that holds it is not there.
+          bottomBar: service == null || isDesktop || _blockedMessage != null
               ? null
               : BookingBar(
                   service: service,
@@ -255,6 +316,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         service: service,
                         viewModel: _viewModel,
                         onBook: _book,
+                        blockedMessage: _blockedMessage,
                       ),
                     ),
                   ),
@@ -271,9 +333,21 @@ class _DetailsScreenState extends State<DetailsScreen> {
   /// edge, with the way back over them; from 600 px the way back and the
   /// name go over the photos, as on a desktop. The days close the page, and
   /// the bar at the bottom leads to them.
+  ///
+  /// The days have a side margin of their own, so on a narrow phone the
+  /// calendar takes what the margin of the page would keep from it; their
+  /// title and their texts stay on the margin of the page.
   Widget _buildCompact(TouristService service) {
     final isPhone = ResponsiveHelper.isMobile(context);
     final parts = descriptionParts(service.description);
+    final blockedMessage = _blockedMessage;
+    // The margin AppContent gives the rest of the page.
+    final pageMargin = isPhone ? AppSpacing.md : AppSpacing.xl;
+    final datesMargin = _datesSideMargin(pageMargin);
+    // What the days gave up, which their title and their texts take back.
+    final textInset = EdgeInsets.symmetric(
+      horizontal: pageMargin - datesMargin,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -299,7 +373,6 @@ class _DetailsScreenState extends State<DetailsScreen> {
           child: Padding(
             padding: EdgeInsets.only(
               top: isPhone ? AppSpacing.xl : AppSpacing.xs,
-              bottom: AppSpacing.section,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -319,24 +392,44 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 _Includes(labels: parts.included),
                 _Description(paragraphs: parts.paragraphs),
-                Column(
-                  key: _datesKey,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: const Text(
-                        'Elige una fecha',
-                        style: AppTextStyles.h2,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    BookingDates(viewModel: _viewModel),
-                  ],
-                ),
               ],
             ),
+          ),
+        ),
+        Padding(
+          key: _datesKey,
+          padding: EdgeInsets.only(
+            left: datesMargin,
+            right: datesMargin,
+            bottom: AppSpacing.section,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: textInset,
+                child: Semantics(
+                  header: true,
+                  child: const Text('Elige una fecha', style: AppTextStyles.h2),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              BookingDates(
+                viewModel: _viewModel,
+                sideInset: pageMargin - datesMargin,
+              ),
+              if (blockedMessage != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Padding(
+                  padding: textInset,
+                  child: AppNotice(
+                    key: const Key('booking_blocked'),
+                    message: blockedMessage,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ],

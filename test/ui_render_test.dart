@@ -18,7 +18,9 @@ import 'package:ecotur_app/screens/admin_user_form_screen.dart'; // <-- Nuevo im
 // Import domain and state management services
 import 'package:ecotur_app/services/catalog_service.dart';
 import 'package:ecotur_app/services/auth_service.dart';
+import 'package:ecotur_app/services/reservation_service.dart';
 import 'package:ecotur_app/services/session_service.dart';
+import 'package:ecotur_app/services/url_opener_service.dart';
 import 'package:ecotur_app/services/user_service.dart'; // <-- Import corregido
 
 // Import the theme the application mounts
@@ -31,7 +33,14 @@ import 'package:ecotur_app/widgets/common/app_shell.dart';
 import 'ui_render_test.mocks.dart';
 
 // Inject UserService into the Mock generator
-@GenerateMocks([CatalogService, AuthService, SessionService, UserService])
+@GenerateMocks([
+  CatalogService,
+  AuthService,
+  SessionService,
+  UserService,
+  ReservationService,
+  UrlOpenerService,
+])
 void main() {
   setUpAll(() {
     dotenv.loadFromString(

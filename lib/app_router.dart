@@ -5,6 +5,7 @@ import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_kanban_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/catalog_screen.dart';
+import 'screens/checkout_screen.dart';
 import 'screens/details_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/photo_gallery_screen.dart';
@@ -13,8 +14,11 @@ import 'screens/profile_screen.dart';
 import 'screens/verification_screen.dart';
 import 'services/auth_service.dart';
 import 'services/catalog_service.dart';
+import 'services/reservation_service.dart';
 import 'services/session_service.dart';
+import 'services/url_opener_service.dart';
 import 'services/user_service.dart';
+import 'utils/date_formatter.dart';
 
 /// The addresses of the client and the rule that says which of them a
 /// session may open (ADR-0005).
@@ -67,6 +71,37 @@ abstract final class AppRoutes {
   static String packagePhoto(int id, int number) =>
       '${packagePhotos(id)}/$number';
 
+  /// Last part of the address of the page that confirms a reservation.
+  static const String _checkoutSegment = 'reservar';
+
+  /// Name of the query parameter that carries the day to book, written as
+  /// the API takes it: `AAAA-MM-DD`.
+  static const String dayParameter = 'fecha';
+
+  /// The page that confirms the reservation of the package [id] for [day].
+  /// Only a signed-in tourist can open it.
+  static String packageCheckout(int id, DateTime day) =>
+      '${package(id)}/$_checkoutSegment?$dayParameter=${formatApiDate(day)}';
+
+  /// The day to book that [location] carries, or `null` when it carries
+  /// none that is a calendar day.
+  ///
+  /// Only the text this client writes counts. [DateTime] reads more than a
+  /// day and rolls a day that does not exist over to the next month, so a
+  /// day that does not come back as it was written is not one.
+  static DateTime? bookingDayIn(Uri location) {
+    final text = location.queryParameters[dayParameter] ?? '';
+    final day = DateTime.tryParse(text);
+    return day != null && formatApiDate(day) == text ? day : null;
+  }
+
+  /// Whether a session may book a package: only a tourist who is signed in.
+  /// An administrator needs a tourist's account for it.
+  static bool allowsBooking({
+    required bool isAuthenticated,
+    required String role,
+  }) => isAuthenticated && !_isAdminRole(role);
+
   /// The home of the administrator.
   static const String admin = '/admin';
 
@@ -82,8 +117,10 @@ abstract final class AppRoutes {
   /// It is a pure function, so which screen an address leads to for each
   /// kind of session is tested without mounting a screen. An address that
   /// needs a session, or a role the person lacks, opens the entry, which
-  /// asks for nothing. An address that has no route is not its business:
-  /// the router sends it to the entry on its own.
+  /// asks for nothing. The page that confirms a reservation is only for a
+  /// signed-in tourist; without a day to book it opens the page of its
+  /// package, where one is chosen. An address that has no route is not its
+  /// business: the router sends it to the entry on its own.
   ///
   /// The guard runs when an address is asked for, not when a page is closed:
   /// a route must never ask for more than the routes declared under it.
@@ -105,8 +142,21 @@ abstract final class AppRoutes {
     if (path == admin || path.startsWith('$admin/')) {
       return isAdmin ? null : home;
     }
+    if (path.startsWith('$packages/') && path.endsWith(_checkoutEnding)) {
+      if (!allowsBooking(isAuthenticated: isAuthenticated, role: role)) {
+        return home;
+      }
+      // Without a day there is nothing to confirm: the page of the package
+      // is where one is chosen.
+      return bookingDayIn(location) == null
+          ? path.substring(0, path.length - _checkoutEnding.length)
+          : null;
+    }
     return null;
   }
+
+  /// What the path of the page that confirms a reservation ends with.
+  static const String _checkoutEnding = '/$_checkoutSegment';
 
   /// Where a session with [role] lands: when the application opens without
   /// an address of its own, and right after signing in.
@@ -134,6 +184,8 @@ class AppServices {
     this.authService,
     this.catalogService,
     this.userService,
+    this.reservationService,
+    this.urlOpenerService,
     SessionService? session,
   }) : _session = session;
 
@@ -145,6 +197,12 @@ class AppServices {
 
   /// Brings and changes the accounts.
   final UserService? userService;
+
+  /// Books, asks for a payment and lists reservations.
+  final ReservationService? reservationService;
+
+  /// Opens the payment page outside the application.
+  final UrlOpenerService? urlOpenerService;
 
   final SessionService? _session;
 
@@ -176,6 +234,12 @@ int _photoNumberOf(GoRouterState state) =>
 /// A number no photo has: the first photo is the 1.
 const int _noPhotoNumber = 0;
 
+/// A day no package can be booked for. The guard only lets the address of
+/// a checkout through with a day, so this never reaches the API from there;
+/// if it ever did, the API would reject it instead of booking some day
+/// nobody chose.
+final DateTime _noDay = DateTime(0);
+
 /// The package a card handed over when it navigated, or `null` when the
 /// address was opened by itself. `extra` belongs to the whole stack an
 /// address builds and is lost on a reload, so it is read by its type.
@@ -192,11 +256,12 @@ TouristService? _packageIn(Object? extra) =>
 /// The router does not listen to the session: whoever changes it also
 /// navigates, so the guard only runs when an address is asked for.
 ///
-/// The public pages (the cover, a package, its photos and the viewer) get
-/// the same catalog service: opened by its address, each one is mounted
-/// over its parents and all of them ask for the catalog, so the one the
-/// table builds shares a request that is still in flight (ADR-0007). The
-/// administration keeps its own, which never shares.
+/// The public pages (the cover, a package, its photos and the viewer) and
+/// the page that confirms a reservation get the same catalog service:
+/// opened by its address, each one is mounted over its parents and all of
+/// them ask for the catalog, so the one the table builds shares a request
+/// that is still in flight (ADR-0007). The administration keeps its own,
+/// which never shares.
 GoRouter buildAppRouter(AppServices services) {
   final session = services.session;
   final publicCatalog =
@@ -264,6 +329,25 @@ GoRouter buildAppRouter(AppServices services) {
               );
             },
             routes: [
+              GoRoute(
+                path: AppRoutes._checkoutSegment,
+                builder: (context, state) {
+                  final id = _packageIdOf(state);
+                  final day = AppRoutes.bookingDayIn(state.uri) ?? _noDay;
+                  return CheckoutScreen(
+                    // Another package or another day is another
+                    // reservation: it starts from scratch.
+                    key: ValueKey<String>('$id ${formatApiDate(day)}'),
+                    serviceId: id,
+                    day: day,
+                    service: _packageIn(state.extra),
+                    catalogService: publicCatalog,
+                    reservationService: services.reservationService,
+                    urlOpenerService: services.urlOpenerService,
+                    sessionService: session,
+                  );
+                },
+              ),
               GoRoute(
                 path: AppRoutes._photosSegment,
                 builder: (context, state) {

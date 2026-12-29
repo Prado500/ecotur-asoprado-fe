@@ -122,6 +122,78 @@ void main() {
         expect(redirectFor('/paquetes/8/fotos/3'), isNull);
       });
     });
+
+    // Booking is only for a tourist who is signed in, and it takes a day.
+    group('the page that confirms a reservation', () {
+      const checkout = '/paquetes/8/reservar?fecha=2027-01-15';
+
+      test('stays for a tourist who is signed in', () {
+        expect(redirectFor(checkout, signedIn: true), isNull);
+      });
+
+      test('opens the entry without a session', () {
+        expect(redirectFor(checkout), AppRoutes.home);
+      });
+
+      test('opens the entry for an administrator and for a '
+          'superadministrator', () {
+        expect(
+          redirectFor(checkout, signedIn: true, role: 'admin'),
+          AppRoutes.home,
+        );
+        expect(
+          redirectFor(checkout, signedIn: true, role: 'superadmin'),
+          AppRoutes.home,
+        );
+      });
+
+      test('opens the page of its package when the address carries no '
+          'day', () {
+        expect(
+          redirectFor('/paquetes/8/reservar', signedIn: true),
+          '/paquetes/8',
+        );
+        expect(
+          redirectFor('/paquetes/8/reservar?fecha=', signedIn: true),
+          '/paquetes/8',
+        );
+      });
+
+      test('opens the page of its package when what the address carries is '
+          'not a calendar day', () {
+        for (final text in [
+          'manana',
+          '15-01-2027',
+          '2027-1-5',
+          '2027-02-30',
+          '2027-01-15T10:00:00',
+        ]) {
+          expect(
+            redirectFor('/paquetes/8/reservar?fecha=$text', signedIn: true),
+            '/paquetes/8',
+            reason: text,
+          );
+        }
+      });
+
+      test('opens the entry, not the package, when there is neither a '
+          'session nor a day', () {
+        expect(redirectFor('/paquetes/8/reservar'), AppRoutes.home);
+      });
+    });
+  });
+
+  group('AppRoutes.allowsBooking', () {
+    /// Whether a session with [role], signed in or not, may book.
+    bool allows(String role, {required bool signedIn}) =>
+        AppRoutes.allowsBooking(isAuthenticated: signedIn, role: role);
+
+    test('is true only for a tourist who is signed in', () {
+      expect(allows('tourist', signedIn: true), isTrue);
+      expect(allows('tourist', signedIn: false), isFalse);
+      expect(allows('admin', signedIn: true), isFalse);
+      expect(allows('superadmin', signedIn: true), isFalse);
+    });
   });
 
   group('the addresses of a package', () {
@@ -132,6 +204,19 @@ void main() {
 
     test('carry the number of a photo, counted from 1', () {
       expect(AppRoutes.packagePhoto(8, 3), '/paquetes/8/fotos/3');
+    });
+
+    test('carry the day to book as the API takes it, with its zeros', () {
+      expect(
+        AppRoutes.packageCheckout(8, DateTime(2027, 3, 5)),
+        '/paquetes/8/reservar?fecha=2027-03-05',
+      );
+    });
+
+    test('give back the day the address of a confirmation carries', () {
+      final address = AppRoutes.packageCheckout(8, DateTime(2027, 3, 5));
+
+      expect(AppRoutes.bookingDayIn(Uri.parse(address)), DateTime(2027, 3, 5));
     });
   });
 
@@ -196,6 +281,19 @@ void main() {
 
     test('has a route for one photo of a package', () {
       expect(hasRoute(router, '/paquetes/8/fotos/3'), isTrue);
+    });
+
+    test('has a route for the page that confirms a reservation', () {
+      expect(
+        hasRoute(router, AppRoutes.packageCheckout(8, DateTime(2027, 1, 15))),
+        isTrue,
+      );
+    });
+
+    test('has no route for anything under the page that confirms a '
+        'reservation, or under a package whose id is not a number', () {
+      expect(hasRoute(router, '/paquetes/8/reservar/x'), isFalse);
+      expect(hasRoute(router, '/paquetes/abc/reservar'), isFalse);
     });
 
     test('has no route for a photo whose number is not a number, for '

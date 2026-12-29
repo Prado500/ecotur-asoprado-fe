@@ -29,10 +29,18 @@ const String _comingSoonLabel = 'Próximamente';
 /// it listens to the ViewModel.
 class BookingDates extends StatelessWidget {
   /// Creates the days of the package of [viewModel].
-  const BookingDates({super.key, required this.viewModel});
+  const BookingDates({super.key, required this.viewModel, this.sideInset = 0});
 
   /// The state of the page of the package.
   final DetailsViewModel viewModel;
+
+  /// Space kept at each side of everything but the calendar.
+  ///
+  /// On a narrow phone the page gives the days less side margin than the
+  /// rest of the page has, so the calendar is wide enough for seven days of
+  /// 48 px. With this, what is not the calendar keeps the margin of the
+  /// page.
+  final double sideInset;
 
   /// Height of the placeholder that stands for the calendar.
   static const double _loadingHeight = 240;
@@ -41,22 +49,32 @@ class BookingDates extends StatelessWidget {
   Widget build(BuildContext context) {
     final daysError = viewModel.daysErrorMessage;
     final selectedDay = viewModel.selectedDay;
+    final inset = EdgeInsets.symmetric(horizontal: sideInset);
 
     if (daysError != null) {
-      return AppErrorState(
-        message: daysError,
-        onRetry: viewModel.loadAvailability,
+      return Padding(
+        padding: inset,
+        child: AppErrorState(
+          message: daysError,
+          onRetry: viewModel.loadAvailability,
+        ),
       );
     }
     if (viewModel.isComingSoon) {
-      return const AppNotice(
-        key: Key('booking_coming_soon'),
-        title: _comingSoonLabel,
-        message: 'Por ahora este paquete no tiene fechas para reservar.',
+      return Padding(
+        padding: inset,
+        child: const AppNotice(
+          key: Key('booking_coming_soon'),
+          title: _comingSoonLabel,
+          message: 'Por ahora este paquete no tiene fechas para reservar.',
+        ),
       );
     }
     if (viewModel.isLoadingDays || viewModel.availableDays.isEmpty) {
-      return const AppSkeleton(height: _loadingHeight);
+      return Padding(
+        padding: inset,
+        child: const AppSkeleton(height: _loadingHeight),
+      );
     }
 
     return Column(
@@ -74,18 +92,21 @@ class BookingDates extends StatelessWidget {
           onDaySelected: viewModel.selectDay,
         ),
         const SizedBox(height: AppSpacing.sm),
-        selectedDay == null
-            ? Text(
-                'Los días resaltados son los que puedes reservar.',
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.inkMuted,
+        Padding(
+          padding: inset,
+          child: selectedDay == null
+              ? Text(
+                  'Los días resaltados son los que puedes reservar.',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.inkMuted,
+                  ),
+                )
+              : Text(
+                  'Fecha elegida: ${formatLongDate(selectedDay)}',
+                  key: const Key('booking_selected_day'),
+                  style: AppTextStyles.bodySmallStrong,
                 ),
-              )
-            : Text(
-                'Fecha elegida: ${formatLongDate(selectedDay)}',
-                key: const Key('booking_selected_day'),
-                style: AppTextStyles.bodySmallStrong,
-              ),
+        ),
       ],
     );
   }
@@ -94,6 +115,9 @@ class BookingDates extends StatelessWidget {
 /// The card that books a package on a desktop: what it costs, how many
 /// people it is for, the days to choose from and the only orange button of
 /// the page, which a chosen day enables.
+///
+/// For someone who cannot book, the card says why where the button would
+/// go: a button that could only fail is not painted.
 class BookingCard extends StatelessWidget {
   /// Creates the card of the package of [viewModel], which is loaded.
   const BookingCard({
@@ -101,6 +125,7 @@ class BookingCard extends StatelessWidget {
     required this.service,
     required this.viewModel,
     required this.onBook,
+    this.blockedMessage,
   });
 
   /// The package the card books.
@@ -112,9 +137,14 @@ class BookingCard extends StatelessWidget {
   /// What "Reservar" does with the chosen day.
   final VoidCallback onBook;
 
+  /// Why whoever looks at the card cannot book, or `null` when they can.
+  /// It takes the place of the button.
+  final String? blockedMessage;
+
   @override
   Widget build(BuildContext context) {
     final people = partySizeLabel(service.partySize);
+    final blockedMessage = this.blockedMessage;
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -140,12 +170,18 @@ class BookingCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           BookingDates(viewModel: viewModel),
           const SizedBox(height: AppSpacing.lg),
-          AppButton.primary(
-            key: const Key('booking_submit'),
-            label: _bookLabel,
-            expand: true,
-            onPressed: viewModel.canBook ? onBook : null,
-          ),
+          if (blockedMessage != null)
+            AppNotice(
+              key: const Key('booking_blocked'),
+              message: blockedMessage,
+            )
+          else
+            AppButton.primary(
+              key: const Key('booking_submit'),
+              label: _bookLabel,
+              expand: true,
+              onPressed: viewModel.canBook ? onBook : null,
+            ),
         ],
       ),
     );
