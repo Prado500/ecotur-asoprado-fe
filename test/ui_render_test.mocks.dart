@@ -191,6 +191,16 @@ class MockAuthService extends _i1.Mock implements _i7.AuthService {
             ),
           )
           as _i4.Future<Map<String, dynamic>>);
+
+  @override
+  _i4.Future<Map<String, dynamic>> resendVerification(String? email) =>
+      (super.noSuchMethod(
+            Invocation.method(#resendVerification, [email]),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
 }
 
 /// A class which mocks [SessionService].

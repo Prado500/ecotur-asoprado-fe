@@ -28,6 +28,7 @@ import 'package:ecotur_app/theme/app_theme.dart';
 
 // Import the widgets the screens are expected to paint
 import 'package:ecotur_app/widgets/common/app_empty_state.dart';
+import 'package:ecotur_app/widgets/common/app_logo.dart';
 import 'package:ecotur_app/widgets/common/app_shell.dart';
 
 import 'ui_render_test.mocks.dart';
@@ -73,6 +74,11 @@ API_URL=http://localhost:8000
         expect(find.byKey(const Key('login_email')), findsOneWidget);
         expect(find.byKey(const Key('login_password')), findsOneWidget);
         expect(find.byKey(const Key('login_submit')), findsOneWidget);
+        // It is a dialog of its own: the cross that closes it is in view,
+        // and the logo is the only image it paints.
+        expect(find.byKey(const Key('login_close')), findsOneWidget);
+        expect(find.byType(AppLogo), findsOneWidget);
+        expect(find.byType(Image), findsOneWidget);
       },
     );
 
@@ -87,6 +93,13 @@ API_URL=http://localhost:8000
         final session = SessionService();
 
         when(mockCatalogService.fetchServices()).thenAnswer((_) async => []);
+
+        // The cover takes most of the height of the window. In one this
+        // tall the message of the empty catalog, which comes after it, is
+        // whole inside the window.
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -111,6 +124,10 @@ API_URL=http://localhost:8000
       WidgetTester tester,
     ) async {
       final mockAuthService = MockAuthService();
+      // The page lives inside the shared frame, which listens to the
+      // session: a real one over empty storage, as in the cover above.
+      SharedPreferences.setMockInitialValues({});
+      final session = SessionService();
 
       await tester.pumpWidget(
         MaterialApp(
@@ -118,6 +135,7 @@ API_URL=http://localhost:8000
           home: VerificationScreen(
             token: "dummy_jwt_token",
             authService: mockAuthService,
+            sessionService: session,
           ),
         ),
       );
@@ -125,6 +143,11 @@ API_URL=http://localhost:8000
 
       expect(find.byKey(const Key('verification_title')), findsOneWidget);
       expect(find.byKey(const Key('verification_submit')), findsOneWidget);
+      expect(find.byType(AppShell), findsOneWidget);
+      // Nothing is sent, and no other link is offered, before the person
+      // asks for it.
+      expect(find.byKey(const Key('verification_resend')), findsNothing);
+      verifyNever(mockAuthService.verifyEmail(any));
     });
 
     // --- TEST 4: ADMIN DASHBOARD HUB ---

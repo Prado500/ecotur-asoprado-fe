@@ -241,6 +241,23 @@ void main() {
     });
   });
 
+  group('AppRoutes.signInDestination', () {
+    test('is the administrator home for an administrator and for a '
+        'superadministrator', () {
+      expect(AppRoutes.signInDestination('admin'), AppRoutes.admin);
+      expect(AppRoutes.signInDestination('superadmin'), AppRoutes.admin);
+    });
+
+    test('is nowhere for a tourist, who stays on the page they were '
+        'on', () {
+      expect(AppRoutes.signInDestination('tourist'), isNull);
+    });
+
+    test('is nowhere for a role the client does not know', () {
+      expect(AppRoutes.signInDestination('guide'), isNull);
+    });
+  });
+
   // Each phase that registers an address adds its case here.
   group('the route table', () {
     late GoRouter router;

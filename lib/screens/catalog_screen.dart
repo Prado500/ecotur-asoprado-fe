@@ -12,6 +12,7 @@ import '../widgets/catalog/tourist_card.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_empty_state.dart';
 import '../widgets/common/app_error_state.dart';
+import '../widgets/common/app_notice.dart';
 import '../widgets/common/app_pill_selector.dart';
 import '../widgets/common/app_shell.dart';
 
@@ -63,6 +64,10 @@ Set<int> wideCardIndexes(int count) => {
 ///
 /// Anyone can open it, with or without a session. "Experiencias", in the bar
 /// and above the cards, leaves only the packages of a category.
+///
+/// It is also the entry: whoever is sent here without asking, because the
+/// API ended their session, reads why in a [notice] above the photo, where
+/// it is seen without scrolling.
 class CatalogScreen extends StatefulWidget {
   /// Brings the packages; a test may pass its own.
   final CatalogService? catalogService;
@@ -70,8 +75,17 @@ class CatalogScreen extends StatefulWidget {
   /// The session the frame shows in the bar; a test may pass its own.
   final SessionService? sessionService;
 
+  /// What the entry tells whoever was sent to it, or `null` when there is
+  /// nothing to tell.
+  final String? notice;
+
   /// Creates the cover; a test may pass its own services.
-  const CatalogScreen({super.key, this.catalogService, this.sessionService});
+  const CatalogScreen({
+    super.key,
+    this.catalogService,
+    this.sessionService,
+    this.notice,
+  });
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -139,12 +153,32 @@ class _CatalogScreenState extends State<CatalogScreen> {
       builder: (context, _) {
         final message = _buildMessage();
         final rows = _buildRows(context);
+        final notice = widget.notice;
 
         return AppShell(
           sessionService: widget.sessionService,
           categories: _viewModel.categories,
           onCategorySelected: _showCategory,
           slivers: [
+            // Above the photo: the catalog starts a window and a half
+            // further down, and a notice next to it would not be seen.
+            if (notice != null)
+              SliverToBoxAdapter(
+                child: AppContent(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: AppNotice(
+                        key: const Key('session_ended_notice'),
+                        message: notice,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             const SliverToBoxAdapter(child: _CoverHero()),
             // The strip keeps its place while the catalog loads. It is left
             // out when there is no photo to show: the catalog failed, is

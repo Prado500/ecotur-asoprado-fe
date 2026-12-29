@@ -36,4 +36,23 @@ class AuthService {
       };
     }
   }
+
+  /// Asks the API for another verification e-mail for [email].
+  ///
+  /// The API answers the same to every address that is one, whether an
+  /// account waits for it or not, so the answer says nothing about who has
+  /// an account. An address that is not one is rejected.
+  Future<Map<String, dynamic>> resendVerification(String email) async {
+    try {
+      return await _apiClient.post('/usuarios/reenviar-verificacion', {
+        'email': email.trim(),
+      });
+    } catch (e) {
+      debugPrint('CRITICAL ERROR IN AUTH SERVICE (resendVerification): $e');
+      return {
+        'success': false,
+        'message': 'No pudimos pedir otro enlace. Inténtalo de nuevo.',
+      };
+    }
+  }
 }

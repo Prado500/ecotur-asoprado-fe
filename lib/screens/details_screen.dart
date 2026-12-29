@@ -50,7 +50,9 @@ const double _widePhotoAspectRatio = 7 / 3;
 /// reach. The photos are a mosaic from 600 px and a carousel on a phone.
 ///
 /// "Reservar" opens the page that confirms the reservation of the chosen
-/// day for a tourist who is signed in, and the sign-in for a visitor. An
+/// day for a tourist who is signed in. For a visitor it opens the sign-in
+/// over this page and, once they sign in as a tourist, goes on to that same
+/// confirmation; if they close it, they stay here with their day. An
 /// administrator gets no button: the page says that booking takes a
 /// tourist's account.
 class DetailsScreen extends StatefulWidget {
@@ -162,14 +164,19 @@ class _DetailsScreenState extends State<DetailsScreen> {
       : null;
 
   /// What "Reservar" does with the chosen day: it opens the page that
-  /// confirms the reservation, handing the package over, or the sign-in
-  /// when nobody is signed in.
-  void _book() {
+  /// confirms the reservation, handing the package over. When nobody is
+  /// signed in it opens the sign-in first, over this page, and waits for
+  /// it: only a tourist who signed in goes on.
+  Future<void> _book() async {
     final day = _viewModel.selectedDay;
     if (day == null) return;
     if (_viewModel.bookingAccess == BookingAccess.signInNeeded) {
-      context.go(AppRoutes.login);
-      return;
+      // push() gives back what the sign-in closes with. Closing it is not
+      // signing in, and whoever signed in with an account that may not
+      // book has already been taken elsewhere by the sign-in.
+      final signedIn = await context.push<bool>(AppRoutes.login);
+      if (!mounted || signedIn != true) return;
+      if (_viewModel.bookingAccess != BookingAccess.granted) return;
     }
     context.go(
       AppRoutes.packageCheckout(widget.serviceId, day),

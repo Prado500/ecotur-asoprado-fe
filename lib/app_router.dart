@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'models/tourist_service_model.dart';
 import 'screens/admin_dashboard_screen.dart';
@@ -18,6 +18,7 @@ import 'services/reservation_service.dart';
 import 'services/session_service.dart';
 import 'services/url_opener_service.dart';
 import 'services/user_service.dart';
+import 'theme/app_colors.dart';
 import 'utils/date_formatter.dart';
 
 /// The addresses of the client and the rule that says which of them a
@@ -31,7 +32,9 @@ abstract final class AppRoutes {
   /// open it, with or without a session.
   static const String home = '/';
 
-  /// Sign-in and sign-up.
+  /// Sign-in and sign-up, a dialog over the page the person is on. Whoever
+  /// needs to know whether the person signed in pushes it and waits for its
+  /// answer; opened by its address, it stands over the cover.
   static const String login = '/ingresar';
 
   /// The notice about recovering a password.
@@ -158,8 +161,8 @@ abstract final class AppRoutes {
   /// What the path of the page that confirms a reservation ends with.
   static const String _checkoutEnding = '/$_checkoutSegment';
 
-  /// Where a session with [role] lands: when the application opens without
-  /// an address of its own, and right after signing in.
+  /// Where a session with [role] lands when the application opens without
+  /// an address of its own.
   ///
   /// An administrator lands on the administrator home, and can open the
   /// cover from there; a tourist and a visitor without a session, whose
@@ -167,8 +170,38 @@ abstract final class AppRoutes {
   static String initialLocation(String role) =>
       _isAdminRole(role) ? admin : home;
 
+  /// Where whoever has just signed in with [role] is taken, or `null` when
+  /// they stay on the page they were on.
+  ///
+  /// A tourist signs in to go on with what they were doing, so the sign-in
+  /// closes and leaves them there. An administrator has nothing to do on
+  /// the pages of a tourist: they go to the administrator home.
+  static String? signInDestination(String role) =>
+      _isAdminRole(role) ? admin : null;
+
   static bool _isAdminRole(String role) =>
       role == 'admin' || role == 'superadmin';
+}
+
+/// What the entry tells whoever was sent to it without asking: it travels
+/// to the cover as the `extra` of the navigation, and the cover paints it
+/// above everything else.
+///
+/// It is told once: `extra` is lost on a reload and when the person leaves
+/// the cover.
+class EntryNotice {
+  /// Creates a notice that reads [message].
+  const EntryNotice(this.message);
+
+  /// What the person reads.
+  final String message;
+
+  /// The notice for a session the API ended. It gives no reason, because
+  /// the client does not know it: the token ran out, the account was
+  /// deactivated or its e-mail changed.
+  static const EntryNotice sessionEnded = EntryNotice(
+    'Tu sesión terminó. Inicia sesión de nuevo para continuar.',
+  );
 }
 
 /// The services the route table hands to the screens it mounts.
@@ -246,6 +279,16 @@ final DateTime _noDay = DateTime(0);
 TouristService? _packageIn(Object? extra) =>
     extra is TouristService ? extra : null;
 
+/// The notice the navigation to the entry carried, or `null` when it
+/// carried none. Like the package, it is read by its type.
+EntryNotice? _noticeIn(Object? extra) => extra is EntryNotice ? extra : null;
+
+/// How long the sign-in takes to fade in over the page, and to fade out.
+const Duration _dialogFadeDuration = Duration(milliseconds: 200);
+
+/// What a screen reader calls the veil around the sign-in, which closes it.
+const String _dialogBarrierLabel = 'Cerrar';
+
 /// Builds the router of the client. This is the only place that does.
 ///
 /// An address other than the entry and the administrator home is a child
@@ -255,6 +298,10 @@ TouristService? _packageIn(Object? extra) =>
 ///
 /// The router does not listen to the session: whoever changes it also
 /// navigates, so the guard only runs when an address is asked for.
+///
+/// The sign-in is the one page that does not cover what is below it: it is
+/// a dialog over the page the person was on, and the veil around it, Escape
+/// and its own cross close it.
 ///
 /// The public pages (the cover, a package, its photos and the viewer) and
 /// the page that confirms a reservation get the same catalog service:
@@ -282,15 +329,39 @@ GoRouter buildAppRouter(AppServices services) {
         builder: (context, state) => CatalogScreen(
           catalogService: publicCatalog,
           sessionService: session,
+          // A notice is for whoever was left without a session: once
+          // someone signs in over the cover there is nothing left to tell.
+          notice: session.isAuthenticated
+              ? null
+              : _noticeIn(state.extra)?.message,
         ),
         routes: [
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.login),
-            builder: (context, state) => AuthScreen(
-              authService: services.authService,
-              sessionService: session,
-              userService: services.userService,
-            ),
+            pageBuilder: (context, state) {
+              // The fade shows that the dialog came over the page; whoever
+              // asked the system for less motion gets it at once.
+              final fadeDuration = MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : _dialogFadeDuration;
+              return CustomTransitionPage<bool>(
+                key: state.pageKey,
+                // The page below stays in view, under the veil.
+                opaque: false,
+                barrierDismissible: true,
+                barrierColor: AppColors.dialogScrim,
+                barrierLabel: _dialogBarrierLabel,
+                transitionDuration: fadeDuration,
+                reverseTransitionDuration: fadeDuration,
+                transitionsBuilder: (context, animation, _, child) =>
+                    FadeTransition(opacity: animation, child: child),
+                child: AuthScreen(
+                  authService: services.authService,
+                  sessionService: session,
+                  userService: services.userService,
+                ),
+              );
+            },
           ),
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.passwordRecovery),
@@ -304,6 +375,7 @@ GoRouter buildAppRouter(AppServices services) {
               return VerificationScreen(
                 token: query[AppRoutes.tokenParameter] ?? '',
                 authService: services.authService,
+                sessionService: session,
               );
             },
           ),

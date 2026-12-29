@@ -9,14 +9,16 @@ import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
 import '../utils/responsive_helper.dart';
-import '../utils/ui_helpers.dart';
 import '../utils/validators.dart';
 import '../view_models/login_viewmodel.dart';
 import '../view_models/register_viewmodel.dart';
+import '../view_models/verification_viewmodel.dart';
 import '../widgets/auth/register_form.dart';
 import '../widgets/auth/register_success.dart';
+import '../widgets/auth/resend_verification_form.dart';
 import '../widgets/common/app_button.dart';
-import '../widgets/common/app_content.dart';
+import '../widgets/common/app_logo.dart';
+import '../widgets/common/app_notice.dart';
 import '../widgets/common/app_text_field.dart';
 
 /// The two forms the authentication screen can show.
@@ -28,19 +30,28 @@ enum AuthMode {
   register,
 }
 
-/// Sign-in and sign-up in one screen. The photo, the logotype and the
-/// selector stay in place; only the form below them changes between the two
-/// modes. After a sign-up, the form gives its place to the notice that says
-/// which inbox to check.
+/// Sign-in and sign-up in one dialog, painted over the page the person was
+/// on. The logo, the cross that closes and the selector stay in place; only
+/// the form below them changes between the two modes. After a sign-up, the
+/// form gives its place to the notice that says which inbox to check.
 ///
-/// On a phone the photo is a strip at the top and the form sits on a sheet
-/// below it, and both scroll together; from 600 px on, the photo takes the
-/// left half and the form the right one.
+/// From 600 px it is a dialog that hangs near the top of the window, at the
+/// width of a form, with the page in view around it. On a phone it takes
+/// the whole window, where a dialog would leave no room for the keyboard and
+/// almost nothing outside it to tap. At both sizes the cross stays in view
+/// while the form scrolls, and nothing but the logo is painted above the
+/// form.
+///
+/// Closing it is not signing in: the cross, Escape and a tap outside leave
+/// the person where they were. Signing in closes it and says so to whoever
+/// opened it, which decides what follows; an administrator is taken to the
+/// administrator home instead.
 class AuthScreen extends StatefulWidget {
   /// Form shown when the screen opens.
   final AuthMode initialMode;
 
-  /// Sends the sign-in; a test may pass its own.
+  /// Sends the sign-in and asks for another verification e-mail; a test may
+  /// pass its own.
   final AuthService? authService;
 
   /// Keeps the session after a sign-in; a test may pass its own.
@@ -63,72 +74,75 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  /// Share of the window height that the photo takes on a phone.
-  static const double _phoneHeaderFraction = 0.25;
+  /// Height of the logo: the one of the top bar, where its word can be read.
+  static const double _logoHeight = 64;
 
-  /// Share of the window height left above the logotype from 600 px on. The
-  /// block hangs from there instead of being centred, so the selector does
-  /// not move when the short form gives way to the long one; and the share
-  /// is small enough for the sign-in to fit in the window of a laptop.
-  static const double _wideTopInsetFraction = 0.08;
+  /// Widest the dialog gets: a form and its side margins.
+  static const double _dialogMaxWidth =
+      AppSizes.formMaxWidth + AppSpacing.xxl * 2;
 
-  /// Height of the logotype above the form; it is shown whole.
-  static const double _phoneLogoHeight = 96;
-  static const double _wideLogoHeight = 112;
+  /// Share of the window height left above the dialog. It hangs from there
+  /// instead of being centred, so the selector does not move when the short
+  /// form gives way to the long one; and the share is small enough for the
+  /// button of the sign-in to be in view in the window of a laptop.
+  static const double _topInsetFraction = 0.06;
 
   static const Duration _formSwitchDuration = Duration(milliseconds: 260);
 
   late AuthMode _mode;
   late final LoginViewModel _loginViewModel;
   late final RegisterViewModel _registerViewModel;
+  late final VerificationViewModel _resendViewModel;
   final _loginFormKey = GlobalKey<FormState>();
+
+  /// Whether the form that asks for another verification e-mail is open
+  /// under the sign-in.
+  bool _showsResend = false;
 
   @override
   void initState() {
     super.initState();
     _mode = widget.initialMode;
 
+    final authService = widget.authService ?? AuthService();
     _loginViewModel = LoginViewModel(
-      widget.authService ?? AuthService(),
+      authService,
       widget.sessionService ?? SessionService.shared,
-    )..addListener(_onLoginViewModelChange);
+    );
+    // Only to ask for another e-mail: the sign-in has no token to send.
+    _resendViewModel = VerificationViewModel(authService);
 
     _registerViewModel = RegisterViewModel(widget.userService ?? UserService());
     if (_mode == AuthMode.register) _registerViewModel.loadTerms();
   }
 
-  void _onLoginViewModelChange() {
-    if (_loginViewModel.errorMessage != null) {
-      UIHelpers.showSnackBar(
-        context,
-        _loginViewModel.errorMessage!,
-        isError: true,
-      );
-      _loginViewModel.clearError();
-    }
-  }
-
   @override
   void dispose() {
-    _loginViewModel.removeListener(_onLoginViewModelChange);
     _loginViewModel.dispose();
     _registerViewModel.dispose();
+    _resendViewModel.dispose();
     super.dispose();
   }
 
-  void _handleLoginSubmission() async {
+  /// Closes the dialog and leaves the person on the page below it. Whoever
+  /// opened it learns from [signedIn] whether a session was opened.
+  void _close({bool signedIn = false}) => context.pop(signedIn);
+
+  Future<void> _handleLoginSubmission() async {
     // Enter in the password field also lands here, and it does not know
     // that the button is disabled while the request runs.
     if (_loginViewModel.isLoading) return;
     if (!_loginFormKey.currentState!.validate()) return;
     final role = await _loginViewModel.performLogin();
-    if (!mounted) return;
+    if (!mounted || role == null) return;
 
-    if (role != null) {
+    final destination = AppRoutes.signInDestination(role);
+    if (destination != null) {
       // go() replaces the stack and the address, which may still be the one
-      // of the verification link, token included. Each role lands where it
-      // lands when the application starts.
-      context.go(AppRoutes.initialLocation(role));
+      // of the verification link, token included.
+      context.go(destination);
+    } else {
+      _close(signedIn: true);
     }
   }
 
@@ -157,115 +171,94 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: ResponsiveHelper.isMobile(context)
-          ? _buildPhoneLayout(context)
-          : _buildWideLayout(context),
+    final isPhone = ResponsiveHelper.isMobile(context);
+    final content = Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: 'Acceso a tu cuenta',
+      child: _buildContent(isPhone: isPhone),
     );
-  }
 
-  /// Phone: the photo is a strip at the top and the form sits on a sheet
-  /// that starts where the strip ends. The whole page scrolls, so a long
-  /// form, or the keyboard, can push the photo out and use the full height.
-  Widget _buildPhoneLayout(BuildContext context) {
-    final headerHeight =
-        MediaQuery.sizeOf(context).height * _phoneHeaderFraction;
+    if (isPhone) {
+      return Dialog.fullscreen(child: SafeArea(child: content));
+    }
 
-    return SingleChildScrollView(
-      child: Stack(
-        children: [
-          // The photo goes on a little below the sheet, so it is the photo
-          // that shows behind the round corners of the sheet.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: headerHeight + AppSpacing.xl,
-            child: const _BrandPhoto(
-              brand: 'ECOTUR ASOPRADO',
-              brandStyle: AppTextStyles.displaySmall,
-              padding: AppSpacing.md,
-              bottomInset: AppSpacing.xl,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(top: headerHeight),
-            child: Material(
-              color: AppColors.surface,
-              borderRadius: AppRadii.sheet,
-              clipBehavior: Clip.antiAlias,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                  child: _buildLogoAndForm(
-                    context,
-                    logoHeight: _phoneLogoHeight,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// From 600 px on: the photo takes the left half and the form the right
-  /// one, at the width of a form.
-  Widget _buildWideLayout(BuildContext context) {
     final topInset = math.max(
-      AppSpacing.xxl,
-      MediaQuery.sizeOf(context).height * _wideTopInsetFraction,
+      AppSpacing.xl,
+      MediaQuery.sizeOf(context).height * _topInsetFraction,
     );
 
-    return Row(
+    return Dialog(
+      alignment: Alignment.topCenter,
+      // Below, the dialog only keeps the margin of the page: a long form
+      // takes the height there is.
+      insetPadding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        topInset,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
+      constraints: const BoxConstraints(maxWidth: _dialogMaxWidth),
+      clipBehavior: Clip.antiAlias,
+      child: content,
+    );
+  }
+
+  /// The logo and the cross, which stay in place, and under them what
+  /// scrolls: the selector and the form of the current mode, or the
+  /// confirmation of a sign-up.
+  Widget _buildContent({required bool isPhone}) {
+    final sideInset = isPhone ? AppSpacing.md : AppSpacing.xxl;
+    // The cross keeps its own margin around its drawing: the row gives it
+    // only what is missing for the drawing to line up with the form.
+    final crossInset = isPhone ? AppSpacing.xxs : AppSpacing.lg;
+
+    return Column(
+      mainAxisSize: isPhone ? MainAxisSize.max : MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Expanded(
-          child: _BrandPhoto(
-            brand: 'ECOTUR\nASOPRADO',
-            brandStyle: AppTextStyles.displayLarge,
-            padding: AppSpacing.xxl,
+        Padding(
+          padding: EdgeInsets.only(
+            // The plate of the logo is as white as the dialog: the drawing
+            // is what lines up with the form.
+            left: sideInset - AppLogo.platePadding,
+            top: AppSpacing.md,
+            right: crossInset,
+          ),
+          child: Row(
+            children: [
+              const AppLogo(height: _logoHeight),
+              const Spacer(),
+              IconButton(
+                key: const Key('login_close'),
+                tooltip: 'Cerrar',
+                icon: const Icon(Icons.close_outlined),
+                color: AppColors.ink,
+                constraints: const BoxConstraints(
+                  minWidth: AppSizes.touchTarget,
+                  minHeight: AppSizes.touchTarget,
+                ),
+                onPressed: _close,
+              ),
+            ],
           ),
         ),
-        Expanded(
-          child: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(top: topInset, bottom: AppSpacing.xl),
-                child: _buildLogoAndForm(context, logoHeight: _wideLogoHeight),
-              ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              sideInset,
+              AppSpacing.xl,
+              sideInset,
+              AppSpacing.xl,
+            ),
+            child: ListenableBuilder(
+              listenable: _registerViewModel,
+              builder: (context, _) => _buildFormArea(context),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  /// The whole logotype and, below it, the selector and the form of the
-  /// current mode, or the confirmation of a sign-up.
-  Widget _buildLogoAndForm(BuildContext context, {required double logoHeight}) {
-    return AppContent.form(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Image.asset(
-            'assets/images/asoprado_logo.jpeg',
-            height: logoHeight,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) =>
-                SizedBox(height: logoHeight),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          ListenableBuilder(
-            listenable: _registerViewModel,
-            builder: (context, _) => _buildFormArea(context),
-          ),
-        ],
-      ),
     );
   }
 
@@ -328,176 +321,116 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// Sign-in form.
+  /// Sign-in form and, under it, the way to ask for another verification
+  /// e-mail, which is always there: an account that is still waiting for
+  /// its e-mail cannot sign in.
   Widget _buildLoginForm(BuildContext context, {required Key key}) {
-    return Form(
-      key: _loginFormKey,
-      child: AutofillGroup(
-        child: Column(
-          key: key,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('Bienvenido de nuevo', style: AppTextStyles.h1),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Ingresa tus datos para acceder a tu cuenta.',
-              style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              key: const Key('login_email'),
-              label: 'Correo electrónico',
-              hint: 'nombre@correo.com',
-              icon: Icons.email_outlined,
-              controller: _loginViewModel.emailController,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.username],
-              textInputAction: TextInputAction.next,
-              validator: Validators.email,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              key: const Key('login_password'),
-              label: 'Contraseña',
-              icon: Icons.lock_outlined,
-              controller: _loginViewModel.passwordController,
-              isPassword: true,
-              autofillHints: const [AutofillHints.password],
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _handleLoginSubmission(),
-              validator: Validators.currentPassword,
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: AppButton.text(
-                label: '¿Olvidaste tu contraseña?',
-                onPressed: _handlePassword,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            ListenableBuilder(
-              listenable: _loginViewModel,
-              builder: (context, _) => AppButton.primary(
-                key: const Key('login_submit'),
-                label: 'Iniciar sesión',
-                isLoading: _loginViewModel.isLoading,
-                onPressed: _handleLoginSubmission,
-                expand: true,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The photo of the sign-in with the veil of the theme and the brand over
-/// it, at the bottom left.
-class _BrandPhoto extends StatelessWidget {
-  /// The brand as it is written over the photo.
-  final String brand;
-
-  /// Type style of the brand; its colour is replaced by the one that reads
-  /// over the veil.
-  final TextStyle brandStyle;
-
-  /// Space between the brand and the edges of the photo.
-  final double padding;
-
-  /// Extra space below the brand, for the strip of photo that a sheet covers.
-  final double bottomInset;
-
-  const _BrandPhoto({
-    required this.brand,
-    required this.brandStyle,
-    required this.padding,
-    this.bottomInset = 0,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
+    return Column(
+      key: key,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _CabinPhoto(),
-        const DecoratedBox(
-          decoration: BoxDecoration(gradient: AppColors.photoVeil),
-        ),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              padding,
-              padding,
-              padding,
-              padding + bottomInset,
-            ),
-            // The brand shrinks before it would break a word or overflow.
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.bottomLeft,
-                child: Text(
-                  brand,
-                  style: brandStyle.copyWith(color: AppColors.onForest),
+        Form(
+          key: _loginFormKey,
+          child: AutofillGroup(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Bienvenido de nuevo', style: AppTextStyles.h1),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Ingresa tus datos para acceder a tu cuenta.',
+                  style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.xl),
+                AppTextField(
+                  key: const Key('login_email'),
+                  label: 'Correo electrónico',
+                  hint: 'nombre@correo.com',
+                  icon: Icons.email_outlined,
+                  controller: _loginViewModel.emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.username],
+                  textInputAction: TextInputAction.next,
+                  validator: Validators.email,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  key: const Key('login_password'),
+                  label: 'Contraseña',
+                  icon: Icons.lock_outlined,
+                  controller: _loginViewModel.passwordController,
+                  isPassword: true,
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _handleLoginSubmission(),
+                  validator: Validators.currentPassword,
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: AppButton.text(
+                    label: '¿Olvidaste tu contraseña?',
+                    onPressed: _handlePassword,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                ListenableBuilder(
+                  listenable: _loginViewModel,
+                  builder: (context, _) => _buildLoginAction(),
+                ),
+              ],
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.xs),
+        Center(
+          child: AppButton.text(
+            key: const Key('login_resend_toggle'),
+            label: '¿No te llegó el correo de verificación?',
+            onPressed: () => setState(() => _showsResend = !_showsResend),
+          ),
+        ),
+        if (_showsResend) ...[
+          const SizedBox(height: AppSpacing.md),
+          ResendVerificationForm(
+            viewModel: _resendViewModel,
+            // Whoever just tried to sign in already typed the address.
+            initialEmail: _loginViewModel.emailController.text.trim(),
+          ),
+        ],
       ],
     );
   }
-}
 
-/// Shows only the cabin by the water out of `prado_splash.jpeg`.
-///
-/// The file is a collage of four photos separated by white bands; painted
-/// whole it would look like a cut collage. The region is scaled to cover the
-/// space it is given. If the file cannot be loaded, plain forest is left.
-class _CabinPhoto extends StatelessWidget {
-  const _CabinPhoto();
+  /// The button that signs in and, over it, why the last attempt did not
+  /// work: next to the form, where the person is looking.
+  Widget _buildLoginAction() {
+    final errorMessage = _loginViewModel.errorMessage;
 
-  /// Size of the collage file, in pixels.
-  static const Size _collageSize = Size(1200, 800);
-
-  /// Where the cabin photo sits inside the collage, in pixels.
-  static const Rect _cabinRegion = Rect.fromLTRB(604, 8, 1192, 540);
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.forest,
-      child: FittedBox(
-        fit: BoxFit.cover,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: _cabinRegion.width,
-          height: _cabinRegion.height,
-          // The collage is laid out at its real size and shifted so that
-          // only the cabin falls inside this box; the rest is clipped.
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned(
-                left: -_cabinRegion.left,
-                top: -_cabinRegion.top,
-                width: _collageSize.width,
-                height: _collageSize.height,
-                child: Image.asset(
-                  'assets/images/prado_splash.jpeg',
-                  fit: BoxFit.fill,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox.shrink(),
-                ),
-              ),
-            ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (errorMessage != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: AppNotice(
+              key: const Key('login_error'),
+              message: errorMessage,
+              type: AppNoticeType.error,
+            ),
           ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        AppButton.primary(
+          key: const Key('login_submit'),
+          label: 'Iniciar sesión',
+          isLoading: _loginViewModel.isLoading,
+          onPressed: _handleLoginSubmission,
+          expand: true,
         ),
-      ),
+      ],
     );
   }
 }

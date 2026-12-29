@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  /// Dark background: cover, footer and the veil over photos.
+  /// Dark background: the footer, and what stands behind a photo or in its
+  /// place.
   static const forest = Color(0xFF123524);
 
   /// Page background.
@@ -74,13 +75,10 @@ class AppColors {
   /// stays at 7.2:1.
   static const forestOverlay = Color(0x33FFFFFF);
 
-  /// Veil of [forest] that rises from the bottom of a photo so the text placed
-  /// over it can be read.
-  static const photoVeil = LinearGradient(
-    begin: Alignment.bottomCenter,
-    end: Alignment.topCenter,
-    colors: [Color(0xE6123524), Color(0x00123524)],
-  );
+  /// Veil over the page that stays below the sign-in while it is open:
+  /// black at 54 %, the one Material puts behind any dialog, so every dialog
+  /// of the client dims the page alike. Nothing is written over it.
+  static const dialogScrim = Color(0x8A000000);
 
   /// Even black veil over the whole cover photo, at 54 %, so the text
   /// centred on it can be read.

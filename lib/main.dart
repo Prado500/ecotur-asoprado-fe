@@ -38,6 +38,10 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 
 /// Root of the client: names the application, hands the "Arrozal" theme to
 /// every screen and mounts the router that gives each screen its address.
+///
+/// It also listens to the session: when the API ends it, this is who takes
+/// the person back to the entry and has it say why, so no ViewModel has to
+/// navigate.
 class EcoturApp extends StatefulWidget {
   /// Services the router hands to the screens; a test passes its doubles
   /// and its own session here.
@@ -55,16 +59,33 @@ class _EcoturAppState extends State<EcoturApp> {
   /// person is.
   late final GoRouter _router;
 
+  /// The session of the screens the router mounts.
+  late final SessionService _session;
+
   @override
   void initState() {
     super.initState();
+    _session = widget.services.session;
     _router = buildAppRouter(widget.services);
+    _session.addListener(_onSessionChange);
   }
 
   @override
   void dispose() {
+    _session.removeListener(_onSessionChange);
     _router.dispose();
     super.dispose();
+  }
+
+  /// When the API ended the session, goes to the entry with the notice that
+  /// says so. go() replaces the stack: nothing that asked for the session
+  /// stays below.
+  void _onSessionChange() {
+    if (!_session.sessionExpired) return;
+    // Lowered before navigating, so the person is told once. Lowering it
+    // calls this listener again, which then finds nothing to do.
+    _session.acknowledgeExpiry();
+    _router.go(AppRoutes.home, extra: EntryNotice.sessionEnded);
   }
 
   @override
