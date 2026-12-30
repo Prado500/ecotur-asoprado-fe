@@ -2506,6 +2506,8 @@ handoff.
   ```
 
 ### Fase I4 — Pagar en la misma pestaña y volver a "Mis reservas"
+**Antes va la fase I5, el retoque tras la parada de I3: está entera en la Enmienda 15 (al final de este plan).**
+
 **Léase con la Enmienda 14 (al final de este plan): la vuelta es al detalle de la reserva que se pagó, y ya se sabe cómo vuelve Wompi. Donde esta fase o
 el ADR-0010 que lleva dentro digan otra cosa, manda ella.**
 
@@ -3557,3 +3559,80 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   6. **Parada visual:** Wompi responde 403 si la vuelta es a `localhost` (medido por el backend). Se mira con el cliente en una dirección pública: un túnel o
      `develop`.
   7. **Por revisar con David al desbloquearla:** "Tendrás 30 minutos para pagarla" escribe un plazo que en el backend es un ajuste.
+- **Enmienda 15 (30 dic, 14:16): fase I5, el retoque tras la parada de I3.** Va antes que I4, que sigue bloqueada. David miró I2 e I3 contra su backend local
+  (12:00 a 12:12), la sesión Mentor las miró en un cliente compilado con datos inventados, y de las dos salieron seis cambios. La sesión se los listó y
+  preguntó si los aprobaba; respuesta de David: **"si, apruebo".** Esta enmienda es la fase entera: no hay otro apartado de I5 en el plan.
+  Sustituye a `verificacion.md`, "2. Consecuencias de lo decidido", y a la fase I, en lo que dicen de cambiar el propio correo.
+  1. **El correo, de solo lectura en el perfil** (David, 14:05: "preferiria que un usuario no pueda de buenas a primeras cambiarse el correo, sino solicitar a
+     asoprado por correo que a su cuenta le asignen un nuevo correo"). Deja de ser un campo y se lee como la cédula, para todas las cuentas. Debajo, solo a
+     un turista: "Para cambiarlo, escríbenos a" y el correo de ASOPRADO (`AppFooter.contactEmail`) como `AppLink`, con `Key('profile_email_contact')`, que lo abre con `AppShell.emailOpenerOf`. Se van
+     `ProfileField.email`, `ProfileSaveResult.emailChanged`, `EntryNotice.emailChanged` y el cierre de sesión que traían. `ProfileScreen` gana
+     `urlOpenerService` y la tabla de rutas se lo pasa: sin eso, la prueba no puede ver qué se abre. ASOPRADO lo cambia desde el formulario de usuario del
+     panel, que ya tiene el campo y no se toca.
+  2. **El aviso al eliminar la cuenta** dice "No podrás volver a entrar ni crear otra cuenta con este correo o esta cédula. Si después quieres recuperarla,
+     escríbenos a asoprado2008@yahoo.es.", en lugar de "Si la eliminas, cerraremos tu sesión en este dispositivo.". El correo sale de
+     `AppFooter.contactEmail`, como texto y no como enlace. **Sigue siendo un solo diálogo:** David pidió (14:40) una confirmación que lo aclare "sin atiborrar",
+     y ese diálogo ya es la pregunta antes de borrar; la sesión propuso no añadir otro, y David confirmó el texto (14:48).
+     Comprobado por David en su backend local (14:31): tras eliminar una cuenta, registrarse con su correo responde "Este usuario ya se encuentra registrado.".
+     Leído en el código: un administrador la recupera desde el tablero de usuarios; vuelve inactiva y hay que activarla.
+     Cuando BE-85 decida qué pasa con las reservas de una cuenta eliminada, se revisa.
+  3. **La verificación del correo, con una sola indicación a la vez.** Hoy ofrece pedir otro enlace ante cualquier fallo. Queda así:
+     - Sin respuesta, o con un 5xx: el motivo y "Verificar mi cuenta". Sin formulario: el enlace puede servir todavía.
+     - Con un 4xx: el motivo y el formulario, encabezado "¿Problemas con el enlace?", con "Pedir otro enlace" como botón principal. "Verificar mi cuenta" y
+       la frase que lo anuncia se van: ese enlace ya no sirve.
+     - En el inicio de sesión el formulario no cambia: conserva su encabezado y su botón secundario.
+  4. **La barra de esa página lleva solo el logo,** que conduce a la portada; sin "Experiencias" ni la cuenta, también con una sesión abierta. `AppShell` y
+     `AppTopBar` ganan un parámetro `showsNavigation`, que vale `true` en las demás páginas. El pie no cambia.
+  5. **Una línea bajo la cabecera del diálogo de ingreso y registro:** `const Divider()`, como en la hoja de los términos, en teléfono y en escritorio. En
+     escritorio el contenido empieza a 24 px de ella (`AppSpacing.xl`), como en teléfono; hoy, a 8, el selector quedaría pegado.
+  6. **"Mis reservas" deja 48 px antes del pie** (`AppSpacing.section`; hoy, 24), y el registro dice **"Celular (opcional)"**, como el perfil.
+  7. **Archivos (14).** Primer commit, 5: `lib/view_models/profile_viewmodel.dart`, `lib/screens/profile_screen.dart`, `lib/app_router.dart`,
+     `test/profile_viewmodel_test.dart` y `test/auth_flow_test.dart`. Segundo, 10: `lib/view_models/verification_viewmodel.dart`,
+     `lib/screens/verification_screen.dart`, `lib/widgets/auth/resend_verification_form.dart`, `lib/widgets/common/app_shell.dart`,
+     `lib/widgets/common/app_top_bar.dart`, `lib/screens/auth_screen.dart`, `lib/widgets/auth/register_form.dart`, `lib/screens/my_reservations_screen.dart`,
+     `test/verification_viewmodel_test.dart` y, otra vez, `test/auth_flow_test.dart`. `test/ui_render_test.dart` no hace falta tocarlo.
+  8. **Pruebas.** En `profile_viewmodel_test.dart` **se van dos, y solo dos:** "a new e-mail address closes the session and says so" y "a new e-mail address the
+     API rejects leaves the session open"; comprueban algo que deja de existir. Se añaden:
+     - `VerificationViewModel`: sin respuesta y con un 500, el motivo queda y no se ofrece otro enlace.
+     - De pantalla, en `auth_flow_test.dart`: en el perfil, el correo no está en un campo, y el enlace de un turista entrega `mailto:` con el correo de
+       ASOPRADO; un administrador lee su correo y no ve esa frase; en la verificación, la barra solo tiene el logo con una sesión abierta; sin respuesta, queda el
+       botón y no hay formulario; con un 400, queda el formulario y no hay botón.
+  9. **Criterio de aceptación:** `grep -rn "emailChanged" lib test | wc -l` da 0 (hoy, 6); `grep -rn "ProfileField.email" lib test | wc -l` da 0 (hoy, 9);
+     `grep -rn "cerraremos tu sesión" lib | wc -l` da 0 (hoy, 2); `grep -rn "asoprado2008" lib | wc -l` da 1, como hoy: el correo no se vuelve a escribir; `grep -rn "showsNavigation: false" lib/screens | wc -l` da 1 (hoy, 0);
+     `grep -c "const Divider()" lib/screens/auth_screen.dart` da 1 (hoy, 0); `grep -c "Teléfono" lib/widgets/auth/register_form.dart` da 0 (hoy, 1);
+     `grep -c "bottom: AppSpacing.section" lib/screens/my_reservations_screen.dart` da 1 (hoy, 0); la comprobación de interfaz da 0; y la compuerta, en PASS,
+     con 422 pruebas y 72 `testWidgets` como mínimo (hoy, 418 y 67).
+  10. **Fuera de alcance:** el formulario de usuario del panel; que un pago con 409 diga dos cosas a la vez (es de I4); "Experienc…" cortado a 320 px (la
+      sesión propuso dejarlo así y no entró en la lista aprobada); y que la API rechace el cambio de correo, que se pide al backend (`docs/para-el-backend.md`, A8).
+  11. **Parada visual: sí,** y ahí se detiene la corrida: I4 está bloqueada y sin aprobar. A 375 y a 1280 px: el perfil de un turista y su diálogo de eliminar;
+      la verificación antes de tocar el botón, sin respuesta y con un enlace vencido; el ingreso y el registro, quietos y desplazados; y el final de "Mis reservas".
+  12. **Medido por la sesión antes de escribirla,** en una copia fuera del repositorio con los seis cambios hechos: análisis sin nada que reportar; 422 pruebas en
+      verde; ningún desborde a 320, 375, 599, 600, 899 y 1280 px, con la letra a 1,0 y a 2,0; y las pantallas, miradas en Chrome a 375 y 1280 px con datos
+      inventados. No corrió `tool/check.dart` ni lo probó contra un backend.
+  13. **Commits:**
+      ```text
+      feat(profile): show the e-mail address without letting it be changed
+
+      Whoever held an open session could move the account to another address
+      with no password and no proof of owning it.
+      - The profile reads the address, as it does the ID number, and tells a
+        tourist to write to ASOPRADO, who can change it from the panel.
+      - The notice and the sign-out of an address changed there are gone.
+      - Before an account is deleted, the dialog says that it cannot come
+        back with the same address or ID number.
+      ```
+      ```text
+      fix(auth): leave one thing to do on the page that verifies the e-mail
+
+      After any failure the page asked to verify and to ask for another link
+      at once, even when the link was still good.
+      - Without an answer it only tries again; a rejected link leaves only
+        the form that asks for another.
+      - Its bar keeps the logo alone.
+      - The sign-in dialog has a line under its header, where the content
+        used to be cut against the logo.
+      - "Mis reservas" leaves 48 px over the foot, and the sign-up calls the
+        phone "Celular", as the profile does.
+      ```
+  14. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, antes de `Fase_I4`, y `current_target` es `Fase_I5`: lo escribió la sesión
+      Mentor con autorización de David (14:48).

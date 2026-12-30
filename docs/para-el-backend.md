@@ -18,6 +18,8 @@
 > que esté terminado cuando le toque. BE-102 está en `develop` desde el 30 dic (PR #136), y sobre `4a19778` A1 y A2 siguen sin estar; lo demás no se
 > volvió a medir ese día.
 >
+> **A8 es nueva (30 dic, 14:16)** y va antes de A7. Se comprobó ese día sobre `9b2ff29`, en `item/be-105`, solo lectura.
+>
 > **Cómo se mantiene.** Lo escribe la sesión Mentor del cliente. Un punto hecho pasa a "Resuelto", con su fecha, y no se borra.
 > Los números cambiaron el 29 dic: "antes B2" es el que el punto tenía esa mañana.
 
@@ -30,6 +32,7 @@
 | **A3** | El turista cancela su reserva **sin pagar** | Una ruta nueva, sin dinero | BE-72, entero, con A6 | `(backlog FE-32)` |
 | **A6** | El turista cancela su reserva **pagada** | Devolver dinero por la pasarela | BE-72, entero, con A3 | `(backlog FE-32)` |
 | **A4** | Borrar una cuenta suelta sus reservas vivas | El borrado que ya existe | BE-85 | Nada: el cliente ya borra cuentas |
+| **A8** | Un turista no cambia su propio correo | Una regla en la política de acceso y sus pruebas | No tiene | Nada: el cliente deja de enviarlo en la fase I5. **Va antes de A7** |
 | **A7** | Recuperar la contraseña | Dos rutas y un correo | No tiene | Que BE-85 esté hecha. **Si el 6 de enero no se ha empezado, no se hace** (David, 30 dic) |
 | **B1** | ASOPRADO cancela una reserva | Solicitud, aprobación y devolución | BE-71 | La fase J, si entra |
 | **B2** | "Qué incluye", como dato del paquete | Un campo nuevo | No tiene | `(backlog FE-31)`, fase K |
@@ -76,14 +79,22 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
   A6.
 - **A6. Que el turista cancele su reserva pagada,** con la política que David ya decidió (su fila BE-72). Es lo más grande de este
   apartado, porque devuelve dinero por la pasarela.
+- **A8. Que un turista no cambie su propio correo.** Decidido por David el 30 dic (14:05 y 14:16): lo pide a ASOPRADO por correo, y ASOPRADO lo cambia.
+  - **Hoy:** `PATCH /usuarios/{cedula}` acepta `email` en la cuenta propia (`UserAccessPolicy.assert_can_update` solo frena `role` e `is_active`), sin pedir la
+    contraseña y sin comprobar que el correo nuevo sea suyo. David lo probó en su backend local: lo cambió y entró con el nuevo.
+  - **El riesgo:** nadie cambia la cuenta de otro desde la suya, pero quien encuentre una sesión abierta se la puede llevar a su correo, y con A7 hecha podría
+    además poner otra contraseña. También deja escribir un correo ajeno, y su dueño ya no podría registrarse.
+  - **Se pide:** 403 cuando un turista envía `email` sobre su propia cuenta. Un administrador sigue pudiendo cambiar el de un turista: es el camino que queda, y el
+    panel ya tiene ese campo. **Quitarlo solo de la pantalla no basta:** la ruta seguiría abierta.
+  - **Por decidir allí con David:** si vale también para la cuenta propia de un administrador y de un superadministrador. Este último no tiene a nadie por encima
+    que se lo cambie. En el cliente, el perfil deja de ofrecerlo a todos.
+  - **Por qué antes de A7:** la recuperación manda el enlace al correo de la cuenta; mientras ese correo se pueda cambiar sin más, quien lo cambia se queda con ella.
+  - **Más adelante, si se quiere que lo haga el turista:** OWASP pide la contraseña actual, dejar el cambio pendiente y confirmarlo desde los dos correos, el viejo
+    y el nuevo (Authentication Cheat Sheet, sin segundo factor).
 - **A7. Recuperar la contraseña.** David dijo el 25 dic que "sí se tendrá", y el cliente conserva un enlace y una pantalla que hoy solo
   dicen que no está disponible: una puerta que no lleva a nada. El documento de requisitos no la pide, y en el
   backend salió del alcance (BE-11 y BE-52). **Va después de BE-85 (David, 30 dic).** Si el
   6 de enero el backend no la ha empezado, no se hace, y tampoco su fase en el cliente.
-
-**Por comprobar antes de pedir nada: verificar el correo en Brave** (antes B4). El 25 dic, contra el backend local de David, la petición
-previa recibió un 400 de la capa de CORS; el mismo enlace, en Chrome, verificó. La causa no se conoce y nadie lo ha repetido contra
-`develop`. Si allí también falla, pasa a ser lo primero de este apartado: sin verificar el correo no se entra.
 
 ## B. Después: el camino del administrador y del superadministrador
 
@@ -156,6 +167,10 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 
 ## Resuelto
 
+- **Verificar el correo en Brave** (antes B4, "por comprobar"): **no es del backend ni del navegador.** El 30 dic (12:00) falló igual en Chrome y en Brave. El enlace del
+  correo abre el cliente en `127.0.0.1:3000` y la API local de David solo admite el origen `localhost:3000`, así que la petición previa recibe un 400. Reproducido por
+  la sesión con el `CORSMiddleware` de Starlette. Se arregla en el `.env` local, con `FRONTEND_URL=http://localhost:3000/#`, como dice `.env.example`; su
+  bitácora del 10 nov ya lo contaba. Que el `.env` tenga `127.0.0.1` está deducido del enlace: no se leyó. En `develop` no se ha comprobado.
 - **HU-09, el detalle de una reserva con su pago y los filtros del historial:** `(backlog BE-95)`, PR #133, 28 dic.
 - **HU-08, las métricas por paquete:** las cuentas, el valor confirmado y la conversión, `(backlog BE-75)`, PR #134, 28
   dic; las visualizaciones, `(backlog BE-96)`, PR #135, 29 dic.
