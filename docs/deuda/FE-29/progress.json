@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_I3",
+  "current_target": "Fase_I4",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -73,8 +73,8 @@
       "description": "Registro con las dos versiones (términos y política) y sin data_consent, el logo del diálogo de ingreso solo en teléfono, y la barra de reservar que se detiene encima del pie. 12 archivos previstos. Parada visual: no (se mira con I3)."
     },
     "Fase_I3": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "ea59eda, 94ec8ff",
       "description": "\"Mis reservas\" completa: grupo \"Todas\" con filtros por estado y fechas, detalle con dirección propia y sus pagos, \"Ver mi reserva\" tras un 409, y el aviso de cada vista de un paquete. Dos commits, 24 archivos previstos, con regla de parada. Parada visual: sí; recoge I2, el perfil y los 375 px."
     },
     "Fase_I4": {
@@ -99,6 +99,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I2 completa en dos commits: 5bb048f (registro con las dos versiones y la barra encima del pie) y 2d9f4d0 (Enmienda 13: el logo del diálogo de ingreso, solo en teléfono; la prueba 1 de test/ui_render_test.dart exige que no esté a 800 px). Compuerta: formato 0, análisis 0, 365 pruebas; 59 testWidgets: es la línea base de I3. Sin parada visual: se mira en la de I3. Sigue Fase_I3.",
+  "last_handoff": "Fase I3 completa en dos commits: ea59eda (filtros en \"Todas\", detalle con dirección propia y sus pagos, \"Ver mi reserva\" tras un 409, un solo Total) y 94ec8ff (la vista de un paquete). 24 archivos. Compuerta: formato 0, análisis 0, 418 pruebas; 67 testWidgets. Parada visual: SÍ, falta que David la mire (recoge I2, el perfil y los 375 px). Sigue Fase_I4, bloqueada hasta A1 y A2 del backend y sin aprobar.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
