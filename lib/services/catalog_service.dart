@@ -2,14 +2,49 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter/foundation.dart';
 import '../abstractions/api_client.dart';
 import '../models/tourist_service_model.dart';
+import '../utils/date_formatter.dart';
 
 /// Domain Service responsible for tourist package operations.
 /// Interacts directly with the [ApiClient] abstraction enforcing pure JSON contracts for entity mutations.
 class CatalogService {
+  /// Creates the service. With [sharesRequestsInFlight], whoever asks for
+  /// the catalog, or for the days of a package, while that same request has
+  /// not been answered yet gets its answer instead of sending another one.
+  ///
+  /// The pages of a package are stacked over the cover when one is opened
+  /// by its address, and each asks for the catalog: sharing makes that one
+  /// request (ADR-0007). The administration does not share: its board
+  /// writes and reads again at once, and a shared read could be the one
+  /// from before the change.
+  CatalogService({bool sharesRequestsInFlight = false})
+    : _sharesRequestsInFlight = sharesRequestsInFlight;
+
   final ApiClient _apiClient = ApiClient();
 
+  final bool _sharesRequestsInFlight;
+
+  /// The request for the catalog that has not been answered yet, when the
+  /// service shares it. It is not a cache: it is forgotten as soon as it
+  /// ends, with an answer or with a failure.
+  Future<List<TouristService>>? _servicesInFlight;
+
+  /// The requests for the days of a package that have not been answered
+  /// yet, by what they ask for: the package and the range.
+  final Map<String, Future<List<DateTime>>> _availabilityInFlight = {};
+
   /// Fetches the list of all active and available tourist packages.
-  Future<List<TouristService>> fetchServices() async {
+  ///
+  /// A service that shares hands every caller the request already in
+  /// flight, so a failure reaches all of them; the next call, such as a
+  /// retry, asks the API again.
+  Future<List<TouristService>> fetchServices() {
+    if (!_sharesRequestsInFlight) return _requestServices();
+    return _servicesInFlight ??= _requestServices().whenComplete(
+      () => _servicesInFlight = null,
+    );
+  }
+
+  Future<List<TouristService>> _requestServices() async {
     try {
       final response = await _apiClient.get('/servicios/');
 
@@ -22,6 +57,54 @@ class CatalogService {
     } catch (e) {
       debugPrint('Error in CatalogService (fetchServices): $e');
       throw Exception('No pudimos cargar los paquetes.');
+    }
+  }
+
+  /// The days on which the package [serviceId] can be booked, between [from]
+  /// and [to].
+  ///
+  /// Each one is a calendar day at local midnight, so it equals
+  /// `DateTime(year, month, day)`. An empty list is an answer: the API says
+  /// that no day of the range can be booked. Anything that is not a list of
+  /// days throws, so a failure is never taken for "no days".
+  ///
+  /// A service that shares hands over the request already in flight for
+  /// the same package and the same range, as [fetchServices] does.
+  Future<List<DateTime>> fetchAvailability(
+    int serviceId,
+    DateTime from,
+    DateTime to,
+  ) {
+    final endpoint = Uri(
+      path: '/servicios/$serviceId/disponibilidad',
+      queryParameters: {
+        'date_from': formatApiDate(from),
+        'date_to': formatApiDate(to),
+      },
+    ).toString();
+
+    if (!_sharesRequestsInFlight) return _requestAvailability(endpoint);
+    return _availabilityInFlight[endpoint] ??= _requestAvailability(endpoint)
+        .whenComplete(() {
+          // A block, not an arrow: an arrow would hand the removed request
+          // back to whenComplete, which would then wait for itself.
+          _availabilityInFlight.remove(endpoint);
+        });
+  }
+
+  Future<List<DateTime>> _requestAvailability(String endpoint) async {
+    try {
+      final response = await _apiClient.get(endpoint);
+
+      if (response['success']) {
+        final days = response['data'] as List;
+        return days.map((day) => DateTime.parse(day.toString())).toList();
+      } else {
+        throw Exception(response['message']);
+      }
+    } catch (e) {
+      debugPrint('Error in CatalogService (fetchAvailability): $e');
+      throw Exception('No pudimos cargar las fechas disponibles.');
     }
   }
 

@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  /// Dark background: cover, footer and the veil over photos.
+  /// Dark background: the footer, and what stands behind a photo or in its
+  /// place.
   static const forest = Color(0xFF123524);
 
   /// Page background.
@@ -53,6 +54,10 @@ class AppColors {
   /// Loading placeholders.
   static const skeleton = Color(0xFFDCE3DC);
 
+  /// The shine that crosses a loading placeholder: [skeleton] halfway to
+  /// [surface]. Nothing is written over it.
+  static const skeletonShine = Color(0xFFEEF1EE);
+
   /// Background of what cannot be chosen.
   static const disabledFill = Color(0xFFEFF1EC);
 
@@ -63,11 +68,66 @@ class AppColors {
   /// four contrasts is 5.4:1.
   static const onForest = Color(0xFFFFFFFF);
 
-  /// Veil of [forest] that rises from the bottom of a photo so the text placed
-  /// over it can be read.
-  static const photoVeil = LinearGradient(
-    begin: Alignment.bottomCenter,
-    end: Alignment.topCenter,
-    colors: [Color(0xE6123524), Color(0x00123524)],
-  );
+  /// The tone a link over [forest] takes under the pointer, with the
+  /// keyboard focus and while it is pressed: [onForest] at 20 %. The tone
+  /// Material gives by default is a dark one, which the green hides. Over
+  /// [forest] it tells itself apart at 1.9:1, and [onForest] text over it
+  /// stays at 7.2:1.
+  static const forestOverlay = Color(0x33FFFFFF);
+
+  /// Veil over the page that stays below the sign-in while it is open:
+  /// black at 54 %, the one Material puts behind any dialog, so every dialog
+  /// of the client dims the page alike. Nothing is written over it.
+  static const dialogScrim = Color(0x8A000000);
+
+  /// Even black veil over the whole cover photo, at 54 %, so the text
+  /// centred on it can be read.
+  ///
+  /// It is not part of the "Arrozal" palette: David chose it at the visual
+  /// stop of the package page. [onScrim] text reads over it at 4.6:1 even
+  /// where the photo is white. Lowering it is changing this one number: at
+  /// 40 % (`0x66000000`) white text over a white photo falls to 2.9:1, so
+  /// then it is this photo that keeps the text readable, not the veil.
+  static const coverScrim = Color(0x8A000000);
+
+  /// Even black veil over each photo of the strip under the cover, at 54 %.
+  ///
+  /// A value of its own, apart from [coverScrim]: the photos of the strip
+  /// come from the API and can be anything, so this one stays where
+  /// [onScrim] text reads at 4.6:1 over a white photo, also if the veil of
+  /// the cover is lowered.
+  static const stripScrim = Color(0x8A000000);
+
+  /// Text and icons over [coverScrim] and [stripScrim].
+  static const onScrim = Color(0xFFFFFFFF);
+
+  /// The word "Ecotur" inside the logo of ASOPRADO: the green of the field
+  /// the logo draws, so the word reads as part of it.
+  ///
+  /// It is not part of the "Arrozal" palette: David chose it at the visual
+  /// stop of the frame. Over the white of the logo it reads at 3.9:1, below
+  /// the 4.5:1 asked of running text: it is the word of a logotype, and no
+  /// other text uses this colour.
+  static const logoWord = Color(0xFF009614);
+
+  /// Where a photo should be and there is none to show: it has no address
+  /// or it did not download. The icon over it uses [onForestMuted], 9.6:1.
+  static const photoMissing = forest;
+
+  /// Background of the photo viewer: black, so nothing but the photo asks
+  /// to be looked at.
+  ///
+  /// Like the two veils, it is not part of the "Arrozal" palette: David
+  /// chose it at the visual stop of the package page.
+  static const viewerBackdrop = Color(0xFF000000);
+
+  /// Text and icons over [viewerBackdrop], 21:1.
+  static const onViewer = Color(0xFFFFFFFF);
+
+  /// The tone a control of the viewer takes under the pointer, with the
+  /// keyboard focus and while it is pressed: [onViewer] at 20 %. The tone
+  /// Material gives by default is a dark one, which black hides. Over
+  /// [viewerBackdrop] it tells itself apart at 1.7:1, and [onViewer] text
+  /// over it stays at 12.6:1.
+  static const viewerOverlay = Color(0x33FFFFFF);
 }

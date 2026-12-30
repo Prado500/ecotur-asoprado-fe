@@ -13,6 +13,29 @@ String categoryLabel(String category) => switch (category) {
   _ => category,
 };
 
+/// How many people a package is for, as the user reads it: "1 persona",
+/// "4 personas". It is `null` when the API gave no number to say.
+///
+/// It says the number and nothing else: the contract does not say whether
+/// the price is for each of them or for all.
+String? partySizeLabel(int partySize) => switch (partySize) {
+  < 1 => null,
+  1 => '1 persona',
+  _ => '$partySize personas',
+};
+
+/// How many days ahead, at least, a package has to be booked, as the user
+/// reads it: "Mínimo 1 día", "Mínimo 3 días". It is `null` when the API gave
+/// no number to say.
+///
+/// It says how many days and nothing else: whether there is a day to book is
+/// what the availability answers.
+String? minLeadDaysLabel(int minLeadDays) => switch (minLeadDays) {
+  < 1 => null,
+  1 => 'Mínimo 1 día',
+  _ => 'Mínimo $minLeadDays días',
+};
+
 /// What an entry of the audit log did, as the user reads it.
 String auditActionLabel(String action) => switch (action) {
   'CREATE' => 'Creación',
@@ -28,6 +51,28 @@ String auditEntityLabel(String entity) => switch (entity) {
   'User' => 'Usuario',
   'TouristService' => 'Paquete',
   _ => entity,
+};
+
+/// State of a reservation as the user reads it.
+///
+/// These are the four states the API sends; `pending` is a reservation that
+/// still waits for its payment.
+String reservationStatusLabel(String status) => switch (status) {
+  'pending' => 'Pendiente de pago',
+  'confirmed' => 'Confirmada',
+  'cancelled' => 'Cancelada',
+  'expired' => 'Vencida',
+  _ => status,
+};
+
+/// Name of one of the groups in which the API lists a tourist's own
+/// reservations, as the user reads it.
+String reservationGroupLabel(String group) => switch (group) {
+  'upcoming' => 'Próximas',
+  'past' => 'Pasadas',
+  'cancelled' => 'Canceladas',
+  'expired' => 'Vencidas',
+  _ => group,
 };
 
 /// Name of a user role as the user reads it.

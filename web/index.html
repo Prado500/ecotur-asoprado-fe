@@ -33,6 +33,61 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <!--
+    Loading screen: what the browser paints while the engine and the code
+    download, instead of a blank page. Plain HTML and CSS: no text, no font
+    and nothing fetched from another domain. The colours repeat canvas, line
+    and forest from lib/theme/app_colors.dart; the sizes, AppRadii and
+    AppSpacing from lib/theme/app_dimens.dart. The style lives inside the
+    block so that removing the block removes all of it.
+  -->
+  <div id="loading">
+    <style>
+      #loading {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #FBFAF6;
+      }
+      #loading img {
+        width: 96px;
+        height: 96px;
+        border-radius: 6px;
+      }
+      #loading .loading-track {
+        width: 96px;
+        height: 4px;
+        margin-top: 24px;
+        border-radius: 999px;
+        background: #D5DDD6;
+        overflow: hidden;
+      }
+      #loading .loading-mark {
+        width: 40%;
+        height: 100%;
+        border-radius: 999px;
+        background: #123524;
+        animation: loading-slide 1.2s ease-in-out infinite alternate;
+      }
+      @keyframes loading-slide {
+        from { transform: translateX(0); }
+        to { transform: translateX(150%); }
+      }
+      /* Still when the browser asks for less motion. */
+      @media (prefers-reduced-motion: reduce) {
+        #loading .loading-mark { animation: none; }
+      }
+    </style>
+    <img src="icons/Icon-192.png" alt="">
+    <div class="loading-track"><div class="loading-mark"></div></div>
+  </div>
+  <script>window.addEventListener('flutter-first-frame', function () { document.getElementById('loading').remove(); }, { once: true });</script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

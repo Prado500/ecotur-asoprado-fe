@@ -1,0 +1,345 @@
+import 'package:ecotur_app/app_router.dart';
+import 'package:ecotur_app/main.dart';
+import 'package:ecotur_app/screens/admin_dashboard_screen.dart';
+import 'package:ecotur_app/screens/catalog_screen.dart';
+import 'package:ecotur_app/screens/checkout_screen.dart';
+import 'package:ecotur_app/screens/details_screen.dart';
+import 'package:ecotur_app/services/session_service.dart';
+import 'package:ecotur_app/widgets/common/app_button.dart';
+import 'package:ecotur_app/widgets/common/app_top_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mockito/mockito.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'catalog_viewmodel_test.dart' show packageWith;
+import 'checkout_viewmodel_test.dart' show answered, rejected;
+import 'session_service_test.dart' show tokenWith;
+import 'ui_render_test.mocks.dart';
+
+// The whole application is mounted, with its theme and its real route
+// table. The services are doubled; the session is a real one that belongs
+// to each test, closed or signed in as the test says.
+
+void main() {
+  /// The package to book, which has no photos: a widget test downloads
+  /// none.
+  const packageId = 8;
+
+  /// Size of the window every test opens: a desktop.
+  const window = Size(1280, 800);
+
+  /// A day the package can be booked for: ten days from now, as a calendar
+  /// day.
+  final today = DateTime.now();
+  final day = DateTime(today.year, today.month, today.day + 10);
+
+  late SessionService session;
+  late MockAuthService auth;
+  late MockCatalogService catalog;
+  late MockUserService users;
+  late MockReservationService reservations;
+  late MockUrlOpenerService urlOpener;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    session = SessionService();
+    auth = MockAuthService();
+    catalog = MockCatalogService();
+    users = MockUserService();
+    reservations = MockReservationService();
+    urlOpener = MockUrlOpenerService();
+
+    when(catalog.fetchServices()).thenAnswer(
+      (_) async => [packageWith(id: packageId, category: 'agroturismo')],
+    );
+    when(
+      catalog.fetchAvailability(any, any, any),
+    ).thenAnswer((_) async => [day]);
+    // What the administrator home asks for when it opens.
+    when(
+      users.fetchMyProfile(),
+    ).thenAnswer((_) async => answered({'first_name': 'Admin'}));
+  });
+
+  /// Mounts the application at [address], on a desktop window, with its
+  /// doubles and the session of the test: closed, or signed in with [role].
+  Future<void> openAt(
+    WidgetTester tester,
+    String address, {
+    String? role,
+  }) async {
+    tester.view.physicalSize = window;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.defaultRouteNameTestValue = address;
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+
+    if (role != null) await session.establishSession(tokenWith({'role': role}));
+
+    await tester.pumpWidget(
+      EcoturApp(
+        services: AppServices(
+          session: session,
+          authService: auth,
+          catalogService: catalog,
+          userService: users,
+          reservationService: reservations,
+          urlOpenerService: urlOpener,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Brings [control] into the window, taps it and lets the page come to
+  /// rest.
+  Future<void> tapOn(WidgetTester tester, Finder control) async {
+    await tester.ensureVisible(control);
+    // The page is laid out again where it scrolled to before it is tapped.
+    await tester.pump();
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+  }
+
+  /// Taps the control with [key] and lets the page come to rest.
+  Future<void> tap(WidgetTester tester, String key) =>
+      tapOn(tester, find.byKey(Key(key)));
+
+  /// The address the router is at.
+  String address(WidgetTester tester) => GoRouter.of(
+    tester.element(find.byType(Navigator).first),
+  ).state.uri.toString();
+
+  /// Whether the button with [key] takes a tap.
+  bool isEnabled(WidgetTester tester, String key) =>
+      tester
+          .widget<ButtonStyleButton>(
+            find.descendant(
+              of: find.byKey(Key(key)),
+              matching: find.bySubtype<ButtonStyleButton>(),
+            ),
+          )
+          .onPressed !=
+      null;
+
+  final signIn = find.byKey(const Key('login_submit'));
+
+  /// The account of the bar without a session, on a desktop: a button that
+  /// leads to the sign-in.
+  final barSignIn = find.descendant(
+    of: find.byType(AppTopBar),
+    matching: find.byType(AppButton),
+  );
+
+  group('signing in to book', () {
+    /// Opens the page of the package without a session, chooses the day and
+    /// presses "Reservar".
+    Future<void> pressBook(WidgetTester tester) async {
+      await openAt(tester, AppRoutes.package(packageId));
+      await tapOn(tester, find.byKey(ValueKey<DateTime>(day)));
+      await tap(tester, 'booking_submit');
+    }
+
+    /// Types an address and a password and sends the sign-in.
+    Future<void> sendSignIn(WidgetTester tester) async {
+      await tester.enterText(
+        find.byKey(const Key('login_email')),
+        'ana@correo.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('login_password')),
+        'Secreta123',
+      );
+      await tap(tester, 'login_submit');
+    }
+
+    testWidgets('without a session, "Reservar" opens the sign-in over the '
+        'page of the package', (tester) async {
+      await pressBook(tester);
+
+      expect(signIn, findsOneWidget);
+      expect(find.byKey(const Key('login_close')), findsOneWidget);
+      // The page the person was on is still painted, below the sign-in.
+      expect(find.byType(DetailsScreen), findsOneWidget);
+      expect(find.byType(CheckoutScreen), findsNothing);
+      verifyNever(auth.login(any, any));
+    });
+
+    testWidgets('a password the API rejects is said next to the form, and '
+        'the sign-in stays open', (tester) async {
+      when(auth.login(any, any)).thenAnswer(
+        (_) async => rejected('Credenciales inválidas.', statusCode: 401),
+      );
+      await pressBook(tester);
+
+      await sendSignIn(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('login_error')),
+          matching: find.text('Credenciales inválidas.'),
+        ),
+        findsOneWidget,
+      );
+      expect(signIn, findsOneWidget);
+      expect(isEnabled(tester, 'login_submit'), isTrue);
+      expect(find.byType(DetailsScreen), findsOneWidget);
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(session.isAuthenticated, isFalse);
+    });
+
+    testWidgets('a sign-in the API accepts closes it and opens the '
+        'confirmation of the chosen day', (tester) async {
+      when(auth.login(any, any)).thenAnswer(
+        (_) async => answered({
+          'access_token': tokenWith({'role': 'tourist'}),
+        }),
+      );
+      await pressBook(tester);
+
+      await sendSignIn(tester);
+
+      expect(signIn, findsNothing);
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+      expect(address(tester), AppRoutes.packageCheckout(packageId, day));
+      expect(session.isAuthenticated, isTrue);
+      verify(auth.login('ana@correo.com', 'Secreta123')).called(1);
+      // Signing in books nothing by itself.
+      verifyNever(reservations.createReservation(any, any));
+    });
+
+    testWidgets('closing it with the cross leaves the page of the package, '
+        'with its day chosen, and opens no confirmation', (tester) async {
+      await pressBook(tester);
+
+      await tap(tester, 'login_close');
+
+      expect(signIn, findsNothing);
+      expect(find.byType(DetailsScreen), findsOneWidget);
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(address(tester), AppRoutes.package(packageId));
+      // "Reservar" only takes a tap while a day is chosen.
+      expect(isEnabled(tester, 'booking_submit'), isTrue);
+      expect(session.isAuthenticated, isFalse);
+    });
+
+    testWidgets('Escape closes it, and so does a tap outside it; neither '
+        'opens the confirmation', (tester) async {
+      await pressBook(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(signIn, findsNothing);
+      expect(find.byType(DetailsScreen), findsOneWidget);
+
+      await tap(tester, 'booking_submit');
+      expect(signIn, findsOneWidget);
+      // Next to the left edge of the window, which the dialog does not
+      // reach.
+      await tester.tapAt(Offset(1, window.height / 2));
+      await tester.pumpAndSettle();
+
+      expect(signIn, findsNothing);
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(address(tester), AppRoutes.package(packageId));
+    });
+
+    testWidgets('an administrator who signs in there is taken to the '
+        'administrator home, not to a confirmation', (tester) async {
+      when(auth.login(any, any)).thenAnswer(
+        (_) async => answered({
+          'access_token': tokenWith({'role': 'admin'}),
+        }),
+      );
+      await pressBook(tester);
+
+      await sendSignIn(tester);
+
+      expect(find.byType(AdminDashboardScreen), findsOneWidget);
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(address(tester), AppRoutes.admin);
+    });
+  });
+
+  group('the sign-in opened from the bar', () {
+    testWidgets('stands over the page of the package, and closing it leaves '
+        'that page, not the cover', (tester) async {
+      await openAt(tester, AppRoutes.package(packageId));
+
+      await tapOn(tester, barSignIn);
+
+      expect(signIn, findsOneWidget);
+      // The page the person was on is still painted, below the sign-in.
+      expect(find.byType(DetailsScreen), findsOneWidget);
+
+      await tap(tester, 'login_close');
+
+      expect(signIn, findsNothing);
+      expect(find.byType(DetailsScreen), findsOneWidget);
+      expect(address(tester), AppRoutes.package(packageId));
+      expect(session.isAuthenticated, isFalse);
+    });
+  });
+
+  group('the sign-in opened by its address', () {
+    testWidgets('stands over the cover, and closing it leaves the '
+        'cover', (tester) async {
+      await openAt(tester, AppRoutes.login);
+
+      expect(signIn, findsOneWidget);
+      expect(find.byType(CatalogScreen), findsOneWidget);
+
+      await tap(tester, 'login_close');
+
+      expect(signIn, findsNothing);
+      expect(find.byType(CatalogScreen), findsOneWidget);
+      expect(address(tester), AppRoutes.home);
+    });
+  });
+
+  group('a session the API ends', () {
+    final notice = find.byKey(const Key('session_ended_notice'));
+
+    testWidgets('takes a tourist from a page that asks for the session to '
+        'the cover, which says so in view and offers the sign-in', (
+      tester,
+    ) async {
+      await openAt(
+        tester,
+        AppRoutes.packageCheckout(packageId, day),
+        role: 'tourist',
+      );
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+
+      // What the HTTP client does when the API answers 401 to the token.
+      await session.expire();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(find.byType(CatalogScreen), findsOneWidget);
+      expect(address(tester), AppRoutes.home);
+      expect(notice, findsOneWidget);
+      // Seen without scrolling: the catalog starts further down.
+      expect(tester.getRect(notice).bottom, lessThan(window.height));
+      // The mark is lowered, so the person is told once.
+      expect(session.sessionExpired, isFalse);
+
+      // Without a session the account of the bar is a button, and it leads
+      // to the sign-in.
+      await tapOn(tester, barSignIn);
+      expect(signIn, findsOneWidget);
+    });
+
+    testWidgets('the cover says nothing to whoever opens it without having '
+        'lost a session', (tester) async {
+      await openAt(tester, AppRoutes.home);
+
+      expect(find.byType(CatalogScreen), findsOneWidget);
+      expect(notice, findsNothing);
+    });
+  });
+}

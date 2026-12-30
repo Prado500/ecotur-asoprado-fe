@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Import application screens
 import 'package:ecotur_app/screens/auth_screen.dart';
@@ -17,17 +18,30 @@ import 'package:ecotur_app/screens/admin_user_form_screen.dart'; // <-- Nuevo im
 // Import domain and state management services
 import 'package:ecotur_app/services/catalog_service.dart';
 import 'package:ecotur_app/services/auth_service.dart';
+import 'package:ecotur_app/services/reservation_service.dart';
 import 'package:ecotur_app/services/session_service.dart';
+import 'package:ecotur_app/services/url_opener_service.dart';
 import 'package:ecotur_app/services/user_service.dart'; // <-- Import corregido
+
+// Import the theme the application mounts
+import 'package:ecotur_app/theme/app_theme.dart';
 
 // Import the widgets the screens are expected to paint
 import 'package:ecotur_app/widgets/common/app_empty_state.dart';
-import 'package:ecotur_app/widgets/common/custom_bottom_nav_bar.dart';
+import 'package:ecotur_app/widgets/common/app_logo.dart';
+import 'package:ecotur_app/widgets/common/app_shell.dart';
 
 import 'ui_render_test.mocks.dart';
 
 // Inject UserService into the Mock generator
-@GenerateMocks([CatalogService, AuthService, SessionService, UserService])
+@GenerateMocks([
+  CatalogService,
+  AuthService,
+  SessionService,
+  UserService,
+  ReservationService,
+  UrlOpenerService,
+])
 void main() {
   setUpAll(() {
     dotenv.loadFromString(
@@ -47,6 +61,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AuthScreen(
               authService: mockAuthService,
               sessionService: mockSessionService,
@@ -59,34 +74,46 @@ API_URL=http://localhost:8000
         expect(find.byKey(const Key('login_email')), findsOneWidget);
         expect(find.byKey(const Key('login_password')), findsOneWidget);
         expect(find.byKey(const Key('login_submit')), findsOneWidget);
+        // It is a dialog of its own: the cross that closes it is in view,
+        // and the logo is the only image it paints.
+        expect(find.byKey(const Key('login_close')), findsOneWidget);
+        expect(find.byType(AppLogo), findsOneWidget);
+        expect(find.byType(Image), findsOneWidget);
       },
     );
 
-    // --- TEST 2: CATALOG SCREEN (TOURIST VIEW) ---
+    // --- TEST 2: PUBLIC COVER WITH THE CATALOG (NO SESSION) ---
     testWidgets(
-      'Should render the Catalog screen for Tourists with BottomNav',
+      'Should render the public cover inside the shared frame without a session',
       (WidgetTester tester) async {
         final mockCatalogService = MockCatalogService();
-        final mockSessionService = MockSessionService();
+        // The real session over empty storage: nobody is signed in. A
+        // generated double would never tell the frame that it changed.
+        SharedPreferences.setMockInitialValues({});
+        final session = SessionService();
 
         when(mockCatalogService.fetchServices()).thenAnswer((_) async => []);
-        when(
-          mockSessionService.checkExistingSession(),
-        ).thenAnswer((_) async => false);
-        when(mockSessionService.userRole).thenReturn('tourist');
+
+        // The cover takes most of the height of the window. In one this
+        // tall the message of the empty catalog, which comes after it, is
+        // whole inside the window.
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: CatalogScreen(
               catalogService: mockCatalogService,
-              sessionService: mockSessionService,
+              sessionService: session,
             ),
           ),
         );
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('catalog_title')), findsOneWidget);
-        expect(find.byType(CustomBottomNavBar), findsOneWidget);
+        expect(find.byType(AppShell), findsOneWidget);
         expect(find.byType(AppEmptyState), findsOneWidget);
         verify(mockCatalogService.fetchServices()).called(1);
       },
@@ -97,12 +124,18 @@ API_URL=http://localhost:8000
       WidgetTester tester,
     ) async {
       final mockAuthService = MockAuthService();
+      // The page lives inside the shared frame, which listens to the
+      // session: a real one over empty storage, as in the cover above.
+      SharedPreferences.setMockInitialValues({});
+      final session = SessionService();
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildAppTheme(),
           home: VerificationScreen(
             token: "dummy_jwt_token",
             authService: mockAuthService,
+            sessionService: session,
           ),
         ),
       );
@@ -110,6 +143,11 @@ API_URL=http://localhost:8000
 
       expect(find.byKey(const Key('verification_title')), findsOneWidget);
       expect(find.byKey(const Key('verification_submit')), findsOneWidget);
+      expect(find.byType(AppShell), findsOneWidget);
+      // Nothing is sent, and no other link is offered, before the person
+      // asks for it.
+      expect(find.byKey(const Key('verification_resend')), findsNothing);
+      verifyNever(mockAuthService.verifyEmail(any));
     });
 
     // --- TEST 4: ADMIN DASHBOARD HUB ---
@@ -127,7 +165,10 @@ API_URL=http://localhost:8000
       );
 
       await tester.pumpWidget(
-        MaterialApp(home: AdminDashboardScreen(userService: mockUserService)),
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: AdminDashboardScreen(userService: mockUserService),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -157,6 +198,7 @@ API_URL=http://localhost:8000
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildAppTheme(),
           home: AdminKanbanScreen(
             entityType: 'paquetes',
             catalogService: mockCatalogService,
@@ -188,6 +230,7 @@ API_URL=http://localhost:8000
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildAppTheme(),
           home: AdminKanbanScreen(
             entityType: 'usuarios',
             catalogService: mockCatalogService,
@@ -221,6 +264,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AdminUserFormScreen(
               userService: mockUserService,
               sessionService: mockSessionService,
@@ -248,6 +292,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AdminCreatePackageScreen(catalogService: mockCatalogService),
           ),
         );
@@ -273,7 +318,7 @@ API_URL=http://localhost:8000
           description: 'Descripción',
           category: 'recreacional',
           basePrice: 50000,
-          maxCapacity: 10,
+          partySize: 10,
           isAvailable: true,
           imageUrls: [
             'https://azure.com/img1.jpg',
@@ -283,6 +328,7 @@ API_URL=http://localhost:8000
 
         await tester.pumpWidget(
           MaterialApp(
+            theme: buildAppTheme(),
             home: AdminCreatePackageScreen(
               catalogService: mockCatalogService,
               serviceToEdit: dummyService,

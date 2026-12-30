@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ecotur_app/abstractions/api_client.dart';
+import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/services/user_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,20 @@ void main() {
         encoding: anyNamed('encoding'),
       ),
     ).thenAnswer((_) async => response);
+  }
+
+  void answerGetsWith(http.Response response) {
+    when(
+      network.get(any, headers: anyNamed('headers')),
+    ).thenAnswer((_) async => response);
+  }
+
+  /// A session of its own, signed in with [token], as the application has one
+  /// after a sign-in.
+  Future<SessionService> signedInSession(String token) async {
+    final session = SessionService();
+    await session.establishSession(token);
+    return session;
   }
 
   /// Runs [request] with the doubled network in place of the real one.
@@ -136,6 +151,111 @@ void main() {
         'success': true,
         'data': {'cedula': '1234567'},
       });
+    });
+  });
+
+  group('ApiClient and the session', () {
+    test('a request sends the stored token as a bearer token', () async {
+      final session = await signedInSession('stored-token');
+      answerGetsWith(jsonAnswer(200, {'cedula': '1234567'}));
+
+      await overNetwork(
+        () => ApiClient(session: session).get('/usuarios/mi-perfil'),
+      );
+
+      final headers =
+          verify(
+                network.get(any, headers: captureAnyNamed('headers')),
+              ).captured.single
+              as Map<String, String>;
+      expect(headers['Authorization'], 'Bearer stored-token');
+    });
+
+    test('a 401 to a request that carried the token closes the session, '
+        'erases the token and still gives the error', () async {
+      final session = await signedInSession('rejected-token');
+      answerGetsWith(
+        jsonAnswer(401, {'detail': 'Su sesión ha expirado. Ingrese de nuevo.'}),
+      );
+
+      final result = await overNetwork(
+        () => ApiClient(session: session).get('/usuarios/mi-perfil'),
+      );
+
+      expect(session.isAuthenticated, isFalse);
+      expect(session.sessionExpired, isTrue);
+      expect(await SessionService().readToken(), isNull);
+      expect(result['success'], isFalse);
+      expect(result['statusCode'], 401);
+      expect(result['message'], 'Su sesión ha expirado. Ingrese de nuevo.');
+    });
+
+    test('a 401 to a request without a token, such as a wrong password, '
+        'marks nothing', () async {
+      final session = SessionService();
+      var notifications = 0;
+      session.addListener(() => notifications++);
+      answerPostsWith(jsonAnswer(401, {'detail': 'Credenciales incorrectas.'}));
+
+      final result = await overNetwork(
+        () => ApiClient(session: session).post('/usuarios/login', {
+          'email': 'ana@correo.com',
+          'password': 'equivocada',
+        }),
+      );
+
+      expect(session.sessionExpired, isFalse);
+      expect(notifications, 0);
+      expect(result['statusCode'], 401);
+      expect(result['message'], 'Credenciales incorrectas.');
+    });
+
+    test('any other error to a request that carried the token keeps the '
+        'session open', () async {
+      final session = await signedInSession('valid-token');
+      answerGetsWith(jsonAnswer(403, {'detail': 'No tiene permisos.'}));
+
+      final result = await overNetwork(
+        () => ApiClient(session: session).get('/usuarios/'),
+      );
+
+      expect(result['statusCode'], 403);
+      expect(session.isAuthenticated, isTrue);
+      expect(session.sessionExpired, isFalse);
+      expect(await session.readToken(), 'valid-token');
+    });
+  });
+
+  group('ApiClient when no answer can be read', () {
+    test('a request that gets no response gives a message and no status '
+        'code', () async {
+      when(
+        network.get(any, headers: anyNamed('headers')),
+      ).thenThrow(http.ClientException('XMLHttpRequest error.'));
+
+      final result = await overNetwork(
+        () => ApiClient(session: SessionService()).get('/servicios/'),
+      );
+
+      expect(result['success'], isFalse);
+      expect(result['message'], isA<String>());
+      expect(result.containsKey('statusCode'), isFalse);
+    });
+
+    test('a 200 whose body is not JSON gives its status code and its own '
+        'message, not the one of no response', () async {
+      final client = ApiClient(session: SessionService());
+      answerGetsWith(http.Response('<html>OK</html>', 200));
+      final unreadable = await overNetwork(() => client.get('/servicios/'));
+      when(
+        network.get(any, headers: anyNamed('headers')),
+      ).thenThrow(http.ClientException('XMLHttpRequest error.'));
+      final noResponse = await overNetwork(() => client.get('/servicios/'));
+
+      expect(unreadable['success'], isFalse);
+      expect(unreadable['statusCode'], 200);
+      expect(unreadable['message'], contains('200'));
+      expect(unreadable['message'], isNot(noResponse['message']));
     });
   });
 

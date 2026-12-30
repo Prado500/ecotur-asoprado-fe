@@ -52,9 +52,7 @@ class UserService {
       debugPrint('CRITICAL ERROR IN TOURIST SERVICE (registerTourist): $e');
       return {
         'success': false,
-        'message':
-            'No pudimos crear tu cuenta. Revisa tu conexión e inténtalo de '
-            'nuevo.',
+        'message': 'No pudimos crear tu cuenta. Inténtalo de nuevo.',
       };
     }
   }
@@ -67,10 +65,7 @@ class UserService {
       return await _apiClient.get('/usuarios/mi-perfil');
     } catch (e) {
       debugPrint('CRITICAL ERROR IN TOURIST SERVICE (fetchMyProfile): $e');
-      return {
-        'success': false,
-        'message': 'Unexpected network error loading profile.',
-      };
+      return {'success': false, 'message': 'No pudimos cargar tu perfil.'};
     }
   }
 

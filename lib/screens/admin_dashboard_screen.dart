@@ -1,5 +1,6 @@
-import 'package:ecotur_app/screens/admin_kanban_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../app_router.dart';
 import '../services/user_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
@@ -11,7 +12,6 @@ import '../widgets/admin/admin_bottom_nav_bar.dart';
 import '../widgets/common/app_card.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_skeleton.dart';
-import 'profile_screen.dart';
 
 /// The home of the administrator: a greeting and the three places to go from
 /// there (packages, users and the other options).
@@ -89,28 +89,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   }
 
   void _openPackages() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AdminKanbanScreen(entityType: 'paquetes'),
-      ),
-    );
+    context.go(AppRoutes.adminPackages);
   }
 
   void _openUsers() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AdminKanbanScreen(entityType: 'usuarios'),
-      ),
-    );
+    context.go(AppRoutes.adminUsers);
   }
 
+  /// The profile is put on top of this screen, so its arrow comes back here.
   void _openOptions() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const ProfileScreen()),
-    );
+    context.push(AppRoutes.profile);
   }
 
   @override

@@ -62,7 +62,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
     super.initState();
     _viewModel = AdminUserFormViewModel(
       widget.userService ?? UserService(),
-      widget.sessionService ?? SessionService(),
+      widget.sessionService ?? SessionService.shared,
       userToEdit: widget.userToEdit,
     );
     _viewModel.addListener(_onViewModelChange);

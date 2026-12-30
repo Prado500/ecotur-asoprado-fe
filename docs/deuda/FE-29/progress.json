@@ -1,0 +1,89 @@
+{
+  "plan_file": "docs/deuda/FE-29/plan.md",
+  "current_target": "Fase_J",
+  "phases": {
+    "Fase_A": {
+      "status": "completed",
+      "commit": "5be4c42",
+      "description": "Pantalla de carga en web/index.html, sin código Dart (la de menor riesgo)."
+    },
+    "Fase_B": {
+      "status": "completed",
+      "commit": "5eee978",
+      "description": "Una sola sesión (SessionService.shared), el cliente HTTP le pide el token y un 401 la cierra; mensajes en español, y el de red distingue \"no llegó respuesta\" de \"llegó y no se pudo leer\" sin afirmar una causa (ADR-0004)."
+    },
+    "Fase_C": {
+      "status": "completed",
+      "commit": "73f8696",
+      "description": "Datos con el contrato de hoy: party_size y disponibilidad en el paquete, modelo y servicio de reservas, formato de precios y fechas."
+    },
+    "Fase_D": {
+      "status": "completed",
+      "commit": "0cc15af",
+      "description": "Direcciones con go_router 17.5.0 en lib/app_router.dart, guarda por sesión en una función pura, tema público y sin bienvenida (ADR-0005)."
+    },
+    "Fase_E": {
+      "status": "completed",
+      "commit": "cada1d9",
+      "description": "Marco común (AppShell) y portada pública con el catálogo y \"Experiencias\". Parada visual: sí."
+    },
+    "Fase_E2": {
+      "status": "completed",
+      "commit": "9e76304",
+      "description": "Retoque de la portada y del catálogo tras la parada visual de E: catálogo en composición editorial, degradado solo detrás del texto de la portada (4,5:1 medido otra vez), marcador de carga con un brillo que se detiene solo, aspecto propio sin foto, frase nueva e icono de persona en teléfono sin sesión. Parada visual: sí."
+    },
+    "Fase_F": {
+      "status": "completed",
+      "commit": "7e96c69",
+      "description": "Detalle de un paquete con dirección propia, fotos (mosaico, página y carrusel) y calendario de fechas. Parada visual: sí."
+    },
+    "Fase_F2": {
+      "status": "completed",
+      "commit": "179a0ed",
+      "description": "Retoque tras la parada visual de F, primera mitad: portada reformada (foto nueva en dos tamaños, velo negro al 54 %, textos centrados que aparecen de abajo hacia arriba, 84 % del alto), franja de fotos de los paquetes que cambia sola y se puede pausar, pie centrado con los datos de ASOPRADO como texto y \"Ecotur ASOPRADO\" en la placa del logo. 12 archivos previstos. Parada visual: no (se mira con F3)."
+    },
+    "Fase_F3": {
+      "status": "completed",
+      "commit": "2cd436b, b5b92e1",
+      "description": "Retoque tras la parada visual de F, segunda mitad: flecha de volver en el detalle y en la página de fotos, sin el rótulo de fotos, visor de fondo oscuro con dirección propia (/paquetes/<id>/fotos/<n>; recargar abre la misma foto), \"qué incluye\" bajo la franja de datos, leído de la descripción, y una sola petición del catálogo y de la disponibilidad al abrir por su dirección el paquete, sus fotos o el visor (CatalogService comparte la petición en curso entre las cuatro páginas públicas). 14 archivos previstos. Parada visual: sí, la única del retoque."
+    },
+    "Fase_F4": {
+      "status": "completed",
+      "commit": "c689e0d",
+      "description": "Retoque tras la parada visual de F2 y F3 (segunda adenda, punto 12 G): el logo como una sola pieza, compuesto en el código (el logo de ASOPRADO entero con \"Ecotur\" dentro; sus medidas son de una maqueta de la sesión Mentor); la barra del teléfono más alta (propuesta: logo a 64 px y barra de 88, los de escritorio); el pie ordenado de izquierda a derecha, sin rótulos de más y sin desbordar con la letra del sistema al doble; 48 px entre la portada y la franja; y el enlace \"Más información\" del detalle, con su diálogo. 9 archivos previstos, 11 como mucho; ninguna prueba nueva. Parada visual: sí."
+    },
+    "Fase_G": {
+      "status": "completed",
+      "commit": "cc89bd9, f61492c, b862376",
+      "description": "Confirmar una reserva y pagar en dos toques: url_launcher, panel de pago y pruebas de pantalla de reservar y pagar (ADR-0006). Además, por el punto 12 D.3 de la segunda adenda: los días del calendario de 48 px en teléfonos estrechos (de 336 a 367 px de ancho) y el correo y los celulares del pie como enlaces. Por el punto 12 G.3 y G.7: esos enlaces se escriben sobre el pie que deja F4, y el correo del diálogo \"Más información\" pasa a ser enlace con ellos, por el mismo ShellViewModel. 24 archivos previstos, de 25: lleva regla de parada."
+    },
+    "Fase_H": {
+      "status": "completed",
+      "commit": "d6d31fc, 7133cdd",
+      "description": "Inicio de sesión sobre la página, verificación con reenvío y aviso de sesión terminada; pruebas de pantalla de las dos. Por el punto 12 G.5: el inicio de sesión es un diálogo solo, con el logo de una pieza de F4 y sin foto, que se cierra con una equis a la vista, con Escape y pulsando fuera."
+    },
+    "Fase_I": {
+      "status": "completed",
+      "commit": "e8c04f2",
+      "description": "Mis reservas (cuatro grupos, pagar una pendiente) y perfil con datos reales, edición y eliminación; la contraseña, en el marco."
+    },
+    "Fase_J": {
+      "status": "pending",
+      "commit": null,
+      "description": "Administración: marco común, panel con las cuentas por estado y listado de reservas con filtros."
+    },
+    "Fase_K": {
+      "status": "pending",
+      "commit": null,
+      "description": "Formulario de paquete con el contrato de hoy: party_size, modo de disponibilidad, franjas, antelación, reservas que quedaron fuera y la lista de fotos entera."
+    },
+    "Fase_L": {
+      "status": "pending",
+      "commit": null,
+      "description": "Tablero sin lupa, con el de usuarios por páginas (\"Ver más\") y con búsqueda por nombre o correo contra la API (BE-97); formulario de usuario y auditoría con sus seis acciones; se van los avisos flotantes y las barras inferiores."
+    }
+  },
+  "allowed_statuses": ["pending", "partial", "completed"],
+  "last_handoff": "Fase I COMPLETA en e8c04f2 (feat(account): add my reservations and a profile with real data). 11 archivos de los 14 previstos (no hizo falta tocar catalog_screen.dart, lib/theme/ ni los dobles generados). /mis-reservas (solo turista con sesión; ruta hija de /) lista los cuatro grupos de 20 en 20 con \"Ver más\", y una pendiente lleva el PaymentPanel de G; /perfil carga GET /usuarios/mi-perfil, edita con PATCH solo lo que cambió, cierra sesión y, a un turista, le deja eliminar la cuenta tras confirmar; cambiar el correo y eliminar cierran la sesión y la portada lo dice (EntryNotice en extra); la contraseña vive dentro de AppShell con sus textos. Criterio de la fase: entero. Compuerta: formato 0, análisis 0, 356 pruebas (326 + 30); 57 testWidgets (ninguna nueva: el plan no pide de pantalla aquí). PARADA VISUAL: sí (Enmienda 10): David mira G, H e I a 375 y a 1280 px antes de J. Dudas para David en handoff-I.md: un botón naranja \"Pagar\" por cada reserva pendiente; el total sale dos veces en una pendiente; un teléfono vaciado viaja como phone: null (el contrato no lo dice). current_target pasa a Fase_J.",
+  "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
+}

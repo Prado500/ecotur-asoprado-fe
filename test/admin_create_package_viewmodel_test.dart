@@ -27,7 +27,7 @@ void main() {
         description: 'Test Desc',
         category: 'agroturismo',
         basePrice: 50000,
-        maxCapacity: 15,
+        partySize: 15,
         isAvailable: true,
         imageUrls: [
           'https://ecoturasopradocdn2026.blob.core.windows.net/ecotur-images/1.jpg',

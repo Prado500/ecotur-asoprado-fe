@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text_style.dart';
+import '../common/app_link.dart';
 
 /// A checkbox with the sentence the person accepts by marking it.
 ///
@@ -81,7 +82,7 @@ class ConsentCheckbox extends StatelessWidget {
                         ),
                       ),
                       if (linkLabel != null)
-                        _InlineLink(label: linkLabel, onTap: onLinkTap),
+                        AppLink(label: linkLabel, onTap: onLinkTap),
                     ],
                   ),
                 ),
@@ -104,42 +105,6 @@ class ConsentCheckbox extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Words inside a sentence that open something: underlined, in the colour of
-/// a link, 48 px high and reachable with the keyboard.
-class _InlineLink extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
-
-  const _InlineLink({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      link: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.card,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              label,
-              style: AppTextStyles.bodySmallStrong.copyWith(
-                color: AppColors.info,
-                decoration: TextDecoration.underline,
-                decorationColor: AppColors.info,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../app_router.dart';
 import '../models/tourist_service_model.dart';
 import '../models/user_model.dart';
 import '../services/catalog_service.dart';
@@ -17,7 +19,6 @@ import '../widgets/common/app_card.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_skeleton.dart';
 import 'admin_create_package_screen.dart';
-import 'admin_dashboard_screen.dart';
 import 'admin_user_form_screen.dart';
 import 'audit_log_screen.dart';
 import 'catalog_screen.dart';
@@ -148,10 +149,7 @@ class _AdminKanbanScreenState extends State<AdminKanbanScreen> {
   }
 
   void _closeBoard() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const AdminDashboardScreen()),
-    );
+    context.go(AppRoutes.admin);
   }
 
   /// Searching inside a column does not exist yet: the button says so.
