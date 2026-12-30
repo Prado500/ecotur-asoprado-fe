@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 3.6 — 30 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`. La 3.0 saca de §5 lo que va al backend, que pasa a `docs/para-el-backend.md`, y pone al día §3 y §4, y la 3.1, con las fases G, H e I hechas y el contrato nuevo del backend a la vista (§4), y la 3.2, tras la parada visual de la fase I (§0, §3 y §4): bitácora `2026-12-29`. La 3.3 junta lo que hay que hacer al cerrar FE-29 (§4) y notas que solo estaban en la conversación (§6), la 3.4, el orden de trabajo hasta la entrega (§3 a §5), la 3.5, las fases I2 e I3 aprobadas (§3, §4 y §6), y la 3.6, con I2, I3 e I5 hechas y miradas, e I4 con lo que esperaba del backend (§3 a §6): bitácora `2026-12-30`.
+> **Versión 3.7 — 30 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`. La 3.0 saca de §5 lo que va al backend, que pasa a `docs/para-el-backend.md`, y pone al día §3 y §4, y la 3.1, con las fases G, H e I hechas y el contrato nuevo del backend a la vista (§4), y la 3.2, tras la parada visual de la fase I (§0, §3 y §4): bitácora `2026-12-29`. La 3.3 junta lo que hay que hacer al cerrar FE-29 (§4) y notas que solo estaban en la conversación (§6), la 3.4, el orden de trabajo hasta la entrega (§3 a §5), la 3.5, las fases I2 e I3 aprobadas (§3, §4 y §6), la 3.6, con I2, I3 e I5 hechas y miradas, e I4 con lo que esperaba del backend (§3 a §6), y la 3.7, con I4 hecha y auditada, a falta de su parada visual (§3 a §6): bitácora `2026-12-30`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -140,6 +140,8 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 30 dic | Wompi devuelve al turista al detalle de la reserva que pagó, y no a la lista. Es para probar: David lo juzga en la parada visual de I4 | `docs/deuda/FE-29/plan.md`, Enmienda 14; bitácora `2026-12-30` (10:57) |
 | 30 dic | **Un turista no cambia su propio correo:** lo pide a ASOPRADO, que lo cambia desde el panel. El perfil solo lo muestra, y al backend se le pide que rechace el cambio, antes de recuperar la contraseña | `docs/deuda/FE-29/plan.md`, Enmienda 15; `docs/para-el-backend.md`, A8; bitácora `2026-12-30` (14:05 a 14:48) |
 | 30 dic | La página de verificación pide una sola cosa a la vez y su barra lleva solo el logo; y el aviso al eliminar una cuenta dice que no se podrá crear otra con ese correo o esa cédula, y a quién escribir para recuperarla | `docs/deuda/FE-29/plan.md`, Enmienda 15; bitácora `2026-12-30` (14:16 y 14:48) |
+| 30 dic | **Pagar es un toque, en la misma pestaña, y se vuelve a la reserva que se pagó `(ADR-0010)`.** Quien vuelve sin sesión entra en esa misma página; el plazo se escribe con su número ("Tienes 30 minutos"), que se corrige a mano si el ajuste del backend cambia; la página pregunta sola tres veces si el pago ya se confirmó; y las dos pruebas de dinero entran | `docs/deuda/FE-29/plan.md`, Enmienda 16; bitácora `2026-12-30` (17:24 a 17:35) |
+| 30 dic | La parada visual de I4 va en dos partes: cinco casos en el equipo de David, antes del PR, y la vuelta real de Wompi en `develop`, apenas entre y antes de J. Sin túnel | `docs/deuda/FE-29/plan.md`, Enmienda 16, punto 15; bitácora `2026-12-30` |
 
 ## 4. Próximo paso
 
@@ -171,10 +173,10 @@ e I5, el retoque de su parada (Enmienda 15). Las tres en PASS, sin bloqueantes; 
 1. **David prueba la vuelta de Wompi,** antes de que el backend empiece A1. **Hecha el 30 dic,** con la sesión del backend (BE-105).
 2. **En paralelo.** Cliente: I2, I3 y su parada visual, con el retoque I5. Backend: A1 y A2, y después lo que dice `docs/para-el-backend.md`.
    **Hecho el 30 dic:** A1 y A2 entraron en el `develop` del backend ese día (PR #137).
-3. **Aquí estamos. Cliente: I4** (pagar en la misma pestaña y volver al detalle de la reserva que se pagó), sin cancelación. **Si al terminar I3 el backend no tiene A1 y A2, no se espera:** se
+3. **Cliente: I4** (pagar en la misma pestaña y volver al detalle de la reserva que se pagó), sin cancelación. **Hecha y auditada el 30 dic (`5d86456`). Aquí estamos: falta su parada visual,** primera parte, en el equipo de David. **Si al terminar I3 el backend no tiene A1 y A2, no se espera:** se
    pasa al punto 5 e I4 entra en el 6.
 4. **PR a `develop`** al terminar I4, o al terminar I3 si I4 espera. Si el backend ya tenía más cosas listas, tras la última fase del turista
-   que se pueda hacer con ellas.
+   que se pueda hacer con ellas. Apenas entre, la segunda parte de la parada de I4: la vuelta real de Wompi, en `develop`.
 5. **J, K y L,** la administración: se reescriben sobre el contrato de hoy, con un encargo aparte, se construyen y se revisan. **No se corren
    como están.**
 6. **Lo que falte del turista:** I4, si esperaba; y, si el tiempo rindió, las fases de lo que el backend tenga terminado de cancelar una
@@ -188,9 +190,8 @@ e I5, el retoque de su parada (Enmienda 15). Las tres en PASS, sin bloqueantes; 
 9. **Solo si el 6 de enero ya se va en este punto:** cancelar reservas, si aún no se hizo, y recuperar la contraseña. **Si ese día el backend no
    ha empezado A7, no se hace, ni allá ni aquí.**
 
-**I4 está escrita y sin aprobar.** Lo que la bloqueaba ya está: A1 y A2 en el backend, y la prueba de la vuelta de Wompi. Antes de correrla hay que ponerla al día
-con el contrato publicado (bloque 11 de `docs/para-el-cliente.md` del backend) y con la Enmienda 14, y que David la apruebe junto con el ADR-0010, que lleva
-propuesto dentro. **Mientras tanto no se lanza `/implementar-item FE-29`:** `progress.json` ya apunta a `Fase_I4`. Solo el
+**I4, hecha y auditada el 30 dic, en la rama y sin mezclar:** `5d86456`, 18 archivos; PASS, 0 bloqueantes, 4 opcionales; 456 pruebas. La sesión la miró en Chrome con datos inventados; David,
+todavía no. Sus cinco casos están en `docs/sesiones/relevo.md`, apartado 2. **No se lanza `/implementar-item FE-29`:** `progress.json` apunta a `Fase_J`, que se reescribe antes. Solo el
 ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
 de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
@@ -253,8 +254,7 @@ de HU-02 en `lib/screens/auth_screen.dart`.
   queda; el backend no tiene fila que la haga entrar (su backlog, BE-11 y BE-52). **Desde el 30 dic** el
   backend la hace después de BE-72, con BE-108 dentro. **Si el 6 de enero no la ha empezado, no se hace, ni allá ni en el cliente** (§4, puntos 6 y 9). Sin
   decidir: qué pasa con su pantalla si no entra.
-- **Dos pruebas de pantalla que hablan de dinero** (que el detalle pinte los pagos, y que pinte el aviso de devolución): primer opcional de la auditoría
-  de I3. La sesión propone que entren en I4, que toca esos mismos archivos.
+- **El retoque de I4,** si la parada deja algo: con él irían el icono de los botones que llevan a la página de pago y, si David quiere, una prueba más `(backlog FE-34)`.
 - **La severidad y los criterios de FE-33, FE-34 y FE-35,** nuevas del 30 dic.
 - El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.
 
@@ -313,6 +313,8 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
 - **Imágenes y otros binarios.** La sesión los escribe en el repositorio con la herramienta de entrega de
   archivos, no con la consola. Para sobrescribir uno que ya existe, antes hay que traerlo a la sesión y pasar
   su fecha de modificación; si no, la herramienta lo rechaza (visto el 24 dic con los iconos).
+- **El disco de la consola de la sesión en el equipo de David puede estar lleno** (30 dic: 2,7 MB libres de 9,8 GB): un `git archive` a un archivo sale cortado y sin que lo parezca. Los archivos se traen
+  con la herramienta de copia, 50 por llamada. No es el disco de David; se libera en la aplicación de Claude: Help, Troubleshooting, Free Up Cowork Disk Space.
 - **Datos de personas.** Las capturas y la base local de David llevan nombres y correos reales. No se copian a ningún documento ni a
   una respuesta; se dice "la cuenta de turista de David".
 - **El enlace de verificación dura 15 minutos.** Abrirlo no verifica: hay que tocar el botón, a propósito, porque algunos correos abren los enlaces solos (BE-50, del

@@ -1216,3 +1216,63 @@ Además, con las herramientas del navegador: `POST /servicios/<id>/vistas`, una 
 | Verificación | La barra con el logo solo, que lleva a la portada; el pie, igual | Antes de tocar; con la API apagada: motivo y botón; con un enlace vencido: motivo y formulario, con "Pedir otro enlace" en naranja; con sesión y sin ella |
 | Ingreso y registro | La línea bajo la cabecera, quietos y desplazados; en escritorio, la equis queda justo encima de ella; "Celular (opcional)" | "¿No te llegó el correo de verificación?": su formulario no cambia |
 | Mis reservas | El aire antes del pie, al final de la lista | Con lista y vacía |
+
+## Auditoría Fase I4 — 2026-12-30
+**Veredicto Fase I4: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I4 — **Tres comportamientos que funcionan y que ninguna prueba protege. No está en el handoff.** Con cada uno roto en una copia, las 456 pruebas siguen en verde: que pagar cancele la pregunta automática que estaba en espera (sin eso, el aviso de "te llevamos a pagar" cambiaría solo a "Estamos confirmando"); que la tarjeta del pago salga también al volver de Wompi a una reserva confirmada; y que el panel pinte el error cuando falla "Actualizar estado". Los tres medidos con la aplicación montada: hoy están bien. La Enmienda 16 no pide prueba para ellos. Destino: `docs/backlog.md`, baja, salvo que David quiera la segunda, que habla de dinero — `lib/view_models/payment_viewmodel.dart` (`pay`), `lib/screens/reservation_detail_screen.dart` (`_buildPaying`), `lib/widgets/reservations/payment_panel.dart` (`_buildConfirming`).
+[OPCIONAL] — Fase I4 — **Dos añadidos que el plan no pide. Declarados.** "Atrás" de Android, en la página de una reserva sin sesión, lleva a la portada; y si la persona cierra la página mientras se pide el pago, no se abre la de Wompi. Los dos son cortos, tienen prueba (rota la línea, se pone en rojo) y encajan con los puntos 2 y 8 de la enmienda. Destino: ninguno; se aceptan salvo que David diga otra cosa — `lib/screens/reservation_detail_screen.dart` (`PopScope`), `lib/view_models/payment_viewmodel.dart` (`pay`), `lib/view_models/checkout_viewmodel.dart` (`confirm`).
+[OPCIONAL] — Fase I4 — **Tres restos. Declarados (Residuales 1 a 3).** Un administrador que entra desde esa página hace que se pida la reserva una vez antes de ir a su panel; tras un 401 ahí no se dice "Tu sesión terminó."; y si se vuelve a pagar desde "Estamos confirmando" y pedir el pago falla, queda "Reintentar" y no "Actualizar estado". Ninguno contradice la enmienda. Destino: David, en la parada, el tercero; ninguno los otros dos.
+[OPCIONAL] — Fase I4 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+**Opcionales de la auditoría de I3 que esta fase cierra:** la prueba de que el detalle pinta los pagos y la del aviso de devolución, RESUELTO (`5d86456`); el detalle que decía dos cosas a la vez tras un 409 por vencida, RESUELTO (`5d86456`; medido: el estado y el panel dicen lo mismo); el comentario y el `amount` viejos de `payment_viewmodel.dart`, RESUELTO (`5d86456`).
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `5d86456` (18 archivos, +1497 −660) existe y es como dice el handoff. `7139c3f` toca solo `handoff-I4.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensaje, comparado con `diff` contra el punto 18 de la Enmienda 16:** idéntico, más la línea `Co-Authored-By`.
+- **ADR-0010, comparado con `diff` contra el punto 17:** idéntico. Los demás ADR, sin tocar.
+- **Archivos:** los 18 del punto 11, ninguno más. `pubspec.yaml`, `pubspec.lock` y `lib/theme/`, sin tocar.
+- **`progress.json`:** JSON válido; `Fase_I4` en `completed` con su hash; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `7139c3f`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (456 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I4: formato 0, análisis 0, 423 pruebas. Sobre los 17 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, 0 líneas.
+- **Criterio (punto 14):** `'_blank'`, 0; `'_self'` en servicios, 1; `se abre aparte`, 0; `30 minutos`, 1; `requestCheckout|openCheckout`, 0; `Router.neglect(`, 2; `_apiClient\.` en servicios, 32; comprobación de interfaz sobre las dos pantallas y el panel, 0, 0 y 0; 456 pruebas y 84 `testWidgets` (mínimo, 430 y 77).
+- **Puntos 1 a 10 de la enmienda:** todos en el diff. Los textos del punto 10, buscados en el código: cada uno, una vez.
+- **Pruebas:** existen y pasan todas las del punto 13. Se fueron las tres que nombra el punto 12; las demás que faltan están reescritas o juntadas con otra, como declara el handoff, dentro de los grupos que ese punto manda reescribir.
+- **Las pruebas fallan cuando deben:** de 31 roturas hechas en una copia, 27 ponen en rojo alguna prueba. De las otras cuatro, tres son el primer hallazgo y la cuarta es `'_self'`, que el ADR ya declara sin prueba.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0) y 11 estados en cada una: ningún desborde.
+  - Si una pregunta automática falla, se ve su error y la siguiente sigue en pie. Pagar antes de la primera la cancela.
+  - Si la sesión termina mientras se pide el pago, no se abre nada y la página pide entrar.
+  - `/mis-reservas` sin sesión, y un 401 en ella, siguen llevando a la portada.
+  - Un toque desde la lista abre el pago; al confirmar, la pantalla no cambia hasta que la página de pago se abre.
+- **Contrato, leído en el backend local** (`origin/develop`, `ce29502`, sin refrescar): `unapproved_payments` trae `gateway_transaction_id`, que puede ser `null`, y `status`; `redirect-url` termina en `/mis-reservas/<id de la reserva>`. Es lo que lee el cliente.
+- **`url_launcher_web` 2.4.3, leído:** abre con el nombre de ventana que se le da y responde `true` salvo con esquemas prohibidos, como dice el ADR.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModel no navegan y la pantalla no lee la sesión por su cuenta.
+- **Verificación final:** no aplica; la fase I4 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android, con Wompi ni contra un backend en marcha: tampoco que la página se abra en la misma pestaña, ni que el id que Wompi escribe en la dirección sea el que da la API.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I4: SÍ, en dos partes** (punto 15 de la enmienda y tabla del handoff).
+
+**1. En local, antes del PR, a 375 y a 1280 px.** Se pega `/#/mis-reservas/<id>?id=<transacción>&env=test` con datos de la base de David:
+
+| Pantalla | Qué mirar |
+|---|---|
+| Confirmar | El texto con los 30 minutos y "Confirmar y pagar": un toque, la misma pestaña |
+| Mis reservas y detalle | "Pagar", con un toque |
+| Vuelta, reserva pendiente recién creada, id inventado | "Estamos confirmando tu pago"; pregunta sola tres veces y se detiene. En teléfono, el pago arriba |
+| Vuelta, reserva pendiente, id de `unapproved_payments` | "Este pago no fue aprobado"; al tocar "Pagar", la dirección queda limpia, y "atrás" desde Wompi no repite el rechazo |
+| Vuelta, reserva confirmada, id de `payments` | "Tu reserva está confirmada" y la tarjeta del pago |
+| Vuelta, reserva cerrada, id de un rechazo viejo | No habla de un rechazo |
+| Sin sesión | El texto y "Iniciar sesión"; al entrar, la misma reserva |
+| Reserva de otra cuenta | "No encontramos esta reserva en tu cuenta." |
+
+**2. En `develop`, apenas entre el PR y antes de la fase J:** un pago rechazado y uno aprobado, tocando "Volver al comercio" en los dos. Que el id de la dirección aparezca en su lista.

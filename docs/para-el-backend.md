@@ -143,7 +143,7 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
 
 ## Acuse de recibo de `docs/para-el-cliente.md` (su versión 1.2, 30 dic)
 
-**Puesto al día el 30 dic (16:28):** cambian los bloques 1, 4, 10 y 11 de la tabla; los demás están como se escribieron el 29. David recorrió ese día, contra su backend
+**Puesto al día el 30 dic (18:18):** cambian los bloques 1, 3, 4, 10 y 11 de la tabla; los demás están como se escribieron el 29. David recorrió ese día, contra su backend
 local, el registro, la verificación, el detalle de una reserva pagada, el perfil y la eliminación de una cuenta.
 
 Leído entero el 29 dic (14:16). Lo que el cliente hace hoy con cada bloque, medido en `lib/` sobre `ee21c7c`, en la rama
@@ -154,7 +154,7 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 |---|---|
 | 1. El registro envía dos versiones | Implementado (FE-29, fase I2): lee los dos textos de sus rutas y envía la versión de cada uno; el turista ya no envía `data_consent` `(backlog FE-28)` |
 | 2. Ver los días y reservar | Implementado (FE-29, fases F y G) |
-| 3. Pagar | Implementado (FE-29, fases G e I) |
+| 3. Pagar | Implementado (FE-29, fases G, I e I4): desde I4, con un toque y en la misma pestaña |
 | 4. Historial y detalle | Implementado (FE-29, fases I e I3): los cinco grupos, los filtros por estado y por fechas, y el detalle con sus pagos aprobados |
 | 5. Antelación mínima | Se lee y se pinta. Escribirla, y `reservations_left_outside`, van en la fase K |
 | 6. Buscar cuentas | Va en la fase L. Hasta entonces, el tablero enseña solo las primeras 20 |
@@ -162,7 +162,7 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 | 8. Reservas para un admin | Va en la fase J, escrita sobre el contrato anterior: sin nombre, correo, búsqueda ni detalle |
 | 9. Panel de paquetes y métricas | Entra al reescribir la fase J |
 | 10. Avisar de cada vista | Implementado (FE-29, fase I3) |
-| 11. Volver de Wompi y pagos no aprobados | Va en la fase I4, la siguiente. La ruta `/mis-reservas/<id>` ya existe; el cliente todavía no lee `id` ni `unapproved_payments` |
+| 11. Volver de Wompi y pagos no aprobados | Implementado en la rama (FE-29, fase I4, `5d86456`), sin mezclar y sin ver contra un backend: lee `id` y `unapproved_payments`, y la ruta se conserva mientras se inicia sesión. **El cliente publicado en `develop` (`038d4a3`) no tiene la ruta** hasta el próximo PR |
 
 **Lo que el backend preguntó:**
 
