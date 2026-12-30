@@ -1,11 +1,17 @@
 import 'dart:async';
 
 import 'package:ecotur_app/models/reservation_model.dart';
+import 'package:ecotur_app/services/reservation_service.dart';
 import 'package:ecotur_app/view_models/my_reservations_viewmodel.dart';
 import 'package:ecotur_app/view_models/payment_viewmodel.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:mockito/mockito.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'api_client_test.mocks.dart';
+import 'catalog_service_test.dart' show jsonAnswer;
 import 'payment_viewmodel_test.dart' show listedReservation;
 import 'ui_render_test.mocks.dart';
 
@@ -47,6 +53,9 @@ void main() {
     when(
       reservationService.fetchMine(
         group: anyNamed('group'),
+        status: anyNamed('status'),
+        dateFrom: anyNamed('dateFrom'),
+        dateTo: anyNamed('dateTo'),
         limit: anyNamed('limit'),
         offset: anyNamed('offset'),
       ),
@@ -227,6 +236,35 @@ void main() {
       );
     });
 
+    test('that starts with the last reservation of the one before leaves it '
+        'out, and is still followed by another', () async {
+      final first = [
+        ...rows(fullPage - 1),
+        listedReservation('pending', id: fullPage),
+      ];
+      // One was booked meanwhile: every other one moved one place.
+      final second = [
+        listedReservation('pending', id: fullPage),
+        ...rows(fullPage - 1, firstId: fullPage + 1),
+      ];
+      apiLists(first, next: second);
+      await viewModel.load();
+      final payment = viewModel.paymentOf(first.last);
+
+      await viewModel.loadMore();
+
+      expect(viewModel.reservations, hasLength(39));
+      expect({for (final row in viewModel.reservations) row.id}, hasLength(39));
+      expect(viewModel.hasMore, isTrue);
+      expect(viewModel.paymentOf(first.last), same(payment));
+
+      // The API counts the 40 it gave, not the 39 on show.
+      await viewModel.loadMore();
+      verify(
+        reservationService.fetchMine(group: 'upcoming', limit: 20, offset: 40),
+      ).called(1);
+    });
+
     test('that arrives empty stops being offered and keeps what was '
         'brought', () async {
       final first = rows(fullPage);
@@ -285,6 +323,242 @@ void main() {
       verify(
         reservationService.fetchMine(group: 'upcoming', limit: 20, offset: 20),
       ).called(1);
+    });
+  });
+
+  group('the filters', () {
+    final from = DateTime(2027, 1, 10);
+    final to = DateTime(2027, 1, 20);
+
+    /// Opens the group with every reservation and forgets what was asked
+    /// for to get there.
+    Future<void> openAll() async {
+      await viewModel.selectGroup('all');
+      clearInteractions(reservationService);
+    }
+
+    test('are only there in the group with every reservation', () async {
+      apiLists(rows(1));
+      await viewModel.load();
+
+      for (final group in MyReservationsViewModel.groups) {
+        await viewModel.selectGroup(group);
+        expect(viewModel.canFilter, group == 'all', reason: group);
+      }
+    });
+
+    test('none chosen, none travels', () async {
+      apiLists(rows(1));
+
+      await viewModel.selectGroup('all');
+
+      expect(viewModel.isFiltered, isFalse);
+      verify(
+        reservationService.fetchMine(group: 'all', limit: 20, offset: 0),
+      ).called(1);
+    });
+
+    test('travel with the group as they are chosen, each time from the first '
+        'page', () async {
+      apiLists(rows(1));
+      await openAll();
+
+      await viewModel.selectStatus('confirmed');
+      await viewModel.selectDateFrom(from);
+      await viewModel.selectDateTo(to);
+
+      expect(viewModel.isFiltered, isTrue);
+      verifyInOrder([
+        reservationService.fetchMine(
+          group: 'all',
+          status: 'confirmed',
+          limit: 20,
+          offset: 0,
+        ),
+        reservationService.fetchMine(
+          group: 'all',
+          status: 'confirmed',
+          dateFrom: from,
+          limit: 20,
+          offset: 0,
+        ),
+        reservationService.fetchMine(
+          group: 'all',
+          status: 'confirmed',
+          dateFrom: from,
+          dateTo: to,
+          limit: 20,
+          offset: 0,
+        ),
+      ]);
+    });
+
+    test('do not travel with another group, and are there when the person '
+        'comes back', () async {
+      apiLists(rows(1));
+      await openAll();
+      await viewModel.selectStatus('expired');
+
+      await viewModel.selectGroup('past');
+
+      expect(viewModel.isFiltered, isFalse);
+      verify(
+        reservationService.fetchMine(group: 'past', limit: 20, offset: 0),
+      ).called(1);
+
+      await viewModel.selectGroup('all');
+
+      expect(viewModel.status, 'expired');
+      verify(
+        reservationService.fetchMine(
+          group: 'all',
+          status: 'expired',
+          limit: 20,
+          offset: 0,
+        ),
+      ).called(2);
+    });
+
+    test('are kept by the next page', () async {
+      apiLists(rows(fullPage), next: rows(2, firstId: 100));
+      await openAll();
+      await viewModel.selectStatus('confirmed');
+      await viewModel.selectDateFrom(from);
+
+      await viewModel.loadMore();
+
+      expect(viewModel.reservations, hasLength(fullPage + 2));
+      verify(
+        reservationService.fetchMine(
+          group: 'all',
+          status: 'confirmed',
+          dateFrom: from,
+          limit: 20,
+          offset: 20,
+        ),
+      ).called(1);
+    });
+
+    test('taken away ask for every reservation again', () async {
+      apiLists(rows(1));
+      await openAll();
+      await viewModel.selectStatus('confirmed');
+      await viewModel.selectDateFrom(from);
+      await viewModel.selectDateTo(to);
+
+      await viewModel.clearFilters();
+
+      expect(viewModel.isFiltered, isFalse);
+      expect(viewModel.status, isNull);
+      expect(viewModel.dateFrom, isNull);
+      expect(viewModel.dateTo, isNull);
+      verify(
+        reservationService.fetchMine(group: 'all', limit: 20, offset: 0),
+      ).called(1);
+    });
+
+    test('never leave a range that ends before it starts', () async {
+      apiLists(rows(1));
+      await openAll();
+      await viewModel.selectDateFrom(from);
+      clearInteractions(reservationService);
+      final dayBefore = DateTime(2027, 1, 9);
+
+      expect(viewModel.canEndOn(dayBefore), isFalse);
+      // A range of one day is a range: both ends are included.
+      expect(viewModel.canEndOn(from), isTrue);
+
+      await viewModel.selectDateTo(dayBefore);
+
+      expect(viewModel.dateTo, isNull);
+      verifyZeroInteractions(reservationService);
+
+      await viewModel.selectDateTo(to);
+      final dayAfter = DateTime(2027, 1, 21);
+
+      expect(viewModel.canStartOn(dayAfter), isFalse);
+      expect(viewModel.canStartOn(to), isTrue);
+
+      await viewModel.selectDateFrom(dayAfter);
+
+      expect(viewModel.dateFrom, from);
+    });
+
+    test('that nothing matches leave an empty list that is told apart from '
+        'having none', () async {
+      apiLists([]);
+      await openAll();
+
+      expect(viewModel.reservations, isEmpty);
+      expect(viewModel.isFiltered, isFalse);
+
+      await viewModel.selectStatus('cancelled');
+
+      expect(viewModel.reservations, isEmpty);
+      expect(viewModel.errorMessage, isNull);
+      expect(viewModel.isFiltered, isTrue);
+    });
+
+    test('are kept when the search fails, and trying again sends them '
+        'again', () async {
+      apiLists(rows(1));
+      await openAll();
+      apiAnswers((_, _) async => throw Exception('Sin respuesta.'));
+
+      await viewModel.selectStatus('confirmed');
+
+      expect(viewModel.errorMessage, 'Sin respuesta.');
+      expect(viewModel.status, 'confirmed');
+
+      apiLists(rows(2));
+      await viewModel.load();
+
+      expect(viewModel.errorMessage, isNull);
+      expect(viewModel.reservations, hasLength(2));
+      verify(
+        reservationService.fetchMine(
+          group: 'all',
+          status: 'confirmed',
+          limit: 20,
+          offset: 0,
+        ),
+      ).called(2);
+    });
+
+    // The real service and the real HTTP client run here: the network is
+    // the only thing doubled, to read what goes out on the wire.
+    test('go out with the names of the API and the days as AAAA-MM-DD, and '
+        'one that is not chosen does not go out', () async {
+      dotenv.loadFromString(envString: 'API_URL=http://localhost:8000');
+      SharedPreferences.setMockInitialValues({});
+      final network = MockClient();
+      final asked = <Uri>[];
+      when(network.get(any, headers: anyNamed('headers'))).thenAnswer((
+        invocation,
+      ) async {
+        asked.add(invocation.positionalArguments.first as Uri);
+        return jsonAnswer(200, <Object>[]);
+      });
+      final overTheWire = MyReservationsViewModel(
+        ReservationService(),
+        urlOpener,
+      );
+      addTearDown(overTheWire.dispose);
+
+      await http.runWithClient(() async {
+        await overTheWire.selectGroup('all');
+        await overTheWire.selectStatus('confirmed');
+        await overTheWire.selectDateTo(DateTime(2027, 3, 5));
+      }, () => network);
+
+      expect(asked.last.path, '/reservas/mias');
+      expect(asked.last.queryParameters, {
+        'group': 'all',
+        'status': 'confirmed',
+        'date_to': '2027-03-05',
+        'limit': '20',
+        'offset': '0',
+      });
     });
   });
 

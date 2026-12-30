@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../app_router.dart';
 import '../services/reservation_service.dart';
 import '../services/session_service.dart';
 import '../services/url_opener_service.dart';
@@ -15,23 +17,35 @@ import '../widgets/common/app_pill_selector.dart';
 import '../widgets/common/app_shell.dart';
 import '../widgets/common/app_skeleton.dart';
 import '../widgets/reservations/reservation_card.dart';
+import '../widgets/reservations/reservation_filters.dart';
 
 /// The page with the reservations of the tourist who is signed in, with an
 /// address of its own.
 ///
-/// It shows one of the four groups of the API at a time, the upcoming ones
+/// It shows one of the five groups of the API at a time, the upcoming ones
 /// first, and each group has its four states: placeholders while it loads,
 /// that it has none, the error with a way to try again, and its
-/// reservations, one per row, 20 at a time. A reservation that waits for its
-/// payment can be paid from here.
+/// reservations, one per row, 20 at a time. The group with all of them can
+/// be narrowed by state and by date. A reservation opens its own page, and
+/// one that waits for its payment can also be paid from here.
+///
+/// The page of a reservation goes over this one, which stays mounted with
+/// its group and its filters. When that page closes, the list is asked for
+/// again: the reservation may have been paid there.
 class MyReservationsScreen extends StatefulWidget {
   /// Creates the page; a test may pass its own services.
   const MyReservationsScreen({
     super.key,
+    this.isInFront = true,
     this.reservationService,
     this.urlOpenerService,
     this.sessionService,
   });
+
+  /// Whether this is the page the person sees, and not the one under the
+  /// page of a reservation. The list is asked for each time it comes to the
+  /// front.
+  final bool isInFront;
 
   /// Lists the reservations and asks for a payment; a test may pass its own.
   final ReservationService? reservationService;
@@ -59,7 +73,13 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
       widget.reservationService ?? ReservationService(),
       widget.urlOpenerService ?? UrlOpenerService(),
     );
-    _viewModel.load();
+    if (widget.isInFront) _viewModel.load();
+  }
+
+  @override
+  void didUpdateWidget(MyReservationsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isInFront && !oldWidget.isInFront) _viewModel.load();
   }
 
   @override
@@ -67,6 +87,12 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
     _viewModel.dispose();
     super.dispose();
   }
+
+  /// Opens the page of the reservation [id], which has its own address.
+  void _openReservation(int id) => context.go(AppRoutes.reservation(id));
+
+  /// Goes to the cover, where every package is.
+  void _openCatalog() => context.go(AppRoutes.home);
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +130,10 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
                       selected: _viewModel.group,
                       onSelected: _viewModel.selectGroup,
                     ),
+                    if (_viewModel.canFilter) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      MyReservationsFilters(viewModel: _viewModel),
+                    ],
                     const SizedBox(height: AppSpacing.xl),
                     _buildGroup(),
                   ],
@@ -134,13 +164,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
         onRetry: _viewModel.load,
       );
     }
-    if (reservations.isEmpty) {
-      return AppEmptyState(
-        key: const Key('reservations_empty'),
-        icon: Icons.event_outlined,
-        message: _emptyMessage(_viewModel.group),
-      );
-    }
+    if (reservations.isEmpty) return _buildWithoutReservations();
 
     final loadMoreError = _viewModel.loadMoreErrorMessage;
 
@@ -155,6 +179,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
             // A row keeps its own payment panel when more rows arrive.
             key: ValueKey<int>(reservation.id),
             reservation: reservation,
+            onOpen: () => _openReservation(reservation.id),
             payment: _viewModel.paymentOf(reservation),
           ),
         if (loadMoreError != null)
@@ -176,6 +201,33 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
     );
   }
 
+  /// The group has nothing to show, because it is empty or because no
+  /// reservation matches the filters: which of the two, and the way to the
+  /// packages.
+  Widget _buildWithoutReservations() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _viewModel.isFiltered
+            ? const AppEmptyState(
+                key: Key('reservations_no_results'),
+                icon: Icons.search_off_outlined,
+                message: 'Ninguna de tus reservas coincide con estos filtros.',
+              )
+            : AppEmptyState(
+                key: const Key('reservations_empty'),
+                icon: Icons.event_outlined,
+                message: _emptyMessage(_viewModel.group),
+              ),
+        AppButton.secondary(
+          key: const Key('reservations_browse'),
+          label: 'Ver todas las experiencias',
+          onPressed: _openCatalog,
+        ),
+      ],
+    );
+  }
+
   /// What a group without reservations says. It speaks of the group and
   /// not of the account: the other groups may have some.
   String _emptyMessage(String group) => switch (group) {
@@ -183,6 +235,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
     'past' => 'No tienes reservas pasadas.',
     'cancelled' => 'No tienes reservas canceladas.',
     'expired' => 'No tienes reservas vencidas.',
+    'all' => 'Todavía no tienes reservas.',
     _ => 'No tienes reservas en este grupo.',
   };
 }

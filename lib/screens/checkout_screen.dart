@@ -33,9 +33,13 @@ import '../widgets/reservations/payment_panel.dart';
 ///
 /// It shows what is being booked on one side and a single way forward on
 /// the other. The first tap creates the reservation; the page then asks for
-/// its checkout by itself and shows the amount, the deadline and one
-/// button, and a second tap opens the payment page (ADR-0006). On a phone
-/// the summary goes first and the action under it, as wide as the page.
+/// its checkout by itself and shows the deadline and one button, and a
+/// second tap opens the payment page (ADR-0006). On a phone the summary goes
+/// first and the action under it, as wide as the page.
+///
+/// When the API turns the booking down and the tourist has a reservation
+/// without paying, the only way forward is that reservation: no other day
+/// would work.
 ///
 /// Like the page of its package, it has four states: the page, placeholders
 /// while the catalog is asked for the package, the error with a way to try
@@ -126,6 +130,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       extra: _packageViewModel.service,
     );
   }
+
+  /// Opens the page of the reservation the tourist has without paying,
+  /// where it can be paid.
+  void _openReservation(int reservationId) =>
+      context.go(AppRoutes.reservation(reservationId));
 
   @override
   Widget build(BuildContext context) {
@@ -254,8 +263,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   /// The single way forward. Before the reservation exists: the button that
-  /// creates it or, when the API asks to correct the day, the way to choose
-  /// another one. Once it exists: that it does, and the payment panel.
+  /// creates it; when the API asks to correct the day, the way to choose
+  /// another one; when it turned the booking down and there is an unpaid
+  /// reservation, what it said and the way to that one, and nothing else.
+  /// Once the reservation exists: that it does, and the payment panel.
   Widget _buildAction() {
     final payment = _viewModel.payment;
 
@@ -267,7 +278,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const AppNotice(
             key: Key('checkout_reservation_created'),
             type: AppNoticeType.success,
-            message: 'Tu reserva está creada.',
+            message:
+                'Tu reserva está creada. Si sales de aquí, la encuentras en '
+                'Mis reservas.',
           ),
           const SizedBox(height: AppSpacing.lg),
           PaymentPanel(viewModel: payment),
@@ -277,16 +290,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     final errorMessage = _viewModel.errorMessage;
     final isConfirming = _viewModel.isConfirming;
+    final unpaidReservation = _viewModel.unpaidReservation;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'Al confirmar creamos tu reserva y te mostramos cómo pagarla.',
-          style: AppTextStyles.body,
-        ),
-        const SizedBox(height: AppSpacing.lg),
+        if (unpaidReservation == null) ...[
+          const Text(
+            'Al confirmar creamos tu reserva y te mostramos cómo pagarla.',
+            style: AppTextStyles.body,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         if (errorMessage != null) ...[
           AppNotice(
             key: const Key('checkout_error'),
@@ -295,7 +311,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (_viewModel.needsAnotherDate)
+        if (unpaidReservation != null)
+          AppButton.primary(
+            key: const Key('checkout_open_reservation'),
+            label: 'Ver mi reserva',
+            expand: true,
+            onPressed: () => _openReservation(unpaidReservation.id),
+          )
+        else if (_viewModel.needsAnotherDate)
           // The same day would get the same answer: the only way forward
           // is another one.
           AppButton.primary(
@@ -331,9 +354,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 /// What is being booked: the package, the day, how many people it is for
 /// and what it costs.
 ///
-/// Before the reservation exists the price is the one of the package, and
-/// it is called that: the API has not said a total yet. Once it exists, the
-/// total and the state are the ones of the reservation.
+/// Before the reservation exists the total is the price of the package.
+/// Once it exists, the total and the state are the ones of the reservation.
 class _Summary extends StatelessWidget {
   const _Summary({
     required this.service,
@@ -401,19 +423,16 @@ class _Summary extends StatelessWidget {
           ),
           _SummaryRow(caption: 'Fecha', value: formatLongDate(day)),
           if (people != null) _SummaryRow(caption: 'Grupo', value: people),
-          if (reservation == null)
-            _SummaryRow(caption: 'Precio', value: formatCop(service.basePrice))
-          else ...[
-            _SummaryRow(
-              caption: 'Total',
-              value: formatCop(reservation.totalAmount),
-            ),
+          _SummaryRow(
+            caption: 'Total',
+            value: formatCop(reservation?.totalAmount ?? service.basePrice),
+          ),
+          if (reservation != null)
             _SummaryRow(
               key: const Key('checkout_status'),
               caption: 'Estado',
               value: reservationStatusLabel(reservation.status),
             ),
-          ],
         ],
       ),
     );

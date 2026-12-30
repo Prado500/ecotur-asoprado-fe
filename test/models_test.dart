@@ -52,6 +52,15 @@ Map<String, dynamic> ownReservationJson() => {
   'created_at': '2026-12-26T17:00:00Z',
 };
 
+/// A payment as `GET /reservas/mias/{id}` lists it, with [changes] on top.
+Map<String, dynamic> paymentJson([Map<String, dynamic> changes = const {}]) => {
+  'reference': 'R-41-1',
+  'gateway_transaction_id': '1234-1610641025-49201',
+  'settled_at': '2026-12-26T17:20:00Z',
+  'refund_due': false,
+  ...changes,
+};
+
 /// A row of `GET /reservas/`: the own row plus the tourist.
 Map<String, dynamic> adminReservationJson({String? touristDeletedAt}) => {
   ...ownReservationJson(),
@@ -182,6 +191,48 @@ void main() {
       });
 
       expect(reservation.expiresAt, isNull);
+    });
+  });
+
+  group('the payments of a reservation', () {
+    test('are read with their four fields, in the order of the API', () {
+      final reservation = Reservation.fromJson({
+        ...ownReservationJson(),
+        'payments': [
+          paymentJson(),
+          paymentJson({'reference': 'R-41-2', 'refund_due': true}),
+        ],
+      });
+
+      final [confirming, toGiveBack] = reservation.payments;
+      expect(confirming.reference, 'R-41-1');
+      expect(confirming.gatewayTransactionId, '1234-1610641025-49201');
+      expect(confirming.settledAt, DateTime.utc(2026, 12, 26, 17, 20));
+      expect(confirming.refundDue, isFalse);
+      expect(toGiveBack.reference, 'R-41-2');
+      expect(toGiveBack.refundDue, isTrue);
+    });
+
+    test('leave empty the transaction and the date the API sends as '
+        'null', () {
+      final payment = ReservationPayment.fromJson(
+        paymentJson({'gateway_transaction_id': null, 'settled_at': null}),
+      );
+
+      expect(payment.reference, 'R-41-1');
+      expect(payment.gatewayTransactionId, isNull);
+      expect(payment.settledAt, isNull);
+    });
+
+    test('are none when the API sends an empty list, and when the shape has '
+        'no payments', () {
+      final withoutAny = Reservation.fromJson({
+        ...ownReservationJson(),
+        'payments': <Object>[],
+      });
+
+      expect(withoutAny.payments, isEmpty);
+      expect(Reservation.fromJson(ownReservationJson()).payments, isEmpty);
     });
   });
 

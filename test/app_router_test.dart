@@ -101,6 +101,23 @@ void main() {
           AppRoutes.home,
         );
       });
+
+      test('stay, one of them, for a tourist who is signed in', () {
+        expect(redirectFor('/mis-reservas/41', signedIn: true), isNull);
+      });
+
+      test('open the entry, one of them, without a session, for an '
+          'administrator and for a superadministrator', () {
+        expect(redirectFor('/mis-reservas/41'), AppRoutes.home);
+        expect(
+          redirectFor('/mis-reservas/41', signedIn: true, role: 'admin'),
+          AppRoutes.home,
+        );
+        expect(
+          redirectFor('/mis-reservas/41', signedIn: true, role: 'superadmin'),
+          AppRoutes.home,
+        );
+      });
     });
 
     group('the administration', () {
@@ -247,6 +264,10 @@ void main() {
     });
   });
 
+  test('the address of a reservation carries its id', () {
+    expect(AppRoutes.reservation(41), '/mis-reservas/41');
+  });
+
   group('AppRoutes.initialLocation', () {
     test('is the administrator home for an administrator', () {
       expect(AppRoutes.initialLocation('admin'), AppRoutes.admin);
@@ -353,6 +374,13 @@ void main() {
       expect(hasRoute(router, '/paquetes/abc'), isFalse);
       expect(hasRoute(router, '/paquetes/8a'), isFalse);
       expect(hasRoute(router, '/paquetes/abc/fotos'), isFalse);
+    });
+
+    test('has a route for a reservation, and none when its id is not a '
+        'number or for anything under it', () {
+      expect(hasRoute(router, '/mis-reservas/41'), isTrue);
+      expect(hasRoute(router, '/mis-reservas/abc'), isFalse);
+      expect(hasRoute(router, '/mis-reservas/41/x'), isFalse);
     });
 
     test('has no route for the packages without an id', () {

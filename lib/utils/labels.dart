@@ -4,6 +4,8 @@
 /// returned as it arrives, so a value the API adds later is still shown.
 library;
 
+import 'date_formatter.dart';
+
 /// Name of a package category as the user reads it.
 String categoryLabel(String category) => switch (category) {
   'agroturismo' => 'Agroturismo',
@@ -72,8 +74,17 @@ String reservationGroupLabel(String group) => switch (group) {
   'past' => 'Pasadas',
   'cancelled' => 'Canceladas',
   'expired' => 'Vencidas',
+  'all' => 'Todas',
   _ => group,
 };
+
+/// A moment the API gave in UTC, as the user reads it: its day and its time
+/// of day, both local ("10 de enero de 2027, 10:30 a. m."). The spaces of the
+/// time do not break, so a line never ends in the middle of "a. m.".
+String momentLabel(DateTime moment) {
+  final time = formatLocalTime(moment).replaceAll(' ', '\u00A0');
+  return '${formatLongDate(moment.toLocal())}, $time';
+}
 
 /// Name of a user role as the user reads it.
 String roleLabel(String role) => switch (role) {

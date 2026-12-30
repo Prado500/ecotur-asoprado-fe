@@ -17,13 +17,25 @@ import 'payment_panel.dart';
 /// which says until when it can be paid and takes the tourist to pay it. In
 /// a wide card the panel goes beside the reservation; in a narrow one, under
 /// it.
+///
+/// What the card says of the reservation opens its page with a tap. The
+/// payment panel stays out of that: a tap that misses its button, or finds
+/// it disabled, must not take the person away from paying.
 class ReservationCard extends StatelessWidget {
-  /// Creates the card of [reservation]. With [payment], the state of its
-  /// payment, the card offers to pay it.
-  const ReservationCard({super.key, required this.reservation, this.payment});
+  /// Creates the card of [reservation], which [onOpen] opens. With
+  /// [payment], the state of its payment, the card offers to pay it.
+  const ReservationCard({
+    super.key,
+    required this.reservation,
+    required this.onOpen,
+    this.payment,
+  });
 
   /// The reservation, as the list gave it.
   final Reservation reservation;
+
+  /// Opens the page of the reservation.
+  final VoidCallback onOpen;
 
   /// The state of the payment of the reservation, or `null` when it is not
   /// waiting for one.
@@ -32,8 +44,9 @@ class ReservationCard extends StatelessWidget {
   /// Width from which the payment panel goes beside the reservation.
   static const double _sideBySideMinWidth = 720;
 
-  /// Width of the payment panel when it goes beside the reservation.
-  static const double _paymentColumnWidth = 360;
+  /// Width of the payment panel, with its margin, when it goes beside the
+  /// reservation.
+  static const double _paymentColumnWidth = 400;
 
   @override
   Widget build(BuildContext context) {
@@ -49,22 +62,36 @@ class ReservationCard extends StatelessWidget {
   }
 
   Widget _buildCard(Reservation reservation, PaymentViewModel? payment) {
-    final details = _Details(reservation: reservation);
+    // The control is as large as what it says: a screen reader hears it as
+    // one button.
+    final details = Semantics(
+      button: true,
+      child: InkWell(
+        key: ValueKey<String>('reservation_open_${reservation.id}'),
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: _Details(reservation: reservation),
+        ),
+      ),
+    );
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.zero,
       child: payment == null
           ? details
           : LayoutBuilder(
               builder: (context, constraints) {
-                final panel = PaymentPanel(viewModel: payment);
+                final panel = Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: PaymentPanel(viewModel: payment),
+                );
 
                 if (constraints.maxWidth >= _sideBySideMinWidth) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: details),
-                      const SizedBox(width: AppSpacing.section),
                       SizedBox(width: _paymentColumnWidth, child: panel),
                     ],
                   );
@@ -72,14 +99,7 @@ class ReservationCard extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
-                  children: [
-                    details,
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                      child: Divider(),
-                    ),
-                    panel,
-                  ],
+                  children: [details, const Divider(), panel],
                 );
               },
             ),
@@ -87,8 +107,8 @@ class ReservationCard extends StatelessWidget {
   }
 }
 
-/// What the reservation is: its state first, then the package and the three
-/// values the API gives of it.
+/// What the reservation is: its state first, then the package, three of the
+/// values the API gives of it and where a tap leads.
 class _Details extends StatelessWidget {
   const _Details({required this.reservation});
 
@@ -105,7 +125,7 @@ class _Details extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _StatusBadge(status: reservation.status),
+        ReservationStatusBadge(status: reservation.status),
         const SizedBox(height: AppSpacing.xs),
         Semantics(
           header: true,
@@ -121,6 +141,37 @@ class _Details extends StatelessWidget {
         ),
         if (people != null) _DetailRow(caption: 'Grupo', value: people),
         _DetailRow(caption: 'Total', value: formatCop(reservation.totalAmount)),
+        const SizedBox(height: AppSpacing.sm),
+        const _OpenHint(),
+      ],
+    );
+  }
+}
+
+/// Says where a tap on the card leads. It is not a button of its own: what
+/// it closes is the control, so the keyboard stops once per reservation.
+class _OpenHint extends StatelessWidget {
+  const _OpenHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            'Ver detalles',
+            style: AppTextStyles.bodySmallStrong.copyWith(
+              color: AppColors.info,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xxs),
+        const Icon(
+          Icons.arrow_forward_outlined,
+          size: AppSizes.iconSmall,
+          color: AppColors.info,
+        ),
       ],
     );
   }
@@ -129,8 +180,11 @@ class _Details extends StatelessWidget {
 /// The state of a reservation, in words and with an icon of its own: the
 /// colour is never the only signal. A state the client does not know is
 /// shown as it arrives.
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
+///
+/// The card of a reservation and its page carry the same one.
+class ReservationStatusBadge extends StatelessWidget {
+  /// Creates the badge of a [status] of the API.
+  const ReservationStatusBadge({super.key, required this.status});
 
   /// The state, as the API names it.
   final String status;

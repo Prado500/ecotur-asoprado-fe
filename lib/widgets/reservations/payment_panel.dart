@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text_style.dart';
-import '../../utils/currency_formatter.dart';
-import '../../utils/date_formatter.dart';
 import '../../utils/labels.dart';
 import '../../view_models/payment_viewmodel.dart';
 import '../common/app_button.dart';
@@ -12,17 +10,13 @@ import '../common/app_notice.dart';
 /// What the button that opens the payment page says.
 const String _openLabel = 'Ir a pagar';
 
-/// A deadline of the API as a person reads it: its day and its local time
-/// of day. The API gives the moment in UTC.
-String _deadlineLabel(DateTime expiresAt) =>
-    '${formatLongDate(expiresAt.toLocal())}, ${formatLocalTime(expiresAt)}';
-
 /// Pays one reservation, in two steps: asking the API for the checkout and
 /// opening the payment page (ADR-0006).
 ///
 /// It paints the stage of its [PaymentViewModel]. With the checkout it shows
-/// the amount, the deadline and one button, and that button opens the
-/// payment page with the same tap. After that the application stays here and
+/// the deadline and one button, and that button opens the payment page with
+/// the same tap. What the reservation costs is not repeated here: whatever
+/// surrounds the panel says it. After that the application stays here and
 /// says that the payment is being confirmed: what became of the reservation
 /// is read from the API, when the person comes back to the application and
 /// with a button, and it is never taken as paid for coming back.
@@ -93,17 +87,14 @@ class _PaymentPanelState extends State<PaymentPanel> {
     );
   }
 
-  /// Nothing asked for yet: what the reservation costs and the button that
-  /// asks for its checkout.
+  /// Nothing asked for yet: until when the reservation can be paid and the
+  /// button that asks for its checkout.
   List<Widget> _buildIdle() {
     final viewModel = widget.viewModel;
-    final reservation = viewModel.reservation;
+    final expiresAt = viewModel.reservation.expiresAt;
 
     return [
-      _AmountDue(
-        amount: reservation.totalAmount,
-        expiresAt: reservation.expiresAt,
-      ),
+      if (expiresAt != null) _Deadline(expiresAt: expiresAt),
       AppButton.primary(
         key: const Key('payment_request'),
         label: 'Pagar',
@@ -131,16 +122,14 @@ class _PaymentPanelState extends State<PaymentPanel> {
     ];
   }
 
-  /// The checkout arrived: the amount, the deadline and the only button,
-  /// which opens the payment page with the tap it gets.
+  /// The checkout arrived: the deadline and the only button, which opens
+  /// the payment page with the tap it gets.
   List<Widget> _buildReady() {
     final viewModel = widget.viewModel;
+    final expiresAt = viewModel.expiresAt ?? viewModel.reservation.expiresAt;
 
     return [
-      _AmountDue(
-        amount: viewModel.amount ?? viewModel.reservation.totalAmount,
-        expiresAt: viewModel.expiresAt ?? viewModel.reservation.expiresAt,
-      ),
+      if (expiresAt != null) _Deadline(expiresAt: expiresAt),
       if (viewModel.openFailed) const _OpenFailedNotice(),
       AppButton.primary(
         key: const Key('payment_open'),
@@ -158,11 +147,10 @@ class _PaymentPanelState extends State<PaymentPanel> {
   }
 
   /// Asking for the checkout failed: the reservation is still there, with
-  /// what it costs and until when it can be paid, and only the checkout is
-  /// asked for again.
+  /// until when it can be paid, and only the checkout is asked for again.
   List<Widget> _buildFailed() {
     final viewModel = widget.viewModel;
-    final reservation = viewModel.reservation;
+    final expiresAt = viewModel.reservation.expiresAt;
 
     return [
       AppNotice(
@@ -171,10 +159,7 @@ class _PaymentPanelState extends State<PaymentPanel> {
         title: 'No pudimos preparar el pago',
         message: viewModel.errorMessage ?? '',
       ),
-      _AmountDue(
-        amount: reservation.totalAmount,
-        expiresAt: reservation.expiresAt,
-      ),
+      if (expiresAt != null) _Deadline(expiresAt: expiresAt),
       AppButton.primary(
         key: const Key('payment_retry'),
         label: 'Reintentar',
@@ -255,45 +240,20 @@ class _PaymentPanelState extends State<PaymentPanel> {
   }
 }
 
-/// What has to be paid and until when: the amount, large, and the deadline
-/// under it when the API gave one.
-class _AmountDue extends StatelessWidget {
-  const _AmountDue({required this.amount, required this.expiresAt});
+/// Until when the reservation can be paid. The API gives the moment in UTC
+/// and it is read in local time.
+class _Deadline extends StatelessWidget {
+  const _Deadline({required this.expiresAt});
 
-  final double amount;
-  final DateTime? expiresAt;
+  final DateTime expiresAt;
 
   @override
   Widget build(BuildContext context) {
-    final expiresAt = this.expiresAt;
-
-    return MergeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Total a pagar',
-            style: AppTextStyles.label.copyWith(color: AppColors.inkMuted),
-          ),
-          Text(
-            formatCop(amount),
-            key: const Key('payment_amount'),
-            style: AppTextStyles.h2,
-          ),
-          if (expiresAt != null) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            // No full stop: the time already ends with the one of "p. m.".
-            Text(
-              'Puedes pagar hasta el ${_deadlineLabel(expiresAt)}',
-              key: const Key('payment_deadline'),
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.inkMuted,
-              ),
-            ),
-          ],
-        ],
-      ),
+    // No full stop: the time already ends with the one of "p. m.".
+    return Text(
+      'Puedes pagar hasta el ${momentLabel(expiresAt)}',
+      key: const Key('payment_deadline'),
+      style: AppTextStyles.bodySmall.copyWith(color: AppColors.inkMuted),
     );
   }
 }

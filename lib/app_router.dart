@@ -12,6 +12,7 @@ import 'screens/password_screen.dart';
 import 'screens/photo_gallery_screen.dart';
 import 'screens/photo_viewer_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/reservation_detail_screen.dart';
 import 'screens/verification_screen.dart';
 import 'services/auth_service.dart';
 import 'services/catalog_service.dart';
@@ -54,6 +55,13 @@ abstract final class AppRoutes {
   /// The reservations of the tourist who is signed in. Only they can open
   /// it: an administrator books nothing, and the API lists none for them.
   static const String myReservations = '/mis-reservas';
+
+  /// Name of the path parameter that carries the id of a reservation.
+  static const String reservationIdParameter = 'id';
+
+  /// The page of the reservation [id] of the tourist who is signed in. Like
+  /// the list it hangs from, only a tourist can open it.
+  static String reservation(int id) => '$myReservations/$id';
 
   /// Where the pages of the packages hang from. It has no page of its own:
   /// the packages are listed on the cover.
@@ -125,11 +133,11 @@ abstract final class AppRoutes {
   /// It is a pure function, so which screen an address leads to for each
   /// kind of session is tested without mounting a screen. An address that
   /// needs a session, or a role the person lacks, opens the entry, which
-  /// asks for nothing. The tourist's own reservations and the page that
-  /// confirms one are only for a signed-in tourist; without a day to book,
-  /// that page opens the one of its package, where a day is chosen. An
-  /// address that has no route is not its business: the router sends it to
-  /// the entry on its own.
+  /// asks for nothing. The tourist's own reservations, each of them and the
+  /// page that confirms one are only for a signed-in tourist; without a day
+  /// to book, the last one opens the page of its package, where a day is
+  /// chosen. An address that has no route is not its business: the router
+  /// sends it to the entry on its own.
   ///
   /// The guard runs when an address is asked for, not when a page is closed:
   /// a route must never ask for more than the routes declared under it.
@@ -148,7 +156,7 @@ abstract final class AppRoutes {
     if (path == profile) {
       return isAuthenticated ? null : home;
     }
-    if (path == myReservations) {
+    if (path == myReservations || path.startsWith('$myReservations/')) {
       return allowsBooking(isAuthenticated: isAuthenticated, role: role)
           ? null
           : home;
@@ -288,6 +296,17 @@ int _photoNumberOf(GoRouterState state) =>
 /// A number no photo has: the first photo is the 1.
 const int _noPhotoNumber = 0;
 
+/// The id the route of a reservation carries in its address. The route only
+/// matches digits; a number too long to be an id is one no reservation has.
+int _reservationIdOf(GoRouterState state) =>
+    int.tryParse(
+      state.pathParameters[AppRoutes.reservationIdParameter] ?? '',
+    ) ??
+    _noReservationId;
+
+/// An id no reservation has: the API answers it as one it does not find.
+const int _noReservationId = -1;
+
 /// A day no package can be booked for. The guard only lets the address of
 /// a checkout through with a day, so this never reaches the API from there;
 /// if it ever did, the API would reject it instead of booking some day
@@ -411,10 +430,30 @@ GoRouter buildAppRouter(AppServices services) {
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.myReservations),
             builder: (context, state) => MyReservationsScreen(
+              // The state of a parent route carries the whole address, so
+              // it tells whether a reservation is open over the list.
+              isInFront: state.uri.path == AppRoutes.myReservations,
               reservationService: services.reservationService,
               urlOpenerService: services.urlOpenerService,
               sessionService: session,
             ),
+            routes: [
+              GoRoute(
+                // Only digits are an id: any other text has no route here.
+                path: ':${AppRoutes.reservationIdParameter}(\\d+)',
+                builder: (context, state) {
+                  final id = _reservationIdOf(state);
+                  return ReservationDetailScreen(
+                    // Another reservation starts from scratch.
+                    key: ValueKey<int>(id),
+                    reservationId: id,
+                    reservationService: services.reservationService,
+                    urlOpenerService: services.urlOpenerService,
+                    sessionService: session,
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             // Only digits are an id: any other text has no route here.

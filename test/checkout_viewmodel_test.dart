@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:ecotur_app/models/reservation_model.dart';
 import 'package:ecotur_app/services/reservation_service.dart';
 import 'package:ecotur_app/view_models/checkout_viewmodel.dart';
 import 'package:ecotur_app/view_models/payment_viewmodel.dart';
@@ -12,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client_test.mocks.dart';
 import 'catalog_service_test.dart' show jsonAnswer;
+import 'payment_viewmodel_test.dart' show listedReservation;
 import 'ui_render_test.mocks.dart';
 
 /// The address of the payment page of [checkoutJson], with what a real one
@@ -92,6 +94,14 @@ void main() {
     when(reservationService.createPayment(any)).thenAnswer((_) async => result);
   }
 
+  /// Makes the API list [unpaid] when the unpaid reservations of the
+  /// tourist are asked for.
+  void unpaidOnesAre(Future<List<Reservation>> Function() unpaid) {
+    when(
+      reservationService.fetchMine(group: 'all', status: 'pending'),
+    ).thenAnswer((_) => unpaid());
+  }
+
   group('confirm', () {
     test('creates the reservation of the package for the day, exposes it '
         'and stops confirming', () async {
@@ -113,6 +123,7 @@ void main() {
       creatingAnswers(
         rejected('Ya tienes una reserva para esa fecha.', statusCode: 409),
       );
+      unpaidOnesAre(() async => []);
 
       await viewModel.confirm();
 
@@ -136,6 +147,14 @@ void main() {
         expect(viewModel.needsAnotherDate, isTrue);
         expect(viewModel.reservation, isNull);
         expect(viewModel.isConfirming, isFalse);
+        // The way out is another day: no other reservation is looked for.
+        expect(viewModel.unpaidReservation, isNull);
+        verifyNever(
+          reservationService.fetchMine(
+            group: anyNamed('group'),
+            status: anyNamed('status'),
+          ),
+        );
       });
     }
 
@@ -198,6 +217,66 @@ void main() {
     });
   });
 
+  // The API answers 409 for several reasons and tells none apart. Only an
+  // unpaid reservation changes what the page offers.
+  group('after a 409', () {
+    const message = 'Tienes una reserva pendiente de pago.';
+
+    setUp(() => creatingAnswers(rejected(message, statusCode: 409)));
+
+    test('with an unpaid reservation it exposes that one next to the message '
+        'of the API', () async {
+      unpaidOnesAre(() async => [listedReservation('pending', id: 41)]);
+
+      await viewModel.confirm();
+
+      expect(viewModel.unpaidReservation?.id, 41);
+      expect(viewModel.errorMessage, message);
+      expect(viewModel.reservation, isNull);
+      expect(viewModel.isConfirming, isFalse);
+    });
+
+    test('without an unpaid reservation it exposes none, and the message '
+        'stays', () async {
+      unpaidOnesAre(() async => []);
+
+      await viewModel.confirm();
+
+      expect(viewModel.unpaidReservation, isNull);
+      expect(viewModel.errorMessage, message);
+      expect(viewModel.needsAnotherDate, isFalse);
+      expect(viewModel.isConfirming, isFalse);
+    });
+
+    test('when the unpaid ones cannot be asked for it exposes none, and the '
+        'message of the booking stays', () async {
+      unpaidOnesAre(() async => throw Exception('Sin respuesta.'));
+
+      await viewModel.confirm();
+
+      expect(viewModel.unpaidReservation, isNull);
+      expect(viewModel.errorMessage, message);
+      expect(viewModel.isConfirming, isFalse);
+    });
+
+    test('it is still confirming until the unpaid ones are known', () async {
+      final unpaid = Completer<List<Reservation>>();
+      unpaidOnesAre(() => unpaid.future);
+
+      final confirming = viewModel.confirm();
+      await untilCalled(
+        reservationService.fetchMine(group: 'all', status: 'pending'),
+      );
+
+      expect(viewModel.isConfirming, isTrue);
+
+      unpaid.complete([]);
+      await confirming;
+
+      expect(viewModel.isConfirming, isFalse);
+    });
+  });
+
   // Paying takes two taps: the first one creates the reservation and, with
   // it, asks for the checkout without anyone calling again.
   group('the two taps', () {
@@ -220,6 +299,7 @@ void main() {
       creatingAnswers(
         rejected('Ya tienes una reserva para esa fecha.', statusCode: 409),
       );
+      unpaidOnesAre(() async => []);
 
       await viewModel.confirm();
 

@@ -484,12 +484,18 @@ class MockReservationService extends _i1.Mock
   @override
   _i4.Future<List<_i2.Reservation>> fetchMine({
     String? group,
+    String? status,
+    DateTime? dateFrom,
+    DateTime? dateTo,
     int? limit,
     int? offset,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#fetchMine, [], {
               #group: group,
+              #status: status,
+              #dateFrom: dateFrom,
+              #dateTo: dateTo,
               #limit: limit,
               #offset: offset,
             }),
@@ -498,6 +504,14 @@ class MockReservationService extends _i1.Mock
             ),
           )
           as _i4.Future<List<_i2.Reservation>>);
+
+  @override
+  _i4.Future<_i2.Reservation?> fetchOneOfMine(int? reservationId) =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchOneOfMine, [reservationId]),
+            returnValue: _i4.Future<_i2.Reservation?>.value(),
+          )
+          as _i4.Future<_i2.Reservation?>);
 
   @override
   _i4.Future<List<_i2.Reservation>> fetchAll({

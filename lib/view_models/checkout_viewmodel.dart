@@ -12,6 +12,12 @@ import 'payment_viewmodel.dart';
 /// the payment has its own state, [payment], and a failure there never
 /// creates another reservation.
 ///
+/// The API turns down a booking (409) for several reasons and does not say
+/// which with a code. One of them is that the tourist has a reservation
+/// without paying, and then no other day would work: after a 409 the
+/// tourist's reservations are asked for, and [unpaidReservation] holds that
+/// one.
+///
 /// It does not navigate and opens no address by itself: the page decides
 /// where to go with what this exposes.
 class CheckoutViewModel extends ChangeNotifier {
@@ -40,10 +46,18 @@ class CheckoutViewModel extends ChangeNotifier {
   bool _isConfirming = false;
   String? _errorMessage;
   bool _needsAnotherDate = false;
+  Reservation? _unpaidReservation;
   PaymentViewModel? _payment;
   bool _isDisposed = false;
 
-  /// Whether the reservation is being created.
+  /// The state of a reservation that still waits for its payment.
+  static const String _pendingStatus = 'pending';
+
+  /// The group that holds every reservation of the tourist.
+  static const String _allGroup = 'all';
+
+  /// Whether the reservation is being created or, after a 409, the
+  /// tourist's unpaid one is being looked for.
   bool get isConfirming => _isConfirming;
 
   /// What the API answered when the reservation was not created, or `null`.
@@ -52,6 +66,11 @@ class CheckoutViewModel extends ChangeNotifier {
   /// Whether the API asked to correct what was sent (400 or 422): with the
   /// same day the answer would be the same, so the way out is another day.
   bool get needsAnotherDate => _needsAnotherDate;
+
+  /// The reservation the tourist has without paying, when the API turned
+  /// this one down (409) and there is one; `null` otherwise, also when it
+  /// could not be asked for.
+  Reservation? get unpaidReservation => _unpaidReservation;
 
   /// The reservation, once the API created it, as it was last described;
   /// `null` before.
@@ -71,10 +90,14 @@ class CheckoutViewModel extends ChangeNotifier {
     _isConfirming = true;
     _errorMessage = null;
     _needsAnotherDate = false;
+    _unpaidReservation = null;
     _notify();
 
     final result = await _reservationService.createReservation(serviceId, day);
     final payment = _paymentOf(result);
+    if (payment == null && result['statusCode'] == 409) {
+      _unpaidReservation = await _findUnpaidReservation();
+    }
     _isConfirming = false;
 
     if (payment == null) {
@@ -108,6 +131,22 @@ class CheckoutViewModel extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error in CheckoutViewModel reading the reservation: $e');
       _errorMessage = _unreadableAnswer;
+      return null;
+    }
+  }
+
+  /// The reservation the tourist has waiting for its payment, or `null` when
+  /// there is none or asking failed: what the API said about the booking is
+  /// what the page tells either way.
+  Future<Reservation?> _findUnpaidReservation() async {
+    try {
+      final unpaid = await _reservationService.fetchMine(
+        group: _allGroup,
+        status: _pendingStatus,
+      );
+      return unpaid.firstOrNull;
+    } catch (e) {
+      debugPrint('Error in CheckoutViewModel looking for an unpaid one: $e');
       return null;
     }
   }
