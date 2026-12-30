@@ -1058,3 +1058,114 @@ Además, las dos tablas "Qué mirar a mano" de `handoff-H.md` y su tabla de text
 | Direcciones (lo de I) | Recargar conserva la página; `#/mis-reservas`, sin sesión, abre la portada | — |
 
 Además, la tabla "Qué mirar a mano" de `handoff-I.md` y su tabla de textos nuevos. Lo que pide una decisión: un botón naranja por cada reserva pendiente; el total dos veces en una pendiente; si una reserva sin pago se ve vacía a la derecha a 1280 px; y que, tras eliminar la cuenta, la portada muestra el mensaje de la API, que lleva el correo y la cédula (`app/api/routers/user.py:61-63` del backend).
+
+## Auditoría Fase I2 — 2026-12-30
+**Veredicto Fase I2: PASS (0 bloqueantes, 5 opcionales).**
+[OPCIONAL] — Fase I2 — **Con el teclado, un día del calendario puede quedar enfocado y tapado por la barra, en menos de 900 px. Declarado sin medir (Residual 2); medido aquí, y antes no pasaba.** A 375 × 667, al llegar con el tabulador al día libre, este queda de 619 a 667 px, con la barra desde 603: tapado entero. En el commit anterior a la fase (`5bb048f~1`) quedaba de 555 a 603, justo encima. Tocar la fecha en la barra sí deja los días a la vista, que es lo que pide el mínimo 5. Destino: `docs/backlog.md`, baja — `lib/widgets/common/app_shell.dart:176-218`.
+[OPCIONAL] — Fase I2 — **La barra puede lanzar un aviso de redondeo de Flutter, solo en modo de depuración. No está en el handoff.** "SliverGeometry has a paintOffset that exceeds the remainingPaintExtent": `paintOrigin` se calcula restando y Flutter vuelve a sumar, y el resultado se pasó por 3 × 10⁻¹⁵ px. Visto una vez, con el rebote de iOS; ninguna en 9.000 posiciones al azar ni en 240 lanzamientos (Android e iOS). La comprobación de Flutter que lo lanza es un `assert`, que no va en la compilación de producción. Importa porque podría poner en rojo una prueba sin motivo. Destino: `docs/backlog.md`, baja — `lib/widgets/common/app_shell.dart:200`.
+[OPCIONAL] — Fase I2 — **Cuatro comportamientos sin prueba que los proteja. No está en el handoff.** Con cada uno roto en una copia, las 365 pruebas siguen en verde: que el diálogo conserve el logo en teléfono; que "Leer la política" abra la política y no los términos; que el botón de crear la cuenta se vea deshabilitado sin los dos textos (aunque se pulse, no envía); y que llegar a "Reservar" con el tabulador no mueva la página. Los cuatro funcionan hoy (los dos primeros y el último, medidos; el tercero, leído). El plan no pide pruebas para ellos. Destino: ninguno obligatorio.
+[OPCIONAL] — Fase I2 — **Tres límites de la barra y de la casilla. Declarados (Residuales 1, 3 y 4).** Con el pie más alto que la ventana (teléfono acostado, o la letra al doble a 375 px), la barra sale por arriba al llegar al final; si el contenido no llenara la ventana, quedaría un espacio entre la barra y el pie; y un lector de pantalla oye "Leer la política" dentro del nombre de la casilla. Destino: David, en la parada de I3, el primero; `docs/backlog.md`, baja, los otros dos.
+[OPCIONAL] — Fase I2 — **Ninguno de los dos ejecutores leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** árbol limpio al empezar. `5bb048f` (12 archivos, +726 −318) y `2d9f4d0` (2 archivos, +18 −15) existen y son como dice el handoff. `ee35575` y `3dbbd38` tocan solo `handoff-I2.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensajes, comparados con `diff` contra el plan:** el de `2d9f4d0`, idéntico al de la Enmienda 13; el de `5bb048f`, idéntico salvo el punto del logo, que la Enmienda 13.3 acepta que falte. Los dos llevan además la línea `Co-Authored-By`.
+- **Archivos:** 13 en total: los 12 previstos más `test/ui_render_test.dart`, que permite la Enmienda 13. `pubspec.yaml`, `pubspec.lock` y `lib/theme/`, sin tocar.
+- **`progress.json`:** `Fase_I2` en `completed` con los dos hashes; `current_target` en `Fase_I3`; `last_handoff` presente y con cifras que coinciden; `edit_rules` idéntico (mismo `sha256`) al de antes de la fase.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `3dbbd38`):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (365 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I2: formato 0, análisis 0, 356 pruebas. Sobre los 13 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio de la fase:** `data_consent` en `lib`, 1 línea (`admin_user_form_viewmodel.dart:124`), y ese archivo sin cambios; `accepted_privacy_policy_version` en `lib/services`, 1; `_apiClient.` en `lib/services`, 30 (antes, 29); `bottomNavigationBar` en `lib/widgets/common`, 0; la frase de la casilla, 0; comprobación de interfaz sobre las dos pantallas y los tres widgets, 0, 0 y 0.
+- **Mínimos:** los cinco, presentes en el diff. El cambio de `2d9f4d0` es el que traía escrito el handoff, sin nada más.
+- **Pruebas:** existen y pasan todas las que lista el plan. `testWidgets`, de 57 a 59. Ninguna se borró: las que cambian de nombre pasan al contrato nuevo.
+- **Contrato, leído en el backend local** (`origin/develop`, `4a19778`, sin refrescar): la ruta de la política, el nombre del campo y `raw_field` son los que usa el cliente.
+- **Medido con la aplicación montada, en una copia, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - La barra, en 12 combinaciones (de 320 × 568 a 899 × 1400, con la letra a 1,0 y a 2,0), cada 41 px de recorrido: su borde de abajo es siempre el de la ventana o el de arriba del pie. Ningún desborde.
+  - Tocar la fecha a 375 px, con la letra a 1,0, deja los días enteros por encima de la barra. A 320 × 568 no caben: terminan 46 px por debajo de su borde, como dice el handoff.
+  - Pasar de 375 a 900 px y a 899: un solo `booking_submit` en cada paso. Con administrador, sin barra.
+  - El diálogo: un logo a 320 y 599 px, ninguno a 600 y 1280; la equis, 48 × 48 y a 28 px de arriba a 320 y 599.
+  - El registro a los cuatro anchos: los textos no se piden hasta abrirlo; con la política caída, un error y ninguna casilla; "Reintentar" los trae; cada enlace abre su hoja con su título y su texto; ninguna versión se ve.
+  - Un 409 con solo la política nueva, a 375 px: se desmarca solo su casilla, lo dice debajo y el formulario conserva lo escrito.
+- **Las pruebas fallan cuando deben:** de 16 roturas válidas hechas en la copia, 12 ponen en rojo alguna prueba; las otras cuatro son el tercer hallazgo.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; el ViewModel no navega.
+- **Verificación final:** no aplica; la fase I2 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend: tampoco que el registro responda 201.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I2: no.** Se mira en la de I3. La tabla del plan no tiene filas propias de I2 para la barra; estas son las del handoff, más la del plan para el registro:
+
+| Pantalla | Ancho | Qué mirar |
+|---|---|---|
+| Inicio de sesión y registro (plan) | 375 y 1280 | Un diálogo solo, sobre la página y sin foto; se cierra con la equis, con Escape y pulsando fuera, y deja a la persona donde estaba |
+| Diálogo de ingreso | 375 y 1280 | Con logo en teléfono; sin logo en escritorio, con la equis en su sitio y sin un hueco raro arriba |
+| Crear cuenta | 375 y 1280 | Las dos casillas, sus dos enlaces y sus dos hojas; **crear una cuenta contra el backend local** |
+| Crear cuenta | 375 y 1280 | Cargando; sin conexión, con "Reintentar"; una casilla sin marcar; correo ya registrado |
+| Paquete | 375 | La barra acompaña y se detiene encima del pie; tocar la fecha deja los días a la vista; con y sin día elegido; con administrador, sin barra; con el teléfono acostado, qué pasa al llegar al final |
+| Paquete | 1280 | Nada cambia: la tarjeta, sin barra |
+
+Los textos nuevos, para que David los confirme, están en la tabla "Textos nuevos que lee la persona" de `handoff-I2.md`.
+
+## Auditoría Fase I3 — 2026-12-30
+**Veredicto Fase I3: PASS (0 bloqueantes, 6 opcionales).**
+[OPCIONAL] — Fase I3 — **Nueve comportamientos de las pantallas sin prueba que los proteja. No está en el handoff.** Con cada uno roto en una copia, las 418 pruebas siguen en verde: que el detalle pinte los pagos; que pinte el aviso de devolución; que los filtros salgan solo en "Todas"; que el selector de estado filtre; que "Hasta" cambie "Hasta" y no "Desde"; que "Quitar filtros" quite algo; que "ninguna coincide" se distinga de "no tienes"; que "Ver todas las experiencias" lleve a la portada; y la frase nueva del aviso de reserva creada. Hoy funcionan: siete medidos con la aplicación montada; el de "Hasta" y el de la frase, leídos. El plan no pide prueba de pantalla para ellos; los dos primeros hablan de dinero. Destino: David decide si esos dos entran — `lib/screens/reservation_detail_screen.dart:239` y `:335`, `lib/widgets/reservations/reservation_filters.dart`, `lib/screens/my_reservations_screen.dart`.
+[OPCIONAL] — Fase I3 — **Si la reserva vence con el detalle abierto, la página dice dos cosas a la vez. No está en el handoff.** Medido: al pulsar "Pagar" y responder la API 409, el panel dice "Esta reserva ya no se puede pagar" y arriba sigue "Pendiente de pago" hasta recargar o volver. El plan no describe ese caso. Destino: `docs/backlog.md`, baja, o la fase I4, que ya lee la reserva tras un 409 — `lib/view_models/reservation_detail_viewmodel.dart:90`.
+[OPCIONAL] — Fase I3 — **Un comentario de la tarjeta dice algo que no pasa. No está en el handoff.** "A screen reader hears it as one button": medido, el botón anuncia el estado, el paquete y "Ver detalles", y la fecha, el grupo y el total quedan en tres nodos aparte; además el botón sale marcado como encabezado. Nada deja de leerse. Destino: `docs/backlog.md`, baja — `lib/widgets/reservations/reservation_card.dart:65-66`.
+[OPCIONAL] — Fase I3 — **Seis restos menores. Declarados (Residuales 1 a 6).** El comentario y el `amount` de `payment_viewmodel.dart`, viejos (el plan prohíbe tocarlo: es de I4); no se puede quitar una sola fecha; al volver del detalle la lista empieza por la primera página, y se pierde el sitio (medido: tras "Ver más", la reserva que se abrió ya no está a la vista); el `POST` de la vista lleva `{}`; el ruido en la consola de `test/package_addresses_test.dart`; y el menú del selector, más ancho que su campo. Destino: I4 el primero; David, en la parada, el segundo y el tercero; `docs/backlog.md`, baja, los demás.
+[OPCIONAL] — Fase I3 — **Un añadido que el plan no pide. Declarado.** Cuando el pago se confirma dentro del detalle, se pide la reserva una vez más para enseñar su referencia. Es corto, tiene prueba, y sin él el mínimo 3 solo se cumpliría al recargar. Destino: ninguno; se acepta salvo que David diga otra cosa — `lib/view_models/reservation_detail_viewmodel.dart:90-109`.
+[OPCIONAL] — Fase I3 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+**Opcionales de la auditoría de la fase I que esta fase cierra (Enmienda 12):** la reserva repetida entre dos páginas, RESUELTO (`ea59eda`); la prueba de pagar desde "Mis reservas", RESUELTO (`ea59eda`); el total dos veces en una pendiente, RESUELTO (`ea59eda`). Sigue el botón naranja por cada pendiente.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** al empezar, solo este `gaps.md` modificado (el bloque de I2, que se conserva). `ea59eda` (20 archivos, +2272 −155) y `94ec8ff` (5 archivos, +194 −3) existen y son como dice el handoff. `28446c6` toca solo `handoff-I3.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensajes, comparados con `diff` contra el plan:** los dos idénticos, más la línea `Co-Authored-By`.
+- **Archivos:** 24 en total, todos entre los previstos y `payment_panel.dart` (Enmienda 12.4); el primer commit, 20: la regla de parada no salta. `pubspec.yaml`, `pubspec.lock`, `lib/theme/` y `payment_viewmodel.dart`, sin tocar.
+- **`progress.json`:** JSON válido; `Fase_I3` en `completed` con los dos hashes; `current_target` en `Fase_I4`; `last_handoff` presente y con cifras que coinciden; `edit_rules` idéntico (mismo `sha256`) al de antes de la fase.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `28446c6`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (418 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I3: formato 0, análisis 0, 365 pruebas. Sobre los 24 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio de la fase:** `_apiClient\.` en `lib/services`, 31 en `ea59eda` y 32 en `94ec8ff`; `/vistas`, 1 en servicios y 0 en pantallas, ViewModels y widgets; `Ver experiencias`, 0; `'Total a pagar'`, 0; `caption: 'Precio'`, 0; `payment_amount`, 0; comprobación de interfaz sobre las tres pantallas y `lib/widgets/reservations/`, 0, 0 y 0.
+- **Mínimos y Enmienda 12:** los siete mínimos y los puntos 1 a 5 de la enmienda, presentes en el diff.
+- **Pruebas:** existen y pasan todas las que lista el plan y las dos de la enmienda. `testWidgets`, de 59 a 67. Ninguna se borró: una cambia "amount" por "total" en su nombre y lee el mismo monto en el resumen. `test/auth_flow_test.dart`, sin tocar.
+- **Contrato, leído en el backend local** (`origin/develop`, `4a19778`, sin refrescar): las dos rutas nuevas, `group=all`, `status`, `date_from`, `date_to` y los cuatro campos de cada pago son los que usa el cliente; la ruta de la vista es pública y no lee el token.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - 16 combinaciones (320, 360, 375, 599, 768, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0): la lista, "Todas", el calendario, el menú de estados, sin resultados, seis detalles (pendiente hasta "confirmando", confirmada con y sin pagos, vencida con devolución, cancelada y no encontrada) y la confirmación con 409 y con éxito. Ningún desborde.
+  - "Total" sale una sola vez en el detalle y en la confirmación. Sin pagos no se habla de pagos; sin `settled_at` no sale la fecha; el aviso de devolución, solo con `refund_due`.
+  - "Quitar filtros" devuelve también el selector a "Todos los estados". "Hasta" no deja tocar un día anterior a "Desde".
+  - La vista: una al abrir el paquete, sus fotos o la confirmación por su dirección; ninguna más al ir y volver entre el paquete y sus fotos; otra al volver a la portada y abrirlo de nuevo; ninguna con administrador ni con un paquete que no existe.
+  - Con el teclado se llega a la tarjeta y Intro abre el detalle.
+- **Las pruebas fallan cuando deben:** de 26 roturas hechas en la copia, 17 ponen en rojo alguna prueba, entre ellas las 11 que declara el handoff; las otras nueve son el primer hallazgo.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModel no navegan.
+- **Verificación final:** no aplica; la fase I3 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend en marcha: tampoco que un 409 real por una reserva sin pagar la traiga con `group=all` y `status=pending`, ni la forma real de `payments`.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I3: SÍ.** Recoge I2, el perfil y los 375 px. A 375 y a 1280 px, contra el backend local (tabla del plan, más el "Total" de la Enmienda 12):
+
+| Pantalla | Qué mirar | Estados |
+|---|---|---|
+| Crear cuenta (I2) | Las dos casillas y sus dos textos; crear una cuenta de verdad contra el backend local | Cargando; sin conexión, con "Reintentar"; una casilla sin marcar; correo ya registrado |
+| Diálogo de ingreso (I2) | Logo en teléfono; sin logo en escritorio; la equis en su sitio | — |
+| Paquete (I2) | A 375 px, la barra acompaña y se detiene encima del pie; tocar la fecha en ella deja los días a la vista | Con y sin día elegido; con un administrador, sin barra |
+| Mis reservas | Los cinco grupos; los filtros en "Todas"; "Quitar filtros" | Cargando, vacía, sin resultados, error, "Ver más" |
+| Detalle de una reserva | Abrirlo desde la tarjeta, recargar y volver | Pendiente, confirmada con su pago, vencida, cancelada; una dirección de otra cuenta |
+| Confirmar | "Total" antes de confirmar; con una reserva sin pagar, reservar otra: un aviso y "Ver mi reserva" | Fecha ocupada sin ninguna pendiente: como antes |
+| Perfil y las demás pantallas del turista | Lo que no se reportó en la parada de I, a 375 px | — |
+
+Además, con las herramientas del navegador: `POST /servicios/<id>/vistas`, una vez al abrir un paquete como visitante y ninguna como administrador. Los textos nuevos, para que David los confirme, están en la tabla "Textos nuevos que lee la persona" de `handoff-I3.md`.
