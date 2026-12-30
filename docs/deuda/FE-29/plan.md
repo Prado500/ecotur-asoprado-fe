@@ -2330,6 +2330,8 @@ y el "Fuera de alcance" de la fase I son anteriores a `group=all`, a los filtros
 | `POST /reservas/{reservation_id}/pagos` (turista) | sin cuerpo | como en la tabla de arriba. Un 409 tras un rechazo puede ser que el pago ya confirmó la reserva: se lee la reserva antes de mostrar un error | I4 |
 
 ### Fase I2 — Registrar con las dos versiones, el logo del diálogo y la barra sobre el pie
+**Para cerrarla, manda la Enmienda 13 (al final de este plan): puede tocar `test/ui_render_test.dart`.**
+
 **Se ejecuta ya.** `verificacion.md`, punto 13: C (I2), A.1, A.5 y E; `(backlog FE-28)`. Hoy todo registro recibe 422.
 - **Archivos (previstos 12; 2 pantallas):** `lib/services/user_service.dart`, `lib/view_models/register_viewmodel.dart`,
   `lib/widgets/auth/register_form.dart`, `lib/widgets/auth/terms_sheet.dart`, `lib/screens/auth_screen.dart`,
@@ -3512,3 +3514,24 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
   10. **Lo que la sesión leyó antes de pedir la aprobación:** las tres fases enteras, el apartado que las precede, el ADR propuesto y
       `progress.json`; comprobó las siete cifras de partida de sus criterios que salen de un `grep` o de un `git diff`. No corrió la compuerta ni vio la
       respuesta del planificador en Claude Code.
+- **Enmienda 13 (30 dic, 10:47): la fase I2 puede tocar `test/ui_render_test.dart` para cerrar su mínimo 4.** **La escribe la sesión Mentor y vale
+  desde que David hace el commit que la trae;** hasta entonces es una propuesta. La fase quedó **parcial** en `5bb048f`: hechos los mínimos 1, 2, 3 y
+  5. Falta el 4, quitar el logo del diálogo de ingreso en escritorio, porque la prueba 1 de ese archivo exige el logo a 800 px (`:80-81`) y el plan no lo
+  nombraba entre los de la fase (`handoff-I2.md`, "Por qué queda parcial"). Que el logo se vaya lo decidió David el 29 dic (`verificacion.md`, punto
+  13, A.1): la prueba comprueba lo que había antes. Queda así:
+  1. **El cambio, y nada más:** el que `handoff-I2.md` trae escrito para `lib/screens/auth_screen.dart` y para la prueba 1 de
+     `test/ui_render_test.dart` (el logo y la imagen pasan de "uno" a "ninguno", con su comentario). Lo midió el ejecutor en una copia: 365 pruebas en
+     verde, y la equis en el mismo sitio con y sin logo. La sesión no lo corrió. Ninguna prueba se borra ni se añade.
+  2. **Criterio:** el de la fase, entero; `git diff --stat` de este commit sobre `lib/` y `test/` toca solo esos dos archivos; compuerta en PASS, con 365
+     pruebas y 59 `testWidgets`. La fase queda en 13 archivos.
+  3. **El mensaje de `5bb048f` se acepta sin el punto del logo:** en ese commit habría sido falso.
+  4. **Commit:**
+     ```text
+     fix(auth): keep the logo of the sign-in dialog only on a phone
+
+     On desktop the dialog repeated the logo that the bar behind it already
+     shows. On a phone the dialog covers that bar, so it keeps its own.
+     - The cross keeps its place, its key and its size.
+     - The test that asked for the logo at 800 px checks that it is gone.
+     ```
+  5. **Orden:** `/implementar-item FE-29`, que retoma I2, la audita entera y sigue con I3. **Línea base de I3:** 365 pruebas y 59 `testWidgets`.
