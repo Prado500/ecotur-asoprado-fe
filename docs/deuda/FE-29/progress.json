@@ -68,8 +68,8 @@
       "description": "Mis reservas (cuatro grupos, pagar una pendiente) y perfil con datos reales, edición y eliminación; la contraseña, en el marco."
     },
     "Fase_I2": {
-      "status": "pending",
-      "commit": null,
+      "status": "partial",
+      "commit": "5bb048f",
       "description": "Registro con las dos versiones (términos y política) y sin data_consent, el logo del diálogo de ingreso solo en teléfono, y la barra de reservar que se detiene encima del pie. 12 archivos previstos. Parada visual: no (se mira con I3)."
     },
     "Fase_I3": {
@@ -99,6 +99,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I COMPLETA en e8c04f2 (feat(account): add my reservations and a profile with real data). 11 archivos de los 14 previstos (no hizo falta tocar catalog_screen.dart, lib/theme/ ni los dobles generados). /mis-reservas (solo turista con sesión; ruta hija de /) lista los cuatro grupos de 20 en 20 con \"Ver más\", y una pendiente lleva el PaymentPanel de G; /perfil carga GET /usuarios/mi-perfil, edita con PATCH solo lo que cambió, cierra sesión y, a un turista, le deja eliminar la cuenta tras confirmar; cambiar el correo y eliminar cierran la sesión y la portada lo dice (EntryNotice en extra); la contraseña vive dentro de AppShell con sus textos. Criterio de la fase: entero. Compuerta: formato 0, análisis 0, 356 pruebas (326 + 30); 57 testWidgets (ninguna nueva: el plan no pide de pantalla aquí). PARADA VISUAL: sí (Enmienda 10): David mira G, H e I a 375 y a 1280 px antes de J. Dudas para David en handoff-I.md: un botón naranja \"Pagar\" por cada reserva pendiente; el total sale dos veces en una pendiente; un teléfono vaciado viaja como phone: null (el contrato no lo dice). current_target pasa a Fase_J.",
+  "last_handoff": "Fase I2 PARCIAL en 5bb048f (feat(auth): sign up with the two accepted versions): hechos los mínimos 1, 2, 3 y 5 (registro con las dos versiones y sin data_consent, casillas, rechazos y la barra que se detiene encima del pie). FALTA el mínimo 4, quitar el logo del diálogo de ingreso en escritorio: la prueba 1 de test/ui_render_test.dart (:80-81) exige ese logo a 800 px y el plan no nombra ese archivo entre los de la fase. Hace falta el permiso de David para editar esas dos líneas; el cambio exacto, probado en una copia, está en handoff-I2.md. Compuerta: formato 0, análisis 0, 365 pruebas (356 + 9); 59 testWidgets. El mensaje del commit omite el punto del logo. current_target sigue en Fase_I2.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
