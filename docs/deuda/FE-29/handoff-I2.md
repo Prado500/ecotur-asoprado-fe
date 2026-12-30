@@ -1,10 +1,76 @@
 # Handoff — FE-29, fase I2: el registro con las dos versiones, el logo del diálogo y la barra sobre el pie
 
-**Estado: PARCIAL** en `5bb048f` (`feat(auth): sign up with the two accepted versions`). Hechos los mínimos 1, 2, 3 y 5.
-**Falta el mínimo 4 (el logo del diálogo en escritorio):** no se puede hacer sin editar `test/ui_render_test.dart`, que el
-plan no nombra entre los archivos de la fase. Lo decide David (sección siguiente).
+**Estado: COMPLETA, en dos commits.** Fecha: 2026-12-30. Rama `item/fe-29`.
+- `5bb048f` (`feat(auth): sign up with the two accepted versions`): los mínimos 1, 2, 3 y 5. Quedó ahí **parcial.**
+- `2d9f4d0` (`fix(auth): keep the logo of the sign-in dialog only on a phone`): **el mínimo 4,** en su commit propio, como manda la
+  Enmienda 13 del plan. Lo ejecutó otra sesión, con contexto nuevo: su parte es "Cierre de la Enmienda 13", justo debajo.
 
-## Por qué queda parcial: el hallazgo que bloquea
+`current_target` pasa a `Fase_I3`. **Parada visual: no** (se mira en la de I3). **Ningún agente vio estas pantallas en un navegador.**
+
+**Cómo leer este documento.** Desde "Por qué quedó parcial" es el handoff del primer commit, escrito sobre `5bb048f`: se conserva, con una
+nota entre corchetes donde el cierre lo cambia.
+
+## Cierre de la Enmienda 13 (`2d9f4d0`)
+
+### Qué se hizo
+El cambio que este handoff traía escrito, sin nada más: el logo se pinta solo por debajo de 600 px, la fila de la equis y el formulario
+ajustan su separación, y la documentación deja de decir que el logo va en los dos tamaños. La prueba 1 de `test/ui_render_test.dart` (800 px)
+pasa a exigir que no haya logo ni imagen. Ninguna prueba se añadió ni se borró.
+
+`git show --stat --format= 2d9f4d0`:
+```
+ lib/screens/auth_screen.dart | 27 +++++++++++++++------------
+ test/ui_render_test.dart     |  6 +++---
+ 2 files changed, 18 insertions(+), 15 deletions(-)
+```
+
+### Arranque
+- `git status --short`, vacío. `current_target`: `Fase_I2`. `git fetch origin`, bien; `Base develop`, `origin/develop` y el `merge-base`: `038d4a3`.
+- Compuerta antes de tocar nada: formato 0, análisis 0, 365 pruebas: las que dejó `5bb048f`.
+
+### Compuerta al terminar (`dart tool/check.dart`, código de salida 0)
+Corrida con el cambio ya puesto, justo antes del commit.
+```
+==================== RESUMEN ====================
+format    PASS  (0 files need formatting)
+analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+tests     PASS  (365 passed, 0 failed)
+=================================================
+COMPUERTA: PASS
+```
+Sobre los 2 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!". `testWidgets`: 59.
+
+### Criterio de la fase, entero (sobre `2d9f4d0`)
+| Comprobación | Esperado | Salida |
+|---|---|---|
+| `grep -rnE "['\"]data_consent['\"]" lib` | 1, `admin_user_form_viewmodel.dart` | 1, `:124` |
+| `git diff --stat 5bb048f~1 HEAD -- lib/view_models/admin_user_form_viewmodel.dart` | vacío | vacío |
+| `accepted_privacy_policy_version` en `lib/services` | 1 | 1 |
+| `_apiClient\.` en `lib/services` | 30 | 30 |
+| `bottomNavigationBar` en `lib/widgets/common` | 0 | 0 |
+| `git diff 5eaae73 HEAD -- lib/widgets/auth`, la frase de la casilla | 0 | 0 |
+| Comprobación de interfaz (tres `grep`) sobre las dos pantallas y los tres widgets | 0 | 0, 0 y 0 |
+| Archivos de este commit | 2 | 2 |
+| Archivos de la fase (`git diff --stat 5bb048f~1 HEAD -- lib test`) | 13 | 13 |
+
+### La equis, medida otra vez
+Prueba temporal, fuera del repositorio, en el motor de pruebas (no un navegador), con la ventana a 800 px de alto:
+
+| Ancho | Logos | Equis | Bajo el borde del diálogo | Al borde derecho |
+|---|---|---|---|---|
+| 320, 375 y 599 | 1 | 48 × 48 | 28 px | 4 px |
+| 600, 800 y 1280 | 0 | 48 × 48 | 28 px | 20 px |
+
+### Desviaciones, y lo no leído
+- Ninguna desviación del cambio. El mensaje es el de la Enmienda 13, más la línea `Co-Authored-By`.
+- **El plan no se leyó completo,** como pide el protocolo: se leyó el apartado previo a I2, la fase I2, la comprobación de interfaz y las
+  enmiendas 13 y 14, además de este handoff, `progress.json` y la última línea base.
+
+### Qué mirar a mano (en la parada de I3)
+El diálogo de ingreso y el de registro: a 375 px, con el logo; a 1280, sin él, con la equis en su sitio y sin un hueco raro arriba. Lo demás,
+en la tabla de más abajo.
+
+## Por qué quedó parcial: el hallazgo que bloqueaba
 - El mínimo 4 quita el logo del diálogo de ingreso desde 600 px. La prueba 1 de `test/ui_render_test.dart` ("Should render
   the Login screen with its critical input fields") monta el diálogo en la ventana por defecto del motor, 800 × 600, y exige
   `find.byType(AppLogo)` y `find.byType(Image)`, uno de cada (`test/ui_render_test.dart:80-81`). Con el mínimo 4 hecho, falla.
@@ -105,7 +171,7 @@ borde derecho en escritorio y a 4 en teléfono), con logo a 320, 375 y 599 px y 
 3. **Los rechazos.** 422 en una versión, bajo su casilla. 409: se piden otra vez los dos textos; se desmarca y se explica solo
    la casilla del que cambió, o las dos; el formulario no se vacía. Con las mismas versiones, y en un 400, el mensaje de la API
    junto al botón. Si tras el 409 un texto no carga, se conserva lo leído: al reintentar se desmarca solo el que cambió.
-4. **El logo del diálogo.** Sin hacer (arriba).
+4. **El logo del diálogo.** Sin hacer en este commit. [Hecho en `2d9f4d0`: ver el cierre.]
 5. **La barra.** Es un tramo de la página entre el contenido y el pie (`_SliverBottomBar`, privado de `app_shell.dart`), que
    se pinta abajo de la ventana mientras su sitio no ha llegado. Tiene su propio hueco: al final no tapa ni el contenido ni el
    pie. `paintOrder: SliverPaintOrder.lastIsTop` la pone por encima del contenido.
@@ -172,7 +238,7 @@ Sobre los 12 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues
 | Crear cuenta | 375 y 1280 | Cargando; sin conexión, con "Reintentar"; una casilla sin marcar; correo ya registrado |
 | Paquete | 375 | La barra acompaña y se detiene encima del pie; tocar la fecha deja los días a la vista; con y sin día elegido; con administrador, sin barra |
 | Paquete | 1280 | Nada cambia: la tarjeta, sin barra |
-| Diálogo de ingreso | 375 y 1280 | Cuando se cierre el mínimo 4: logo en teléfono, sin logo en escritorio, la equis en su sitio |
+| Diálogo de ingreso | 375 y 1280 | Logo en teléfono, sin logo en escritorio, la equis en su sitio |
 
 ## Residuales y dudas
 1. **Con el pie más alto que la ventana, la barra sale por arriba** al llegar al final (un teléfono acostado, o la letra al
@@ -188,5 +254,5 @@ Sobre los 12 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues
 Nada en un navegador, en Android ni contra un backend: tampoco que el registro responda 201, ni la forma real del 409 y del 422.
 
 ## Para seguir
-- Para cerrar I2: el permiso de David, el cambio de arriba y un commit propio. `current_target` sigue en `Fase_I2`.
+- [Cerrada en `2d9f4d0`; `current_target` está en `Fase_I3`.]
 - Línea base de lo que venga: formato 0, análisis 0, 365 pruebas, 59 `testWidgets`.

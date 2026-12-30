@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_I2",
+  "current_target": "Fase_I3",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -68,8 +68,8 @@
       "description": "Mis reservas (cuatro grupos, pagar una pendiente) y perfil con datos reales, edición y eliminación; la contraseña, en el marco."
     },
     "Fase_I2": {
-      "status": "partial",
-      "commit": "5bb048f",
+      "status": "completed",
+      "commit": "5bb048f, 2d9f4d0",
       "description": "Registro con las dos versiones (términos y política) y sin data_consent, el logo del diálogo de ingreso solo en teléfono, y la barra de reservar que se detiene encima del pie. 12 archivos previstos. Parada visual: no (se mira con I3)."
     },
     "Fase_I3": {
@@ -99,6 +99,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I2 PARCIAL en 5bb048f (feat(auth): sign up with the two accepted versions): hechos los mínimos 1, 2, 3 y 5 (registro con las dos versiones y sin data_consent, casillas, rechazos y la barra que se detiene encima del pie). FALTA el mínimo 4, quitar el logo del diálogo de ingreso en escritorio: la prueba 1 de test/ui_render_test.dart (:80-81) exige ese logo a 800 px y el plan no nombra ese archivo entre los de la fase. Hace falta el permiso de David para editar esas dos líneas; el cambio exacto, probado en una copia, está en handoff-I2.md. Compuerta: formato 0, análisis 0, 365 pruebas (356 + 9); 59 testWidgets. El mensaje del commit omite el punto del logo. current_target sigue en Fase_I2.",
+  "last_handoff": "Fase I2 completa en dos commits: 5bb048f (registro con las dos versiones y la barra encima del pie) y 2d9f4d0 (Enmienda 13: el logo del diálogo de ingreso, solo en teléfono; la prueba 1 de test/ui_render_test.dart exige que no esté a 800 px). Compuerta: formato 0, análisis 0, 365 pruebas; 59 testWidgets: es la línea base de I3. Sin parada visual: se mira en la de I3. Sigue Fase_I3.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
