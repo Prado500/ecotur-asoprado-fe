@@ -1,16 +1,16 @@
 # Relevo entre sesiones Mentor
 
 > **Escrito el 29 dic 2026 a las 18:21** (hora de `date`) por la sesión Mentor que abrió el 25 dic. Se reescribe entero en cada
-> cierre; los anteriores están en el historial de `git`. Es un punto de partida, no una fuente de verdad: si algo de aquí
+> cierre; los anteriores están en el historial de `git`. **Repasado el 30 dic a las 07:57,** antes de abrir la sesión nueva. Es un punto de partida, no una fuente de verdad: si algo de aquí
 > contradice a otro archivo, manda el dueño del dato (`docs/CONTEXT.md` §0) y se le dice a David.
 
 ## 1. Dónde está el trabajo, y cómo comprobarlo
 
 | Afirmación | Cómo se comprueba |
 |---|---|
-| Rama `item/fe-29`, con el commit "docs(item-fe29): record the visual stop after phase I…" encima de `ee21c7c` | `git --no-optional-locks log --oneline -4` |
+| Rama `item/fe-29`, con el commit "docs(item-fe29): record the visual stop after phase I…" (`c4a67a1`) y, encima, "docs(context): gather what only the conversation knew" | `git --no-optional-locks log --oneline -4` |
 | Árbol limpio | `git --no-optional-locks status --short` |
-| La rama está en el remoto (a las 18:20 del 29 dic no lo estaba) | `git --no-optional-locks status -sb` nombra `origin/item/fe-29` |
+| La rama está en el remoto y al día | `git --no-optional-locks status -sb` nombra `origin/item/fe-29`, sin `ahead` |
 | FE-29: fases A a I hechas y auditadas en PASS. **I2, I3 e I4 están decididas y no existen en el plan:** el planificador no se ha corrido. J, K y L están escritas sobre un contrato viejo | `grep -n "### Fase" docs/deuda/FE-29/plan.md` y `gaps.md` |
 | `progress.json` apunta todavía a `Fase_J`: **no se lanza `/implementar-item FE-29`** hasta que el planificador lo pase a `Fase_I2` | `docs/deuda/FE-29/progress.json`, línea 3 |
 | Compuerta en verde, 356 pruebas (sobre `e8c04f2`) | la corre David: `dart tool/check.dart` |
@@ -71,7 +71,7 @@ backend. J, K y L se reescriben durante la parada visual de I4, con otro encargo
 - **A dónde avisa hoy el entorno de pruebas de Wompi.** Guarda una sola URL de eventos, y David probó el 29 dic por un túnel hacia
   su equipo: si no la devolvió a `develop`, los pagos hechos en el cliente desplegado no se confirman.
 - Android: nadie ha instalado el APK `(backlog FE-30)`.
-- En qué va BE-102 en el backend: a las 18:20 su rama tenía completa la fase D (`e6b345e`).
+- En qué va BE-102 en el backend: el 30 dic a las 07:56, con su fase D auditada en PASS (`8578cf1`).
 
 **Comprobado, para que nadie lo repita:** el registro responde 422 contra el backend de hoy, hasta la fase I2; y ningún punto de A
 cambia lo que lee el camino del administrador.

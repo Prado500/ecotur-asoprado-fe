@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 3.2 — 29 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`. La 3.0 saca de §5 lo que va al backend, que pasa a `docs/para-el-backend.md`, y pone al día §3 y §4, y la 3.1, con las fases G, H e I hechas y el contrato nuevo del backend a la vista (§4), y la 3.2, tras la parada visual de la fase I (§0, §3 y §4): bitácora `2026-12-29`.
+> **Versión 3.3 — 30 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`. La 3.0 saca de §5 lo que va al backend, que pasa a `docs/para-el-backend.md`, y pone al día §3 y §4, y la 3.1, con las fases G, H e I hechas y el contrato nuevo del backend a la vista (§4), y la 3.2, tras la parada visual de la fase I (§0, §3 y §4): bitácora `2026-12-29`. La 3.3 junta lo que hay que hacer al cerrar FE-29 (§4) y notas que solo estaban en la conversación (§6): bitácora `2026-12-30`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -165,6 +165,18 @@ corren como están:** antes se reescriben sobre el contrato de hoy, con un encar
 ejecutor de fases nombra su modelo (`model: fable`); los demás agentes usan el de la sesión que los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
 de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
+**Al cerrar FE-29, además del cierre de siempre:**
+
+1. Cargar en `develop` los nombres, los textos y las fotos de la demostración, con `actualizar_textos.py` de
+   `C:\projects\ecotur-fotos` (antes, `--revisar`; después, la dirección de la API y `--fotos`). En el backend local de David ya
+   están; en `develop`, no. Lo corre David.
+2. Quitar del catálogo de la demostración los paquetes de prueba ("Prueba …").
+3. Un PR de David para lo que ningún agente edita: `AGENTS.md` §2 ("navegación con `Navigator`") y la skill `design-system`,
+   vieja en la portada, la franja, el logo y los colores (Residuales 10, 12, 13 y 31 del plan).
+4. Mirar el cliente desplegado, ya compilado, a 375 y a 1280 px, con atención al marcador de carga.
+5. Revisar en ADR-0006, o en el ADR que lo cambie, la frase que dice que `launchUrl` responde `false` si el navegador bloquea la
+   pestaña: en la web no lo hace (visto en la fase G).
+
 **Por qué FE-29 va ahora (David, 25 dic, 10:31 y 10:37).** Vio el catálogo, el detalle y el perfil repintados,
 funcionando y sin desbordes, y juzgó que "visualmente se ve horrible". FE-12 tenía prohibido cambiar la
 estructura y la navegación. Decidió cerrar FE-12 como está y rehacer el diseño en un ítem nuevo, "desde 0 si
@@ -263,3 +275,13 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
 - **Imágenes y otros binarios.** La sesión los escribe en el repositorio con la herramienta de entrega de
   archivos, no con la consola. Para sobrescribir uno que ya existe, antes hay que traerlo a la sesión y pasar
   su fecha de modificación; si no, la herramienta lo rechaza (visto el 24 dic con los iconos).
+- **Datos de personas.** Las capturas y la base local de David llevan nombres y correos reales. No se copian a ningún documento ni a
+  una respuesta; se dice "la cuenta de turista de David".
+- **Pagos de prueba con Wompi** (sandbox, visto el 29 dic): la VISA que termina en 4242 se aprueba y la que termina en 1111 se
+  rechaza. La reserva vence a los 30 minutos, y tres vencidas sin pagar en 24 horas impiden reservar otra: una ronda de pruebas
+  termina pagando o usa otra cuenta.
+- **La consola de la sesión** no puede borrar archivos en las carpetas de David: los guiones y las copias de trabajo van en `/tmp`,
+  nunca dentro de un repositorio. `/tmp` se vacía de un día para otro.
+- **Cómo le sirve a David.** Si un diseño se puede entender de dos formas, ve una maqueta o un montaje sobre su propia captura antes
+  de decidir. Rechaza lo recargado, los rótulos en lo obvio y lo borroso. Una secuencia se le da sin excepciones, y un código (A1,
+  I4) siempre va con lo que significa.
