@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -167,6 +168,7 @@ class DetailsViewModel extends ChangeNotifier {
   bool _hasDaysAnswer = false;
   String? _daysErrorMessage;
   DateTime? _selectedDay;
+  bool _hasReportedView = false;
   late DateTime _firstDay;
   late DateTime _lastDay;
   bool _isDisposed = false;
@@ -229,11 +231,32 @@ class DetailsViewModel extends ChangeNotifier {
     return mayBook ? BookingAccess.granted : BookingAccess.denied;
   }
 
-  /// Brings what the page needs: the package, unless the catalog already
-  /// handed it over, and then its days.
+  /// Brings what the page of the package needs: the package, unless the
+  /// catalog already handed it over, and then its days.
+  ///
+  /// Once the package is known to exist, the API is told that its page was
+  /// opened. Only that page calls this: the ones that need nothing but the
+  /// package call [loadPackage], which tells nothing.
   Future<void> load() async {
     if (_service == null) await loadPackage();
-    if (_service != null) await loadAvailability();
+    if (_service == null) return;
+    unawaited(_reportView());
+    await loadAvailability();
+  }
+
+  /// Tells the API, once in the life of the page, that it was opened.
+  ///
+  /// An administrator looking at a package is not a visit. Whatever goes
+  /// wrong ends here: nobody waits for the answer, and asking again could
+  /// count the same opening twice.
+  Future<void> _reportView() async {
+    if (_hasReportedView || bookingAccess == BookingAccess.denied) return;
+    _hasReportedView = true;
+    try {
+      await _catalogService.reportView(serviceId);
+    } catch (e) {
+      debugPrint('Error in DetailsViewModel reporting a view: $e');
+    }
   }
 
   /// Asks for the catalog and looks for the package in it.

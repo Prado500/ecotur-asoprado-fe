@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecotur_app/app_router.dart';
 import 'package:ecotur_app/models/tourist_service_model.dart';
 import 'package:ecotur_app/services/session_service.dart';
@@ -32,6 +34,7 @@ void main() {
     when(
       catalogService.fetchAvailability(any, any, any),
     ).thenAnswer((_) async => [offeredDay, laterOfferedDay]);
+    when(catalogService.reportView(any)).thenAnswer((_) async {});
   });
 
   /// Makes the API list [services].
@@ -408,6 +411,126 @@ void main() {
 
     test('without a session nobody is known to be signed in', () {
       expect(openedFromCard().bookingAccess, BookingAccess.signInNeeded);
+    });
+  });
+
+  // As in the group before, the session is a real one of its own.
+  group('the view of the package', () {
+    late SessionService session;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      session = SessionService();
+    });
+
+    /// The ViewModel of the page of the package, opened by its address by
+    /// whoever [session] says is signed in.
+    DetailsViewModel ofThePage() {
+      final viewModel = DetailsViewModel(
+        catalogService,
+        serviceId: packageId,
+        session: session,
+        allowsBooking: AppRoutes.allowsBooking,
+      );
+      addTearDown(viewModel.dispose);
+      return viewModel;
+    }
+
+    test('is told once for a visitor, also when the page loads '
+        'again', () async {
+      catalogHas([package(packageId)]);
+      final viewModel = ofThePage();
+
+      await viewModel.load();
+      await viewModel.load();
+      await viewModel.loadAvailability();
+
+      verify(catalogService.reportView(packageId)).called(1);
+    });
+
+    test('is told once for a tourist who is signed in', () async {
+      await session.establishSession(tokenWith({'role': 'tourist'}));
+      catalogHas([package(packageId)]);
+
+      await ofThePage().load();
+
+      verify(catalogService.reportView(packageId)).called(1);
+    });
+
+    test('is told when the package is known, so a failure tells nothing and '
+        'trying again tells it once', () async {
+      when(
+        catalogService.fetchServices(),
+      ).thenAnswer((_) async => throw Exception('No pudimos cargar.'));
+      final viewModel = ofThePage();
+
+      await viewModel.load();
+      verifyNever(catalogService.reportView(any));
+
+      catalogHas([package(packageId)]);
+      await viewModel.load();
+
+      verify(catalogService.reportView(packageId)).called(1);
+    });
+
+    test('is not told when the package does not exist', () async {
+      catalogHas([package(3)]);
+
+      await ofThePage().load();
+
+      verifyNever(catalogService.reportView(any));
+    });
+
+    for (final role in ['admin', 'superadmin']) {
+      test('is not told for the role $role', () async {
+        await session.establishSession(tokenWith({'role': role}));
+        catalogHas([package(packageId)]);
+        final viewModel = ofThePage();
+
+        await viewModel.load();
+
+        expect(viewModel.service?.id, packageId);
+        verifyNever(catalogService.reportView(any));
+      });
+    }
+
+    test('is not told by the pages that only ask for the package', () async {
+      catalogHas([package(packageId)]);
+      final viewModel = openedByAddress();
+
+      await viewModel.loadPackage();
+
+      expect(viewModel.service?.id, packageId);
+      verifyNever(catalogService.reportView(any));
+    });
+
+    test('is not waited for: the days arrive while it has no '
+        'answer', () async {
+      final unanswered = Completer<void>();
+      when(catalogService.reportView(any)).thenAnswer((_) => unanswered.future);
+      catalogHas([package(packageId)]);
+      final viewModel = ofThePage();
+
+      await viewModel.load();
+
+      expect(viewModel.availableDays, [offeredDay, laterOfferedDay]);
+      expect(viewModel.isLoadingDays, isFalse);
+      unanswered.complete();
+    });
+
+    test('that fails, even with an Error, leaves the page as it was and is '
+        'not told again', () async {
+      when(catalogService.reportView(any)).thenThrow(StateError('Roto.'));
+      catalogHas([package(packageId)]);
+      final viewModel = ofThePage();
+
+      await viewModel.load();
+      await viewModel.load();
+
+      expect(viewModel.errorMessage, isNull);
+      expect(viewModel.daysErrorMessage, isNull);
+      expect(viewModel.availableDays, [offeredDay, laterOfferedDay]);
+      verify(catalogService.reportView(packageId)).called(1);
     });
   });
 

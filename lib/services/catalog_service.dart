@@ -108,6 +108,15 @@ class CatalogService {
     }
   }
 
+  /// Tells the API that the page of the package [serviceId] was opened, for
+  /// the views the administration counts.
+  ///
+  /// It hands nothing back: the person who opened the page is told neither
+  /// that it was counted nor that it was not. The route takes no body.
+  Future<void> reportView(int serviceId) async {
+    await _apiClient.post('/servicios/$serviceId/vistas', const {});
+  }
+
   /// Dispatches the pure JSON payload to create a new tourist package.
   /// Enforces the new asynchronous staging architecture.
   Future<Map<String, dynamic>> createService(

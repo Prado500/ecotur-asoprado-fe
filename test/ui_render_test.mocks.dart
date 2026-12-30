@@ -71,6 +71,15 @@ class MockCatalogService extends _i1.Mock implements _i3.CatalogService {
           as _i4.Future<List<DateTime>>);
 
   @override
+  _i4.Future<void> reportView(int? serviceId) =>
+      (super.noSuchMethod(
+            Invocation.method(#reportView, [serviceId]),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
   _i4.Future<Map<String, dynamic>> createService(
     Map<String, dynamic>? serviceData,
   ) =>
