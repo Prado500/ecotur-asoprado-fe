@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_I5",
+  "current_target": "Fase_I4",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -78,8 +78,8 @@
       "description": "\"Mis reservas\" completa: grupo \"Todas\" con filtros por estado y fechas, detalle con dirección propia y sus pagos, \"Ver mi reserva\" tras un 409, y el aviso de cada vista de un paquete. Dos commits, 24 archivos previstos, con regla de parada. Parada visual: sí; recoge I2, el perfil y los 375 px."
     },
     "Fase_I5": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "34f6bd7, 2f08889",
       "description": "Retoque tras la parada de I3, entero en la Enmienda 15 del plan: el correo de solo lectura en el perfil, el aviso al eliminar la cuenta, la verificación con una sola indicación y la barra con el logo solo, la línea bajo la cabecera del ingreso y el registro, 48 px antes del pie en \"Mis reservas\" y \"Celular\" en el registro. Dos commits, 14 archivos previstos. Va antes que I4. Parada visual: sí."
     },
     "Fase_I4": {
@@ -104,6 +104,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I3 completa en dos commits: ea59eda (filtros en \"Todas\", detalle con dirección propia y sus pagos, \"Ver mi reserva\" tras un 409, un solo Total) y 94ec8ff (la vista de un paquete). 24 archivos. Compuerta: formato 0, análisis 0, 418 pruebas; 67 testWidgets. Parada visual: SÍ, falta que David la mire (recoge I2, el perfil y los 375 px). Sigue Fase_I4, bloqueada hasta A1 y A2 del backend y sin aprobar.",
+  "last_handoff": "Fase I5 completa en dos commits: 34f6bd7 (el correo de solo lectura en el perfil y el aviso al eliminar la cuenta) y 2f08889 (la verificación con una sola indicación, la barra con el logo solo, la línea del diálogo, los 48 px y \"Celular\"). 14 archivos. Compuerta: formato 0, análisis 0, 423 pruebas; 72 testWidgets. Parada visual: SÍ, falta que David la mire. Sigue Fase_I4, bloqueada hasta A1 y A2 del backend y sin aprobar.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
