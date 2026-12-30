@@ -26,6 +26,7 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.slivers,
+    this.showsNavigation = true,
     this.categories = const [],
     this.onCategorySelected,
     this.bottomBar,
@@ -36,6 +37,10 @@ class AppShell extends StatefulWidget {
   /// The page, as the slivers of the one scroll view of the frame. A page
   /// that is a single box wraps it in a `SliverToBoxAdapter`.
   final List<Widget> slivers;
+
+  /// Whether the bar carries "Experiencias" and the account beside the logo.
+  /// A page that asks for one thing leaves them out.
+  final bool showsNavigation;
 
   /// The categories "Experiencias" lists in the bar. Only the page that
   /// holds the catalog has them.
@@ -127,6 +132,7 @@ class _AppShellState extends State<AppShell> {
                 isSignedIn: _viewModel.isSignedIn,
                 canOpenAdminPanel: _viewModel.canOpenAdminPanel,
                 onSignOut: _signOut,
+                showsNavigation: widget.showsNavigation,
                 categories: widget.categories,
                 onCategorySelected: widget.onCategorySelected,
               ),

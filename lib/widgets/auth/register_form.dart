@@ -115,7 +115,7 @@ class _RegisterFormState extends State<RegisterForm> {
                 const SizedBox(height: AppSpacing.md),
                 _buildField(
                   RegisterField.phone,
-                  label: 'Teléfono (opcional)',
+                  label: 'Celular (opcional)',
                   hint: '3001234567',
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,

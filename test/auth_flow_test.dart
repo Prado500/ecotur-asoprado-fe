@@ -7,6 +7,7 @@ import 'package:ecotur_app/screens/details_screen.dart';
 import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/widgets/common/app_button.dart';
 import 'package:ecotur_app/widgets/common/app_footer.dart';
+import 'package:ecotur_app/widgets/common/app_logo.dart';
 import 'package:ecotur_app/widgets/common/app_top_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -300,6 +301,82 @@ void main() {
       expect(signIn, findsNothing);
       expect(find.byType(CatalogScreen), findsOneWidget);
       expect(address(tester), AppRoutes.home);
+    });
+  });
+
+  group('the page that verifies the e-mail address', () {
+    const link =
+        '${AppRoutes.emailVerification}?${AppRoutes.tokenParameter}=token';
+
+    final confirm = find.byKey(const Key('verification_submit'));
+    final askForAnother = find.byKey(const Key('verification_resend'));
+
+    /// Opens the link of the e-mail and sends its token, which gets
+    /// [answer].
+    Future<void> sendToken(
+      WidgetTester tester,
+      Map<String, dynamic> answer,
+    ) async {
+      when(auth.verifyEmail(any)).thenAnswer((_) async => answer);
+      await openAt(tester, link);
+      await tapOn(tester, confirm);
+    }
+
+    /// Checks that the page says [message] as the reason of the failure.
+    void expectReason(String message) {
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('verification_error')),
+          matching: find.text(message),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    testWidgets('has only the logo in its bar, also with a session open, and '
+        'the logo leads to the cover', (tester) async {
+      // Everything in the bar that takes a tap.
+      final barTargets = find.descendant(
+        of: find.byType(AppTopBar),
+        matching: find.byType(InkWell),
+      );
+      final barLogo = find.descendant(
+        of: find.byType(AppTopBar),
+        matching: find.byType(AppLogo),
+      );
+      await openAt(tester, link, role: 'tourist');
+
+      expect(confirm, findsOneWidget);
+      expect(barLogo, findsOneWidget);
+      expect(barTargets, findsOneWidget);
+
+      await tapOn(tester, barTargets);
+
+      expect(address(tester), AppRoutes.home);
+      // The bar of any other page keeps "Experiencias" and the account.
+      expect(barTargets, findsNWidgets(3));
+    });
+
+    testWidgets('without an answer says why and keeps the button, with no '
+        'form for another link', (tester) async {
+      await sendToken(tester, rejected('No recibimos respuesta.'));
+
+      expectReason('No recibimos respuesta.');
+      expect(confirm, findsOneWidget);
+      expect(isEnabled(tester, 'verification_submit'), isTrue);
+      expect(askForAnother, findsNothing);
+    });
+
+    testWidgets('with a link the API rejects says why and leaves only the '
+        'form for another one', (tester) async {
+      await sendToken(
+        tester,
+        rejected('El enlace ha expirado.', statusCode: 400),
+      );
+
+      expectReason('El enlace ha expirado.');
+      expect(askForAnother, findsOneWidget);
+      expect(confirm, findsNothing);
     });
   });
 

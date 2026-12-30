@@ -40,7 +40,8 @@ enum AuthMode {
 /// the whole window, where a dialog would leave no room for the keyboard and
 /// almost nothing outside it to tap; there it covers the top bar, so it
 /// carries the logo itself, which the dialog leaves to the bar behind it. At
-/// both sizes the cross stays in view while the form scrolls.
+/// both sizes the cross stays in view while the form scrolls, and a line
+/// under it shows where the form goes out of sight.
 ///
 /// Closing it is not signing in: the cross, Escape and a tap outside leave
 /// the person where they were. Signing in closes it and says so to whoever
@@ -206,9 +207,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// The cross and, on a phone, the logo, which stay in place, and under
-  /// them what scrolls: the selector and the form of the current mode, or
-  /// the confirmation of a sign-up.
+  /// The cross and, on a phone, the logo, which stay in place over a line,
+  /// and under it what scrolls: the selector and the form of the current
+  /// mode, or the confirmation of a sign-up.
   Widget _buildContent({required bool isPhone}) {
     final sideInset = isPhone ? AppSpacing.md : AppSpacing.xxl;
     // The cross keeps its own margin around its drawing: the row gives it
@@ -247,14 +248,12 @@ class _AuthScreenState extends State<AuthScreen> {
             ],
           ),
         ),
+        const Divider(),
         Flexible(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              sideInset,
-              // Under the cross alone the form starts closer.
-              isPhone ? AppSpacing.xl : AppSpacing.xs,
-              sideInset,
-              AppSpacing.xl,
+            padding: EdgeInsets.symmetric(
+              horizontal: sideInset,
+              vertical: AppSpacing.xl,
             ),
             child: ListenableBuilder(
               listenable: _registerViewModel,

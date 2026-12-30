@@ -103,7 +103,10 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
         SliverToBoxAdapter(
           child: AppContent(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              padding: const EdgeInsets.only(
+                top: AppSpacing.xl,
+                bottom: AppSpacing.section,
+              ),
               child: ListenableBuilder(
                 listenable: _viewModel,
                 builder: (context, _) => Column(
