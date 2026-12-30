@@ -260,8 +260,8 @@ void main() {
   });
 
   group('UserService sign-up payload', () {
-    test('carries the accepted terms version and no phone when there is '
-        'none', () async {
+    test('carries the two accepted versions and nothing else, without a '
+        'phone when there is none', () async {
       answerPostsWith(jsonAnswer(201, {'cedula': '1234567'}));
 
       await overNetwork(
@@ -272,8 +272,8 @@ void main() {
           firstName: 'Ana',
           lastName: 'Pérez',
           phone: '',
-          dataConsent: true,
           acceptedTermsVersion: 'borrador-1',
+          acceptedPrivacyPolicyVersion: 'politica-3',
         ),
       );
 
@@ -285,8 +285,8 @@ void main() {
         'password': 'Secreta123',
         'first_name': 'Ana',
         'last_name': 'Pérez',
-        'data_consent': true,
         'accepted_terms_version': 'borrador-1',
+        'accepted_privacy_policy_version': 'politica-3',
       });
     });
 
@@ -301,8 +301,8 @@ void main() {
           firstName: 'Ana',
           lastName: 'Pérez',
           phone: '3001234567',
-          dataConsent: true,
           acceptedTermsVersion: 'borrador-1',
+          acceptedPrivacyPolicyVersion: 'politica-3',
         ),
       );
 
@@ -327,6 +327,27 @@ void main() {
       expect(result, {
         'success': true,
         'data': {'version': 'borrador-1', 'text': '1. Uno.'},
+      });
+    });
+
+    test('asks for the data policy on its public route', () async {
+      answerGetsWith(
+        jsonAnswer(200, {'version': 'politica-3', 'text': '1. Datos.'}),
+      );
+
+      final result = await overNetwork(
+        () => UserService().fetchPrivacyPolicy(),
+      );
+
+      final uri =
+          verify(
+                network.get(captureAny, headers: anyNamed('headers')),
+              ).captured.single
+              as Uri;
+      expect(uri.path, '/usuarios/politica-de-datos');
+      expect(result, {
+        'success': true,
+        'data': {'version': 'politica-3', 'text': '1. Datos.'},
       });
     });
   });

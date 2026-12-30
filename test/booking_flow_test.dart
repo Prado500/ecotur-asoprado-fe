@@ -9,6 +9,8 @@ import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/utils/currency_formatter.dart';
 import 'package:ecotur_app/utils/date_formatter.dart';
 import 'package:ecotur_app/utils/labels.dart';
+import 'package:ecotur_app/widgets/catalog/booking_card.dart';
+import 'package:ecotur_app/widgets/common/app_footer.dart';
 import 'package:ecotur_app/widgets/reservations/payment_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,14 +69,16 @@ void main() {
     when(urlOpener.open(any)).thenAnswer((_) async => true);
   });
 
-  /// Mounts the application at [address], on a desktop window, with its
-  /// doubles and a session of its own signed in with [role].
+  /// Mounts the application at [address], on a [window] that is a desktop
+  /// unless a test says otherwise, with its doubles and a session of its own
+  /// signed in with [role].
   Future<void> openAt(
     WidgetTester tester,
     String address, {
     String role = 'tourist',
+    Size window = const Size(1280, 800),
   }) async {
-    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.physicalSize = window;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.defaultRouteNameTestValue = address;
@@ -263,6 +267,66 @@ void main() {
 
       expect(find.byKey(const Key('booking_submit')), findsNothing);
       expect(find.byKey(const Key('booking_blocked')), findsOneWidget);
+    });
+  });
+
+  group('booking on a phone', () {
+    const window = Size(375, 812);
+    final bar = find.byType(BookingBar);
+    final foot = find.byType(AppFooter);
+
+    /// Opens the page of the package on the phone.
+    Future<void> openPackage(WidgetTester tester) =>
+        openAt(tester, AppRoutes.package(packageId), window: window);
+
+    testWidgets('the bar is at the bottom of the window at the top of the '
+        'page, and at its end it is on top of the foot', (tester) async {
+      await openPackage(tester);
+
+      expect(tester.getRect(bar).bottom, window.height);
+      expect(
+        find.byKey(const Key('booking_submit')).hitTestable(),
+        findsOneWidget,
+      );
+
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -5000),
+        9000,
+      );
+      await tester.pumpAndSettle();
+
+      // The end of the page: the whole foot is in view, and the bar ends
+      // where the foot starts, after the last line of the content.
+      expect(tester.getRect(foot).bottom, window.height);
+      expect(tester.getRect(bar).bottom, tester.getRect(foot).top);
+      expect(
+        tester.getRect(bar).top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(BookingDates)).bottom),
+      );
+      expect(find.byKey(const Key('booking_submit')), findsOneWidget);
+    });
+
+    testWidgets('the date of the bar brings the days into view over it, and '
+        '"Reservar" with a day chosen opens the confirmation', (tester) async {
+      await openPackage(tester);
+
+      await tester.tap(find.byKey(const Key('booking_bar_dates')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.byType(BookingDates)).bottom,
+        lessThanOrEqualTo(tester.getRect(bar).top),
+      );
+
+      // Tapped where they are, without scrolling: both are within reach.
+      await tester.tap(find.byKey(ValueKey<DateTime>(day)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('booking_submit')));
+      await tester.pumpAndSettle();
+
+      expect(address(tester), AppRoutes.packageCheckout(packageId, day));
+      expect(find.byType(CheckoutScreen), findsOneWidget);
     });
   });
 

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 import '../../app_router.dart';
 import '../../services/session_service.dart';
@@ -42,8 +45,9 @@ class AppShell extends StatefulWidget {
   /// it, "Experiencias" leads to the cover.
   final ValueChanged<String?>? onCategorySelected;
 
-  /// A bar fixed at the bottom of the window, for a page whose main action
-  /// has to stay within reach on a phone.
+  /// A bar for a page whose main action has to stay within reach on a
+  /// phone. It goes along at the bottom of the window while there is page
+  /// left to read, and stops on top of the foot when the foot arrives.
   final Widget? bottomBar;
 
   /// The session the account shows; a test may pass its own.
@@ -109,8 +113,9 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomBar = widget.bottomBar;
+
     return Scaffold(
-      bottomNavigationBar: widget.bottomBar,
       body: SafeArea(
         // The foot paints down to the edge of the window by itself.
         bottom: false,
@@ -128,8 +133,11 @@ class _AppShellState extends State<AppShell> {
             ),
             Expanded(
               child: CustomScrollView(
+                // The bar goes over the page, which comes before it.
+                paintOrder: SliverPaintOrder.lastIsTop,
                 slivers: [
                   ...widget.slivers,
+                  if (bottomBar != null) _SliverBottomBar(child: bottomBar),
                   // Takes the height the page leaves free, so the foot
                   // rests on the bottom of the window under a short page.
                   SliverFillRemaining(
@@ -149,5 +157,62 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
     );
+  }
+}
+
+/// Keeps its child at the bottom of the window until the scroll reaches the
+/// place the child has in the page, between the content and the foot. From
+/// there on the child scrolls with the page.
+///
+/// The child has a place of its own, so at the end of the page it covers
+/// neither the last line of the content nor the foot.
+class _SliverBottomBar extends SingleChildRenderObjectWidget {
+  const _SliverBottomBar({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSliverBottomBar();
+}
+
+class _RenderSliverBottomBar extends RenderSliverSingleBoxAdapter {
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      geometry = SliverGeometry.zero;
+      return;
+    }
+    child.layout(constraints.asBoxConstraints(), parentUsesSize: true);
+
+    final extent = child.size.height;
+    // What is left of the bar once it scrolls away with the foot.
+    final paintExtent = math.max(0.0, extent - constraints.scrollOffset);
+    // What the window shows from the place of the bar down: nothing while
+    // that place is further down the page.
+    final room = constraints.remainingPaintExtent;
+
+    geometry = SliverGeometry(
+      scrollExtent: extent,
+      maxPaintExtent: extent,
+      paintExtent: paintExtent,
+      layoutExtent: math.min(paintExtent, room),
+      // The bar goes up by what does not fit under its place.
+      paintOrigin: math.min(0, room - paintExtent),
+      cacheExtent: calculateCacheOffset(constraints, from: 0, to: extent),
+      hasVisualOverflow: true,
+    );
+    setChildParentData(child, constraints, geometry!);
+  }
+
+  /// Where the bar is painted, and not where its place is: otherwise moving
+  /// the focus to the button, which is in view, would scroll the page to
+  /// its end.
+  @override
+  double childScrollOffset(RenderBox child) {
+    final windowEnd =
+        (parent! as RenderViewportBase).offset.pixels +
+        constraints.viewportMainAxisExtent;
+    final placeEnd = constraints.precedingScrollExtent + child.size.height;
+    return math.min(0, windowEnd - placeEnd);
   }
 }

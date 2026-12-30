@@ -33,20 +33,21 @@ enum RegisterField {
   final String? apiName;
 }
 
-/// How far the terms and conditions are on their way from the API.
-enum TermsStatus {
-  /// Not here yet.
+/// How far the two texts of the sign-up, the terms and the data policy, are
+/// on their way from the API.
+enum LegalTextsStatus {
+  /// At least one of them is not here yet.
   loading,
 
-  /// Loaded: they can be read and accepted.
+  /// Both are loaded: they can be read and accepted.
   ready,
 
-  /// The request failed; without them nobody can sign up.
+  /// At least one request failed; without both texts nobody can sign up.
   failed,
 }
 
-/// State of the sign-up form: what the tourist typed, the terms the API
-/// gave, the two acceptances and what came back from the API.
+/// State of the sign-up form: what the tourist typed, the two texts the API
+/// gave, their acceptances and what came back from the API.
 ///
 /// It validates before it sends, and it sorts a rejection of the API into the
 /// place where the person can fix it: an input, one of the two acceptances
@@ -56,7 +57,7 @@ class RegisterViewModel extends ChangeNotifier {
   RegisterViewModel(this._userService);
 
   static const String _termsApiName = 'accepted_terms_version';
-  static const String _dataConsentApiName = 'data_consent';
+  static const String _policyApiName = 'accepted_privacy_policy_version';
   static const int _conflictStatusCode = 409;
 
   final UserService _userService;
@@ -69,14 +70,10 @@ class RegisterViewModel extends ChangeNotifier {
 
   final Map<RegisterField, String> _rejections = {};
 
-  TermsStatus _termsStatus = TermsStatus.loading;
-  bool _isFetchingTerms = false;
-  String? _termsVersion;
-  String? _termsText;
-  bool _termsAccepted = false;
-  String? _termsError;
-  bool _dataConsent = false;
-  String? _dataConsentError;
+  final _LegalText _terms = _LegalText();
+  final _LegalText _policy = _LegalText();
+  LegalTextsStatus _textsStatus = LegalTextsStatus.loading;
+  bool _isFetchingTexts = false;
   bool _isLoading = false;
   String? _errorMessage;
   String? _registeredEmail;
@@ -89,24 +86,29 @@ class RegisterViewModel extends ChangeNotifier {
   /// Whether the sign-up request is running.
   bool get isLoading => _isLoading;
 
-  /// Where the terms and conditions are: loading, ready or failed.
-  TermsStatus get termsStatus => _termsStatus;
+  /// Where the two texts are: loading, ready or failed.
+  LegalTextsStatus get textsStatus => _textsStatus;
 
   /// Text of the terms as the API gave it, or null while there is none. The
   /// version that comes with it is sent with the sign-up and never shown.
-  String? get termsText => _termsText;
+  String? get termsText => _terms.text;
 
   /// Whether the tourist accepted the terms that [termsText] shows.
-  bool get termsAccepted => _termsAccepted;
+  bool get termsAccepted => _terms.isAccepted;
 
   /// What to say under the terms checkbox, or null.
-  String? get termsError => _termsError;
+  String? get termsError => _terms.error;
 
-  /// Whether the tourist authorized the handling of their personal data.
-  bool get dataConsent => _dataConsent;
+  /// Text of the data policy as the API gave it, or null while there is
+  /// none. Its version travels as the one of the terms does.
+  String? get policyText => _policy.text;
+
+  /// Whether the tourist accepted the policy that [policyText] shows and,
+  /// with it, the handling of their personal data.
+  bool get dataConsent => _policy.isAccepted;
 
   /// What to say under the personal data checkbox, or null.
-  String? get dataConsentError => _dataConsentError;
+  String? get dataConsentError => _policy.error;
 
   /// A rejection that belongs to no input, for the notice next to the
   /// button; null when there is none.
@@ -118,9 +120,9 @@ class RegisterViewModel extends ChangeNotifier {
   /// Whether the last sign-up created the account.
   bool get isSuccess => _registeredEmail != null;
 
-  /// Whether a sign-up can be sent: the terms are loaded, so there is a
-  /// version to accept, and no request is running.
-  bool get canSubmit => _termsStatus == TermsStatus.ready && !_isLoading;
+  /// Whether a sign-up can be sent: both texts are loaded, so there are two
+  /// versions to accept, and no request is running.
+  bool get canSubmit => _textsStatus == LegalTextsStatus.ready && !_isLoading;
 
   /// The message for what [field] holds now, or null if it is valid.
   String? validate(RegisterField field) {
@@ -164,50 +166,45 @@ class RegisterViewModel extends ChangeNotifier {
   }
 
   /// Marks or unmarks the acceptance of the terms. It does nothing while
-  /// there are no terms to accept.
-  void setTermsAccepted(bool value) {
-    if (_termsStatus != TermsStatus.ready) return;
-    _termsAccepted = value;
-    if (value) _termsError = null;
-    _notify();
-  }
+  /// one of the two texts is missing.
+  void setTermsAccepted(bool value) => _setAccepted(_terms, value);
 
-  /// Marks or unmarks the authorization to handle personal data.
-  void setDataConsent(bool value) {
-    _dataConsent = value;
-    if (value) _dataConsentError = null;
-    _notify();
-  }
+  /// Marks or unmarks the acceptance of the data policy. It does nothing
+  /// while one of the two texts is missing.
+  void setDataConsent(bool value) => _setAccepted(_policy, value);
 
-  /// Asks the API for the terms, unless they are already here or on their
-  /// way. The screen calls it when the sign-up opens and when the user
+  /// Asks the API for the two texts, unless they are already here or on
+  /// their way. The screen calls it when the sign-up opens and when the user
   /// retries after a failure.
-  Future<void> loadTerms() async {
-    if (_isFetchingTerms || _termsStatus == TermsStatus.ready) return;
-    await _fetchTerms();
+  Future<void> loadTexts() async {
+    if (_isFetchingTexts || _textsStatus == LegalTextsStatus.ready) return;
+    await _fetchTexts();
   }
 
   /// Sends the sign-up if every input is valid and both acceptances are
   /// marked; otherwise it says what is missing and calls nothing.
   ///
-  /// The version sent is the one of the terms that were shown. If the API
-  /// answers that it is no longer the current one, the terms are loaded
-  /// again and must be accepted again: no account was created.
+  /// The versions sent are the ones of the texts that were shown. If the API
+  /// answers that one is no longer the current one, both are loaded again
+  /// and the one that changed must be accepted again: no account was created.
   Future<void> performRegister() async {
-    final termsVersion = _termsVersion;
-    if (_isLoading || termsVersion == null) return;
+    final termsVersion = _terms.version;
+    final policyVersion = _policy.version;
+    if (!canSubmit || termsVersion == null || policyVersion == null) return;
 
     _errorMessage = null;
     _rejections.clear();
-    _termsError = _termsAccepted
+    _terms.error = _terms.isAccepted
         ? null
         : 'Acepta los términos y condiciones para crear tu cuenta.';
-    _dataConsentError = _dataConsent
+    _policy.error = _policy.isAccepted
         ? null
         : 'Autoriza el tratamiento de tus datos personales para crear tu '
               'cuenta.';
 
-    if (firstInvalidField != null || !_termsAccepted || !_dataConsent) {
+    if (firstInvalidField != null ||
+        !_terms.isAccepted ||
+        !_policy.isAccepted) {
       _notify();
       return;
     }
@@ -226,31 +223,31 @@ class RegisterViewModel extends ChangeNotifier {
       lastName: _trimmed(RegisterField.lastName),
       // The API takes no phone or a valid one, never an empty text.
       phone: phone.isEmpty ? null : phone,
-      dataConsent: _dataConsent,
       acceptedTermsVersion: termsVersion,
+      acceptedPrivacyPolicyVersion: policyVersion,
     );
 
     if (result['success'] == true) {
       _registeredEmail = email;
     } else {
-      await _sortRejection(result, sentVersion: termsVersion);
+      await _sortRejection(result);
     }
 
     _isLoading = false;
     _notify();
   }
 
-  /// Empties the form after a sign-up so another one can start. The terms
-  /// stay loaded: they did not change because someone signed up.
+  /// Empties the form after a sign-up so another one can start. The two
+  /// texts stay loaded: they did not change because someone signed up.
   void reset() {
     for (final controller in _controllers.values) {
       controller.clear();
     }
     _rejections.clear();
-    _termsAccepted = false;
-    _termsError = null;
-    _dataConsent = false;
-    _dataConsentError = null;
+    for (final text in [_terms, _policy]) {
+      text.isAccepted = false;
+      text.error = null;
+    }
     _errorMessage = null;
     _registeredEmail = null;
     _notify();
@@ -265,52 +262,81 @@ class RegisterViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> _fetchTerms() async {
-    _isFetchingTerms = true;
-    _termsStatus = TermsStatus.loading;
-    _notify();
-
-    final result = await _userService.fetchTerms();
-    _isFetchingTerms = false;
-
-    if (result case {
-      'success': true,
-      'data': {'version': final String version, 'text': final String text},
-    } when version.isNotEmpty && text.isNotEmpty) {
-      // An acceptance belongs to the text that was read: a new version has
-      // to be accepted again.
-      if (version != _termsVersion) _termsAccepted = false;
-      _termsVersion = version;
-      _termsText = text;
-      _termsStatus = TermsStatus.ready;
-    } else {
-      _termsVersion = null;
-      _termsText = null;
-      _termsAccepted = false;
-      _termsStatus = TermsStatus.failed;
-    }
+  void _setAccepted(_LegalText text, bool value) {
+    if (_textsStatus != LegalTextsStatus.ready) return;
+    text.isAccepted = value;
+    if (value) text.error = null;
     _notify();
   }
 
+  /// Asks for the two texts at once and says whether one of them is not the
+  /// one the person had read, which then has to be accepted again.
+  ///
+  /// When a request fails, what was loaded before is kept: once a retry
+  /// brings both, only a text that did change loses its acceptance.
+  Future<bool> _fetchTexts() async {
+    _isFetchingTexts = true;
+    _textsStatus = LegalTextsStatus.loading;
+    _notify();
+
+    final (termsResult, policyResult) = await (
+      _userService.fetchTerms(),
+      _userService.fetchPrivacyPolicy(),
+    ).wait;
+    _isFetchingTexts = false;
+
+    final newTerms = _readText(termsResult);
+    final newPolicy = _readText(policyResult);
+    if (newTerms == null || newPolicy == null) {
+      _textsStatus = LegalTextsStatus.failed;
+      _notify();
+      return false;
+    }
+
+    final termsChanged = _terms.replaceWith(
+      newTerms,
+      changedMessage:
+          'Los términos y condiciones cambiaron. Léelos y acéptalos de '
+          'nuevo para crear tu cuenta.',
+    );
+    final policyChanged = _policy.replaceWith(
+      newPolicy,
+      changedMessage:
+          'La política de privacidad cambió. Léela y acéptala de nuevo para '
+          'crear tu cuenta.',
+    );
+    final hasChanges = termsChanged || policyChanged;
+    // What is under the checkbox already explains the last rejection.
+    if (hasChanges) _errorMessage = null;
+    _textsStatus = LegalTextsStatus.ready;
+    _notify();
+    return hasChanges;
+  }
+
+  /// The version and the text of an answer, or null when the request failed
+  /// or either of them did not come.
+  ({String version, String text})? _readText(Map<String, dynamic> result) =>
+      switch (result) {
+        {
+          'success': true,
+          'data': {'version': final String version, 'text': final String text},
+        }
+            when version.isNotEmpty && text.isNotEmpty =>
+          (version: version, text: text),
+        _ => null,
+      };
+
   /// Puts what the API answered where the person can act on it.
-  Future<void> _sortRejection(
-    Map<String, dynamic> result, {
-    required String sentVersion,
-  }) async {
+  Future<void> _sortRejection(Map<String, dynamic> result) async {
     final message =
         result['message']?.toString() ??
         'No pudimos crear tu cuenta. Inténtalo de nuevo.';
 
-    if (result['statusCode'] == _conflictStatusCode) {
-      await _fetchTerms();
-      if (_termsStatus == TermsStatus.ready && _termsVersion != sentVersion) {
-        _termsError =
-            'Los términos y condiciones cambiaron. Léelos y acéptalos de '
-            'nuevo para crear tu cuenta.';
-        return;
-      }
-      // Same version: the conflict is another one (two sign-ups at once) and
-      // it is told like any other rejection.
+    // A conflict may be a text that changed, and then its checkbox says so.
+    // With the same two versions it is another one (an e-mail that is
+    // already registered) and it is told like any other rejection.
+    if (result['statusCode'] == _conflictStatusCode && await _fetchTexts()) {
+      return;
     }
 
     final rawField = result['field'];
@@ -321,9 +347,9 @@ class RegisterViewModel extends ChangeNotifier {
     if (field != null) {
       _rejections[field] = message;
     } else if (rawField == _termsApiName) {
-      _termsError = message;
-    } else if (rawField == _dataConsentApiName) {
-      _dataConsentError = message;
+      _terms.error = message;
+    } else if (rawField == _policyApiName) {
+      _policy.error = message;
     } else {
       _errorMessage = message;
     }
@@ -335,5 +361,33 @@ class RegisterViewModel extends ChangeNotifier {
   // meanwhile); there is nobody left to tell.
   void _notify() {
     if (!_isDisposed) notifyListeners();
+  }
+}
+
+/// One of the two texts a sign-up accepts: what the API gave and what the
+/// person did with it.
+class _LegalText {
+  String? version;
+  String? text;
+  bool isAccepted = false;
+
+  /// What to say under its checkbox, or null.
+  String? error;
+
+  /// Takes the text that has just arrived and says whether it is not the one
+  /// that was here. An acceptance belongs to the text that was read: a new
+  /// version has to be accepted again, and [changedMessage] says it.
+  bool replaceWith(
+    ({String version, String text}) latest, {
+    required String changedMessage,
+  }) {
+    final hasChanged = version != null && version != latest.version;
+    if (hasChanged) {
+      isAccepted = false;
+      error = changedMessage;
+    }
+    version = latest.version;
+    text = latest.text;
+    return hasChanged;
   }
 }

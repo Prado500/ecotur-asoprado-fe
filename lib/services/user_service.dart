@@ -17,12 +17,22 @@ class UserService {
     return _apiClient.get('/usuarios/terminos');
   }
 
+  /// Asks for the policy on the handling of personal data a tourist accepts
+  /// when signing up.
+  ///
+  /// The route is public and answers as the one of [fetchTerms]: the
+  /// `version` of the policy and its plain `text`.
+  Future<Map<String, dynamic>> fetchPrivacyPolicy() async {
+    return _apiClient.get('/usuarios/politica-de-datos');
+  }
+
   /// Registers a new tourist by dispatching the payload to the backend.
   ///
   /// [phone] is optional in the API, which takes none or a valid one: an
-  /// empty one is left out of the payload. [acceptedTermsVersion] is the
-  /// version of the terms the tourist read and accepted; the API rejects a
-  /// sign-up without it, or with one that is no longer the current one.
+  /// empty one is left out of the payload. [acceptedTermsVersion] and
+  /// [acceptedPrivacyPolicyVersion] are the versions of the two texts the
+  /// tourist was shown and accepted; the API rejects a sign-up without
+  /// either of them, or with one that is no longer the current one.
   ///
   /// Returns a standardized map containing the operation's success status and
   /// message; a rejection also carries its `statusCode` and, when the API
@@ -34,8 +44,8 @@ class UserService {
     required String firstName,
     required String lastName,
     String? phone,
-    required bool dataConsent,
-    String? acceptedTermsVersion,
+    required String acceptedTermsVersion,
+    required String acceptedPrivacyPolicyVersion,
   }) async {
     try {
       return await _apiClient.post('/usuarios/registro', {
@@ -45,8 +55,8 @@ class UserService {
         'first_name': firstName,
         'last_name': lastName,
         if (phone != null && phone.isNotEmpty) 'phone': phone,
-        'data_consent': dataConsent,
-        'accepted_terms_version': ?acceptedTermsVersion,
+        'accepted_terms_version': acceptedTermsVersion,
+        'accepted_privacy_policy_version': acceptedPrivacyPolicyVersion,
       });
     } catch (e) {
       debugPrint('CRITICAL ERROR IN TOURIST SERVICE (registerTourist): $e');

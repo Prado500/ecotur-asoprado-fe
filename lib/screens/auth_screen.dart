@@ -57,7 +57,8 @@ class AuthScreen extends StatefulWidget {
   /// Keeps the session after a sign-in; a test may pass its own.
   final SessionService? sessionService;
 
-  /// Loads the terms and sends the sign-up; a test may pass its own.
+  /// Loads the two texts of the sign-up and sends it; a test may pass its
+  /// own.
   final UserService? userService;
 
   /// Creates the authentication screen.
@@ -113,7 +114,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _resendViewModel = VerificationViewModel(authService);
 
     _registerViewModel = RegisterViewModel(widget.userService ?? UserService());
-    if (_mode == AuthMode.register) _registerViewModel.loadTerms();
+    if (_mode == AuthMode.register) _registerViewModel.loadTexts();
   }
 
   @override
@@ -150,12 +151,12 @@ class _AuthScreenState extends State<AuthScreen> {
     context.push(AppRoutes.passwordRecovery);
   }
 
-  /// Shows the form of [mode]. The terms are asked for when the sign-up
-  /// opens, not before: the sign-in does not need them.
+  /// Shows the form of [mode]. The terms and the data policy are asked for
+  /// when the sign-up opens, not before: the sign-in does not need them.
   void _switchMode(AuthMode mode) {
     if (_mode == mode) return;
     setState(() => _mode = mode);
-    if (mode == AuthMode.register) _registerViewModel.loadTerms();
+    if (mode == AuthMode.register) _registerViewModel.loadTexts();
   }
 
   /// Goes to the sign-in. After a sign-up it carries the new address over,

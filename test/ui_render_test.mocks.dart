@@ -336,6 +336,16 @@ class MockUserService extends _i1.Mock implements _i11.UserService {
           as _i4.Future<Map<String, dynamic>>);
 
   @override
+  _i4.Future<Map<String, dynamic>> fetchPrivacyPolicy() =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchPrivacyPolicy, []),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
+
+  @override
   _i4.Future<Map<String, dynamic>> registerTourist({
     required String? cedula,
     required String? email,
@@ -343,8 +353,8 @@ class MockUserService extends _i1.Mock implements _i11.UserService {
     required String? firstName,
     required String? lastName,
     String? phone,
-    required bool? dataConsent,
-    String? acceptedTermsVersion,
+    required String? acceptedTermsVersion,
+    required String? acceptedPrivacyPolicyVersion,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#registerTourist, [], {
@@ -354,8 +364,8 @@ class MockUserService extends _i1.Mock implements _i11.UserService {
               #firstName: firstName,
               #lastName: lastName,
               #phone: phone,
-              #dataConsent: dataConsent,
               #acceptedTermsVersion: acceptedTermsVersion,
+              #acceptedPrivacyPolicyVersion: acceptedPrivacyPolicyVersion,
             }),
             returnValue: _i4.Future<Map<String, dynamic>>.value(
               <String, dynamic>{},

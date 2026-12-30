@@ -47,7 +47,8 @@ const double _widePhotoAspectRatio = 7 / 3;
 /// From 900 px the card that books stands beside the text and stays in view
 /// while the text scrolls by; below, the days go at the end of the page and
 /// a bar at the bottom of the window keeps the price and the button within
-/// reach. The photos are a mosaic from 600 px and a carousel on a phone.
+/// reach until the foot of the page arrives, and stops on top of it. The
+/// photos are a mosaic from 600 px and a carousel on a phone.
 ///
 /// "Reservar" opens the page that confirms the reservation of the chosen
 /// day for a tourist who is signed in. For a visitor it opens the sign-in
