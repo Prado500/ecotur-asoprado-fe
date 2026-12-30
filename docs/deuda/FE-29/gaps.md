@@ -1169,3 +1169,50 @@ Los textos nuevos, para que David los confirme, están en la tabla "Textos nuevo
 | Perfil y las demás pantallas del turista | Lo que no se reportó en la parada de I, a 375 px | — |
 
 Además, con las herramientas del navegador: `POST /servicios/<id>/vistas`, una vez al abrir un paquete como visitante y ninguna como administrador. Los textos nuevos, para que David los confirme, están en la tabla "Textos nuevos que lee la persona" de `handoff-I3.md`.
+
+## Auditoría Fase I5 — 2026-12-30
+**Veredicto Fase I5: PASS (0 bloqueantes, 3 opcionales).**
+[OPCIONAL] — Fase I5 — **Un añadido que el plan no pide (declarado), y que ninguna prueba protege (no declarado).** Con un enlace rechazado la página vuelve a su principio. Es una condición más en una línea que ya existía y funciona (medido: el motivo queda a la vista en los 14 casos). Rota en una copia, las pruebas de sesión, verificación, perfil y pantallas siguen en verde. Destino: ninguno; se acepta salvo que David diga otra cosa — `lib/screens/verification_screen.dart:75`.
+[OPCIONAL] — Fase I5 — **Tres restos. Declarados (Residuales 1 a 3).** La API sigue aceptando que un turista cambie su correo (el plan lo deja fuera: es A8 de `docs/para-el-backend.md`); cuando ASOPRADO cambie el correo de una cuenta con la sesión abierta, su dueño leerá "Tu sesión terminó."; y un 4xx que no hable del enlace también quita el botón, que es lo que dicta la enmienda. Sobre el tercero, leído en el backend local: esa ruta no tiene límite de peticiones, así que hoy no da 429. Destino: A8 el primero; ninguno los otros dos.
+[OPCIONAL] — Fase I5 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `34f6bd7` (5 archivos, +135 −115) y `2f08889` (10 archivos, +266 −78) existen y son como dice el handoff. `a4894f0` toca solo `handoff-I5.md` y `progress.json`.
+- **Mensajes, comparados por programa contra el punto 13 de la Enmienda 15:** los dos idénticos, más la línea `Co-Authored-By`.
+- **Archivos:** 14, los del punto 7 y en el commit que les toca. `test/ui_render_test.dart`, `pubspec.yaml` y `lib/theme/`, sin tocar.
+- **`progress.json`:** `Fase_I5` en `completed` con los dos hashes; `current_target` en `Fase_I4`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `a4894f0`):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (423 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I5: formato 0, análisis 0, 418 pruebas. Sobre los 14 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio de la fase:** `emailChanged`, 0; `ProfileField.email`, 0; `cerraremos tu sesión`, 0; `asoprado2008`, 1; `showsNavigation: false`, 1; `const Divider()`, 1; `Teléfono`, 0; `bottom: AppSpacing.section`, 1; comprobación de interfaz sobre las cuatro pantallas y los dos widgets de `lib/widgets/auth/`, 0, 0 y 0; 423 pruebas y 72 `testWidgets` (mínimo, 422 y 72).
+- **Puntos 1 a 6 de la enmienda:** todos en el diff, con los textos dictados. El formulario del inicio de sesión conserva su encabezado y su botón secundario. El formulario de usuario del panel, que ya tiene el correo, no se tocó.
+- **Pruebas:** se fueron las dos que nombra la enmienda y ninguna más; entran siete, todas las del punto 8. Una cambió de nombre y otra mira `firstName` donde miraba `email`.
+- **Las pruebas fallan cuando deben:** de 13 roturas hechas en una copia, 8 ponen en rojo alguna prueba, y son las que tocan lo que la enmienda pide probar. De las otras cinco: volver al principio (primer hallazgo); el botón principal y la línea del diálogo, que son aspecto; rellenar el formulario tras guardar, que ya existía; y reiniciar la marca de rechazo al reintentar, que no cambia nada: tras un rechazo no hay botón.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):** 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0).
+  - Ningún desborde en el perfil, el diálogo de eliminar, la verificación (antes, sin respuesta, rechazada y con otro enlace pedido), el ingreso, su reenvío, el registro y "Mis reservas" con lista y vacía.
+  - Tras un fallo sin respuesta, el botón reintenta; si el reintento da un 400, queda solo el formulario, y pedir otro enlace desde él funciona.
+  - Del final de la lista al pie hay 48 px: es la medida que el handoff dejó sin hacer.
+- **Contrato, leído en el backend local** (`develop`, `ce29502`): un enlace vencido o inválido responde 400, y una cuenta que no existe, 404. Los dos dejan el formulario. Resuelve la duda del handoff sobre ese código.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModel no navegan.
+- **Verificación final:** no aplica; la fase I5 no es la última.
+- **Para I4, sin ser un hallazgo:** BE-105 (A1 y A2) entró en el `develop` del backend local a las 15:01 (`ce29502`, PR #137), después de escribirse la enmienda. No se auditó. I4 sigue sin aprobar y le falta el resultado de la prueba de la vuelta de Wompi.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend en marcha: tampoco que el enlace abra de verdad el programa de correo.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I5: SÍ.** A 375 y a 1280 px (punto 11 de la enmienda y tabla del handoff):
+
+| Pantalla | Qué mirar | Estados |
+|---|---|---|
+| Perfil de un turista | El correo como dato, su frase debajo y el enlace, que abre el programa de correo; guardar un nombre sigue funcionando | Con un administrador: el correo, sin la frase |
+| Diálogo de eliminar la cuenta | El texto nuevo, entero, y los dos botones | — |
+| Verificación | La barra con el logo solo, que lleva a la portada; el pie, igual | Antes de tocar; con la API apagada: motivo y botón; con un enlace vencido: motivo y formulario, con "Pedir otro enlace" en naranja; con sesión y sin ella |
+| Ingreso y registro | La línea bajo la cabecera, quietos y desplazados; en escritorio, la equis queda justo encima de ella; "Celular (opcional)" | "¿No te llegó el correo de verificación?": su formulario no cambia |
+| Mis reservas | El aire antes del pie, al final de la lista | Con lista y vacía |
