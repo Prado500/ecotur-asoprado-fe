@@ -203,10 +203,9 @@ abstract final class AppRoutes {
 }
 
 /// What the entry tells whoever was left without a session and sent to it:
-/// because the API ended the session, because the person changed the e-mail
-/// address they sign in with, or because they deleted their account. It
-/// travels to the cover as the `extra` of the navigation, and the cover
-/// paints it above everything else.
+/// because the API ended the session, or because the person deleted their
+/// account. It travels to the cover as the `extra` of the navigation, and the
+/// cover paints it above everything else.
 ///
 /// It is told once: `extra` is lost on a reload and when the person leaves
 /// the cover.
@@ -222,14 +221,6 @@ class EntryNotice {
   /// deactivated or its e-mail changed.
   static const EntryNotice sessionEnded = EntryNotice(
     'Tu sesión terminó. Inicia sesión de nuevo para continuar.',
-  );
-
-  /// The notice for a session the client closed after the API saved a new
-  /// e-mail address for the account: the token in use carried the old one
-  /// and the API no longer takes it.
-  static const EntryNotice emailChanged = EntryNotice(
-    'Guardamos tu correo nuevo y cerramos tu sesión. Inicia sesión de nuevo '
-    'con ese correo.',
   );
 }
 
@@ -263,7 +254,8 @@ class AppServices {
   /// Books, asks for a payment and lists reservations.
   final ReservationService? reservationService;
 
-  /// Opens the payment page outside the application.
+  /// Opens the payment page, and the mail program from the profile, outside
+  /// the application.
   final UrlOpenerService? urlOpenerService;
 
   final SessionService? _session;
@@ -425,6 +417,7 @@ GoRouter buildAppRouter(AppServices services) {
             builder: (context, state) => ProfileScreen(
               userService: services.userService,
               sessionService: session,
+              urlOpenerService: services.urlOpenerService,
             ),
           ),
           GoRoute(

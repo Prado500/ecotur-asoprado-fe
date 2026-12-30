@@ -6,6 +6,7 @@ import 'package:ecotur_app/screens/checkout_screen.dart';
 import 'package:ecotur_app/screens/details_screen.dart';
 import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/widgets/common/app_button.dart';
+import 'package:ecotur_app/widgets/common/app_footer.dart';
 import 'package:ecotur_app/widgets/common/app_top_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'catalog_viewmodel_test.dart' show packageWith;
 import 'checkout_viewmodel_test.dart' show answered, rejected;
+import 'profile_viewmodel_test.dart' show profileJson;
 import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
@@ -298,6 +300,57 @@ void main() {
       expect(signIn, findsNothing);
       expect(find.byType(CatalogScreen), findsOneWidget);
       expect(address(tester), AppRoutes.home);
+    });
+  });
+
+  group('the e-mail address of the profile', () {
+    final contact = find.byKey(const Key('profile_email_contact'));
+
+    /// The address of the account, as the API gives it.
+    const accountEmail = 'ana@correo.com';
+
+    /// Opens the profile of an account with [role].
+    Future<void> openProfile(WidgetTester tester, String role) async {
+      when(
+        users.fetchMyProfile(),
+      ).thenAnswer((_) async => answered(profileJson({'role': role})));
+      await openAt(tester, AppRoutes.profile, role: role);
+    }
+
+    /// Checks that the address is read in the page and is in no field.
+    void expectOnlyRead() {
+      expect(find.text(accountEmail), findsOneWidget);
+      // The form is there: the fields are looked into, not missing.
+      expect(find.byKey(const Key('profile_firstName')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TextField),
+          matching: find.text(accountEmail),
+        ),
+        findsNothing,
+      );
+    }
+
+    testWidgets('is only read by a tourist, whose link opens a message to '
+        'ASOPRADO', (tester) async {
+      when(urlOpener.openContact(any)).thenAnswer((_) async => true);
+      await openProfile(tester, 'tourist');
+
+      expectOnlyRead();
+
+      await tapOn(tester, contact);
+
+      verify(
+        urlOpener.openContact('mailto:${AppFooter.contactEmail}'),
+      ).called(1);
+    });
+
+    testWidgets('is only read by an administrator, who is not told to write '
+        'to ASOPRADO', (tester) async {
+      await openProfile(tester, 'admin');
+
+      expectOnlyRead();
+      expect(contact, findsNothing);
     });
   });
 
