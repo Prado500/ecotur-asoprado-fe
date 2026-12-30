@@ -1165,6 +1165,10 @@ cliente ya llama no envían todo lo que hoy admiten:
 | `GET /usuarios/` y `GET /usuarios/admin/eliminados` | `search`, `role`, `limit` y `offset` (`lib/services/user_service.dart:78` y `:96`) |
 | `GET /auditoria/` | `performed_by`, `action`, `date_from` y `date_to` (`lib/services/audit_service.dart:10-25`) |
 
+**F. Decidido por David el 30 dic (10:57): Wompi devuelve al detalle de la reserva que se pagó,** `/#/mis-reservas/<id de la reserva>`, y no a la lista.
+Cambia el destino de A.4. Es para probar: lo juzga en la parada visual de I4. Con esto D.3 queda respondido: la prueba de la vuelta la hizo David ese día con la
+sesión del backend. El detalle, en la Enmienda 14 del plan.
+
 ## Base de `develop`, vuelta a anotar (30 dic 2026)
 
 El PR #30 mezcló en `develop` las fases A a I y movió la base. **No es una verificación nueva del ítem:** solo se anota la base y se repite la

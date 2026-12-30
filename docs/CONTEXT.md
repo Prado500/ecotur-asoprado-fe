@@ -163,10 +163,10 @@ Wompi, y pidió cinco retoques (punto 13 de la segunda adenda). **Mezclado en `d
 
 **Lo que sigue, en el orden que David fijó el 30 dic** (literal, en la bitácora `2026-12-30`, 09:40):
 
-1. **David prueba la vuelta de Wompi,** antes de que el backend empiece A1.
+1. **David prueba la vuelta de Wompi,** antes de que el backend empiece A1. **Hecha el 30 dic,** con la sesión del backend (BE-105).
 2. **En paralelo.** Cliente: I2 (el registro, hoy roto contra el backend `(backlog FE-28)`, y la barra de "Reservar"), I3 ("Mis reservas" con
    filtros y detalle, y el aviso de vistas) y su parada visual. Backend: A1 y A2, y después lo que dice `docs/para-el-backend.md`.
-3. **Cliente: I4** (pagar en la misma pestaña y volver), sin cancelación. **Si al terminar I3 el backend no tiene A1 y A2, no se espera:** se
+3. **Cliente: I4** (pagar en la misma pestaña y volver al detalle de la reserva que se pagó), sin cancelación. **Si al terminar I3 el backend no tiene A1 y A2, no se espera:** se
    pasa al punto 5 e I4 entra en el 6.
 4. **PR a `develop`** al terminar I4, o al terminar I3 si I4 espera. Si el backend ya tenía más cosas listas, tras la última fase del turista
    que se pueda hacer con ellas.

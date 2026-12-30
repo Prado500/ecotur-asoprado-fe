@@ -14,7 +14,7 @@
 >
 > **David lo precisó el 30 dic (09:40 y 09:49), y eso manda:** A1 y A2; después BE-72 entero (A3 y A6, juntas); después BE-85 (A4); y después A7,
 > **que no se hace si el 6 de enero no se ha empezado.**
-> **Ningún ítem se parte. A1 no empieza hasta que David haga la prueba de la vuelta de Wompi.** El cliente avanza en paralelo y no espera: usa lo
+> **Ningún ítem se parte.** La prueba de la vuelta de Wompi, que A1 esperaba, está hecha. El cliente avanza en paralelo y no espera: usa lo
 > que esté terminado cuando le toque. BE-102 está en `develop` desde el 30 dic (PR #136), y sobre `4a19778` A1 y A2 siguen sin estar; lo demás no se
 > volvió a medir ese día.
 >
@@ -25,7 +25,7 @@
 
 | Orden | Qué se pide | Tamaño, por lo que toca | Fila del backend | Qué espera |
 |---|---|---|---|---|
-| **A1** | Wompi devuelve al turista al cliente (`redirect-url`) | Un parámetro en el adaptador de Wompi y un ADR | **BE-105** (30 dic), las dos en un ítem | **La prueba de la vuelta, de David.** La espera la fase I4 del cliente |
+| **A1** | Wompi devuelve al turista al cliente (`redirect-url`) | Un parámetro en el adaptador de Wompi y un ADR | **BE-105** (30 dic), las dos en un ítem | Que diga si puede llevar el id de la reserva. La espera la fase I4 del cliente |
 | **A2** | El turista puede saber que un pago no se aprobó | El detalle de su reserva y un ADR | **BE-105** (30 dic), las dos en un ítem | **La fase I4 del cliente** |
 | **A3** | El turista cancela su reserva **sin pagar** | Una ruta nueva, sin dinero | BE-72, entero, con A6 | `(backlog FE-32)` |
 | **A6** | El turista cancela su reserva **pagada** | Devolver dinero por la pasarela | BE-72, entero, con A3 | `(backlog FE-32)` |
@@ -50,10 +50,11 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
 
 - **A1. Que Wompi devuelva al turista: `redirect-url` en la dirección de pago** (antes B3). Decidido por David el 29 dic (15:39): el
   pago se abre en la misma pestaña y vuelve a sus reservas. **Es código, no solo un ADR.**
-  - **La dirección:** la del cliente web de cada entorno, seguida de `/#/mis-reservas`, con un solo `/#`. **Corregido el 30 dic:** aquí decía
-    `<frontend_url>/#/mis-reservas`, y la sesión del backend vio que en `staging` `FRONTEND_URL` ya termina en `/#`, así que saldría
-    `/#/#/mis-reservas` (su fila BE-105). `frontend_url` ya es la base del enlace del correo de verificación. **La forma exacta se confirma con una prueba de
-    David** (si Wompi respeta el `#` y si también vuelve tras un rechazo); el resultado se anota aquí.
+  - **La dirección, cambiada por David el 30 dic (10:57):** la del cliente web de cada entorno, seguida de `/#/mis-reservas/<id de la reserva>`, con un
+    solo `/#` (en `staging`, `FRONTEND_URL` ya termina en `/#`: su fila BE-105). Antes se pedía la lista, `/#/mis-reservas`. **Por qué el id de la reserva:** al
+    volver, el cliente se carga de nuevo y no recuerda qué se estaba pagando; y buscar "la que está sin pagar" falla cuando el pago ya se confirmó.
+  - **La prueba de David, hecha el 30 dic** (la recogió la sesión del backend): Wompi respeta el `#` y añade al final `?id=<transacción>&env=test`; vuelve
+    también tras un rechazo; no vuelve solo, sino con un botón; y responde 403 si la vuelta es a `localhost`.
   - **Qué se toca:** `WompiAdapter.start_payment` arma la consulta con `urlencode`, y ahí entra un parámetro más. La firma no lo
     cubre (`signature_of` recibe referencia, monto, moneda, hora límite y secreto), así que no cambia. El adaptador necesita
     recibir la dirección. ADR-0035, punto 2, dice que no se envía porque el cliente no tenía pantalla: se cambia por la vía de
@@ -147,7 +148,7 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 
 **Lo que el backend preguntó:**
 
-1. **A qué ruta vuelve el turista tras pagar:** a la de sus reservas, `/#/mis-reservas` del cliente web, en la misma pestaña
+1. **A qué ruta vuelve el turista tras pagar:** al detalle de la reserva que pagó, `/#/mis-reservas/<id de la reserva>` del cliente web, en la misma pestaña
    (decidido por David el 29 dic, 15:39). El detalle y lo que falta probar, en A1.
 2. **Si el turista puede corregir sus datos y borrar su cuenta:** sí, en el perfil (fase I, `e8c04f2`), con pruebas y sin
    comprobar todavía contra el backend.

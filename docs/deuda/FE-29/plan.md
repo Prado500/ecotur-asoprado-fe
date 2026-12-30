@@ -2506,6 +2506,9 @@ handoff.
   ```
 
 ### Fase I4 — Pagar en la misma pestaña y volver a "Mis reservas"
+**Léase con la Enmienda 14 (al final de este plan): la vuelta es al detalle de la reserva que se pagó, y ya se sabe cómo vuelve Wompi. Donde esta fase o
+el ADR-0010 que lleva dentro digan otra cosa, manda ella.**
+
 **BLOQUEADA. No se ejecuta hasta que** A1 y A2 de `docs/para-el-backend.md` estén en el backend **y** David traiga el resultado de
 la prueba de la vuelta de Wompi. **Si un ejecutor llega aquí y esta línea sigue, se detiene sin tocar nada.** Antes de quitarla,
 David acepta o cambia el ADR-0010, propuesto al final de esta fase. Bloqueada, no frena a nadie: J, K y L se reescriben y van
@@ -3535,3 +3538,22 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
      - The test that asked for the logo at 800 px checks that it is gone.
      ```
   5. **Orden:** `/implementar-item FE-29`, que retoma I2, la audita entera y sigue con I3. **Línea base de I3:** 365 pruebas y 59 `testWidgets`.
+- **Enmienda 14 (30 dic, 10:57): el turista vuelve de Wompi al detalle de la reserva que pagó. No aprueba la fase I4,** que sigue bloqueada: dice cómo
+  se lee cuando se desbloquee. La sesión le preguntó a David si quería volver al detalle en lugar de a la lista; respuesta: **"bueno, probemos como
+  queda asi".** Lo juzga en la parada visual de I4; si no le convence, se vuelve a la lista.
+  1. **La dirección de vuelta:** `<cliente>/#/mis-reservas/<id de la reserva>`, y Wompi le añade al final `?id=<id de la transacción>&env=test`. Que
+     lleve el id de la reserva está pedido al backend y **sin responder**: su plan de BE-105, propuesto y sin aprobar, vuelve hoy a `/mis-reservas`.
+  2. **Por qué:** al volver, la página se carga de nuevo y el cliente solo conserva el token (`lib/services/session_service.dart:41-88`). Buscar "la
+     reserva `pending`", como dice el mínimo 4, falla cuando el pago sale bien: el aviso tarda unos siete segundos y David volvió a los 35, así que la
+     reserva ya está `confirmed`.
+  3. **Mínimo 4, en su lugar:** se abre esa reserva con `GET /reservas/mias/{reservation_id}` y se busca el `id` de la vuelta entre los
+     `gateway_transaction_id` de `payments` y de `unapproved_payments` (la lista que propone BE-105, con el id y el estado). Una reserva
+     `confirmed` manda sobre todo; si el `id` está entre los no aprobados, "Este pago no fue aprobado."; si no está en ninguna y la reserva sigue
+     `pending`, "Estamos confirmando tu pago"; en cualquier otro estado, el que dé la API, sin afirmar nada del pago. Se tolera `env`.
+  4. **Mínimo 5:** sin `id`, el detalle como siempre.
+  5. **"Lo que falta por transcribir", respondido por la prueba de David con el backend** (30 dic, 10:09 a 10:12; `docs/deuda/BE-105/verificacion.md` del
+     backend, apartado D): el `id` llega detrás de la ruta, dentro del `#`; vuelve igual tras un rechazo, con el id de esa transacción; y no vuelve solo, sino con el
+     botón "Volver al comercio". Quien cierra esa pestaña no vuelve. Falta la forma definitiva de A2, cuando BE-105 esté en `develop`.
+  6. **Parada visual:** Wompi responde 403 si la vuelta es a `localhost` (medido por el backend). Se mira con el cliente en una dirección pública: un túnel o
+     `develop`.
+  7. **Por revisar con David al desbloquearla:** "Tendrás 30 minutos para pagarla" escribe un plazo que en el backend es un ajuste.
