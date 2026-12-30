@@ -12,6 +12,12 @@
 > administrador y del superadministrador, a la par con las fases J, K y L del cliente (B). Al final, lo demás (C). **Dentro de
 > cada apartado va arriba lo que se hace antes.** El orden dentro de cada uno lo propone la sesión del cliente.
 >
+> **David lo precisó el 30 dic (09:40 y 09:49), y eso manda:** A1 y A2; después BE-72 entero (A3 y A6, juntas); después BE-85 (A4); y después A7,
+> **que no se hace si el 6 de enero no se ha empezado.**
+> **Ningún ítem se parte. A1 no empieza hasta que David haga la prueba de la vuelta de Wompi.** El cliente avanza en paralelo y no espera: usa lo
+> que esté terminado cuando le toque. BE-102 está en `develop` desde el 30 dic (PR #136), y sobre `4a19778` A1 y A2 siguen sin estar; lo demás no se
+> volvió a medir ese día.
+>
 > **Cómo se mantiene.** Lo escribe la sesión Mentor del cliente. Un punto hecho pasa a "Resuelto", con su fecha, y no se borra.
 > Los números cambiaron el 29 dic: "antes B2" es el que el punto tenía esa mañana.
 
@@ -19,12 +25,12 @@
 
 | Orden | Qué se pide | Tamaño, por lo que toca | Fila del backend | Qué espera |
 |---|---|---|---|---|
-| **A1** | Wompi devuelve al turista al cliente (`redirect-url`) | Un parámetro en el adaptador de Wompi y un ADR | No tiene | **La fase I4 del cliente** |
+| **A1** | Wompi devuelve al turista al cliente (`redirect-url`) | Un parámetro en el adaptador de Wompi y un ADR | No tiene | **La prueba de la vuelta, de David.** La espera la fase I4 del cliente |
 | **A2** | El turista puede saber que un pago no se aprobó | El detalle de su reserva y un ADR | No tiene | **La fase I4 del cliente** |
-| **A3** | El turista cancela su reserva **sin pagar** | Una ruta nueva, sin dinero | BE-72, su cancelación 3 | `(backlog FE-32)` |
+| **A3** | El turista cancela su reserva **sin pagar** | Una ruta nueva, sin dinero | BE-72, entero, con A6 | `(backlog FE-32)` |
+| **A6** | El turista cancela su reserva **pagada** | Devolver dinero por la pasarela | BE-72, entero, con A3 | `(backlog FE-32)` |
 | **A4** | Borrar una cuenta suelta sus reservas vivas | El borrado que ya existe | BE-85 | Nada: el cliente ya borra cuentas |
-| **A6** | El turista cancela su reserva **pagada** | Devolver dinero por la pasarela | BE-72, su cancelación 4 | `(backlog FE-32)` |
-| **A7** | Recuperar la contraseña | Dos rutas y un correo | No tiene | **Entra solo si alcanza el tiempo:** si el 6 de enero el trabajo de grado no está terminado, no entra (David, 29 dic, 16:35) |
+| **A7** | Recuperar la contraseña | Dos rutas y un correo | No tiene | Que BE-85 esté hecha. **Si el 6 de enero no se ha empezado, no se hace** (David, 30 dic) |
 | **B1** | ASOPRADO cancela una reserva | Solicitud, aprobación y devolución | BE-71 | La fase J, si entra |
 | **B2** | "Qué incluye", como dato del paquete | Un campo nuevo | No tiene | `(backlog FE-31)`, fase K |
 | **B3** | Fechas cerradas para todos los paquetes | Una regla nueva, si hace falta | No tiene | **Que David diga si basta con las franjas** |
@@ -33,9 +39,9 @@
 | **C1** | Un 500 llega al navegador sin cabeceras CORS | Un manejador general | Cabe en BE-99 | Nada |
 | **C2** | El README nombra un servicio que no existe | Una línea en dos archivos | No tiene | Nada |
 
-**Propuesta de reparto en ítems:** A1 con A2, porque el cliente necesita los dos a la vez; A3 con la parte sin dinero de A4, porque
-los dos sueltan una reserva viva. **Confirmados por David el 29 dic (16:35): A1 y A2.** A3, A4 y A6 son filas del backend que él ya
-había hecho entrar (BE-72 y BE-85); si siguen dentro con la entrega el 11 de enero, falta que lo diga. A5 no entra: está en "No entra".
+**Reparto en ítems, decidido por David el 30 dic (09:40):** BE-72 se hace entero, con A3 y A6 juntas, y ningún ítem se parte; sustituye a la
+propuesta de la sesión de hacer A3 con la parte sin dinero de A4. A1 con A2 en un ítem es propuesta de la sesión: el cliente necesita las dos a la
+vez. A5 no entra: está en "No entra".
 
 **Ningún punto de A cambia lo que ya lee el camino del administrador** (comprobado el 29 dic, 16:35, `d688510`): A2 toca solo el detalle
 que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que ya existe, se cuenta y se filtra, con su rastro en el
@@ -62,8 +68,8 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
     al turista con el `id` de su transacción, y tras un rechazo se puede pagar otra vez con la misma referencia (ADR-0036). El
     cliente dirá "no fue aprobado" solo si ese `id` está en la lista con ese resultado.
 - **A3. Que el turista cancele su reserva sin pagar.** Hoy, quien reserva y se arrepiente no puede reservar otra cosa hasta que pasen
-  30 minutos (visto por David el 29 dic). *Mientras tanto:* el cliente lo lleva a pagarla. *Propuesto por la sesión del cliente, sin
-  decidir por David:* hacerla antes y aparte de A6, que mueve dinero. El documento de requisitos no pide ninguna de las dos.
+  30 minutos (visto por David el 29 dic). *Mientras tanto:* el cliente lo lleva a pagarla. Va con A6, en BE-72 entero (David, 30
+  dic). El documento de requisitos no pide ninguna de las dos.
 - **A4. Que borrar una cuenta suelte sus reservas vivas.** El cliente ya ofrece borrar la cuenta (fase I). Hoy, una reserva
   `confirmed` de una cuenta borrada ocupa su fecha para siempre (su fila BE-85, con lo que David decidió). La parte pagada depende de
   A6.
@@ -71,8 +77,8 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
   apartado, porque devuelve dinero por la pasarela.
 - **A7. Recuperar la contraseña.** David dijo el 25 dic que "sí se tendrá", y el cliente conserva un enlace y una pantalla que hoy solo
   dicen que no está disponible: una puerta que no lleva a nada. El documento de requisitos no la pide, y en el
-  backend salió del alcance (BE-11 y BE-52). **Entra solo si alcanza el tiempo (David, 29 dic, 16:35):** si el 6 de enero aún no ha
-  terminado el trabajo de grado, no entra.
+  backend salió del alcance (BE-11 y BE-52). **Va después de BE-85 (David, 30 dic).** Si el
+  6 de enero el backend no la ha empezado, no se hace, y tampoco su fase en el cliente.
 
 **Por comprobar antes de pedir nada: verificar el correo en Brave** (antes B4). El 25 dic, contra el backend local de David, la petición
 previa recibió un 400 de la capa de CORS; el mismo enlace, en Chrome, verificó. La causa no se conoce y nadie lo ha repetido contra
