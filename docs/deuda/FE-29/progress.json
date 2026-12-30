@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_I4",
+  "current_target": "Fase_J",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -83,8 +83,8 @@
       "description": "Retoque tras la parada de I3, entero en la Enmienda 15 del plan: el correo de solo lectura en el perfil, el aviso al eliminar la cuenta, la verificación con una sola indicación y la barra con el logo solo, la línea bajo la cabecera del ingreso y el registro, 48 px antes del pie en \"Mis reservas\" y \"Celular\" en el registro. Dos commits, 14 archivos previstos. Va antes que I4. Parada visual: sí."
     },
     "Fase_I4": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "5d86456",
       "description": "Pagar en la misma pestaña con un toque y volver de Wompi al detalle de la reserva que se pagó, que pide la sesión ahí mismo si no la hay (ADR-0010). Entera en la Enmienda 16 del plan, que levanta el bloqueo. 18 archivos previstos. Parada visual: sí, en dos partes: en local antes del PR, y la vuelta real en develop."
     },
     "Fase_J": {
@@ -104,6 +104,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I5 completa en dos commits: 34f6bd7 (el correo de solo lectura en el perfil y el aviso al eliminar la cuenta) y 2f08889 (la verificación con una sola indicación, la barra con el logo solo, la línea del diálogo, los 48 px y \"Celular\"). 14 archivos. Compuerta: formato 0, análisis 0, 423 pruebas; 72 testWidgets. Parada visual: SÍ, falta que David la mire. Sigue Fase_I4, bloqueada hasta A1 y A2 del backend y sin aprobar.",
+  "last_handoff": "Fase I4 completa en un commit, 5d86456: pagar con un toque en la misma pestaña y volver de Wompi al detalle de la reserva, que pide la sesión ahí mismo (ADR-0010). 18 archivos. Compuerta: formato 0, análisis 0, 456 pruebas; 84 testWidgets. Parada visual: SÍ, en dos partes: en local antes del PR, y la vuelta real de Wompi en develop antes de Fase_J. Falta que David la mire.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
