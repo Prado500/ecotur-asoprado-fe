@@ -85,7 +85,7 @@
     "Fase_I4": {
       "status": "pending",
       "commit": null,
-      "description": "BLOQUEADA hasta que A1 y A2 de docs/para-el-backend.md estén en el backend y David traiga el resultado de la prueba de la vuelta de Wompi. Pagar en la misma pestaña con un toque y volver a \"Mis reservas\" (ADR-0010, propuesto en el plan). Si al terminar I3 sigue bloqueada, va después de L. Parada visual: sí."
+      "description": "Pagar en la misma pestaña con un toque y volver de Wompi al detalle de la reserva que se pagó, que pide la sesión ahí mismo si no la hay (ADR-0010). Entera en la Enmienda 16 del plan, que levanta el bloqueo. 18 archivos previstos. Parada visual: sí, en dos partes: en local antes del PR, y la vuelta real en develop."
     },
     "Fase_J": {
       "status": "pending",

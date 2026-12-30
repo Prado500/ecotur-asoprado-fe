@@ -2508,13 +2508,8 @@ handoff.
 ### Fase I4 — Pagar en la misma pestaña y volver a "Mis reservas"
 **Antes va la fase I5, el retoque tras la parada de I3: está entera en la Enmienda 15 (al final de este plan).**
 
-**Léase con la Enmienda 14 (al final de este plan): la vuelta es al detalle de la reserva que se pagó, y ya se sabe cómo vuelve Wompi. Donde esta fase o
-el ADR-0010 que lleva dentro digan otra cosa, manda ella.**
-
-**BLOQUEADA. No se ejecuta hasta que** A1 y A2 de `docs/para-el-backend.md` estén en el backend **y** David traiga el resultado de
-la prueba de la vuelta de Wompi. **Si un ejecutor llega aquí y esta línea sigue, se detiene sin tocar nada.** Antes de quitarla,
-David acepta o cambia el ADR-0010, propuesto al final de esta fase. Bloqueada, no frena a nadie: J, K y L se reescriben y van
-antes, y esta va después de L (`verificacion.md`, punto 13, E.2).
+**Esta fase se ejecuta entera con la Enmienda 16 (al final de este plan): trae sus archivos, sus mínimos, sus textos, sus pruebas, su criterio, su commit y el
+ADR-0010. Ya no está bloqueada. Lo que sigue en este apartado es la redacción anterior: se conserva y no manda.** Parada visual: sí.
 
 **Lo que falta por transcribir al desbloquearla,** y que hoy nadie sabe:
 - **La forma en que el detalle da las transacciones no aprobadas (A2).** El backend no la ha decidido. Se copia aquí del contrato
@@ -3636,3 +3631,143 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
       ```
   14. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, antes de `Fase_I4`, y `current_target` es `Fase_I5`: lo escribió la sesión
       Mentor con autorización de David (14:48).
+- **Enmienda 16 (30 dic, 17:23 a 17:31): la fase I4, al día y entera.** **La escribe la sesión Mentor y vale desde que David hace el commit que la trae;** hasta entonces es una
+  propuesta, igual que el ADR-0010. Sustituye a todo el apartado "Fase I4", a su ADR y a la Enmienda 14 en lo que digan distinto. **Levanta el bloqueo:** A1 y A2 están en el `develop` del
+  backend (`ce29502`, PR #137) y la vuelta de Wompi está probada. `last_handoff` de `progress.json` todavía dice "bloqueada" y "sin aprobar": manda esta enmienda.
+  David decidió, de una en una (bitácora `2026-12-30`): quien vuelve sin sesión se queda en su reserva y entra ahí; el plazo, con número y con la frase; las dos pruebas de dinero entran; la
+  parada visual, en dos partes; y la página pregunta sola tres veces.
+  1. **Contrato** (backend, `docs/para-el-cliente.md`, bloque 11, y `app/schemas/reservation_detail.py`). Wompi vuelve a `/#/mis-reservas/<id de la reserva>?id=<id de la transacción>&env=test`;
+     `env` puede cambiar o no venir, y no se lee. `GET /reservas/mias/{id}` trae además `unapproved_payments`, siempre: lista de `gateway_transaction_id` (puede ser `null`) y `status` (`declined`,
+     `voided` o `error`). `payments` no cambia: solo aprobados. Un pago sin resultado no sale en ninguna.
+  2. **La misma pestaña.** `UrlOpenerService.open` usa `'_self'`, y su comentario dice lo que pasa: en la web responde `true` aunque nada se abra. `openContact` no cambia.
+  3. **Un toque.** `PaymentViewModel.pay()` pide el pago y abre la página; sustituye a `requestCheckout` y `openCheckout`. Repetido mientras dura, no hace nada. Sirve también para reintentar y para
+     volver a la página de pago. Se van `amount`, `checkoutUrl`, `isOpening`, `openFailed` y la búsqueda por los cuatro grupos: la reserva se lee con `fetchOneOfMine`.
+     `CheckoutViewModel.confirm()` crea la reserva y llama a `pay()`; sigue "confirmando" hasta que la página se abre o algo falla, y solo entonces expone la reserva, para que la pantalla cambie una
+     vez. Si pedir el pago falla, la reserva ya existe: se dice, y reintentar pide solo el pago.
+  4. **La vuelta,** en este orden: la reserva no está `pending` → el estado que dé la API, sin hablar del pago; la transacción de la dirección está en `unapproved_payments` → "Este pago no fue
+     aprobado" y "Pagar"; si no → "Estamos confirmando tu pago", con "Actualizar estado" y "Volver a la página de pago". Sin transacción, el detalle como siempre.
+     `PaymentViewModel` y `ReservationDetailViewModel` reciben `returnedTransactionId`; la ruta lo lee de la dirección (`AppRoutes.transactionParameter`).
+  5. **Pregunta sola** solo en "Estamos confirmando" y con transacción: a los 3 segundos, 5 después y 8 después. Tres veces y no más; se cancela al cerrar la página.
+  6. **La transacción se gasta** al tocar "Pagar" o "Volver a la página de pago": sale de la dirección con `Router.neglect`, sin entrada nueva en el historial, y deja de contar para el aviso. Si la
+     dirección cambia a otra transacción con la página abierta, se empieza de nuevo.
+  7. **Un 409 al pagar** lee la reserva antes de decir nada: si ya no está `pending`, se muestra su estado; si sigue `pending` o no se pudo leer, el mensaje de la API.
+  8. **La sesión.** La guarda deja pasar `/mis-reservas/<id>` sin sesión (`AppRoutes.asksForSession`), y sigue mandando a la portada a un administrador y a quien abre `/mis-reservas` sin sesión.
+     `ReservationDetailViewModel` recibe `SessionService` y la escucha: sin sesión no pide nada y expone `needsSignIn`; al entrar, carga; al cerrarse, olvida la reserva. La pantalla no lee la
+     sesión por su cuenta (bloqueante de la auditoría de G). "Iniciar sesión" abre el diálogo con `context.push`. En `lib/main.dart`, un 401 no saca de esa página.
+  9. **Al volver, en teléfono, el pago va antes que los datos de la reserva,** y no se mueve al tocar "Pagar". En escritorio, igual que hoy: al lado.
+  10. **Textos:**
+
+      | Dónde | Texto |
+      |---|---|
+      | Confirmar, antes del botón | Al continuar creamos tu reserva y te llevamos a pagarla. Tienes 30 minutos: si no la pagas a tiempo, vence y la fecha queda libre. |
+      | Confirmar, botón | Confirmar y pagar |
+      | Al salir a pagar, web | Te estamos llevando a la página de pago. |
+      | Al salir a pagar, Android | Abrimos la página de pago en tu navegador. Cuando termines, vuelve a la aplicación. |
+      | Los dos, botón secundario | Ir a la página de pago |
+      | Vuelta, no aprobado | Este pago no fue aprobado · Tu reserva sigue pendiente. Puedes intentarlo de nuevo. |
+      | Vuelta, sin aviso todavía | Estamos confirmando tu pago · Si ya pagaste, actualiza en un momento para ver el estado de tu reserva. (el de hoy; se va la línea "Estado de tu reserva", que ya está arriba) |
+      | Reserva confirmada | Tu reserva está confirmada · Ya no tienes nada pendiente por pagar en esta reserva. |
+      | Reserva cerrada sin confirmar | Esta reserva ya no está pendiente de pago. (sin título) |
+      | Sin sesión | Inicia sesión con la cuenta que hizo esta reserva para ver cómo va. · Iniciar sesión |
+
+  11. **Archivos (18; el tope es 25).** `lib/`: `app_router.dart`, `main.dart`, `models/reservation_model.dart`, `services/url_opener_service.dart`, `view_models/payment_viewmodel.dart`,
+      `view_models/checkout_viewmodel.dart`, `view_models/reservation_detail_viewmodel.dart`, `screens/checkout_screen.dart`, `screens/reservation_detail_screen.dart` y
+      `widgets/reservations/payment_panel.dart`. `test/`: `app_router_test.dart`, `auth_flow_test.dart`, `booking_flow_test.dart`, `checkout_viewmodel_test.dart`, `models_test.dart`,
+      `payment_viewmodel_test.dart` y `reservation_detail_viewmodel_test.dart`. Y `docs/adr/0010-el-pago-se-abre-en-la-misma-pestana.md`, con el texto del punto 17. `reservation_service.dart`,
+      `my_reservations_*` y `ui_render_test.mocks.dart` no hacen falta.
+  12. **Pruebas que exigen lo que cambia.** Se reescriben: en `payment_viewmodel_test.dart`, los grupos `requestCheckout`, `openCheckout`, `refresh` y los dos casos sobre el servicio real; en
+      `checkout_viewmodel_test.dart`, el grupo "the two taps" y el caso sobre el servicio real; en `booking_flow_test.dart`, el grupo "paying", la que pide el pago tras confirmar y las dos que pagan desde
+      la lista y desde el detalle; en `app_router_test.dart`, la que manda a la portada a quien abre una reserva sin sesión; y en `reservation_detail_viewmodel_test.dart`, el constructor y el grupo
+      que paga. **Se van porque lo que comprueban deja de existir:** buscar la reserva en los otros grupos, no abrir nada mientras no hay pago pedido, y seguir "confirmada" cuando falla la segunda
+      lectura. `login_viewmodel`, `profile_viewmodel`, `verification_viewmodel` y `my_reservations_viewmodel` dejan de compilar mientras tanto, solo porque importan ayudantes de esos archivos.
+  13. **Pruebas que se añaden:**
+      - `PaymentViewModel`: un toque pide y abre una vez cada cosa, con la dirección exacta; no se abrió y se reintenta; 409 ya confirmada, vencida, y pendiente o sin poder leerse; la vuelta con cada
+        caso del punto 4, una transacción no aprobada **distinta** de la que vuelve, y que tras pagar otra vez la vieja no diga nada.
+      - `CheckoutViewModel`: sigue confirmando, sin nada que enseñar, hasta que la página se abre.
+      - `ReservationDetailViewModel`: sin sesión no pide nada y al entrar carga; al cerrarse la sesión olvida la reserva.
+      - Modelo de `unapproved_payments`; la guarda sin sesión.
+      - De pantalla: volver con un rechazo, pagar y que la dirección quede limpia; volver con una desconocida y contar tres preguntas y ninguna más; que pase a confirmada sin tocar nada; volver sin
+        transacción; y, en `auth_flow_test.dart`, entrar desde esa página y volver a la misma reserva, y un 401 que no saca de ella.
+      - **Las dos de dinero:** el detalle de una confirmada pinta la referencia y la fecha de su pago; y una vencida con `refund_due` pinta el aviso de devolución.
+  14. **Criterio de aceptación:** `grep -rn "'_blank'" lib | wc -l` da 0 (hoy, 1); `grep -rn "'_self'" lib/services | wc -l`, 1 (hoy, 0); `grep -rn 'se abre aparte' lib | wc -l`, 0 (hoy, 1);
+      `grep -rn '30 minutos' lib | wc -l`, 1 (hoy, 0); `grep -rnE 'requestCheckout|openCheckout' lib | wc -l`, 0; `grep -rn 'Router.neglect(' lib | wc -l`, 2 (hoy, 1);
+      `grep -rn "_apiClient\." lib/services | wc -l` sigue en 32; los ADR 0004, 0005, 0006 y 0008, sin cambios; la comprobación de interfaz da 0; compuerta en PASS, con 430 pruebas y 77 `testWidgets`
+      como mínimo (hoy, 423 y 72).
+  15. **Parada visual: sí, en dos partes** (decidida por David, 17:29).
+      - **En local, antes del PR,** a 375 y a 1280 px, pegando la dirección de vuelta con los datos reales de su base (`GET /reservas/mias/{id}`, `gateway_transaction_id`): un id de
+        `unapproved_payments`; uno de `payments`; uno inventado; sin sesión; y una reserva de otra cuenta. "Estamos confirmando" y "no fue aprobado" solo salen con la reserva `pending`: el id
+        inventado se prueba con una reserva recién creada, y un rechazo viejo comprueba que una reserva cerrada no habla del pago. Además: confirmar y pagar con un toque, desde los tres sitios.
+      - **En `develop`, apenas entre el PR y antes de J:** un pago rechazado y uno aprobado, tocando "Volver al comercio" en los dos. Se mira que el id de la dirección aparezca en su lista: es lo único
+        que nadie ha visto.
+  16. **Fuera de alcance:** cancelar una reserva `(backlog FE-32)`; recuperar la contraseña; volver a la aplicación de Android desde el navegador; cambiar el backend.
+      **Medido por la sesión antes de escribirla,** con los cambios hechos en una copia: formato 0, análisis 0, 437 pruebas y 77 `testWidgets`; ningún desborde a 320, 375, 599, 600, 899, 900 y 1280 px, con la
+      letra a 1,0 y a 2,0; y las pantallas miradas en Chrome a 375 y a 1280 px, con datos inventados y una página de pago neutra: un toque, una sola pestaña y la dirección intacta. No corrió
+      `tool/check.dart`, ni lo probó contra un backend, Wompi o Android.
+  17. **ADR-0010.** Este texto entra en el commit de la fase; el del apartado I4 queda sustituido:
+      ```markdown
+      # ADR-0010 — El pago se abre en la misma pestaña, con un toque, y la vuelta solo afirma lo que dice la API
+
+      - **Estado:** aceptada (David, 30 dic 2026, al aprobar la fase I4 del plan de FE-29; bitácora `2026-12-30`).
+      - **Cambia:** los puntos 2, 3 y 4 de ADR-0006 (el 1 y el 5 siguen vigentes); el punto 5 de ADR-0004 y el punto 5 de ADR-0005, solo para la página de una
+        reserva; y el punto 3 de ADR-0008, que contaba un único uso de `Router.neglect`.
+      - **Ámbito:** cómo lleva el cliente a un turista a pagar, cómo vuelve y qué se le dice al volver.
+
+      ## Contexto
+
+      - David probó los dos toques el 29 dic: tras el primero sale un aviso "pero no pasa nada hasta el siguiente clic". HU-04 pide llevar al turista al pago al crear la
+        reserva. Los dos toques existían porque un navegador bloquea una pestaña nueva que nadie pidió con un toque; en la misma pestaña esa razón no existe.
+      - Wompi devuelve al turista a `/#/mis-reservas/<reserva>?id=<transacción>&env=test`, con un botón y no solo, tras pagar y tras un rechazo (ADR-0046 del backend).
+        La página se carga de nuevo: el cliente solo conserva la sesión guardada.
+      - El aviso de Wompi llega al backend unos siete segundos después de terminar el pago.
+      - Wompi deja pagar otra vez en la misma página tras un rechazo. Una señal indirecta llamaría "rechazado" a quien acaba de pagar.
+      - La sesión dura 30 minutos por defecto, como el plazo para pagar: quien vuelve puede no tenerla, también en su propio navegador. Y quien paga desde Android vuelve
+        al navegador del teléfono, donde quizá nunca la abrió. Hoy los dos acaban en la portada y pierden la dirección de su reserva.
+      - ADR-0006 dice que `launchUrl` responde `false` si el navegador bloquea la pestaña. En la web no es así: `url_launcher_web` 2.4.3 responde siempre `true`, salvo con
+        esquemas prohibidos.
+
+      ## Decisión
+
+      1. **La misma pestaña.** `checkout_url` se abre con `webOnlyWindowName: '_self'` en la web, y en el navegador en Android. Se entrega tal como viene.
+      2. **Un toque.** Crea la reserva si hace falta, pide el pago y abre la página. El total y el plazo se leen antes.
+      3. **Se vuelve al detalle de la reserva que se pagó,** y se dice solo lo que dice la API. Una reserva confirmada manda sobre todo. Un rechazo se afirma solo de la
+         transacción que trae la dirección, y solo si la API la da por no aprobada. Si la API no la conoce, "Estamos confirmando tu pago". Sin transacción no se afirma nada.
+      4. **Mientras no la conoce, la página pregunta sola tres veces** (3, 5 y 8 segundos después de la anterior) y se detiene. Después queda el botón.
+      5. **La transacción se gasta al volver a pagar:** sale de la dirección en la misma entrada del historial (`Router.neglect`), para que "atrás" no repita un rechazo viejo.
+      6. **La página de una reserva pide la sesión ella misma y conserva su dirección,** también cuando un 401 la cierra. Al entrar, aparece la reserva. Las demás páginas
+         siguen llevando a la portada. Un administrador también va a la portada: no tiene reservas.
+
+      ## Consecuencias
+
+      - Al salir a pagar se pierde lo que no esté en la dirección ni en la sesión guardada.
+      - Depende de dos datos del backend: `redirect-url` y `unapproved_payments` (BE-105).
+      - "30 minutos" queda escrito en el cliente, en un solo sitio, porque la API da la hora límite solo después de reservar. Decidido por David: si el ajuste del backend
+        cambia, se corrige ahí.
+      - Quien abra la dirección de una reserva sin sesión lee que tiene que entrar, en lugar de la portada. No revela nada: la API no se consulta hasta que haya sesión, y
+        responde lo mismo a una reserva ajena que a una que no existe.
+      - En Android, la aplicación relee la reserva al volver a primer plano, sin transacción: no afirma un rechazo.
+      - Ninguna prueba automática comprueba que se abre en la misma pestaña: `url_launcher` se sustituye por un doble. Se comprueba con un `grep` y mirándolo.
+
+      ## Alternativas descartadas
+
+      - **Seguir con una pestaña nueva:** pide el segundo toque y deja dos pestañas de la aplicación.
+      - **Deducir el rechazo de un cambio de referencia, o de que la reserva siga pendiente:** da falsos rechazos.
+      - **Volver a la lista:** no dice cuál se pagó.
+      - **Llevar a la portada a quien vuelve sin sesión:** acaba de pagar y no ve nada de su reserva.
+      - **Preguntar sin tope, o solo con el botón:** lo primero no termina nunca si el aviso no llega; lo segundo deja "confirmando" un pago que ya entró.
+      - **Un plazo sin número:** no miente si el ajuste cambia, pero no dice cuánto tiempo hay. David prefirió el número.
+      ```
+  18. **Commit:**
+      ```text
+      feat(payments): pay in the same tab and come back to the reservation
+
+      Paying took two taps and left the tourist in another tab, on a page of
+      Wompi that led nowhere (ADR-0010).
+      - One tap creates the reservation, asks for its payment and opens the
+        page of Wompi, which returns to that reservation.
+      - A payment is told as not approved only when the API says so of the
+        very transaction the tourist came back with. An unknown one is being
+        confirmed, and the page asks again three times by itself.
+      - The page of a reservation asks for a session and keeps its address:
+        whoever comes back without one used to land on the cover.
+      ```
+  19. **Orden:** `/implementar-item FE-29`, solo cuando David lo diga. Línea base: 423 pruebas y 72 `testWidgets`. Se detiene en su parada visual.
