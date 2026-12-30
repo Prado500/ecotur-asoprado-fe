@@ -1,6 +1,6 @@
 # Ecotur-ASOPRADO · Cliente — Contexto de trabajo
 
-> **Versión 3.4 — 30 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`. La 3.0 saca de §5 lo que va al backend, que pasa a `docs/para-el-backend.md`, y pone al día §3 y §4, y la 3.1, con las fases G, H e I hechas y el contrato nuevo del backend a la vista (§4), y la 3.2, tras la parada visual de la fase I (§0, §3 y §4): bitácora `2026-12-29`. La 3.3 junta lo que hay que hacer al cerrar FE-29 (§4) y notas que solo estaban en la conversación (§6), y la 3.4, el orden de trabajo hasta la entrega (§3 a §5): bitácora `2026-12-30`.
+> **Versión 3.5 — 30 dic 2026.** Nace el 23 dic; la 1.1 pone al día §2 a §5 al abrir FE-24, y la 1.2, al cerrarla; la 1.3 añade §6: bitácora `2026-12-23`. La 1.4 abre FE-12 (§2 a §5), la 1.5 la deja verificada (§3, §4 y §6), la 1.6, con el plan aprobado (§2, §3, §4 y §6), la 1.7, tras la parada visual de su fase B (§3, §4, §5 y §6), y la 1.8, tras la de B2 (§3 a §6): bitácora `2026-12-24`. La 1.9 pone al día §4 tras las fases C, D y E, la 2.0 cierra FE-12 (§2 a §6), la 2.1 anota su merge (§2, §4 y §6), y la 2.2 abre FE-29 (§2 a §5): bitácora `2026-12-25`. La 2.3 la deja verificada y con su adenda (§2 a §5), la 2.4, con su plan aprobado (§2 a §5), y la 2.5, tras la parada visual de su fase E (§4 y §5): bitácora `2026-12-26`. La 2.6, tras la parada visual de su fase F (§4 y §5), la 2.7, con las fases F2 y F3 aprobadas (§3 y §4), la 2.8, tras su parada visual (§3 y §4), y la 2.9, con la fase F4 aprobada (§3 y §4): bitácora `2026-12-28`. La 3.0 saca de §5 lo que va al backend, que pasa a `docs/para-el-backend.md`, y pone al día §3 y §4, y la 3.1, con las fases G, H e I hechas y el contrato nuevo del backend a la vista (§4), y la 3.2, tras la parada visual de la fase I (§0, §3 y §4): bitácora `2026-12-29`. La 3.3 junta lo que hay que hacer al cerrar FE-29 (§4) y notas que solo estaban en la conversación (§6), la 3.4, el orden de trabajo hasta la entrega (§3 a §5), y la 3.5, las fases I2 e I3 aprobadas (§3, §4 y §6): bitácora `2026-12-30`.
 
 Este archivo dice dónde está el cliente y qué sigue. Es corto a propósito: lo que explica una decisión vive en
 su ADR, y lo que pasó un día, en su bitácora.
@@ -136,6 +136,7 @@ raíz de este repositorio, con las mismas etapas y los mismos artefactos que el 
 | 29 dic | El pago se abrirá en la misma pestaña, con un solo toque, y Wompi devolverá a "Mis reservas"; un rechazo solo se afirma de la transacción con la que el turista vuelve | `docs/deuda/FE-29/verificacion.md`, segunda adenda, punto 13; espera al backend (`docs/para-el-backend.md`, A1 y A2) |
 | 29 dic | Una sesión Mentor por día de trabajo, con un cierre que no se recorta y un relevo que la sesión que entra comprueba antes de creerlo | `docs/sesiones/mentor.md` (versión 1.3) y `docs/sesiones/relevo.md`; bitácora `2026-12-29` (15:39) |
 | 30 dic | **El orden de trabajo hasta la entrega, que sustituye al del 29 dic:** el cliente y el backend, en paralelo; I4 no espera al backend, y si A1 y A2 no están al terminar I3 se sigue con J, K y L; ningún ítem del backend se parte; un PR a `develop` al terminar I4 o, si I4 espera, al terminar I3, y otro al terminar L; y cancelar y recuperar la contraseña, solo si el tiempo alcanza | §4; bitácora `2026-12-30` (09:40 y 09:49) |
+| 30 dic | FE-29, fases I2 e I3 aprobadas: el monto de una reserva se dice una sola vez, como "Total"; dos arreglos de la auditoría de la fase I van en I3; los filtros de "Mis reservas" salen solo en "Todas"; y el ejecutor de fases corre con Opus 5.6 | `docs/deuda/FE-29/plan.md`, Enmienda 12; bitácora `2026-12-30` (10:23) |
 
 ## 4. Próximo paso
 
@@ -178,8 +179,8 @@ Wompi, y pidió cinco retoques (punto 13 de la segunda adenda). **Mezclado en `d
 9. **Solo si el 6 de enero ya se va en este punto:** cancelar reservas, si aún no se hizo, y recuperar la contraseña. **Si ese día el backend no
    ha empezado A7, no se hace, ni allá ni aquí.**
 
-I2, I3 e I4 las escribe el planificador en un solo encargo; hoy no existen en el plan. Desde `e55dd03`, solo el
-ejecutor de fases nombra su modelo (`model: fable`); los demás agentes usan el de la sesión que los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
+**I2, I3 e I4 están en el plan desde el 30 dic:** I2 e I3, aprobadas (Enmienda 12); I4, escrita y bloqueada, con el ADR-0010 propuesto dentro. Solo el
+ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea
 de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
 **Al cerrar FE-29, además del cierre de siempre:**
@@ -289,7 +290,9 @@ Lo que una sesión nueva no puede deducir de los demás documentos y le hace fal
 - **Claude Code.** Los agentes y los comandos de `.claude/` se cargan al abrir la sesión de Claude Code: tras
   cambiarlos hay que cerrarla y abrirla (solo la pestaña del cliente). Un subagente no hereda las skills de la
   sesión: se le nombran en el campo `skills:` de su definición; los cuatro de este repositorio no lo tienen.
-  David ejecuta las fases de diseño con el modelo Fable (bitácora `2026-12-24`, 12:10 y 15:40).
+  David ejecutó las fases de diseño con el modelo Fable (bitácora `2026-12-24`, 12:10 y 15:40) hasta la fase I; desde I2, con Opus 5.6.
+  **Leído el 30 dic en su documentación** (`code.claude.com/docs/en/sub-agents`), sin probarlo aquí: un cambio en un archivo de `.claude/agents/` se
+  detecta en unos segundos, sin reiniciar; y un subagente sin `effort` usa el nivel de esfuerzo de la sesión solo si los dos corren con el mismo modelo.
 - **Imágenes y otros binarios.** La sesión los escribe en el repositorio con la herramienta de entrega de
   archivos, no con la consola. Para sobrescribir uno que ya existe, antes hay que traerlo a la sesión y pasar
   su fecha de modificación; si no, la herramienta lo rechaza (visto el 24 dic con los iconos).

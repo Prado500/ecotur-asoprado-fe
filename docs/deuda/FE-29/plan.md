@@ -2308,7 +2308,336 @@ propio.**
   - The password screen keeps its notice inside the shared frame.
   ```
 
+### Antes de I2, I3 e I4: de dónde salen y su contrato
+Añadidas el 30 dic 2026 por encargo de David, sobre `verificacion.md`, segunda adenda, punto 13 (A, C y E; donde chocan, manda E).
+**Orden: I2, I3, I4, J, K, L. Si al terminar I3 la I4 sigue bloqueada, va después de L.** El PR a `develop` lo abre David al
+terminar I4, o al terminar I3 si I4 espera. Línea base de I2: `develop` en `038d4a3`; formato 0, análisis 0, 356 pruebas (57
+`testWidgets`). Una fase a la vez en la rama.
+
+**Donde este apartado o una de sus tres fases contradiga lo escrito antes en el plan, manda esto:** la tabla "Contrato de la API"
+y el "Fuera de alcance" de la fase I son anteriores a `group=all`, a los filtros y al detalle de una reserva.
+
+**Contrato** (leído el 30 dic en el backend, `d924b62`, igual en código a `4a19778`: `docs/para-el-cliente.md`, bloques 1, 3, 4 y
+10, y los routers y schemas de esas rutas). Un parámetro que no se usa no se envía: vacío responde 422.
+
+| Ruta | Envía | Responde | Fase |
+|---|---|---|---|
+| `GET /usuarios/terminos` y `GET /usuarios/politica-de-datos` (públicas) | — | 200: `version`, `text` (texto plano, con una línea en blanco entre párrafos) | I2 |
+| `POST /usuarios/registro` (pública) | `cedula`, `email`, `first_name`, `last_name`, `phone` (opcional), `password`, `accepted_terms_version`, `accepted_privacy_policy_version`. **Sin `data_consent`** | 201: la cuenta, con `is_active` en `false`. 422 con `raw_field` en una de las dos versiones: se marca esa casilla. 409: un texto cambió y no se creó la cuenta (si cambiaron los dos, el `detail` nombra solo los términos). 409 con las dos versiones vigentes, y 400: correo o cédula ya registrados | I2 |
+| `GET /reservas/mias` (turista) | `group` (`upcoming`, `past`, `cancelled`, `expired`, `all`; sin él, `upcoming`), `status` (`pending`, `confirmed`, `cancelled`, `expired`), `date_from`, `date_to` (cada una puede ir sola; los dos extremos incluidos), `limit` (20; de 1 a 100), `offset` | las filas de hoy. Rango invertido: 422 con `raw_field` `query`. **Buscar por estado o por fecha en todo el historial pide `group=all`** | I3 |
+| `GET /reservas/mias/{reservation_id}` (turista) | — | 200: la misma fila más `payments`, lista de `reference`, `gateway_transaction_id` (puede ser `null`), `settled_at` (puede ser `null`; UTC) y `refund_due`. **Solo pagos aprobados;** puede venir vacía, también en una `confirmed`. `refund_due` `false`: el pago que confirmó la reserva; `true`: dinero que llegó y está por devolver, también con la reserva `expired`. 404: ajena o inexistente, sin distinguirlas. 403: administrador. 422: id fuera de 1 a 2147483647 | I3 |
+| `POST /servicios/{service_id}/vistas` (pública) | sin cuerpo | 204, sin contenido. 404, 409 (inactivo) y 422 no se muestran a nadie | I3 |
+| `POST /reservas/{reservation_id}/pagos` (turista) | sin cuerpo | como en la tabla de arriba. Un 409 tras un rechazo puede ser que el pago ya confirmó la reserva: se lee la reserva antes de mostrar un error | I4 |
+
+### Fase I2 — Registrar con las dos versiones, el logo del diálogo y la barra sobre el pie
+**Se ejecuta ya.** `verificacion.md`, punto 13: C (I2), A.1, A.5 y E; `(backlog FE-28)`. Hoy todo registro recibe 422.
+- **Archivos (previstos 12; 2 pantallas):** `lib/services/user_service.dart`, `lib/view_models/register_viewmodel.dart`,
+  `lib/widgets/auth/register_form.dart`, `lib/widgets/auth/terms_sheet.dart`, `lib/screens/auth_screen.dart`,
+  `lib/widgets/common/app_shell.dart`, `lib/screens/details_screen.dart` y `lib/widgets/catalog/booking_card.dart` (solo si la
+  barra lo pide); `test/register_viewmodel_test.dart`, `test/api_client_test.dart`, `test/booking_flow_test.dart` y
+  `test/ui_render_test.mocks.dart` (se regenera).
+- **Mínimos:**
+  1. **Registro, los datos:** `UserService` gana la lectura de la política (`GET /usuarios/politica-de-datos`); `registerTourist`
+     pierde `dataConsent` y gana la versión aceptada de la política. Cada versión sale del texto que la pantalla enseñó: ni se
+     escribe fija ni se le muestra al turista.
+  2. **Registro, las casillas:** siguen siendo dos y no viajan. La de datos conserva su frase letra por letra y gana al final un
+     enlace, "Leer la política", que abre el texto en la hoja que ya usan los términos, con el título por parámetro. Los dos
+     textos se piden a la vez; mientras falte uno se ve el marcador de carga, y si uno falla, el error con "Reintentar". Sin los
+     dos textos no se marca ninguna casilla ni se crea la cuenta.
+  3. **Registro, los rechazos:** 422 en una versión, bajo su casilla. 409: se vuelven a pedir los dos textos; se desmarca solo la
+     casilla del que cambió y se dice debajo de ella (los dos, si cambiaron los dos); lo escrito en el formulario se conserva. 409
+     con las dos versiones iguales, y 400: el mensaje de la API junto al botón, como hoy.
+  4. **El logo del diálogo de ingreso** se queda en teléfono (menos de 600 px) y se va del diálogo de escritorio. La equis
+     conserva su sitio, su clave (`login_close`) y su tamaño. La documentación de la clase deja de decir que el logo va en los
+     dos.
+  5. **La barra con el precio y "Reservar"** (menos de 900 px) acompaña mientras hay contenido por leer y, al llegar el pie, se
+     detiene encima y sube con él. Ya no es el `bottomNavigationBar` del `Scaffold`. Nunca tapa el pie ni el final del contenido;
+     hay un solo `booking_submit`; y tocar la fecha en la barra deja los días a la vista, no debajo de la barra. Con 900 px o más
+     nada cambia.
+- **Interfaz:** componentes `ConsentCheckbox`, `AppSkeleton`, `AppErrorState`, `AppNotice`, `AppButton`, `BookingBar`;
+  separaciones de `AppSpacing`; ningún valor nuevo en el tema. *Teléfono:* el diálogo ocupa la pantalla, con logo; la barra, a lo
+  ancho. *Escritorio:* el diálogo sin logo; sin barra.
+- **Límites:** `lib/view_models/admin_user_form_viewmodel.dart` no se toca: crear una cuenta de administración sigue pidiendo
+  `data_consent`. La composición de la barra es del ejecutor; `_PinnedInColumn` (`details_screen.dart`) es un precedente de mover
+  solo al pintar.
+- **Pruebas:**
+  - `RegisterViewModel`: con los dos textos y las dos casillas envía las dos versiones; si falla la política no se puede enviar, y
+    reintentar la trae; 409 con solo la política nueva desmarca solo su casilla; 409 con los dos nuevos, las dos; 409 con las
+    mismas versiones, y 400, junto al botón; 422 en cada versión, bajo su casilla.
+  - Sobre el cliente HTTP: el cuerpo exacto del registro, sin `data_consent`, y la ruta de la política.
+  - De pantalla, en `booking_flow_test.dart` (reservar), a 375 px: al principio de la página la barra está a la vista abajo; al
+    final queda encima del pie, sin taparlo; y "Reservar" con un día elegido abre la confirmación.
+  - Las que envían `dataConsent` se ajustan al contrato nuevo; ninguna se borra.
+- **Parada visual: no.** Se mira en la parada de I3.
+- **Criterio de aceptación:** `grep -rnE "['\"]data_consent['\"]" lib` da 1 línea, la de `admin_user_form_viewmodel.dart` (hoy,
+  3); `git diff --stat <hash>~1 <hash> -- lib/view_models/admin_user_form_viewmodel.dart`, vacío;
+  `grep -rnE "['\"]accepted_privacy_policy_version['\"]" lib/services | wc -l` da 1 (hoy, 0);
+  `grep -rn "_apiClient\." lib/services | wc -l` da 30 (hoy, 29); `grep -rn 'bottomNavigationBar' lib/widgets/common | wc -l` da 0
+  (hoy, 1); `git diff 5eaae73 HEAD -- lib/widgets/auth | grep -cE '^[+-].*Acepto la política de privacidad'` da 0; la comprobación
+  de interfaz da 0; compuerta en PASS.
+- **Fuera de alcance de esta fase:** la creación de cuentas de administración; el texto de la política (lo sirve el backend); "Mis
+  reservas".
+- **Commit:**
+  ```text
+  feat(auth): sign up with the two accepted versions
+
+  The API asks for the version of the data policy and rejects every
+  sign-up without it, so nobody could create an account.
+  - The sign-up reads the terms and the data policy from their routes,
+    shows both and sends the version of each. data_consent leaves it;
+    creating an administration account still sends it.
+  - When a text changes, only its checkbox is cleared, and the page says so.
+  - The sign-in dialog drops the logo on desktop, where the bar behind it
+    already shows one.
+  - Below 900 px the booking bar goes along with the content and stops on
+    top of the footer, where it used to stay under it.
+  ```
+
+### Fase I3 — Completar "Mis reservas": filtros, detalle, la reserva sin pagar y las vistas
+**Esta fase se ejecuta con la Enmienda 12 (al final de este plan): un solo "Total", dos arreglos de la auditoría de la fase I, un archivo más
+y dos precisiones. Donde esta fase diga otra cosa, manda ella.**
+
+**Se ejecuta ya, después de I2.** `verificacion.md`, punto 13: C (I3) y A.2; HU-09. Son **dos commits**, en este orden, y un solo
+handoff.
+- **Archivos (previstos 24, el tope es 25; 3 pantallas y una llamada en el detalle del paquete):**
+  - *Primer commit (19):* `lib/models/reservation_model.dart`, `lib/services/reservation_service.dart`,
+    `lib/view_models/my_reservations_viewmodel.dart`, `lib/view_models/checkout_viewmodel.dart`,
+    `lib/screens/my_reservations_screen.dart`, `lib/screens/checkout_screen.dart`,
+    `lib/widgets/reservations/reservation_card.dart`, `lib/app_router.dart`, `lib/utils/labels.dart`; nuevos
+    `lib/view_models/reservation_detail_viewmodel.dart`, `lib/screens/reservation_detail_screen.dart` y
+    `lib/widgets/reservations/reservation_filters.dart`; `test/models_test.dart`, `test/my_reservations_viewmodel_test.dart`,
+    `test/checkout_viewmodel_test.dart`, `test/app_router_test.dart`, `test/booking_flow_test.dart`,
+    `test/ui_render_test.mocks.dart` y, nuevo, `test/reservation_detail_viewmodel_test.dart`.
+  - *Segundo commit (5 más, y otra vez los dobles):* `lib/services/catalog_service.dart`,
+    `lib/view_models/details_viewmodel.dart`, `lib/screens/details_screen.dart` (solo si hace falta),
+    `test/details_viewmodel_test.dart` y `test/catalog_service_test.dart`.
+  - **Regla de parada:** si el primer commit ya necesita 21 archivos o más, el ejecutor lo cierra, deja la fase `partial` y se
+    detiene antes del segundo.
+- **Mínimos:**
+  1. **Los filtros.** El selector gana un quinto grupo, "Todas" (`group=all`). Solo en él aparecen dos filtros: estado (los
+     cuatro, con sus rótulos, y "Todos los estados") y fecha de la visita ("Desde" y "Hasta", cada una opcional, elegidas en un
+     diálogo con `AppCalendar`, de 365 días atrás a 365 adelante, y "Quitar filtros"). "Hasta" no deja elegir un día anterior a
+     "Desde", ni al revés: un rango invertido no existe. Cambiar un filtro pide la primera página; "Ver más" los conserva. En los
+     otros cuatro grupos nada cambia.
+  2. **Sin reservas o sin resultados** (HU-09): un mensaje que distingue "no tienes reservas en este grupo" de "ninguna coincide
+     con estos filtros", y "Ver todas las experiencias", que lleva a la portada.
+  3. **El detalle, `/mis-reservas/<id>`,** hija de `/mis-reservas` y solo para un turista con sesión (la guarda de hoy compara la
+     dirección exacta: hay que ampliarla). Cada tarjeta lo abre. Muestra estado, paquete, fecha larga, personas, total y cuándo se
+     reservó. Una `pending`, además, hasta cuándo se paga y el `PaymentPanel`. Cada pago: su referencia y su fecha en hora local
+     (sin `settled_at`, la fila de la fecha no sale). Con `refund_due` en `true`: "Recibimos este pago y está pendiente de
+     devolución. La devolución la hace ASOPRADO por fuera de esta aplicación." Sin pagos no se dice nada de pagos, tampoco en una
+     `confirmed`.
+  4. **Los estados del detalle:** cargando (`AppSkeletonList`), error con "Reintentar", y 404 o 422: "No encontramos esta reserva
+     en tu cuenta.", con el camino a "Mis reservas". `AppBackButton` vuelve a la lista, y al volver la lista se pide otra vez con
+     el mismo grupo y los mismos filtros: un pago hecho en el detalle ya se ve en ella.
+  5. **La reserva sin pagar** (A.2). Tras un 409 al reservar, el cliente pide `group=all` con `status=pending`. Si hay una, quedan
+     el aviso de la API y un solo botón, "Ver mi reserva", que abre su detalle: sustituye a "Confirmar reserva" y "Elegir otra
+     fecha" se va. Si no hay ninguna, o esa consulta falla, queda como hoy. El texto de la API no se compara nunca. Mientras dura
+     la consulta, el botón sigue deshabilitado.
+  6. **Al crear la reserva,** su aviso añade: "Si sales de aquí, la encuentras en Mis reservas."
+  7. **La vista de un paquete** (segundo commit): `POST /servicios/{id}/vistas`, una vez por apertura de la página del paquete,
+     cuando ya se sabe que existe. No se envía con la sesión de un administrador o de un superadministrador, no se espera, un
+     fallo no se muestra ni se reintenta, y "Reintentar" en la página no la cuenta otra vez. Las fotos, el visor y la confirmación
+     no la envían por sí mismos; abiertos por su dirección montan debajo la página del paquete, y esa apertura sí cuenta (lectura
+     del redactor, por confirmar).
+- **Interfaz:** `AppPillSelector`, `AppDropdown`, `AppCalendar`, `AppCard`, `AppNotice`, `AppErrorState`, `AppEmptyState`,
+  `AppSkeletonList`, `AppButton`, `AppBackButton`; colores, letra y separaciones de `lib/theme/`. *Teléfono:* filtros en columna,
+  detalle en una columna. *Escritorio:* filtros en una fila; todo dentro de 1120 px.
+- **Límites:** `fetchMine` gana `status`, `dateFrom` y `dateTo` opcionales; la lectura de una reserva devuelve la ausencia como un
+  resultado y no como un error. El modelo del pago lleva los cuatro campos del contrato y ninguno más. Se navega con `context.go`.
+  Que la lista se entere de que volvió a primer plano no se ha ensayado con `go_router`: si `state.uri` en el constructor de la
+  ruta madre no basta, el handoff dice qué se usó. `lib/view_models/payment_viewmodel.dart` no se toca (es de I4).
+- **Pruebas:**
+  - `MyReservationsViewModel`: en "Todas", estado y fechas viajan con `group=all`; en otro grupo no viajan; un filtro sin elegir
+    no viaja; "Ver más" los conserva con `offset` 20; quitarlos pide de nuevo; sin resultados; fallo con reintento.
+  - `ReservationDetailViewModel`: la trae; 404; fallo y reintento; `payments` vacía en una `confirmed`; `settled_at` en `null`; un
+    pago con `refund_due`.
+  - `CheckoutViewModel`: 409 con una pendiente la expone; 409 sin ninguna, y 409 con la consulta caída, como hoy; 400 y 422 no
+    consultan nada.
+  - Modelo del pago; la guarda y la ruta del detalle (`/mis-reservas/abc` no tiene ruta).
+  - De pantalla, en `booking_flow_test.dart`: el 409 con una pendiente deja un solo botón, que abre el detalle; pagar desde el
+    detalle entrega la dirección exacta; el detalle pinta cargando, error y no encontrada; y volver del detalle pide la lista otra
+    vez.
+  - `DetailsViewModel` y `CatalogService`: una vista por apertura, también tras un fallo y su reintento; ninguna con un
+    administrador ni si el paquete no existe; un fallo no cambia el estado; la ruta y el método.
+- **Parada visual: sí.** Recoge I2, I3, el perfil y los 375 px, que la parada de la fase I dejó sin reportar. A 375 y a 1280 px:
+
+  | Pantalla | Qué mirar | Estados |
+  |---|---|---|
+  | Crear cuenta (I2) | Las dos casillas y sus dos textos; crear una cuenta de verdad contra el backend local | Cargando; sin conexión, con "Reintentar"; una casilla sin marcar; correo ya registrado |
+  | Diálogo de ingreso (I2) | Logo en teléfono; sin logo en escritorio; la equis en su sitio | — |
+  | Paquete (I2) | A 375 px, la barra acompaña y se detiene encima del pie; tocar la fecha en ella deja los días a la vista | Con y sin día elegido; con un administrador, sin barra |
+  | Mis reservas | Los cinco grupos; los filtros en "Todas"; "Quitar filtros" | Cargando, vacía, sin resultados, error, "Ver más" |
+  | Detalle de una reserva | Abrirlo desde la tarjeta, recargar y volver | Pendiente, confirmada con su pago, vencida, cancelada; una dirección de otra cuenta |
+  | Confirmar | Con una reserva sin pagar, reservar otra: un aviso y "Ver mi reserva" | Fecha ocupada sin ninguna pendiente: como hoy |
+  | Perfil y las demás pantallas del turista | Lo que no se reportó en la parada de I, a 375 px | — |
+
+- **Criterio de aceptación:** `grep -rn "_apiClient\." lib/services | wc -l` da 31 tras el primer commit y 32 tras el segundo;
+  `grep -rn '/vistas' lib/services | wc -l` da 1 o más y `grep -rn '/vistas' lib/screens lib/view_models lib/widgets | wc -l`, 0;
+  `grep -rn 'Ver experiencias' lib | wc -l` sigue en 0 (el rótulo es "Ver todas las experiencias"); `git diff --stat` de los dos
+  commits, 25 archivos como mucho; la comprobación de interfaz da 0; compuerta en PASS.
+- **Fuera de alcance de esta fase:** cancelar una reserva; afirmar un pago rechazado; cambiar cómo se abre el pago (I4); cambiar
+  "Precio" o quitar un "Total" (decisión de David, D.2, sin responder); las vistas en el panel (J); los opcionales de la auditoría
+  de la fase I.
+- **Al terminar:** `current_target` queda en `Fase_I4`. Si I4 sigue bloqueada, David lo pasa a `Fase_J` cuando J, K y L estén
+  reescritas.
+- **Commits:**
+  ```text
+  feat(reservations): search my reservations and open one with its payment
+
+  A tourist could not look for a reservation by state or date, nor see the
+  date and reference of a payment, which HU-09 asks for.
+  - "Todas" searches the whole history by state and by range of dates.
+  - Each reservation has its own address, with the payments the API gives;
+    one that waits to be refunded is told as such.
+  - An empty list says why and leads to the catalog.
+  - When booking is rejected and the tourist has an unpaid reservation,
+    the page leads to it: no other date would work.
+  ```
+  ```text
+  feat(catalog): tell the API when the page of a package is opened
+
+  The panel of the administration counts views, and counts none until the
+  client reports them. It is sent once per opening, never for an
+  administrator, and its answer is neither awaited nor retried: a retry
+  could count the same opening twice.
+  ```
+
+### Fase I4 — Pagar en la misma pestaña y volver a "Mis reservas"
+**BLOQUEADA. No se ejecuta hasta que** A1 y A2 de `docs/para-el-backend.md` estén en el backend **y** David traiga el resultado de
+la prueba de la vuelta de Wompi. **Si un ejecutor llega aquí y esta línea sigue, se detiene sin tocar nada.** Antes de quitarla,
+David acepta o cambia el ADR-0010, propuesto al final de esta fase. Bloqueada, no frena a nadie: J, K y L se reescriben y van
+antes, y esta va después de L (`verificacion.md`, punto 13, E.2).
+
+**Lo que falta por transcribir al desbloquearla,** y que hoy nadie sabe:
+- **La forma en que el detalle da las transacciones no aprobadas (A2).** El backend no la ha decidido. Se copia aquí del contrato
+  publicado; el ejecutor no la supone.
+- **La forma de la dirección de vuelta (A1) y dónde pone Wompi su `id`,** antes o después del `#`; si vuelve también tras un
+  rechazo, y si vuelve solo o con un toque. El cliente lee solo la forma que salga de la prueba.
+
+- **Archivos (previstos 21; 3 pantallas):** `lib/services/url_opener_service.dart`, `lib/services/reservation_service.dart`,
+  `lib/models/reservation_model.dart`, `lib/view_models/payment_viewmodel.dart`, `checkout_viewmodel.dart`,
+  `my_reservations_viewmodel.dart` y `reservation_detail_viewmodel.dart`, `lib/widgets/reservations/payment_panel.dart`,
+  `lib/screens/checkout_screen.dart`, `my_reservations_screen.dart` y `reservation_detail_screen.dart`, `lib/app_router.dart`;
+  `test/payment_viewmodel_test.dart`, `checkout_viewmodel_test.dart`, `my_reservations_viewmodel_test.dart`,
+  `reservation_detail_viewmodel_test.dart`, `models_test.dart`, `app_router_test.dart`, `booking_flow_test.dart` y
+  `ui_render_test.mocks.dart` (si cambia un servicio); y `docs/adr/0010-el-pago-se-abre-en-la-misma-pestana.md`, nuevo.
+- **Mínimos:**
+  1. **La misma pestaña.** `UrlOpenerService.open` usa `webOnlyWindowName: '_self'`; en Android sigue abriendo el navegador. La
+     dirección se entrega tal como viene. Se corrige su documentación: en la web `launchUrl` responde `true` aunque nada se haya
+     abierto.
+  2. **Un toque.** "Confirmar y pagar" crea la reserva, pide el pago y abre la página. "Pagar", en "Mis reservas" y en el detalle,
+     pide el pago y abre. Un segundo toque mientras dura no repite nada. Si pedir el pago falla, la reserva ya existe: la página
+     lo dice, dice que está en "Mis reservas", y reintentar pide solo el pago. Si la página no se abre, el botón para abrirla
+     queda a la vista.
+  3. **Antes de ese toque** se leen el importe y el plazo: "Tendrás 30 minutos para pagarla." En una reserva que ya existe, la
+     hora límite que da la API. El rótulo del importe es el que David decida en D.2; sin respuesta, el de hoy.
+  4. **La vuelta con `id`,** a "Mis reservas". El cliente busca la reserva `pending` y lee su detalle. En este orden:
+     - la reserva está `confirmed`: se muestra confirmada, diga lo que diga la transacción;
+     - la API dice que **esa** transacción terminó sin aprobarse: "Este pago no fue aprobado.", y "Pagar" otra vez mientras no
+       venza;
+     - la API no conoce esa transacción: "Estamos confirmando tu pago", con "Actualizar estado" y, en segundo plano, volver a la
+       página de pago;
+     - ya no hay ninguna `pending`: la lista, con el estado real de cada reserva y sin afirmar nada del pago.
+  5. **La vuelta sin `id`:** la lista, y no se afirma nada. El `id` se usa una sola vez: volver a abrir "Mis reservas" no repite
+     el aviso.
+  6. **Un 409 al pagar:** se lee la reserva antes de mostrar un error; si ya está confirmada, se muestra confirmada.
+  7. **En Android,** la aplicación relee la reserva al volver a primer plano, como hoy, con las mismas reglas del mínimo 4, sin
+     `id`: no afirma un rechazo.
+  8. **Textos que dejan de ser ciertos:** "La página de pago se abre aparte. Cuando termines, vuelve aquí." (en la web) y "Al
+     confirmar creamos tu reserva y te mostramos cómo pagarla.". `PaymentViewModel` busca su reserva por el detalle y no por los
+     cuatro grupos.
+- **Interfaz:** `PaymentPanel`, `AppNotice`, `AppButton` (un solo naranja), `AppSkeletonList`, `AppErrorState`; valores de
+  `lib/theme/`. La vuelta pinta cargando, error con reintento y los casos del mínimo 4. *Teléfono:* el aviso, sobre la lista, a lo
+  ancho. *Escritorio:* igual, dentro de 1120 px.
+- **Límites:** `id` es un dato de la dirección, que cualquiera puede escribir: solo sirve para buscarlo en lo que la API responde,
+  nunca para afirmar algo por sí mismo. El cliente no llama a Wompi. No se consulta en bucle.
+- **Pruebas:**
+  - `PaymentViewModel` y `CheckoutViewModel`: un toque crea, pide y abre, una vez cada cosa; si falla crear, no se pide; si falla
+    pedir, no se abre y reintentar no crea otra; no se abrió; 409 con la reserva ya confirmada.
+  - La vuelta: cada caso de los mínimos 4 y 5; una transacción rechazada **distinta** de la que vuelve no afirma nada; el `id` se
+    usa una vez; fallo de la API con reintento.
+  - De pantalla, en `booking_flow_test.dart`: confirmar entrega la dirección exacta con un solo toque; "Pagar" en "Mis reservas",
+    también; volver con un `id` rechazado y con uno desconocido. **Las pruebas de los dos toques se reescriben** porque el
+    ADR-0010 cambia ese comportamiento; el handoff las nombra una por una.
+- **Parada visual: sí.** Con el backend local y el sandbox de Wompi, a 375 y a 1280 px: pagar y ser aprobado; ser rechazado y
+  volver; ser rechazado, pagar otra vez en la misma página y volver (**no** debe decir "no fue aprobado"); volver con "atrás" del
+  navegador; volver sin `id`; sin conexión al volver. En Android: abrir, pagar y volver a la aplicación.
+- **Criterio de aceptación:** `grep -rn "'_blank'" lib | wc -l` da 0 (hoy, 1) y `grep -rn "'_self'" lib/services | wc -l`, 1;
+  `grep -rn 'se abre aparte' lib | wc -l` da 0 (hoy, 1; el texto de Android es otro);
+  `grep -rn "_apiClient\." lib/services | wc -l` sigue en 32; `docs/adr/0006-*.md`, sin cambios; la comprobación de interfaz da 0;
+  compuerta en PASS.
+- **Fuera de alcance de esta fase:** **cancelar una reserva** (`(backlog FE-32)`); devolver a la aplicación de Android desde el
+  navegador; cambiar el backend.
+- **Commit:**
+  ```text
+  feat(payments): pay in the same tab and come back to my reservations
+
+  Paying took two taps and left the tourist in another tab, on a page of
+  Wompi that led nowhere (ADR-0010).
+  - One tap creates the reservation, asks for its payment and opens the
+    page of Wompi, which returns to "Mis reservas".
+  - A payment is told as not approved only when the API says so of the
+    very transaction the tourist came back with. An unknown one is being
+    confirmed, and a confirmed reservation rules over everything.
+  ```
+
+**ADR-0010, propuesto.** Es este texto; no existe en `docs/adr/` hasta que David lo acepte, y entra en el commit de esta fase.
+```markdown
+# ADR-0010 — El pago se abre en la misma pestaña, con un toque, y la vuelta solo afirma lo que dice la API
+
+- **Estado:** propuesta. Cambia los puntos 2, 3 y 4 de ADR-0006; sus puntos 1 y 5 siguen vigentes.
+- **Ámbito:** cómo lleva el cliente a un turista a pagar, cómo vuelve y qué se le dice al volver.
+
+## Contexto
+- David probó los dos toques el 29 dic 2026: tras el primero sale un aviso "pero no pasa nada hasta el siguiente clic". HU-04 pide llevar al
+  turista al pago al crear la reserva.
+- Los dos toques existían porque un navegador bloquea una pestaña nueva que nadie pidió con un toque. En la misma pestaña esa razón no existe.
+- Con `redirect-url` (A1), Wompi devuelve al turista y añade a la dirección el `id` de su transacción.
+- Wompi deja pagar otra vez en la misma página tras un rechazo. Una señal indirecta, como que cambie la referencia, llamaría "rechazado" a quien
+  acaba de pagar.
+- ADR-0006 dice que `launchUrl` responde `false` si el navegador bloquea la pestaña. En la web no es así: `url_launcher_web` 2.4.3 responde
+  siempre `true`, salvo con esquemas prohibidos.
+
+## Decisión
+1. (Cambia el punto 2.) `checkout_url` se abre en la misma pestaña en la web (`webOnlyWindowName: '_self'`) y en el navegador en Android.
+2. (Cambia el punto 3.) Pagar es un toque: crea la reserva si hace falta, pide el pago y abre la página. El importe y el plazo se leen antes.
+3. (Cambia el punto 4.) Wompi devuelve a "Mis reservas". Un rechazo se afirma solo de la transacción cuyo `id` trae la vuelta, y solo si la API
+   dice que terminó sin aprobarse. Si la API no la conoce, "Estamos confirmando tu pago". Sin `id` no se afirma nada. Una reserva confirmada
+   manda sobre todo lo demás.
+
+## Consecuencias
+- El cliente se recarga al volver: lo que no está en la dirección ni en la sesión guardada se pierde.
+- Depende de dos datos del backend: `redirect-url` (A1) y las transacciones no aprobadas en el detalle de la reserva (A2).
+- En Android la vuelta cae en el cliente web del navegador, que puede no tener sesión. La aplicación relee la reserva al volver a primer plano.
+- "30 minutos" queda escrito en el cliente: la API da la hora límite solo después de reservar. Si el backend cambia el plazo, el texto miente.
+- La frase de ADR-0006 sobre el `false` de `launchUrl` queda corregida aquí.
+
+## Alternativas descartadas
+- Seguir con una pestaña nueva: pide el segundo toque y deja dos pestañas de la aplicación.
+- Deducir el rechazo de un cambio de referencia: da falsos rechazos.
+- Decir "rechazado" si la reserva sigue pendiente: el aviso de Wompi tardó unos siete segundos en las pruebas de David.
+```
+
+**Residuales de I2, I3 e I4**
+- La "Verificación final" y la fase L cuentan 29 llamadas a `_apiClient.`; con I2 e I3 son 32 antes de J. Lo corrige el encargo
+  que reescriba J, K y L.
+- El `detail` del 409 al reservar puede nombrar otra causa aunque exista una reserva sin pagar: el backend comprueba antes el
+  paquete, el día y la espera (`app/services/reservation_service.py:213-249`).
+- HU-09 pide las reservas de la más reciente a la más antigua; la API da `upcoming` de la más próxima a la más lejana. El cliente
+  no reordena.
+- En Android, quien vuelve de Wompi a un navegador sin sesión abre "Mis reservas" y la guarda lo lleva a la portada sin
+  explicación. Destino: `docs/backlog.md`, tras la prueba de David.
+
+**Referencias de I2, I3 e I4** (Context7 no respondió el 30 dic; leído en la caché local de paquetes)
+- `launchUrl` y `webOnlyWindowName` (`_self`) · `url_launcher` 6.3.2 (`lib/src/url_launcher_uri.dart:26-30`) ·
+  https://pub.dev/packages/url_launcher
+- `openNewWindow` responde siempre `true` salvo con un esquema prohibido · `url_launcher_web` 2.4.3
+  (`lib/url_launcher_web.dart:66-94`) · https://pub.dev/packages/url_launcher_web
+- Rutas hijas y `GoRouterState.uri` · `go_router` 17.5.0 · https://pub.dev/packages/go_router/versions/17.5.0
+
 ### Fase J — Dar el marco a la administración, contar las reservas y listarlas
+**No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
 **Encargo de diseño** (adenda, punto 6: pantallas 8 y 12, y "el administrador navega con el mismo marco").
 - **Archivos (previstos 14; 2 pantallas):** `lib/widgets/common/app_shell.dart` y `app_top_bar.dart` (los destinos del
   administrador), `lib/screens/admin_dashboard_screen.dart`, `lib/view_models/admin_dashboard_viewmodel.dart`; nuevos
@@ -2357,6 +2686,7 @@ propio.**
   ```
 
 ### Fase K — Enviar el contrato de hoy desde el formulario de paquete
+**No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
 **Encargo de diseño** (adenda, punto 6: pantalla 10; segunda adenda, punto 1.6: la lista de fotos se ve entera).
 - **Archivos (previstos 8; 1 pantalla):** `lib/screens/admin_create_package_screen.dart`,
   `lib/view_models/admin_create_package_viewmodel.dart`, `lib/widgets/admin/admin_section_card.dart` (si hace falta),
@@ -2403,6 +2733,7 @@ propio.**
   ```
 
 ### Fase L — Rehacer el tablero, el formulario de usuario y la auditoría
+**No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
 **Encargo de diseño** (adenda, punto 6: pantallas 9, 11 y 13; segunda adenda, puntos 1.5 y 1.6: las seis acciones de la auditoría
 y las tarjetas de usuario; punto 7: BE-97 en el tablero de usuarios; punto 8.3: el nombre del paquete en su tarjeta).
 
@@ -3152,3 +3483,32 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
      ```
   4. **Orden:** `/implementar-item FE-29`, que retoma la fase H, la audita entera y sigue con la I, que lleva
      parada visual (Enmienda 10).
+- **Enmienda 12 (30 dic, 10:23): David aprueba las fases I2 e I3, con tres decisiones suyas.** La sesión Mentor le llevó a las 10:22 las tres fases
+  que escribió el planificador y le preguntó: "¿Apruebas I2 e I3 con 'un solo Total', los dos arreglos incluidos y `opus` como ejecutor?".
+  Respuesta: **"ok, sobre 1.= : un solo total / 2.) incluirlos / 3.) ok, te autorizoa que cambis fable por opus 5.6".** I2 no cambia. **I4 no se
+  aprueba todavía:** sigue bloqueada, y el ADR-0010 sigue siendo una propuesta. En la fase I3 queda así:
+  1. **Un solo "Total"** (responde `verificacion.md`, punto 13, D.2). El resumen de la confirmación dice "Total" también antes de crear la reserva;
+     hoy dice "Precio" (`lib/screens/checkout_screen.dart:405`). `PaymentPanel` deja de pintar "Total a pagar" y su monto
+     (`lib/widgets/reservations/payment_panel.dart:276-283`) y conserva "Puedes pagar hasta el…" con su `Key('payment_deadline')`: el total lo
+     dice ya la tarjeta, el detalle o el resumen que lo rodea, en todas las etapas del pago. `Key('payment_amount')` desaparece, y la prueba que la
+     lee (`test/booking_flow_test.dart:282`) comprueba el mismo monto en el resumen. El "Precio" del detalle de un paquete no cambia: ahí es el
+     precio del paquete.
+  2. **Una reserva que llega repetida en la página siguiente no se pinta dos veces** (auditoría de la fase I, tercer opcional). "Ver más" descarta
+     los `id` ya traídos y no crea otro pago para ellos. Si hay más páginas se decide con las filas que llegaron, no con las que quedaron. Una
+     prueba en `test/my_reservations_viewmodel_test.dart`: una página de 20 que repite la última fila deja 39 reservas y sigue ofreciendo "Ver más".
+  3. **Pagar desde "Mis reservas" gana su prueba de pantalla** (auditoría de la fase I, sexto opcional, el primero de sus cinco comportamientos), en
+     `test/booking_flow_test.dart`: "Pagar" en una pendiente pide el pago una vez, y el botón que sigue entrega la dirección exacta.
+  4. **Archivos:** se suma `lib/widgets/reservations/payment_panel.dart` al primer commit, que queda en 20; la fase, en 25, que es el tope. La regla
+     de parada sigue igual: con 21 o más en el primer commit, se cierra y no se empieza el segundo.
+  5. **El aviso de una vista no lanza nunca,** tampoco un `Error`: el doble de `CatalogService` lanza uno si el método no está preparado
+     (`throwOnMissingStub`, `test/ui_render_test.mocks.dart:48`), y `test/auth_flow_test.dart` monta esa página y no está entre los archivos de la
+     fase. Si aun así hiciera falta tocarla, el ejecutor se detiene y lo dice.
+  6. **Quién mueve `current_target` a `Fase_J` si I4 sigue bloqueada:** el encargo que reescriba J, K y L. David no edita `progress.json`.
+  7. **Criterio que se suma:** `grep -rn "'Total a pagar'" lib | wc -l` da 0 (hoy, 1); `grep -c "caption: 'Precio'" lib/screens/checkout_screen.dart`
+     da 0 (hoy, 1); `grep -rn 'payment_amount' lib test | wc -l` da 0 (hoy, 2).
+  8. **Confirmado con la aprobación,** como la sesión se lo listó: los filtros por estado y fecha salen solo en "Todas"; y abrir por su dirección las
+     fotos de un paquete cuenta como una vista, porque su página se monta debajo.
+  9. **El ejecutor corre con Opus 5.6:** `model: claude-opus-5-6` en `.claude/agents/fase-ejecutor.md:5`, cambiado por la sesión con permiso de David.
+  10. **Lo que la sesión leyó antes de pedir la aprobación:** las tres fases enteras, el apartado que las precede, el ADR propuesto y
+      `progress.json`; comprobó las siete cifras de partida de sus criterios que salen de un `grep` o de un `git diff`. No corrió la compuerta ni vio la
+      respuesta del planificador en Claude Code.

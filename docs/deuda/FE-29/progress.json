@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_J",
+  "current_target": "Fase_I2",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -66,6 +66,21 @@
       "status": "completed",
       "commit": "e8c04f2",
       "description": "Mis reservas (cuatro grupos, pagar una pendiente) y perfil con datos reales, edición y eliminación; la contraseña, en el marco."
+    },
+    "Fase_I2": {
+      "status": "pending",
+      "commit": null,
+      "description": "Registro con las dos versiones (términos y política) y sin data_consent, el logo del diálogo de ingreso solo en teléfono, y la barra de reservar que se detiene encima del pie. 12 archivos previstos. Parada visual: no (se mira con I3)."
+    },
+    "Fase_I3": {
+      "status": "pending",
+      "commit": null,
+      "description": "\"Mis reservas\" completa: grupo \"Todas\" con filtros por estado y fechas, detalle con dirección propia y sus pagos, \"Ver mi reserva\" tras un 409, y el aviso de cada vista de un paquete. Dos commits, 24 archivos previstos, con regla de parada. Parada visual: sí; recoge I2, el perfil y los 375 px."
+    },
+    "Fase_I4": {
+      "status": "pending",
+      "commit": null,
+      "description": "BLOQUEADA hasta que A1 y A2 de docs/para-el-backend.md estén en el backend y David traiga el resultado de la prueba de la vuelta de Wompi. Pagar en la misma pestaña con un toque y volver a \"Mis reservas\" (ADR-0010, propuesto en el plan). Si al terminar I3 sigue bloqueada, va después de L. Parada visual: sí."
     },
     "Fase_J": {
       "status": "pending",

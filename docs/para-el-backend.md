@@ -25,8 +25,8 @@
 
 | Orden | Qué se pide | Tamaño, por lo que toca | Fila del backend | Qué espera |
 |---|---|---|---|---|
-| **A1** | Wompi devuelve al turista al cliente (`redirect-url`) | Un parámetro en el adaptador de Wompi y un ADR | No tiene | **La prueba de la vuelta, de David.** La espera la fase I4 del cliente |
-| **A2** | El turista puede saber que un pago no se aprobó | El detalle de su reserva y un ADR | No tiene | **La fase I4 del cliente** |
+| **A1** | Wompi devuelve al turista al cliente (`redirect-url`) | Un parámetro en el adaptador de Wompi y un ADR | **BE-105** (30 dic), las dos en un ítem | **La prueba de la vuelta, de David.** La espera la fase I4 del cliente |
+| **A2** | El turista puede saber que un pago no se aprobó | El detalle de su reserva y un ADR | **BE-105** (30 dic), las dos en un ítem | **La fase I4 del cliente** |
 | **A3** | El turista cancela su reserva **sin pagar** | Una ruta nueva, sin dinero | BE-72, entero, con A6 | `(backlog FE-32)` |
 | **A6** | El turista cancela su reserva **pagada** | Devolver dinero por la pasarela | BE-72, entero, con A3 | `(backlog FE-32)` |
 | **A4** | Borrar una cuenta suelta sus reservas vivas | El borrado que ya existe | BE-85 | Nada: el cliente ya borra cuentas |
@@ -40,8 +40,7 @@
 | **C2** | El README nombra un servicio que no existe | Una línea en dos archivos | No tiene | Nada |
 
 **Reparto en ítems, decidido por David el 30 dic (09:40):** BE-72 se hace entero, con A3 y A6 juntas, y ningún ítem se parte; sustituye a la
-propuesta de la sesión de hacer A3 con la parte sin dinero de A4. A1 con A2 en un ítem es propuesta de la sesión: el cliente necesita las dos a la
-vez. A5 no entra: está en "No entra".
+propuesta de la sesión de hacer A3 con la parte sin dinero de A4. A1 y A2 van juntas en BE-105, abierta ese día en el backend. A5 no entra: está en "No entra".
 
 **Ningún punto de A cambia lo que ya lee el camino del administrador** (comprobado el 29 dic, 16:35, `d688510`): A2 toca solo el detalle
 que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que ya existe, se cuenta y se filtra, con su rastro en el
@@ -51,8 +50,9 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
 
 - **A1. Que Wompi devuelva al turista: `redirect-url` en la dirección de pago** (antes B3). Decidido por David el 29 dic (15:39): el
   pago se abre en la misma pestaña y vuelve a sus reservas. **Es código, no solo un ADR.**
-  - **La dirección:** `<frontend_url>/#/mis-reservas`. `frontend_url` ya existe (`app/core/config.py:92`) y ya es la base del
-    enlace del correo de verificación, así que cada entorno la tiene. **La forma exacta se confirma con una prueba de
+  - **La dirección:** la del cliente web de cada entorno, seguida de `/#/mis-reservas`, con un solo `/#`. **Corregido el 30 dic:** aquí decía
+    `<frontend_url>/#/mis-reservas`, y la sesión del backend vio que en `staging` `FRONTEND_URL` ya termina en `/#`, así que saldría
+    `/#/#/mis-reservas` (su fila BE-105). `frontend_url` ya es la base del enlace del correo de verificación. **La forma exacta se confirma con una prueba de
     David** (si Wompi respeta el `#` y si también vuelve tras un rechazo); el resultado se anota aquí.
   - **Qué se toca:** `WompiAdapter.start_payment` arma la consulta con `urlencode`, y ahí entra un parámetro más. La firma no lo
     cubre (`signature_of` recibe referencia, monto, moneda, hora límite y secreto), así que no cambia. El adaptador necesita
@@ -147,7 +147,7 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 
 **Lo que el backend preguntó:**
 
-1. **A qué ruta vuelve el turista tras pagar:** a la de sus reservas, `<frontend_url>/#/mis-reservas`, en la misma pestaña
+1. **A qué ruta vuelve el turista tras pagar:** a la de sus reservas, `/#/mis-reservas` del cliente web, en la misma pestaña
    (decidido por David el 29 dic, 15:39). El detalle y lo que falta probar, en A1.
 2. **Si el turista puede corregir sus datos y borrar su cuenta:** sí, en el perfil (fase I, `e8c04f2`), con pruebas y sin
    comprobar todavía contra el backend.
