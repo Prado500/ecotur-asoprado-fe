@@ -16,6 +16,7 @@ import 'package:ecotur_app/widgets/common/app_error_state.dart';
 import 'package:ecotur_app/widgets/common/app_footer.dart';
 import 'package:ecotur_app/widgets/reservations/payment_panel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mockito/mockito.dart';
@@ -24,7 +25,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'catalog_viewmodel_test.dart' show packageWith;
 import 'checkout_viewmodel_test.dart'
     show answered, checkoutJson, checkoutUrl, rejected, reservationJson;
+import 'models_test.dart' show paymentJson;
 import 'payment_viewmodel_test.dart' show listedReservation;
+import 'reservation_detail_viewmodel_test.dart' show ownReservationJson;
 import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
@@ -121,22 +124,6 @@ void main() {
   /// Taps the control with [key] and lets the page come to rest.
   Future<void> tap(WidgetTester tester, String key) =>
       tapOn(tester, find.byKey(Key(key)));
-
-  /// Makes the API list [status] as the state of the reservation among the
-  /// upcoming ones of the tourist.
-  void reservationIs(String status) {
-    when(
-      reservations.fetchMine(
-        group: anyNamed('group'),
-        limit: anyNamed('limit'),
-        offset: anyNamed('offset'),
-      ),
-    ).thenAnswer(
-      (invocation) async => invocation.namedArguments[#group] == 'upcoming'
-          ? [listedReservation(status)]
-          : [],
-    );
-  }
 
   /// Makes the API list [unpaid] when the unpaid reservations of the
   /// tourist are asked for.
@@ -285,15 +272,16 @@ void main() {
       expect(find.byType(DetailsScreen), findsOneWidget);
     });
 
-    testWidgets('with the reservation created the payment is asked for '
-        'once, without another tap, and nothing is opened', (tester) async {
+    testWidgets('one tap creates the reservation, asks for its payment and '
+        'hands over the exact address of the payment page, once '
+        'each', (tester) async {
       await openCheckout(tester);
 
       await tap(tester, 'checkout_confirm');
 
-      verify(reservations.createPayment(reservationId)).called(1);
       verify(reservations.createReservation(packageId, day)).called(1);
-      verifyNever(urlOpener.open(any));
+      verify(reservations.createPayment(reservationId)).called(1);
+      verify(urlOpener.open(checkoutUrl)).called(1);
       expect(
         find.byKey(const Key('checkout_reservation_created')),
         findsOneWidget,
@@ -388,9 +376,8 @@ void main() {
       await tap(tester, 'checkout_confirm');
     }
 
-    testWidgets('the page shows the total, the deadline and a single '
-        'button; its tap hands over the exact address of the payment page '
-        'and leaves the payment being confirmed', (tester) async {
+    testWidgets('with the payment page open the page keeps the total and '
+        'the way to open it again, and confirms nothing', (tester) async {
       await confirmReservation(tester);
 
       expect(
@@ -400,50 +387,46 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('payment_deadline')), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(PaymentPanel),
-          matching: find.bySubtype<ButtonStyleButton>(),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('payment_opened')), findsOneWidget);
+      expect(find.byKey(const Key('payment_confirmed')), findsNothing);
 
-      await tap(tester, 'payment_open');
+      await tap(tester, 'payment_reopen');
 
-      verify(urlOpener.open(checkoutUrl)).called(1);
-      expect(find.byKey(const Key('payment_confirming')), findsOneWidget);
+      verify(urlOpener.open(checkoutUrl)).called(2);
+      verify(reservations.createReservation(any, any)).called(1);
     });
 
     testWidgets('when the payment page does not open the page says so and '
         'the button stays', (tester) async {
       when(urlOpener.open(any)).thenAnswer((_) async => false);
+
       await confirmReservation(tester);
 
-      await tap(tester, 'payment_open');
-
       expect(find.byKey(const Key('payment_open_failed')), findsOneWidget);
-      expect(isEnabled(tester, 'payment_open'), isTrue);
-      expect(find.byKey(const Key('payment_confirming')), findsNothing);
+      expect(isEnabled(tester, 'payment_retry'), isTrue);
+      expect(find.byKey(const Key('payment_opened')), findsNothing);
     });
 
-    testWidgets('a 409 from the payment paints the message of the API and '
-        'offers nothing to open', (tester) async {
+    testWidgets('a 409 from the payment of a reservation that is still '
+        'pending paints the message of the API and offers nothing to '
+        'open', (tester) async {
       when(reservations.createPayment(any)).thenAnswer(
         (_) async =>
             rejected('La reserva ya no admite pagos.', statusCode: 409),
       );
+      reservationAskedForIs(listedReservation('pending'));
 
       await confirmReservation(tester);
 
       expect(find.text('La reserva ya no admite pagos.'), findsOneWidget);
-      expect(find.byKey(const Key('payment_open')), findsNothing);
       expect(find.byKey(const Key('payment_retry')), findsNothing);
+      expect(find.byKey(const Key('payment_reopen')), findsNothing);
+      verifyNever(urlOpener.open(any));
     });
 
     testWidgets('when asking for the payment fails the page says the '
-        'reservation exists, and trying again asks only for the '
-        'payment', (tester) async {
+        'reservation exists and until when it can be paid, and trying again '
+        'asks only for the payment', (tester) async {
       when(reservations.createPayment(any)).thenAnswer(
         (_) async => rejected('No recibimos respuesta del servidor.'),
       );
@@ -453,59 +436,42 @@ void main() {
         find.byKey(const Key('checkout_reservation_created')),
         findsOneWidget,
       );
+      expect(find.byKey(const Key('payment_deadline')), findsOneWidget);
       expect(find.text('No recibimos respuesta del servidor.'), findsOneWidget);
-      expect(find.byKey(const Key('payment_open')), findsNothing);
+      verifyNever(urlOpener.open(any));
 
       when(
         reservations.createPayment(any),
       ).thenAnswer((_) async => answered(checkoutJson()));
       await tap(tester, 'payment_retry');
 
-      expect(find.byKey(const Key('payment_open')), findsOneWidget);
+      verify(urlOpener.open(checkoutUrl)).called(1);
       verify(reservations.createPayment(reservationId)).called(2);
       verify(reservations.createReservation(any, any)).called(1);
     });
 
-    testWidgets('the reservation is not shown as confirmed until the API '
-        'lists it so', (tester) async {
-      final confirmed = find.text(reservationStatusLabel('confirmed'));
-      await confirmReservation(tester);
-      await tap(tester, 'payment_open');
-
-      // Having opened the payment page confirms nothing.
-      expect(confirmed, findsNothing);
-      expect(find.byKey(const Key('payment_confirmed')), findsNothing);
-
-      reservationIs('pending');
-      await tap(tester, 'payment_refresh');
-
-      expect(confirmed, findsNothing);
-      expect(find.byKey(const Key('payment_confirming')), findsOneWidget);
-      // While it is pending the way back to the payment page is there.
-      expect(isEnabled(tester, 'payment_reopen'), isTrue);
-
-      reservationIs('confirmed');
-      await tap(tester, 'payment_refresh');
-
-      expect(find.byKey(const Key('payment_confirmed')), findsOneWidget);
-      expect(confirmed, findsWidgets);
-      expect(find.byKey(const Key('payment_confirming')), findsNothing);
-      expect(find.byKey(const Key('payment_reopen')), findsNothing);
-    });
-
     testWidgets('coming back to the application asks the API for the state '
-        'of the reservation', (tester) async {
-      reservationIs('confirmed');
+        'of the reservation, which is not shown as confirmed until the API '
+        'says so', (tester) async {
       await confirmReservation(tester);
-      await tap(tester, 'payment_open');
-      expect(find.byKey(const Key('payment_confirmed')), findsNothing);
+      reservationAskedForIs(listedReservation('pending'));
 
       // The person leaves for the payment page and comes back.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const Key('payment_confirming')), findsOneWidget);
+      expect(find.byKey(const Key('payment_confirmed')), findsNothing);
+      // While it is pending the way back to the payment page is there.
+      expect(isEnabled(tester, 'payment_reopen'), isTrue);
+
+      reservationAskedForIs(listedReservation('confirmed'));
+      await tap(tester, 'payment_refresh');
+
       expect(find.byKey(const Key('payment_confirmed')), findsOneWidget);
+      expect(find.byKey(const Key('payment_confirming')), findsNothing);
+      expect(find.byKey(const Key('payment_reopen')), findsNothing);
     });
   });
 
@@ -536,36 +502,71 @@ void main() {
       reservationAskedForIs(pending);
     });
 
-    testWidgets('paying a pending one from the list asks for its payment '
-        'once, and the button that follows hands over the exact address of '
-        'the payment page', (tester) async {
+    testWidgets('paying a pending one from the list takes one tap, which '
+        'asks for its payment and hands over the exact address of the '
+        'payment page', (tester) async {
       await openAt(tester, AppRoutes.myReservations);
 
       await tap(tester, 'payment_request');
 
       verify(reservations.createPayment(id)).called(1);
-      verifyNever(urlOpener.open(any));
+      verify(urlOpener.open(checkoutUrl)).called(1);
       // The tap that pays is not the one that opens the reservation.
       expect(address(tester), AppRoutes.myReservations);
-
-      await tap(tester, 'payment_open');
-
-      verify(urlOpener.open(checkoutUrl)).called(1);
-      verifyNever(reservations.createPayment(any));
     });
 
-    testWidgets('paying from the page of a reservation hands over the exact '
-        'address of the payment page', (tester) async {
+    testWidgets('paying from the page of a reservation takes one tap, which '
+        'hands over the exact address of the payment page', (tester) async {
       await openAt(tester, AppRoutes.reservation(id));
 
       expect(find.byKey(const Key('payment_deadline')), findsOneWidget);
 
       await tap(tester, 'payment_request');
-      await tap(tester, 'payment_open');
 
       verify(reservations.createPayment(id)).called(1);
       verify(urlOpener.open(checkoutUrl)).called(1);
-      expect(find.byKey(const Key('payment_confirming')), findsOneWidget);
+      expect(find.byKey(const Key('payment_opened')), findsOneWidget);
+    });
+
+    testWidgets('the page of a confirmed reservation shows the reference and '
+        'the date of its payment', (tester) async {
+      final payment = paymentJson();
+      reservationAskedForIs(
+        Reservation.fromJson(
+          ownReservationJson('confirmed', payments: [payment]),
+        ),
+      );
+      await openAt(tester, AppRoutes.reservation(id));
+
+      Finder inPayments(String text) => find.descendant(
+        of: find.byKey(const Key('reservation_payments')),
+        matching: find.text(text),
+      );
+      expect(inPayments('R-41-1'), findsOneWidget);
+      expect(
+        inPayments(momentLabel(DateTime.utc(2026, 12, 26, 17, 20))),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('payment_refund_due')), findsNothing);
+      // Nobody came back from paying: there is nothing to say of it.
+      expect(find.byType(PaymentPanel), findsNothing);
+    });
+
+    testWidgets('the page of an expired reservation whose payment arrived '
+        'says that it is to be given back', (tester) async {
+      reservationAskedForIs(
+        Reservation.fromJson(
+          ownReservationJson(
+            'expired',
+            payments: [
+              paymentJson({'refund_due': true}),
+            ],
+          ),
+        ),
+      );
+      await openAt(tester, AppRoutes.reservation(id));
+
+      expect(find.byKey(const Key('payment_refund_due')), findsOneWidget);
     });
 
     testWidgets('the page of a reservation shows placeholders until the API '
@@ -670,6 +671,176 @@ void main() {
       expect(asked.last, filtered);
       expect(find.text(reservationStatusLabel('confirmed')), findsOneWidget);
       expect(find.byType(PaymentPanel), findsNothing);
+    });
+  });
+
+  group('coming back from the payment page', () {
+    /// The id of the reservation that was paid, and the transaction the
+    /// payment page writes in its address.
+    const id = 77;
+    const transaction = '1234-1610641025-49201';
+
+    /// The address the payment page comes back to with [transactionId].
+    String backWith(String transactionId) =>
+        '${AppRoutes.reservation(id)}?id=$transactionId&env=test';
+
+    final confirming = find.byKey(const Key('payment_confirming'));
+    final notApproved = find.byKey(const Key('payment_not_approved'));
+    final confirmed = find.byKey(const Key('payment_confirmed'));
+
+    testWidgets('with a payment that was not approved says so; paying again '
+        'takes the transaction out of the address, in the same entry of the '
+        'history, and the notice goes with it', (tester) async {
+      reservationAskedForIs(
+        listedReservation('pending', unapproved: [transaction]),
+      );
+      await openAt(tester, backWith(transaction));
+
+      expect(notApproved, findsOneWidget);
+      expect(confirming, findsNothing);
+
+      // What the browser is told of the address, and whether it replaces
+      // the entry it is in.
+      final reported = <(String, bool)>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.navigation,
+        (call) async {
+          if (call.method == 'routeInformationUpdated') {
+            final arguments = call.arguments as Map<Object?, Object?>;
+            reported.add((
+              arguments['uri']! as String,
+              arguments['replace']! as bool,
+            ));
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.navigation,
+          null,
+        ),
+      );
+      await tap(tester, 'payment_request');
+
+      verify(reservations.createPayment(id)).called(1);
+      verify(urlOpener.open(checkoutUrl)).called(1);
+      expect(address(tester), AppRoutes.reservation(id));
+      expect(reported, [(AppRoutes.reservation(id), true)]);
+      expect(notApproved, findsNothing);
+      expect(find.byKey(const Key('payment_opened')), findsOneWidget);
+    });
+
+    testWidgets('with a transaction the API does not know asks for it three '
+        'times by itself, and no more', (tester) async {
+      reservationAskedForIs(
+        listedReservation('pending', unapproved: ['1234-1-1']),
+      );
+      await openAt(tester, backWith(transaction));
+
+      expect(confirming, findsOneWidget);
+      expect(notApproved, findsNothing);
+      verify(reservations.fetchOneOfMine(id)).called(1);
+
+      for (final seconds in [3, 5, 8]) {
+        await tester.pump(Duration(seconds: seconds - 1));
+        verifyNever(reservations.fetchOneOfMine(id));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        verify(reservations.fetchOneOfMine(id)).called(1);
+      }
+
+      await tester.pump(const Duration(minutes: 5));
+      verifyNever(reservations.fetchOneOfMine(id));
+      // From then on the person asks.
+      expect(confirming, findsOneWidget);
+      expect(isEnabled(tester, 'payment_refresh'), isTrue);
+    });
+
+    testWidgets('asks for nothing more once the page is closed', (
+      tester,
+    ) async {
+      reservationAskedForIs(listedReservation('pending'));
+      when(
+        reservations.fetchMine(
+          group: anyNamed('group'),
+          limit: anyNamed('limit'),
+          offset: anyNamed('offset'),
+        ),
+      ).thenAnswer((_) async => []);
+      await openAt(tester, backWith(transaction));
+      verify(reservations.fetchOneOfMine(id)).called(1);
+
+      await tap(tester, 'reservation_back');
+      await tester.pump(const Duration(minutes: 1));
+
+      verifyNever(reservations.fetchOneOfMine(any));
+    });
+
+    testWidgets('shows the reservation as confirmed as soon as the API says '
+        'so, without anyone tapping', (tester) async {
+      reservationAskedForIs(listedReservation('pending'));
+      await openAt(tester, backWith(transaction));
+      expect(confirming, findsOneWidget);
+
+      reservationAskedForIs(listedReservation('confirmed'));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+
+      expect(confirmed, findsOneWidget);
+      expect(confirming, findsNothing);
+      expect(find.byKey(const Key('payment_reopen')), findsNothing);
+    });
+
+    testWidgets('without a transaction shows the reservation as always, and '
+        'asks for nothing by itself', (tester) async {
+      reservationAskedForIs(
+        listedReservation('pending', unapproved: [transaction]),
+      );
+      await openAt(tester, AppRoutes.reservation(id));
+      await tester.pump(const Duration(minutes: 1));
+
+      expect(find.byKey(const Key('payment_request')), findsOneWidget);
+      expect(notApproved, findsNothing);
+      expect(confirming, findsNothing);
+      verify(reservations.fetchOneOfMine(id)).called(1);
+    });
+
+    testWidgets('with another transaction while the page is open starts it '
+        'over', (tester) async {
+      reservationAskedForIs(
+        listedReservation('pending', unapproved: [transaction]),
+      );
+      await openAt(tester, backWith(transaction));
+      expect(notApproved, findsOneWidget);
+
+      GoRouter.of(
+        tester.element(find.byType(ReservationDetailScreen)),
+      ).go(backWith('1234-2-2'));
+      await tester.pumpAndSettle();
+
+      expect(confirming, findsOneWidget);
+      expect(notApproved, findsNothing);
+      verify(reservations.fetchOneOfMine(id)).called(2);
+    });
+
+    testWidgets('on a phone the payment goes over the reservation, and stays '
+        'there when it is paid again', (tester) async {
+      reservationAskedForIs(
+        listedReservation('pending', unapproved: [transaction]),
+      );
+      await openAt(tester, backWith(transaction), window: const Size(375, 812));
+
+      /// Whether the payment is painted over what was booked.
+      bool isPaymentFirst() =>
+          tester.getTopLeft(find.byType(PaymentPanel)).dy <
+          tester.getTopLeft(find.byKey(const Key('reservation_data'))).dy;
+      expect(isPaymentFirst(), isTrue);
+
+      await tap(tester, 'payment_request');
+
+      expect(find.byKey(const Key('payment_opened')), findsOneWidget);
+      expect(isPaymentFirst(), isTrue);
     });
   });
 }

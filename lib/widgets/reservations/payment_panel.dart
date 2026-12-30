@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
@@ -7,28 +8,25 @@ import '../../view_models/payment_viewmodel.dart';
 import '../common/app_button.dart';
 import '../common/app_notice.dart';
 
-/// What the button that opens the payment page says.
-const String _openLabel = 'Ir a pagar';
-
-/// Pays one reservation, in two steps: asking the API for the checkout and
-/// opening the payment page (ADR-0006).
+/// Pays one reservation with one tap, which opens the payment page, and
+/// says what the API knows of that payment (ADR-0010).
 ///
-/// It paints the stage of its [PaymentViewModel]. With the checkout it shows
-/// the deadline and one button, and that button opens the payment page with
-/// the same tap. What the reservation costs is not repeated here: whatever
-/// surrounds the panel says it. After that the application stays here and
-/// says that the payment is being confirmed: what became of the reservation
+/// It paints the stage of its [PaymentViewModel]. What the reservation costs
+/// is not repeated here: whatever surrounds the panel says it. The button
+/// that was tapped stays where it is, without taking another tap, until the
+/// payment page is open or something failed. What became of the reservation
 /// is read from the API, when the person comes back to the application and
 /// with a button, and it is never taken as paid for coming back.
-///
-/// A panel whose ViewModel has asked for nothing starts with a button that
-/// asks for the checkout.
 class PaymentPanel extends StatefulWidget {
   /// Creates the panel of the payment [viewModel] holds.
-  const PaymentPanel({super.key, required this.viewModel});
+  const PaymentPanel({super.key, required this.viewModel, this.onPay});
 
   /// The state of the payment of one reservation.
   final PaymentViewModel viewModel;
+
+  /// Pays the reservation in place of [PaymentViewModel.pay], for a page
+  /// that has something of its own to do with the same tap.
+  final VoidCallback? onPay;
 
   @override
   State<PaymentPanel> createState() => _PaymentPanelState();
@@ -63,9 +61,23 @@ class _PaymentPanelState extends State<PaymentPanel> {
         spacing: AppSpacing.md,
         children: switch (widget.viewModel.stage) {
           PaymentStage.idle => _buildIdle(),
-          PaymentStage.requesting => _buildRequesting(),
-          PaymentStage.ready => _buildReady(),
-          PaymentStage.failed => _buildFailed(),
+          PaymentStage.opened => _buildOpened(),
+          PaymentStage.notOpened => _buildFailed(
+            const AppNotice(
+              key: Key('payment_open_failed'),
+              type: AppNoticeType.error,
+              message:
+                  'No pudimos abrir la página de pago. Inténtalo de nuevo.',
+            ),
+          ),
+          PaymentStage.failed => _buildFailed(
+            AppNotice(
+              key: const Key('payment_failed'),
+              type: AppNoticeType.error,
+              title: 'No pudimos preparar el pago',
+              message: widget.viewModel.errorMessage ?? '',
+            ),
+          ),
           PaymentStage.notPayable => [
             AppNotice(
               key: const Key('payment_not_payable'),
@@ -81,98 +93,103 @@ class _PaymentPanelState extends State<PaymentPanel> {
             ),
           ],
           PaymentStage.confirming => _buildConfirming(),
+          PaymentStage.notApproved => _buildNotApproved(),
           PaymentStage.settled => _buildSettled(),
         },
       ),
     );
   }
 
+  /// Pays the reservation, in the way of the page when it has one.
+  void _pay() {
+    final onPay = widget.onPay;
+    onPay == null ? widget.viewModel.pay() : onPay();
+  }
+
+  /// Until when the reservation can be paid, when the API has said it.
+  List<Widget> _buildDeadline() {
+    final expiresAt = widget.viewModel.expiresAt;
+    return [if (expiresAt != null) _Deadline(expiresAt: expiresAt)];
+  }
+
+  /// The main button of a reservation that can be paid.
+  Widget _buildPayButton() {
+    return AppButton.primary(
+      key: const Key('payment_request'),
+      label: 'Pagar',
+      expand: true,
+      isLoading: widget.viewModel.isPaying,
+      onPressed: _pay,
+    );
+  }
+
+  /// The way to the payment page when it is not the main thing to do.
+  Widget _buildReopenButton(String label) {
+    return AppButton.secondary(
+      key: const Key('payment_reopen'),
+      label: label,
+      icon: Icons.open_in_new_outlined,
+      expand: true,
+      isLoading: widget.viewModel.isPaying,
+      onPressed: _pay,
+    );
+  }
+
   /// Nothing asked for yet: until when the reservation can be paid and the
-  /// button that asks for its checkout.
-  List<Widget> _buildIdle() {
-    final viewModel = widget.viewModel;
-    final expiresAt = viewModel.reservation.expiresAt;
+  /// button that pays it.
+  List<Widget> _buildIdle() => [..._buildDeadline(), _buildPayButton()];
 
+  /// The payment page was opened. On the web it is about to take the place
+  /// of this one, and nobody can tell whether it will: the button stays in
+  /// view. On Android it is in the browser, over the application.
+  List<Widget> _buildOpened() {
     return [
-      if (expiresAt != null) _Deadline(expiresAt: expiresAt),
-      AppButton.primary(
-        key: const Key('payment_request'),
-        label: 'Pagar',
-        expand: true,
-        onPressed: viewModel.requestCheckout,
+      const AppNotice(
+        key: Key('payment_opened'),
+        message: kIsWeb
+            ? 'Te estamos llevando a la página de pago.'
+            : 'Abrimos la página de pago en tu navegador. Cuando termines, '
+                  'vuelve a la aplicación.',
       ),
+      _buildReopenButton('Ir a la página de pago'),
     ];
   }
 
-  /// The checkout is on its way: the button that will open it holds its
-  /// place.
-  List<Widget> _buildRequesting() {
-    return const [
-      Text(
-        'Estamos preparando tu pago.',
-        key: Key('payment_requesting'),
-        style: AppTextStyles.body,
-      ),
-      AppButton.primary(
-        label: _openLabel,
-        expand: true,
-        isLoading: true,
-        onPressed: null,
-      ),
-    ];
-  }
-
-  /// The checkout arrived: the deadline and the only button, which opens
-  /// the payment page with the tap it gets.
-  List<Widget> _buildReady() {
-    final viewModel = widget.viewModel;
-    final expiresAt = viewModel.expiresAt ?? viewModel.reservation.expiresAt;
-
+  /// Paying did not get to the payment page, for the reason the [notice]
+  /// gives. The reservation is still there, with until when it can be paid,
+  /// and only its payment is asked for again.
+  List<Widget> _buildFailed(AppNotice notice) {
     return [
-      if (expiresAt != null) _Deadline(expiresAt: expiresAt),
-      if (viewModel.openFailed) const _OpenFailedNotice(),
-      AppButton.primary(
-        key: const Key('payment_open'),
-        label: _openLabel,
-        icon: Icons.open_in_new_outlined,
-        expand: true,
-        isLoading: viewModel.isOpening,
-        onPressed: viewModel.openCheckout,
-      ),
-      Text(
-        'La página de pago se abre aparte. Cuando termines, vuelve aquí.',
-        style: AppTextStyles.bodySmall.copyWith(color: AppColors.inkMuted),
-      ),
-    ];
-  }
-
-  /// Asking for the checkout failed: the reservation is still there, with
-  /// until when it can be paid, and only the checkout is asked for again.
-  List<Widget> _buildFailed() {
-    final viewModel = widget.viewModel;
-    final expiresAt = viewModel.reservation.expiresAt;
-
-    return [
-      AppNotice(
-        key: const Key('payment_failed'),
-        type: AppNoticeType.error,
-        title: 'No pudimos preparar el pago',
-        message: viewModel.errorMessage ?? '',
-      ),
-      if (expiresAt != null) _Deadline(expiresAt: expiresAt),
+      notice,
+      ..._buildDeadline(),
       AppButton.primary(
         key: const Key('payment_retry'),
         label: 'Reintentar',
         icon: Icons.refresh_outlined,
         expand: true,
-        onPressed: viewModel.requestCheckout,
+        isLoading: widget.viewModel.isPaying,
+        onPressed: _pay,
       ),
     ];
   }
 
-  /// The payment page was opened: the state the API last gave, a way to
-  /// ask again and, while the reservation is pending, the way back to the
-  /// payment page.
+  /// The API gives the payment the person came back from as not approved:
+  /// the reservation is still pending and can be paid again.
+  List<Widget> _buildNotApproved() {
+    return [
+      const AppNotice(
+        key: Key('payment_not_approved'),
+        type: AppNoticeType.error,
+        title: 'Este pago no fue aprobado',
+        message: 'Tu reserva sigue pendiente. Puedes intentarlo de nuevo.',
+      ),
+      ..._buildDeadline(),
+      _buildPayButton(),
+    ];
+  }
+
+  /// The person is back and the API has said nothing of the payment yet: a
+  /// way to ask again and the way back to the payment page.
   List<Widget> _buildConfirming() {
     final viewModel = widget.viewModel;
     final refreshError = viewModel.refreshErrorMessage;
@@ -185,55 +202,37 @@ class _PaymentPanelState extends State<PaymentPanel> {
             'Si ya pagaste, actualiza en un momento para ver el estado de '
             'tu reserva.',
       ),
-      Text(
-        'Estado de tu reserva: '
-        '${reservationStatusLabel(viewModel.reservation.status)}',
-        key: const Key('payment_status'),
-        style: AppTextStyles.bodyStrong,
-      ),
       if (refreshError != null)
         AppNotice(
           key: const Key('payment_refresh_failed'),
           type: AppNoticeType.error,
           message: refreshError,
         ),
-      if (viewModel.openFailed) const _OpenFailedNotice(),
       AppButton.primary(
         key: const Key('payment_refresh'),
         label: 'Actualizar estado',
         icon: Icons.refresh_outlined,
         expand: true,
         isLoading: viewModel.isRefreshing,
-        onPressed: viewModel.refresh,
+        onPressed: viewModel.isPaying ? null : viewModel.refresh,
       ),
-      AppButton.secondary(
-        key: const Key('payment_reopen'),
-        label: 'Volver a la página de pago',
-        icon: Icons.open_in_new_outlined,
-        expand: true,
-        isLoading: viewModel.isOpening,
-        onPressed: viewModel.openCheckout,
-      ),
+      _buildReopenButton('Volver a la página de pago'),
     ];
   }
 
-  /// The API said the reservation is no longer pending: the state it gave,
-  /// in the words of the client, and nothing left to pay.
+  /// The API said the reservation is no longer pending: that it is
+  /// confirmed or, in any other state, only that there is nothing to pay.
   List<Widget> _buildSettled() {
-    final viewModel = widget.viewModel;
-    final label = reservationStatusLabel(viewModel.reservation.status);
-
     return [
-      viewModel.isConfirmed
-          ? AppNotice(
-              key: const Key('payment_confirmed'),
+      widget.viewModel.isConfirmed
+          ? const AppNotice(
+              key: Key('payment_confirmed'),
               type: AppNoticeType.success,
-              title: label,
+              title: 'Tu reserva está confirmada',
               message: 'Ya no tienes nada pendiente por pagar en esta reserva.',
             )
-          : AppNotice(
-              key: const Key('payment_closed'),
-              title: label,
+          : const AppNotice(
+              key: Key('payment_closed'),
               message: 'Esta reserva ya no está pendiente de pago.',
             ),
     ];
@@ -254,21 +253,6 @@ class _Deadline extends StatelessWidget {
       'Puedes pagar hasta el ${momentLabel(expiresAt)}',
       key: const Key('payment_deadline'),
       style: AppTextStyles.bodySmall.copyWith(color: AppColors.inkMuted),
-    );
-  }
-}
-
-/// Says that the payment page did not open. The button that opens it stays
-/// next to this, to try again.
-class _OpenFailedNotice extends StatelessWidget {
-  const _OpenFailedNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return const AppNotice(
-      key: Key('payment_open_failed'),
-      type: AppNoticeType.error,
-      message: 'No pudimos abrir la página de pago. Inténtalo de nuevo.',
     );
   }
 }

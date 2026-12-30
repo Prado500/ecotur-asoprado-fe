@@ -6,11 +6,10 @@ import 'payment_viewmodel.dart';
 
 /// State of the page that confirms a reservation: one package on one day.
 ///
-/// Confirming is the first of the two taps that paying takes (ADR-0006).
-/// It creates the reservation and, as soon as the API says it exists, asks
-/// for its checkout without another tap: asking opens nothing. From then on
-/// the payment has its own state, [payment], and a failure there never
-/// creates another reservation.
+/// Confirming and paying are one tap (ADR-0010): it creates the reservation
+/// and, as soon as the API says it exists, asks for its payment and opens
+/// the payment page. From then on the payment has its own state, [payment],
+/// and a failure there never creates another reservation.
 ///
 /// The API turns down a booking (409) for several reasons and does not say
 /// which with a code. One of them is that the tourist has a reservation
@@ -18,8 +17,8 @@ import 'payment_viewmodel.dart';
 /// tourist's reservations are asked for, and [unpaidReservation] holds that
 /// one.
 ///
-/// It does not navigate and opens no address by itself: the page decides
-/// where to go with what this exposes.
+/// It does not navigate: the page decides where to go with what this
+/// exposes.
 class CheckoutViewModel extends ChangeNotifier {
   /// Creates the ViewModel of the reservation of the package [serviceId]
   /// for the day [day].
@@ -47,6 +46,8 @@ class CheckoutViewModel extends ChangeNotifier {
   String? _errorMessage;
   bool _needsAnotherDate = false;
   Reservation? _unpaidReservation;
+
+  /// Set as soon as the reservation exists; [payment] exposes it later.
   PaymentViewModel? _payment;
   bool _isDisposed = false;
 
@@ -56,8 +57,9 @@ class CheckoutViewModel extends ChangeNotifier {
   /// The group that holds every reservation of the tourist.
   static const String _allGroup = 'all';
 
-  /// Whether the reservation is being created or, after a 409, the
-  /// tourist's unpaid one is being looked for.
+  /// Whether the tap that confirms is still at work: creating the
+  /// reservation and taking the tourist to pay it or, after a 409, looking
+  /// for the one they have without paying.
   bool get isConfirming => _isConfirming;
 
   /// What the API answered when the reservation was not created, or `null`.
@@ -72,15 +74,17 @@ class CheckoutViewModel extends ChangeNotifier {
   /// could not be asked for.
   Reservation? get unpaidReservation => _unpaidReservation;
 
-  /// The reservation, once the API created it, as it was last described;
-  /// `null` before.
-  Reservation? get reservation => _payment?.reservation;
+  /// The reservation the API created, as it was last described; `null`
+  /// before, and also while [isConfirming].
+  Reservation? get reservation => payment?.reservation;
 
   /// The state of the payment of the reservation; `null` while there is no
-  /// reservation to pay.
-  PaymentViewModel? get payment => _payment;
+  /// reservation to pay, and also while [isConfirming]: the page changes
+  /// once, when the payment page is open or something failed.
+  PaymentViewModel? get payment => _isConfirming ? null : _payment;
 
-  /// Creates the reservation and then asks for its checkout.
+  /// Creates the reservation, asks for its payment and opens the payment
+  /// page.
   ///
   /// It does nothing while a request runs or once the reservation exists,
   /// so a second tap never books twice. When creating fails nothing else is
@@ -94,20 +98,20 @@ class CheckoutViewModel extends ChangeNotifier {
     _notify();
 
     final result = await _reservationService.createReservation(serviceId, day);
+    // Whoever closed the page is not taken to pay: the reservation is in
+    // their list, and it can be paid from there.
+    if (_isDisposed) return;
     final payment = _paymentOf(result);
-    if (payment == null && result['statusCode'] == 409) {
+    if (payment != null) {
+      _payment = payment;
+      await payment.pay();
+      if (_isDisposed) return;
+      payment.addListener(_notify);
+    } else if (result['statusCode'] == 409) {
       _unpaidReservation = await _findUnpaidReservation();
     }
     _isConfirming = false;
-
-    if (payment == null) {
-      _notify();
-      return;
-    }
-    _payment = payment..addListener(_notify);
-    // The request starts before anyone is told, so the page never paints a
-    // reservation that waits for a tap to ask for its checkout.
-    await payment.requestCheckout();
+    _notify();
   }
 
   /// The state of the payment of the reservation a [result] of the API

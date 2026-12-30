@@ -59,9 +59,29 @@ abstract final class AppRoutes {
   /// Name of the path parameter that carries the id of a reservation.
   static const String reservationIdParameter = 'id';
 
-  /// The page of the reservation [id] of the tourist who is signed in. Like
-  /// the list it hangs from, only a tourist can open it.
+  /// The page of the reservation [id] of a tourist. The payment page comes
+  /// back to it, so it opens without a session and asks for one itself
+  /// (ADR-0010).
   static String reservation(int id) => '$myReservations/$id';
+
+  /// Name of the query parameter that carries, in the address of a
+  /// reservation, the transaction the tourist comes back from the payment
+  /// page with. The gateway writes it, with others that are not read.
+  static const String transactionParameter = 'id';
+
+  /// The transaction [location] carries, or `null` when it carries none.
+  static String? returnedTransactionIn(Uri location) {
+    final transactionId = location.queryParameters[transactionParameter] ?? '';
+    return transactionId.isEmpty ? null : transactionId;
+  }
+
+  /// Whether the page at [location] asks for a session itself, keeping its
+  /// address, instead of being closed to whoever has none. Only the page of
+  /// one reservation does.
+  static bool asksForSession(Uri location) =>
+      _reservationPath.hasMatch(location.path);
+
+  static final RegExp _reservationPath = RegExp('^$myReservations/\\d+\$');
 
   /// Where the pages of the packages hang from. It has no page of its own:
   /// the packages are listed on the cover.
@@ -133,14 +153,18 @@ abstract final class AppRoutes {
   /// It is a pure function, so which screen an address leads to for each
   /// kind of session is tested without mounting a screen. An address that
   /// needs a session, or a role the person lacks, opens the entry, which
-  /// asks for nothing. The tourist's own reservations, each of them and the
+  /// asks for nothing. The list of the tourist's own reservations and the
   /// page that confirms one are only for a signed-in tourist; without a day
   /// to book, the last one opens the page of its package, where a day is
-  /// chosen. An address that has no route is not its business: the router
-  /// sends it to the entry on its own.
+  /// chosen. The page of one reservation also opens without a session, which
+  /// it asks for itself ([asksForSession]), but not for an administrator,
+  /// who has none. An address that has no route is not its business: the
+  /// router sends it to the entry on its own.
   ///
   /// The guard runs when an address is asked for, not when a page is closed:
-  /// a route must never ask for more than the routes declared under it.
+  /// a route must never ask for more than the routes declared under it. The
+  /// page of a reservation is the exception, and it asks for the address of
+  /// the list when it closes without a session.
   static String? redirect(
     Uri location, {
     required bool isAuthenticated,
@@ -156,6 +180,7 @@ abstract final class AppRoutes {
     if (path == profile) {
       return isAuthenticated ? null : home;
     }
+    if (asksForSession(location)) return isAdmin ? home : null;
     if (path == myReservations || path.startsWith('$myReservations/')) {
       return allowsBooking(isAuthenticated: isAuthenticated, role: role)
           ? null
@@ -440,6 +465,9 @@ GoRouter buildAppRouter(AppServices services) {
                     // Another reservation starts from scratch.
                     key: ValueKey<int>(id),
                     reservationId: id,
+                    returnedTransactionId: AppRoutes.returnedTransactionIn(
+                      state.uri,
+                    ),
                     reservationService: services.reservationService,
                     urlOpenerService: services.urlOpenerService,
                     sessionService: session,

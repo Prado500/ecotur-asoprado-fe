@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ecotur_app/models/reservation_model.dart';
 import 'package:ecotur_app/services/reservation_service.dart';
+import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/view_models/payment_viewmodel.dart';
 import 'package:ecotur_app/view_models/reservation_detail_viewmodel.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -14,21 +15,25 @@ import 'api_client_test.mocks.dart';
 import 'catalog_service_test.dart' show jsonAnswer;
 import 'checkout_viewmodel_test.dart'
     show answered, checkoutJson, reservationJson;
-import 'models_test.dart' show paymentJson;
+import 'models_test.dart' show paymentJson, unapprovedPaymentJson;
 import 'payment_viewmodel_test.dart' show listedReservation;
+import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
 /// The reservation of [reservationJson] as the API gives it when it is asked
-/// for by its id: in the state [status] and with [payments].
+/// for by its id: in the state [status], with [payments] and with the ones
+/// that were not approved, [unapproved].
 Map<String, dynamic> ownReservationJson(
   String status, {
   List<Map<String, dynamic>> payments = const [],
+  List<Map<String, dynamic>> unapproved = const [],
 }) => {
   ...reservationJson(),
   'status': status,
   'service_name': 'Paquete 8',
   'created_at': '2027-01-10T15:00:00Z',
   'payments': payments,
+  'unapproved_payments': unapproved,
 };
 
 void main() {
@@ -37,14 +42,20 @@ void main() {
 
   late MockReservationService reservationService;
   late MockUrlOpenerService urlOpener;
+  late SessionService session;
   late ReservationDetailViewModel viewModel;
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     reservationService = MockReservationService();
     urlOpener = MockUrlOpenerService();
+    // A session of its own, signed in: a double would not tell its listeners.
+    session = SessionService();
+    await session.establishSession(tokenWith({'role': 'tourist'}));
     viewModel = ReservationDetailViewModel(
       reservationService,
       urlOpener,
+      session,
       reservationId: reservationId,
     );
   });
@@ -155,21 +166,13 @@ void main() {
   });
 
   group('a reservation that waits for its payment', () {
-    /// Pays the reservation from its page, and leaves the API answering that
-    /// it is confirmed.
+    /// Pays the reservation from its page.
     Future<void> payIt() async {
       when(
         reservationService.createPayment(any),
       ).thenAnswer((_) async => answered(checkoutJson()));
       when(urlOpener.open(any)).thenAnswer((_) async => true);
-      when(
-        reservationService.fetchMine(
-          group: anyNamed('group'),
-          limit: anyNamed('limit'),
-        ),
-      ).thenAnswer((_) async => [listedReservation('confirmed')]);
-      await viewModel.payment?.requestCheckout();
-      await viewModel.payment?.openCheckout();
+      await viewModel.pay();
     }
 
     test('can be paid, with nothing asked for yet', () async {
@@ -179,38 +182,125 @@ void main() {
 
       expect(viewModel.payment?.stage, PaymentStage.idle);
       expect(viewModel.payment?.reservation.id, reservationId);
+      expect(viewModel.hasReturnedFromPaying, isFalse);
       verifyNever(reservationService.createPayment(any));
     });
 
     test('once the API says it is confirmed shows it so, with the payment '
-        'that confirmed it', () async {
+        'that confirmed it, which came in the same answer', () async {
       apiHas(ownReservationJson('pending'));
       await viewModel.load();
       await payIt();
       apiHas(ownReservationJson('confirmed', payments: [paymentJson()]));
 
       await viewModel.payment?.refresh();
-      await pumpEventQueue();
 
       expect(viewModel.reservation?.status, 'confirmed');
       expect(viewModel.payments.single.reference, 'R-41-1');
       verify(reservationService.fetchOneOfMine(reservationId)).called(2);
     });
 
-    test('is still shown as confirmed when its payments cannot be asked '
-        'for', () async {
-      apiHas(ownReservationJson('pending'));
-      await viewModel.load();
-      await payIt();
+    test('says nothing of the transaction the tourist came back with once '
+        'they pay again, also if the page is loaded again', () async {
+      final back = ReservationDetailViewModel(
+        reservationService,
+        urlOpener,
+        session,
+        reservationId: reservationId,
+        returnedTransactionId: '1234-1-1',
+      );
+      addTearDown(back.dispose);
+      apiHas(
+        ownReservationJson(
+          'pending',
+          unapproved: [unapprovedPaymentJson('1234-1-1')],
+        ),
+      );
       when(
-        reservationService.fetchOneOfMine(any),
-      ).thenAnswer((_) async => throw Exception('Sin respuesta.'));
+        reservationService.createPayment(any),
+      ).thenAnswer((_) async => answered(checkoutJson()));
+      when(urlOpener.open(any)).thenAnswer((_) async => true);
 
-      await viewModel.payment?.refresh();
+      await back.load();
+      expect(back.payment?.stage, PaymentStage.notApproved);
+
+      await back.pay();
+      await session.destroySession();
+      await session.establishSession(tokenWith({'role': 'tourist'}));
       await pumpEventQueue();
 
-      expect(viewModel.reservation?.status, 'confirmed');
+      expect(back.payment?.stage, PaymentStage.idle);
+      // Where the payment goes on a phone does not change under the person.
+      expect(back.hasReturnedFromPaying, isTrue);
+    });
+  });
+
+  test('a confirmed reservation the tourist comes back to has its payment '
+      'settled, and without coming back it has none', () async {
+    apiHas(ownReservationJson('confirmed'));
+    final back = ReservationDetailViewModel(
+      reservationService,
+      urlOpener,
+      session,
+      reservationId: reservationId,
+      returnedTransactionId: '1234-1-1',
+    );
+    addTearDown(back.dispose);
+
+    await back.load();
+    await viewModel.load();
+
+    expect(back.payment?.stage, PaymentStage.settled);
+    expect(viewModel.payment, isNull);
+  });
+
+  group('the session', () {
+    test('without one nothing is asked for, and signing in brings the '
+        'reservation', () async {
+      await session.destroySession();
+      apiHas(ownReservationJson('confirmed'));
+
+      await viewModel.load();
+
+      expect(viewModel.needsSignIn, isTrue);
+      expect(viewModel.isLoading, isFalse);
+      verifyNever(reservationService.fetchOneOfMine(any));
+
+      await session.establishSession(tokenWith({'role': 'tourist'}));
+      await pumpEventQueue();
+
+      expect(viewModel.needsSignIn, isFalse);
+      expect(viewModel.reservation?.id, reservationId);
+      verify(reservationService.fetchOneOfMine(reservationId)).called(1);
+    });
+
+    test('that closes takes the reservation and its payment with it', () async {
+      apiHas(ownReservationJson('pending'));
+      await viewModel.load();
+      expect(viewModel.payment, isNotNull);
+
+      await session.expire();
+
+      expect(viewModel.needsSignIn, isTrue);
+      expect(viewModel.reservation, isNull);
+      expect(viewModel.payment, isNull);
       expect(viewModel.payments, isEmpty);
+    });
+
+    test('that closes while the reservation is on its way leaves out the '
+        'answer', () async {
+      final answer = Completer<Reservation?>();
+      when(
+        reservationService.fetchOneOfMine(any),
+      ).thenAnswer((_) => answer.future);
+
+      final loading = viewModel.load();
+      await session.expire();
+      answer.complete(listedReservation('confirmed'));
+      await loading;
+
+      expect(viewModel.reservation, isNull);
+      expect(viewModel.isLoading, isFalse);
       expect(viewModel.errorMessage, isNull);
     });
   });
@@ -225,7 +315,6 @@ void main() {
     });
 
     setUp(() {
-      SharedPreferences.setMockInitialValues({});
       network = MockClient();
     });
 
@@ -245,6 +334,7 @@ void main() {
       final overTheWire = ReservationDetailViewModel(
         ReservationService(),
         urlOpener,
+        session,
         reservationId: reservationId,
       );
       addTearDown(overTheWire.dispose);

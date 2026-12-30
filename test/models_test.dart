@@ -61,6 +61,12 @@ Map<String, dynamic> paymentJson([Map<String, dynamic> changes = const {}]) => {
   ...changes,
 };
 
+/// A payment that was not approved, as `GET /reservas/mias/{id}` lists it.
+Map<String, dynamic> unapprovedPaymentJson(
+  String? transactionId, {
+  String status = 'declined',
+}) => {'gateway_transaction_id': transactionId, 'status': status};
+
 /// A row of `GET /reservas/`: the own row plus the tourist.
 Map<String, dynamic> adminReservationJson({String? touristDeletedAt}) => {
   ...ownReservationJson(),
@@ -233,6 +239,32 @@ void main() {
 
       expect(withoutAny.payments, isEmpty);
       expect(Reservation.fromJson(ownReservationJson()).payments, isEmpty);
+    });
+
+    test('that were not approved are read apart, with how each one ended and '
+        'without a transaction when the API has none', () {
+      final reservation = Reservation.fromJson({
+        ...ownReservationJson(),
+        'payments': [paymentJson()],
+        'unapproved_payments': [
+          unapprovedPaymentJson('1234-1-1'),
+          unapprovedPaymentJson(null, status: 'error'),
+        ],
+      });
+
+      final [declined, failed] = reservation.unapprovedPayments;
+      expect(declined.gatewayTransactionId, '1234-1-1');
+      expect(declined.status, 'declined');
+      expect(failed.gatewayTransactionId, isNull);
+      expect(failed.status, 'error');
+      expect(reservation.payments, hasLength(1));
+    });
+
+    test('that were not approved are none when the shape does not bring '
+        'them', () {
+      final listed = Reservation.fromJson(ownReservationJson());
+
+      expect(listed.unapprovedPayments, isEmpty);
     });
   });
 

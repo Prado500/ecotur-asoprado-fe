@@ -26,23 +26,28 @@ import '../widgets/common/app_skeleton.dart';
 import '../widgets/reservations/payment_panel.dart';
 import '../widgets/reservations/reservation_card.dart';
 
-/// The page of one reservation of the tourist who is signed in, with an
-/// address of its own: its state, what was booked, its payments and, while
-/// it waits for one, the way to pay it.
+/// The page of one reservation of a tourist, with an address of its own:
+/// its state, what was booked, its payments and, while it waits for one,
+/// the way to pay it. It is also where the payment page comes back to, with
+/// the transaction in the address (ADR-0010).
 ///
-/// It has four states: the reservation, placeholders while it is asked for,
-/// the error with a way to try again, and that the account has no such
-/// reservation, with the way to the list. In all four the arrow at the top
-/// left goes back to the list, the parent of this page.
+/// It has five states: the reservation, placeholders while it is asked for,
+/// the error with a way to try again, that the account has no such
+/// reservation, with the way to the list, and that nobody is signed in,
+/// with the way to the sign-in. In all of them the arrow at the top left
+/// goes back to the list, the parent of this page, or to the cover without
+/// a session.
 ///
 /// From 900 px what has to do with paying goes beside the reservation;
-/// below, under it. A reservation without payments says nothing about them,
-/// also when it is confirmed: the API may not have any to show.
+/// below, under it, and over it for whoever has just come back from paying.
+/// A reservation without payments says nothing about them, also when it is
+/// confirmed: the API may not have any to show.
 class ReservationDetailScreen extends StatefulWidget {
   /// Creates the page of the reservation [reservationId].
   const ReservationDetailScreen({
     super.key,
     required this.reservationId,
+    this.returnedTransactionId,
     this.reservationService,
     this.urlOpenerService,
     this.sessionService,
@@ -51,6 +56,10 @@ class ReservationDetailScreen extends StatefulWidget {
   /// The id the address carries.
   final int reservationId;
 
+  /// The transaction the address carries when the payment page came back to
+  /// it, or `null`.
+  final String? returnedTransactionId;
+
   /// Brings the reservation and asks for its payment; a test may pass its
   /// own.
   final ReservationService? reservationService;
@@ -58,7 +67,8 @@ class ReservationDetailScreen extends StatefulWidget {
   /// Opens the payment page; a test may pass its own.
   final UrlOpenerService? urlOpenerService;
 
-  /// The session the frame shows in the bar; a test may pass its own.
+  /// The session the page asks for and the frame shows in the bar; a test
+  /// may pass its own.
   final SessionService? sessionService;
 
   @override
@@ -74,18 +84,37 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
   /// payment.
   static const double _skeletonHeight = 200;
 
-  late final ReservationDetailViewModel _viewModel;
+  late ReservationDetailViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _viewModel = ReservationDetailViewModel(
-      widget.reservationService ?? ReservationService(),
-      widget.urlOpenerService ?? UrlOpenerService(),
-      reservationId: widget.reservationId,
-    );
-    _viewModel.load();
+    _viewModel = _startViewModel();
   }
+
+  /// Coming back with another transaction while the page is open starts it
+  /// over. Losing the one it had does not: it was spent by paying again.
+  @override
+  void didUpdateWidget(ReservationDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final transactionId = widget.returnedTransactionId;
+    if (transactionId == null ||
+        transactionId == oldWidget.returnedTransactionId) {
+      return;
+    }
+    _viewModel.dispose();
+    _viewModel = _startViewModel();
+  }
+
+  /// The ViewModel of the address of the page, already asking for the
+  /// reservation.
+  ReservationDetailViewModel _startViewModel() => ReservationDetailViewModel(
+    widget.reservationService ?? ReservationService(),
+    widget.urlOpenerService ?? UrlOpenerService(),
+    widget.sessionService ?? SessionService.shared,
+    reservationId: widget.reservationId,
+    returnedTransactionId: widget.returnedTransactionId,
+  )..load();
 
   @override
   void dispose() {
@@ -94,11 +123,46 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
   }
 
   /// Goes back to the list, the parent of this page, whatever page the
-  /// person came from.
+  /// person came from. Without a session the guard of the addresses takes
+  /// them to the cover instead.
   void _openList() => context.go(AppRoutes.myReservations);
+
+  /// Opens the sign-in over this page, which follows the session by itself:
+  /// nothing is done with what the sign-in gives back.
+  void _openSignIn() => context.push(AppRoutes.login);
+
+  /// Takes the tourist to pay. The transaction they came back with leaves
+  /// the address first, in the same entry of the history of the browser, so
+  /// going back from the payment page does not tell of an old one.
+  void _pay() {
+    if (widget.returnedTransactionId != null) {
+      Router.neglect(
+        context,
+        () => context.go(AppRoutes.reservation(widget.reservationId)),
+      );
+    }
+    _viewModel.pay();
+  }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _viewModel,
+      // The back button of Android closes this page without asking the guard
+      // for the list below, which needs a session: without one it goes the
+      // way of the arrow.
+      builder: (context, child) => PopScope(
+        canPop: !_viewModel.needsSignIn,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _openList();
+        },
+        child: child!,
+      ),
+      child: _buildPage(),
+    );
+  }
+
+  Widget _buildPage() {
     return AppShell(
       sessionService: widget.sessionService,
       urlOpenerService: widget.urlOpenerService,
@@ -139,6 +203,7 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
     final reservation = _viewModel.reservation;
     final errorMessage = _viewModel.errorMessage;
 
+    if (_viewModel.needsSignIn) return _buildSignIn();
     if (reservation != null) return _buildReservation(context, reservation);
     if (errorMessage != null) {
       return AppErrorState(
@@ -168,6 +233,27 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
       key: Key('reservation_loading'),
       itemHeight: _skeletonHeight,
       count: 2,
+    );
+  }
+
+  /// Nobody is signed in: whose session it takes, and the way to it.
+  Widget _buildSignIn() {
+    return Column(
+      key: const Key('reservation_needs_sign_in'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const AppEmptyState(
+          icon: Icons.person_outlined,
+          message:
+              'Inicia sesión con la cuenta que hizo esta reserva para ver '
+              'cómo va.',
+        ),
+        AppButton.primary(
+          key: const Key('reservation_sign_in'),
+          label: 'Iniciar sesión',
+          onPressed: _openSignIn,
+        ),
+      ],
     );
   }
 
@@ -209,9 +295,10 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
             ],
           )
         else ...[
-          data,
+          // Whoever comes back from paying looks for what became of it.
+          _viewModel.hasReturnedFromPaying ? paying : data,
           const SizedBox(height: AppSpacing.md),
-          paying,
+          _viewModel.hasReturnedFromPaying ? data : paying,
         ],
       ],
     );
@@ -221,7 +308,8 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
   static const String _unnamedPackage = 'Tu reserva';
 
   /// What has to do with paying: the panel of a reservation that waits for
-  /// its payment, and the payments the API has.
+  /// its payment or that the person has just come back from paying, and the
+  /// payments the API has.
   Widget _buildPaying(
     PaymentViewModel? payment,
     List<ReservationPayment> payments,
@@ -234,7 +322,7 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
         if (payment != null)
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: PaymentPanel(viewModel: payment),
+            child: PaymentPanel(viewModel: payment, onPay: _pay),
           ),
         if (payments.isNotEmpty) _Payments(payments: payments),
       ],

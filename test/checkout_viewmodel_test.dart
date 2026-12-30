@@ -78,6 +78,8 @@ void main() {
       serviceId: packageId,
       day: day,
     );
+    // Unless a test says otherwise, the payment page opens.
+    when(urlOpener.open(any)).thenAnswer((_) async => true);
   });
 
   tearDown(() => viewModel.dispose());
@@ -277,25 +279,58 @@ void main() {
     });
   });
 
-  // Paying takes two taps: the first one creates the reservation and, with
-  // it, asks for the checkout without anyone calling again.
-  group('the two taps', () {
-    test('with the reservation created the checkout is asked for once, with '
-        'its id and without another call', () async {
+  // One tap creates the reservation, asks for its payment and opens the
+  // payment page.
+  group('the only tap', () {
+    test('creates the reservation, asks for its payment and opens the '
+        'payment page, once each', () async {
       creatingAnswers(answered(reservationJson()));
       checkoutAnswers(answered(checkoutJson()));
 
       await viewModel.confirm();
 
+      verify(reservationService.createReservation(packageId, day)).called(1);
       verify(reservationService.createPayment(reservationId)).called(1);
-      expect(viewModel.payment?.stage, PaymentStage.ready);
-      expect(viewModel.payment?.checkoutUrl, checkoutUrl);
-      // Asking for the checkout opens nothing: that takes the second tap.
-      verifyNever(urlOpener.open(any));
+      verify(urlOpener.open(checkoutUrl)).called(1);
+      expect(viewModel.payment?.stage, PaymentStage.opened);
     });
 
-    test('when creating the reservation fails the checkout is not asked '
-        'for', () async {
+    test('is still confirming, with nothing to show, until the payment page '
+        'is open', () async {
+      final checkout = Completer<Map<String, dynamic>>();
+      final opening = Completer<bool>();
+      creatingAnswers(answered(reservationJson()));
+      when(
+        reservationService.createPayment(any),
+      ).thenAnswer((_) => checkout.future);
+      when(urlOpener.open(any)).thenAnswer((_) => opening.future);
+      // What the page could paint each time it is told.
+      final shown = <(bool, Reservation?)>[];
+      viewModel.addListener(
+        () => shown.add((viewModel.isConfirming, viewModel.reservation)),
+      );
+
+      final confirming = viewModel.confirm();
+      await untilCalled(reservationService.createPayment(any));
+      expect(viewModel.isConfirming, isTrue);
+      expect(viewModel.payment, isNull);
+
+      checkout.complete(answered(checkoutJson()));
+      await untilCalled(urlOpener.open(any));
+      expect(viewModel.isConfirming, isTrue);
+      expect(viewModel.reservation, isNull);
+
+      opening.complete(true);
+      await confirming;
+
+      expect(viewModel.isConfirming, isFalse);
+      expect(viewModel.reservation?.id, reservationId);
+      // The page changes once: from confirming to the reservation.
+      expect(shown, [(true, null), (false, viewModel.reservation)]);
+    });
+
+    test('when creating the reservation fails asks for no payment and opens '
+        'nothing', () async {
       creatingAnswers(
         rejected('Ya tienes una reserva para esa fecha.', statusCode: 409),
       );
@@ -304,10 +339,11 @@ void main() {
       await viewModel.confirm();
 
       verifyNever(reservationService.createPayment(any));
+      verifyNever(urlOpener.open(any));
     });
 
-    test('when asking for the checkout fails the reservation stays exposed, '
-        'and trying again asks for the checkout and creates no other '
+    test('when asking for the payment fails the reservation stays exposed, '
+        'and trying again asks for the payment and creates no other '
         'reservation', () async {
       creatingAnswers(answered(reservationJson()));
       checkoutAnswers(rejected('No recibimos respuesta del servidor.'));
@@ -315,18 +351,42 @@ void main() {
       await viewModel.confirm();
 
       expect(viewModel.reservation?.id, reservationId);
+      expect(viewModel.isConfirming, isFalse);
       expect(viewModel.payment?.stage, PaymentStage.failed);
       expect(
         viewModel.payment?.errorMessage,
         'No recibimos respuesta del servidor.',
       );
+      verifyNever(urlOpener.open(any));
 
       checkoutAnswers(answered(checkoutJson()));
-      await viewModel.payment?.requestCheckout();
+      await viewModel.payment?.pay();
 
-      expect(viewModel.payment?.stage, PaymentStage.ready);
+      expect(viewModel.payment?.stage, PaymentStage.opened);
       verify(reservationService.createPayment(reservationId)).called(2);
       verify(reservationService.createReservation(any, any)).called(1);
+    });
+
+    test('takes nobody to pay when the page was closed before the '
+        'reservation was created', () async {
+      final answer = Completer<Map<String, dynamic>>();
+      when(
+        reservationService.createReservation(any, any),
+      ).thenAnswer((_) => answer.future);
+      final closed = CheckoutViewModel(
+        reservationService,
+        urlOpener,
+        serviceId: packageId,
+        day: day,
+      );
+
+      final confirming = closed.confirm();
+      closed.dispose();
+      answer.complete(answered(reservationJson()));
+      await confirming;
+
+      verifyNever(reservationService.createPayment(any));
+      verifyNever(urlOpener.open(any));
     });
 
     test('tells its listeners what happens to the payment', () async {
@@ -337,9 +397,9 @@ void main() {
       viewModel.addListener(() => notifications++);
 
       checkoutAnswers(answered(checkoutJson()));
-      await viewModel.payment?.requestCheckout();
+      await viewModel.payment?.pay();
 
-      // Once when the request starts and once when it is answered.
+      // Once when it starts and once when the page is open.
       expect(notifications, 2);
     });
   });
@@ -394,7 +454,8 @@ void main() {
         'reservation_date': '2027-03-05',
       });
       expect(sent[1].$1.path, '/reservas/$reservationId/pagos');
-      expect(overTheWire.payment?.stage, PaymentStage.ready);
+      verify(urlOpener.open(checkoutUrl)).called(1);
+      expect(overTheWire.payment?.stage, PaymentStage.opened);
     });
   });
 }

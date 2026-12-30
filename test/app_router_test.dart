@@ -106,9 +106,16 @@ void main() {
         expect(redirectFor('/mis-reservas/41', signedIn: true), isNull);
       });
 
-      test('open the entry, one of them, without a session, for an '
-          'administrator and for a superadministrator', () {
-        expect(redirectFor('/mis-reservas/41'), AppRoutes.home);
+      // The payment page comes back to it, maybe without a session: the page
+      // asks for one itself (ADR-0010).
+      test('stay, one of them, without a session, with the transaction of a '
+          'payment and without it', () {
+        expect(redirectFor('/mis-reservas/41'), isNull);
+        expect(redirectFor('/mis-reservas/41?id=1234-1-1&env=test'), isNull);
+      });
+
+      test('open the entry, one of them, for an administrator and for a '
+          'superadministrator', () {
         expect(
           redirectFor('/mis-reservas/41', signedIn: true, role: 'admin'),
           AppRoutes.home,
@@ -264,8 +271,34 @@ void main() {
     });
   });
 
-  test('the address of a reservation carries its id', () {
-    expect(AppRoutes.reservation(41), '/mis-reservas/41');
+  group('the address of a reservation', () {
+    test('carries its id', () {
+      expect(AppRoutes.reservation(41), '/mis-reservas/41');
+    });
+
+    test('is the only one whose page asks for a session itself', () {
+      bool asks(String address) => AppRoutes.asksForSession(Uri.parse(address));
+
+      expect(asks('/mis-reservas/41'), isTrue);
+      expect(asks('/mis-reservas/41?id=1234-1-1'), isTrue);
+      expect(asks(AppRoutes.myReservations), isFalse);
+      expect(asks('/mis-reservas/'), isFalse);
+      expect(asks('/mis-reservas/abc'), isFalse);
+      expect(asks(AppRoutes.profile), isFalse);
+    });
+
+    test('gives back the transaction the payment page wrote in it, and none '
+        'when there is none', () {
+      String? transactionIn(String address) =>
+          AppRoutes.returnedTransactionIn(Uri.parse(address));
+
+      expect(
+        transactionIn('/mis-reservas/41?id=1234-1610641025-49201&env=test'),
+        '1234-1610641025-49201',
+      );
+      expect(transactionIn('/mis-reservas/41'), isNull);
+      expect(transactionIn('/mis-reservas/41?id=&env=test'), isNull);
+    });
   });
 
   group('AppRoutes.initialLocation', () {

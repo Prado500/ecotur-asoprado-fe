@@ -32,10 +32,10 @@ import '../widgets/reservations/payment_panel.dart';
 /// takes the tourist to pay it, with an address of its own.
 ///
 /// It shows what is being booked on one side and a single way forward on
-/// the other. The first tap creates the reservation; the page then asks for
-/// its checkout by itself and shows the deadline and one button, and a
-/// second tap opens the payment page (ADR-0006). On a phone the summary goes
-/// first and the action under it, as wide as the page.
+/// the other. One tap creates the reservation and opens the payment page
+/// (ADR-0010); what it costs and how long there is to pay are read before
+/// it. On a phone the summary goes first and the action under it, as wide as
+/// the page.
 ///
 /// When the API turns the booking down and the tourist has a reservation
 /// without paying, the only way forward is that reservation: no other day
@@ -263,9 +263,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   /// The single way forward. Before the reservation exists: the button that
-  /// creates it; when the API asks to correct the day, the way to choose
-  /// another one; when it turned the booking down and there is an unpaid
-  /// reservation, what it said and the way to that one, and nothing else.
+  /// creates it and goes on to pay it; when the API asks to correct the day,
+  /// the way to choose another one; when it turned the booking down and there
+  /// is an unpaid reservation, what it said and the way to that one, and
+  /// nothing else.
   /// Once the reservation exists: that it does, and the payment panel.
   Widget _buildAction() {
     final payment = _viewModel.payment;
@@ -298,7 +299,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       children: [
         if (unpaidReservation == null) ...[
           const Text(
-            'Al confirmar creamos tu reserva y te mostramos cómo pagarla.',
+            'Al continuar creamos tu reserva y te llevamos a pagarla. '
+            'Tienes 30 minutos: si no la pagas a tiempo, vence y la fecha '
+            'queda libre.',
             style: AppTextStyles.body,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -330,7 +333,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         else ...[
           AppButton.primary(
             key: const Key('checkout_confirm'),
-            label: 'Confirmar reserva',
+            label: 'Confirmar y pagar',
             expand: true,
             isLoading: isConfirming,
             onPressed: _viewModel.confirm,

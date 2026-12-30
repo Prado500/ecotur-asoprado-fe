@@ -6,9 +6,9 @@ import '../utils/date_formatter.dart';
 /// answer to creating one carries the tourist's [cedula]; a row of the
 /// tourist's own list carries [serviceName] and [createdAt] instead; one of
 /// the tourist's own asked for by its id is that same row plus its
-/// [payments]; a row of the administrator's list carries all of the first
-/// two and [touristDeletedAt]. What a shape does not bring stays `null`, and
-/// the payments, empty.
+/// [payments] and its [unapprovedPayments]; a row of the administrator's
+/// list carries all of the first two and [touristDeletedAt]. What a shape
+/// does not bring stays `null`, and the two lists of payments, empty.
 class Reservation {
   /// Creates a reservation from values already read.
   const Reservation({
@@ -24,6 +24,7 @@ class Reservation {
     this.cedula,
     this.touristDeletedAt,
     this.payments = const [],
+    this.unapprovedPayments = const [],
   });
 
   /// Reads a reservation in any of the four shapes of the API.
@@ -43,6 +44,10 @@ class Reservation {
       payments: [
         for (final payment in json['payments'] as List? ?? const [])
           ReservationPayment.fromJson(payment as Map<String, dynamic>),
+      ],
+      unapprovedPayments: [
+        for (final payment in json['unapproved_payments'] as List? ?? const [])
+          UnapprovedPayment.fromJson(payment as Map<String, dynamic>),
       ],
     );
   }
@@ -88,6 +93,11 @@ class Reservation {
   /// for one reservation brings them, and it may bring none, also for a
   /// confirmed one: an empty list does not say that it was not paid.
   final List<ReservationPayment> payments;
+
+  /// The payments of the reservation that ended without being approved.
+  /// Only the answer for one reservation brings them. A payment without an
+  /// outcome is neither here nor in [payments].
+  final List<UnapprovedPayment> unapprovedPayments;
 }
 
 /// A payment of a reservation that the payment gateway approved.
@@ -124,6 +134,27 @@ class ReservationPayment {
   /// Whether the money arrived and has to be given back: `false` for the
   /// payment that confirmed the reservation.
   final bool refundDue;
+}
+
+/// A payment of a reservation that the payment gateway did not approve.
+class UnapprovedPayment {
+  /// Creates a payment from values already read.
+  const UnapprovedPayment({required this.status, this.gatewayTransactionId});
+
+  /// Reads one of the `unapproved_payments` of `GET /reservas/mias/{id}`.
+  factory UnapprovedPayment.fromJson(Map<String, dynamic> json) {
+    return UnapprovedPayment(
+      gatewayTransactionId: json['gateway_transaction_id'],
+      status: json['status'] ?? '',
+    );
+  }
+
+  /// Identifier the gateway gave the transaction, or `null` when the API has
+  /// none.
+  final String? gatewayTransactionId;
+
+  /// How it ended, as the API names it: `declined`, `voided` or `error`.
+  final String status;
 }
 
 /// How many reservations are in each state, as `GET /reservas/por-estado`
