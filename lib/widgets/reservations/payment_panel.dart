@@ -9,7 +9,7 @@ import '../common/app_button.dart';
 import '../common/app_notice.dart';
 
 /// Pays one reservation with one tap, which opens the payment page, and
-/// says what the API knows of that payment (ADR-0010).
+/// says what the API knows of that payment (ADR-0010, ADR-0011).
 ///
 /// It paints the stage of its [PaymentViewModel]. What the reservation costs
 /// is not repeated here: whatever surrounds the panel says it. The button
@@ -94,6 +94,7 @@ class _PaymentPanelState extends State<PaymentPanel> {
           ],
           PaymentStage.confirming => _buildConfirming(),
           PaymentStage.notApproved => _buildNotApproved(),
+          PaymentStage.attemptNotApproved => _buildAttemptNotApproved(),
           PaymentStage.settled => _buildSettled(),
         },
       ),
@@ -128,7 +129,7 @@ class _PaymentPanelState extends State<PaymentPanel> {
     return AppButton.secondary(
       key: const Key('payment_reopen'),
       label: label,
-      icon: Icons.open_in_new_outlined,
+      icon: Icons.credit_card_outlined,
       expand: true,
       isLoading: widget.viewModel.isPaying,
       onPressed: _pay,
@@ -188,26 +189,71 @@ class _PaymentPanelState extends State<PaymentPanel> {
     ];
   }
 
-  /// The person is back and the API has said nothing of the payment yet: a
-  /// way to ask again and the way back to the payment page.
-  List<Widget> _buildConfirming() {
+  /// The API lists an attempt that was not approved, and the person may have
+  /// paid again after it: the way to pay and, second, the way to ask again.
+  List<Widget> _buildAttemptNotApproved() {
     final viewModel = widget.viewModel;
-    final refreshError = viewModel.refreshErrorMessage;
 
     return [
       const AppNotice(
-        key: Key('payment_confirming'),
-        title: 'Estamos confirmando tu pago',
+        key: Key('payment_attempt_not_approved'),
+        type: AppNoticeType.error,
+        title: 'Un intento de pago no fue aprobado',
         message:
-            'Si ya pagaste, actualiza en un momento para ver el estado de '
-            'tu reserva.',
+            'Puedes intentarlo de nuevo. Si ya pagaste otra vez, actualiza '
+            'en un momento.',
       ),
+      ..._buildRefreshError(),
+      ..._buildDeadline(),
+      _buildPayButton(),
+      AppButton.secondary(
+        key: const Key('payment_refresh'),
+        label: 'Actualizar estado',
+        icon: Icons.refresh_outlined,
+        expand: true,
+        isLoading: viewModel.isRefreshing,
+        onPressed: viewModel.isPaying ? null : viewModel.refresh,
+      ),
+    ];
+  }
+
+  /// Why asking what became of the reservation did not work, when it did
+  /// not.
+  List<Widget> _buildRefreshError() {
+    final refreshError = widget.viewModel.refreshErrorMessage;
+    return [
       if (refreshError != null)
         AppNotice(
           key: const Key('payment_refresh_failed'),
           type: AppNoticeType.error,
           message: refreshError,
         ),
+    ];
+  }
+
+  /// The person is back and the API has said nothing of the payment yet: a
+  /// way to ask again and the way back to the payment page. Only a
+  /// transaction tells that there is a payment to confirm.
+  List<Widget> _buildConfirming() {
+    final viewModel = widget.viewModel;
+
+    return [
+      viewModel.isBackWithTransaction
+          ? const AppNotice(
+              key: Key('payment_confirming'),
+              title: 'Estamos confirmando tu pago',
+              message:
+                  'Si ya pagaste, actualiza en un momento para ver el estado '
+                  'de tu reserva.',
+            )
+          : const AppNotice(
+              key: Key('payment_confirming'),
+              title: 'Tu reserva sigue pendiente de pago',
+              message:
+                  'Si ya pagaste, actualiza en un momento. Si no, vuelve a la '
+                  'página de pago.',
+            ),
+      ..._buildRefreshError(),
       AppButton.primary(
         key: const Key('payment_refresh'),
         label: 'Actualizar estado',

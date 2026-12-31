@@ -686,6 +686,9 @@ void main() {
 
     final confirming = find.byKey(const Key('payment_confirming'));
     final notApproved = find.byKey(const Key('payment_not_approved'));
+    final attemptNotApproved = find.byKey(
+      const Key('payment_attempt_not_approved'),
+    );
     final confirmed = find.byKey(const Key('payment_confirmed'));
 
     testWidgets('with a payment that was not approved says so; paying again '
@@ -792,18 +795,48 @@ void main() {
       expect(find.byKey(const Key('payment_reopen')), findsNothing);
     });
 
-    testWidgets('without a transaction shows the reservation as always, and '
-        'asks for nothing by itself', (tester) async {
+    testWidgets('without a transaction tells of an attempt that was not '
+        'approved, offers to pay and to ask again, and asks for nothing by '
+        'itself', (tester) async {
       reservationAskedForIs(
         listedReservation('pending', unapproved: [transaction]),
       );
       await openAt(tester, AppRoutes.reservation(id));
       await tester.pump(const Duration(minutes: 1));
 
-      expect(find.byKey(const Key('payment_request')), findsOneWidget);
+      expect(attemptNotApproved, findsOneWidget);
+      expect(isEnabled(tester, 'payment_request'), isTrue);
+      expect(isEnabled(tester, 'payment_refresh'), isTrue);
       expect(notApproved, findsNothing);
       expect(confirming, findsNothing);
       verify(reservations.fetchOneOfMine(id)).called(1);
+    });
+
+    testWidgets('to the application with a new attempt that was not approved '
+        'puts its notice in place of the wait', (tester) async {
+      /// The person leaves the application and comes back to it.
+      Future<void> leaveAndComeBack() async {
+        tester.binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+      }
+
+      reservationAskedForIs(listedReservation('pending'));
+      await openAt(tester, AppRoutes.reservation(id));
+      await tap(tester, 'payment_request');
+      await leaveAndComeBack();
+      expect(confirming, findsOneWidget);
+      expect(attemptNotApproved, findsNothing);
+
+      reservationAskedForIs(
+        listedReservation('pending', unapproved: [transaction]),
+      );
+      await leaveAndComeBack();
+
+      expect(attemptNotApproved, findsOneWidget);
+      expect(confirming, findsNothing);
+      expect(isEnabled(tester, 'payment_request'), isTrue);
     });
 
     testWidgets('with another transaction while the page is open starts it '

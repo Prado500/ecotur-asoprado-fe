@@ -201,7 +201,8 @@ void main() {
     });
 
     test('says nothing of the transaction the tourist came back with once '
-        'they pay again, also if the page is loaded again', () async {
+        'they pay again; if the reservation is loaded again, only that an '
+        'attempt was not approved', () async {
       final back = ReservationDetailViewModel(
         reservationService,
         urlOpener,
@@ -229,7 +230,7 @@ void main() {
       await session.establishSession(tokenWith({'role': 'tourist'}));
       await pumpEventQueue();
 
-      expect(back.payment?.stage, PaymentStage.idle);
+      expect(back.payment?.stage, PaymentStage.attemptNotApproved);
       // Where the payment goes on a phone does not change under the person.
       expect(back.hasReturnedFromPaying, isTrue);
     });

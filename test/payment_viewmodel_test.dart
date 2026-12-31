@@ -334,14 +334,14 @@ void main() {
       verify(urlOpener.open(checkoutUrl)).called(2);
     });
 
-    test('without a transaction claims no payment was not approved, also '
-        'when the API lists one', () async {
+    test('without a transaction tells of an attempt that was not approved '
+        'when the API lists a new one', () async {
       await openThePaymentPage();
       reservationIs(listedReservation('pending', unapproved: ['1234-1-1']));
 
       await viewModel.refresh();
 
-      expect(viewModel.stage, PaymentStage.confirming);
+      expect(viewModel.stage, PaymentStage.attemptNotApproved);
     });
 
     for (final status in ['confirmed', 'expired']) {
@@ -394,6 +394,154 @@ void main() {
       verifyNever(reservationService.fetchOneOfMine(any));
       expect(viewModel.stage, PaymentStage.idle);
     });
+  });
+
+  group('without a transaction, a reservation with attempts that were not '
+      'approved', () {
+    /// The attempts it already has: one of them without an identifier.
+    const old = ['1234-1-1', null];
+
+    /// The payment of a reservation in the state [status] that has the
+    /// [old] attempts when its page is opened.
+    PaymentViewModel openedWithOldOnes([String status = 'pending']) {
+      final opened = PaymentViewModel(
+        reservationService,
+        urlOpener,
+        reservation: listedReservation(status, unapproved: old),
+      );
+      addTearDown(opened.dispose);
+      return opened;
+    }
+
+    setUp(() => checkoutAnswers(answered(checkoutJson())));
+
+    test('tells of them when it is opened, and has asked for nothing', () {
+      final opened = openedWithOldOnes();
+
+      expect(opened.stage, PaymentStage.attemptNotApproved);
+      expect(opened.isBackWithTransaction, isFalse);
+      verifyNever(reservationService.fetchOneOfMine(any));
+    });
+
+    for (final status in ['confirmed', 'cancelled', 'expired']) {
+      test('says only that it is $status when it is not pending', () {
+        expect(openedWithOldOnes(status).stage, PaymentStage.settled);
+      });
+    }
+
+    test('pays again from there, opening the page once', () async {
+      final opened = openedWithOldOnes();
+
+      await opened.pay();
+
+      expect(opened.stage, PaymentStage.opened);
+      verify(reservationService.createPayment(reservationId)).called(1);
+      verify(urlOpener.open(checkoutUrl)).called(1);
+    });
+
+    test('does not tell of the old ones to whoever comes back from paying, '
+        'and keeps waiting', () async {
+      final opened = openedWithOldOnes();
+      reservationIs(listedReservation('pending', unapproved: old));
+
+      await opened.pay();
+      await opened.refresh();
+
+      expect(opened.stage, PaymentStage.confirming);
+      expect(opened.isBackWithTransaction, isFalse);
+    });
+
+    for (final (description, transactionId) in [
+      ('with an identifier', '1234-2-2'),
+      ('without an identifier', null),
+    ]) {
+      test('tells of a new one $description when coming back from '
+          'paying', () async {
+        final opened = openedWithOldOnes();
+        await opened.pay();
+        reservationIs(
+          listedReservation('pending', unapproved: [transactionId, ...old]),
+        );
+
+        await opened.refresh();
+
+        expect(opened.stage, PaymentStage.attemptNotApproved);
+      });
+    }
+
+    test('becomes confirmed when asked about from there and the API says '
+        'so', () async {
+      final opened = openedWithOldOnes();
+      reservationIs(listedReservation('confirmed', unapproved: old));
+
+      await opened.refresh();
+
+      expect(opened.stage, PaymentStage.settled);
+      expect(opened.isConfirmed, isTrue);
+    });
+
+    test('says why when asking from there fails, and can be asked '
+        'again', () async {
+      final opened = openedWithOldOnes();
+      reservationFails('No recibimos respuesta.');
+
+      await opened.refresh();
+
+      expect(opened.stage, PaymentStage.attemptNotApproved);
+      expect(opened.refreshErrorMessage, 'No recibimos respuesta.');
+
+      reservationIs(listedReservation('confirmed'));
+      await opened.refresh();
+
+      expect(opened.refreshErrorMessage, isNull);
+      expect(opened.isConfirmed, isTrue);
+    });
+
+    test('an answer that arrives while the payment is asked for moves '
+        'nothing, and what it brought is not new later', () async {
+      await viewModel.pay();
+      final question = Completer<Reservation?>();
+      final checkout = Completer<Map<String, dynamic>>();
+      when(
+        reservationService.fetchOneOfMine(any),
+      ).thenAnswer((_) => question.future);
+      when(
+        reservationService.createPayment(any),
+      ).thenAnswer((_) => checkout.future);
+      final refreshing = viewModel.refresh();
+      final paying = viewModel.pay();
+
+      question.complete(listedReservation('pending', unapproved: old));
+      await refreshing;
+      expect(viewModel.stage, PaymentStage.confirming);
+
+      checkout.complete(answered(checkoutJson()));
+      await paying;
+      reservationIs(listedReservation('pending', unapproved: old));
+      await viewModel.refresh();
+      expect(viewModel.stage, PaymentStage.confirming);
+    });
+  });
+
+  test('there is a payment to confirm only for the transaction the person '
+      'came back with, not after paying again without one', () async {
+    final back = PaymentViewModel(
+      reservationService,
+      urlOpener,
+      reservation: listedReservation('pending'),
+      returnedTransactionId: '1234-1-1',
+    );
+    addTearDown(back.dispose);
+    expect(back.stage, PaymentStage.confirming);
+    expect(back.isBackWithTransaction, isTrue);
+    checkoutAnswers(answered(checkoutJson()));
+    reservationIs(listedReservation('pending'));
+
+    await back.pay();
+    await back.refresh();
+
+    expect(back.stage, PaymentStage.confirming);
+    expect(back.isBackWithTransaction, isFalse);
   });
 
   // The real ReservationService and the real HTTP client run here: the

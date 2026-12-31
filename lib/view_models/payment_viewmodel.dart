@@ -30,12 +30,18 @@ enum PaymentStage {
   notTheirs,
 
   /// The person came back from the payment page, and the reservation is
-  /// still pending as far as the API has said.
+  /// still pending as far as the API has said. Whether there is a payment to
+  /// confirm is what [PaymentViewModel.isBackWithTransaction] says.
   confirming,
 
   /// The API gives the transaction the person came back with as one that
   /// was not approved: the reservation can be paid again.
   notApproved,
+
+  /// The API lists an attempt that was not approved, and nobody knows
+  /// whether it was the last one: the reservation can be paid again, and
+  /// asked about again (ADR-0011).
+  attemptNotApproved,
 
   /// The API answered that the reservation is no longer pending: it says
   /// in which state it is.
@@ -54,6 +60,10 @@ enum PaymentStage {
 /// when the API says so, and a transaction was not approved only when the
 /// API lists that very one. One the API does not know yet is being
 /// confirmed, and it is asked for again three times without anyone tapping.
+///
+/// Whoever comes back with the arrow of the browser brings no transaction.
+/// Then an attempt that was not approved is told as just that, an attempt,
+/// and after paying here only when it was not there before (ADR-0011).
 class PaymentViewModel extends ChangeNotifier {
   /// Creates the ViewModel of the payment of [reservation], with nothing
   /// asked for. [returnedTransactionId] is the transaction the tourist came
@@ -64,7 +74,8 @@ class PaymentViewModel extends ChangeNotifier {
     required Reservation reservation,
     String? returnedTransactionId,
   }) : _reservation = reservation,
-       _returnedTransactionId = returnedTransactionId {
+       _returnedTransactionId = returnedTransactionId,
+       _isBackWithTransaction = returnedTransactionId != null {
     _read(reservation);
     if (_stage == PaymentStage.confirming) _askAgainLater(_waits);
   }
@@ -96,6 +107,12 @@ class PaymentViewModel extends ChangeNotifier {
   /// The transaction the notices speak of, until the reservation is paid
   /// again.
   String? _returnedTransactionId;
+  bool _isBackWithTransaction;
+
+  /// The transactions that were not approved when the payment page was last
+  /// opened from here, one entry per payment and `null` for the ones without
+  /// an identifier. Empty until then: every one the API lists counts.
+  List<String?> _unapprovedBeforePaying = const [];
   PaymentStage _stage = PaymentStage.idle;
   bool _isPaying = false;
   DateTime? _checkoutExpiresAt;
@@ -110,6 +127,12 @@ class PaymentViewModel extends ChangeNotifier {
 
   /// Where paying stands.
   PaymentStage get stage => _stage;
+
+  /// Whether the person came back with a transaction, so there is a payment
+  /// to confirm. It is no longer so when they come back from the payment
+  /// page they opened from here: without a transaction nobody knows whether
+  /// they paid.
+  bool get isBackWithTransaction => _isBackWithTransaction;
 
   /// Whether the payment is being asked for or its page is being opened.
   bool get isPaying => _isPaying;
@@ -139,6 +162,14 @@ class PaymentViewModel extends ChangeNotifier {
     PaymentStage.notTheirs => false,
     _ => true,
   };
+
+  /// Whether what became of the reservation can be asked about: the person
+  /// is back from the payment page, or an attempt was not approved and
+  /// another one may be on its way.
+  bool get _canRefresh =>
+      !_isPaying &&
+      (_stage == PaymentStage.confirming ||
+          _stage == PaymentStage.attemptNotApproved);
 
   /// Asks for the payment of the reservation and opens its page, with the
   /// address the API sent, untouched.
@@ -193,6 +224,10 @@ class PaymentViewModel extends ChangeNotifier {
       return;
     }
     _checkoutExpiresAt = checkout.expiresAt;
+    _unapprovedBeforePaying = [
+      for (final payment in _reservation.unapprovedPayments)
+        payment.gatewayTransactionId,
+    ];
     final isOpen = await _urlOpener.open(checkout.checkoutUrl);
     _stage = isOpen ? PaymentStage.opened : PaymentStage.notOpened;
   }
@@ -210,16 +245,17 @@ class PaymentViewModel extends ChangeNotifier {
   }
 
   /// Asks the API what became of the reservation, once the person is back
-  /// from the payment page.
+  /// from the payment page or while an attempt is told as not approved.
   ///
   /// It does nothing at any other moment. When the API does not have the
   /// reservation nothing changes: the client does not guess a state.
   Future<void> refresh() async {
     // Whoever asks after the page was opened is back from it.
-    if (_stage == PaymentStage.opened) _stage = PaymentStage.confirming;
-    if (_stage != PaymentStage.confirming || _isRefreshing || _isPaying) {
-      return;
+    if (_stage == PaymentStage.opened) {
+      _stage = PaymentStage.confirming;
+      _isBackWithTransaction = false;
     }
+    if (!_canRefresh || _isRefreshing) return;
     _isRefreshing = true;
     _refreshErrorMessage = null;
     _notify();
@@ -237,7 +273,8 @@ class PaymentViewModel extends ChangeNotifier {
   /// Takes [reservation] as the newest one and moves to the stage it leads
   /// to: its own state rules over everything, and only while it is pending
   /// there is something to say of the transaction the tourist came back
-  /// with. Without one, a pending reservation changes nothing.
+  /// with. Without one, a pending reservation changes nothing unless it
+  /// brings an attempt that was not approved and that counts.
   void _read(Reservation reservation) {
     _reservation = reservation;
     if (reservation.status != _pendingStatus) {
@@ -245,13 +282,31 @@ class PaymentViewModel extends ChangeNotifier {
       return;
     }
     final transactionId = _returnedTransactionId;
-    if (transactionId == null) return;
+    if (transactionId == null) {
+      // An answer that was on its way when the person tapped to pay does
+      // not move what they are looking at.
+      final canTellOfAttempt = _stage == PaymentStage.idle || _canRefresh;
+      if (canTellOfAttempt && _hasNewUnapproved(reservation)) {
+        _stage = PaymentStage.attemptNotApproved;
+      }
+      return;
+    }
     final wasNotApproved = reservation.unapprovedPayments.any(
       (payment) => payment.gatewayTransactionId == transactionId,
     );
     _stage = wasNotApproved
         ? PaymentStage.notApproved
         : PaymentStage.confirming;
+  }
+
+  /// Whether [reservation] brings a payment that was not approved and was not
+  /// there when the payment page was last opened from here. They are matched
+  /// one to one, because several may have no identifier.
+  bool _hasNewUnapproved(Reservation reservation) {
+    final known = [..._unapprovedBeforePaying];
+    return reservation.unapprovedPayments.any(
+      (payment) => !known.remove(payment.gatewayTransactionId),
+    );
   }
 
   /// Asks the API again once per entry of [waits], each one after the
