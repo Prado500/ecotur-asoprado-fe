@@ -2639,7 +2639,7 @@ ADR-0010. Ya no está bloqueada. Lo que sigue en este apartado es la redacción 
 - Rutas hijas y `GoRouterState.uri` · `go_router` 17.5.0 · https://pub.dev/packages/go_router/versions/17.5.0
 
 ### Fase J — Dar el marco a la administración, contar las reservas y listarlas
-**Antes van las fases I6 e I7, los retoques tras la primera parte de la parada de I4: están enteras en las Enmiendas 17 y 18 (al final de este plan). Parada visual: sí, las dos.**
+**Antes van las fases I6 e I7, los retoques tras la primera parte de la parada de I4: están enteras en las Enmiendas 17 y 18 (al final de este plan). Parada visual: sí, las dos.** **Y después la I8, cancelar una reserva y los textos legales en el pie: entera en la Enmienda 19. Parada visual: sí.**
 
 **No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
 **Encargo de diseño** (adenda, punto 6: pantallas 8 y 12, y "el administrador navega con el mismo marco").
@@ -3977,3 +3977,148 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
       ```
   13. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I6`, y `current_target` es `Fase_I7`: lo escribió la sesión Mentor con esta enmienda, con el permiso de David. **Línea base:**
       475 pruebas y 87 `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**
+- **Enmienda 19 (31 dic, 16:50): fase I8, el turista cancela su reserva, y los dos textos legales en el pie.** **La escribe la sesión Mentor y vale desde que David hace el commit que la trae.** Va antes que J. Esta enmienda es la
+  fase entera: `(backlog FE-32)` y `(backlog FE-37)`, las dos de severidad Media. **Dicta la forma, y está medida:** la sesión la hizo en una copia de `0ef1592`, con 491 pruebas en verde, y la miró en Chrome a 1280 y a 375 px con una API falsa.
+  David decidió (16:50): que van como fase de FE-29 por enmienda; que con la reserva para hoy no se ofrece cancelar; y que los textos legales abren la hoja del registro. De antes: se cancela también una pagada, viendo cuánto se
+  devuelve, y al eliminar la cuenta se pide cancelar primero (30 dic); y los enlaces van en el pie (31 dic, 15:44).
+  **Ejemplo.** Una reserva para el 20 de enero, pagada, de $240.000. El turista la abre, toca "Cancelar reserva" y lee "Se te devolverá $192.000". Dice que sí: la reserva pasa a "Cancelada" y la página dice "Devolución pendiente", hasta que un
+  administrador la marque. Esos $192.000 los da la API; el cliente no los calcula.
+  1. **Contrato** (backend, `docs/para-el-cliente.md`, bloques 1 y 12; `app/schemas/reservation_detail.py`). `GET /reservas/mias/{id}` trae `can_cancel`, `refund_if_cancelled` (`"192000.00"`, `"0.00"` o `null`), `refund_amount` y `refunded_at`.
+     La lista y la respuesta de crear una reserva no los traen. `PATCH /reservas/{id}/cancelar` con `{"expected_refund": "192000.00"}`: 200 con `id`, `status` y `refund_amount`; 409, no se canceló nada; 404, no es suya.
+     `GET /usuarios/terminos` y `GET /usuarios/politica-de-datos`, sin sesión: `{version, text}`.
+  2. **Criterios de aceptación de `(backlog FE-32)`,** que David confirma al aprobar esta enmienda:
+     - (a) El detalle de una reserva ofrece "Cancelar reserva" cuando la API dice `can_cancel`, esté pagada o no. La lista no lo ofrece.
+     - (b) Antes del sí se lee cuánto se devuelve, también si es $0. Es el valor de la API, y vuelve a ella tal como llegó: **se envía el que la persona leyó,** aunque la API haya dicho otro después.
+     - (c) Tras el 200 se vuelve a pedir la reserva: "Cancelada", sin forma de pagarla. Si esa lectura falla, se dice que quedó cancelada y se puede reintentar.
+     - (d) Ante un 409 se muestra el mensaje de la API y se vuelve a pedir la reserva. Sin respuesta, se dice y nada cambia.
+     - (e) Una cancelada con devolución dice cuánto se debe y, cuando está hecha, desde cuándo. No promete un plazo ni dice que vuelve por la pasarela.
+     - (f) Con la reserva para hoy (día de Colombia) no hay botón: una línea dice hasta cuándo se podía y da el correo de ASOPRADO como enlace. Una pasada no dice nada.
+     - (g) **No se ofrece mientras un pago va en camino:** al salir a pagar, y en "Estamos confirmando tu pago" con transacción. Vuelve en cuanto la API dice qué pasó. Cancelar ahí dejaría un pago entero por devolver, que hoy nadie puede
+       marcar como devuelto (BE-71 del backend).
+     - (h) "Eliminar mi cuenta" mira antes `GET /reservas/mias`, sin `group`. Con una reserva de mañana en adelante no elimina: pide cancelarla y lleva a ella. Si no se pudieron leer, no elimina y lo dice.
+     - (i) **Si las únicas reservas son para hoy, tampoco elimina:** dice que ya no se pueden cancelar y que podrá eliminar la cuenta a partir de mañana, sin ofrecer ir a cancelarlas. Decidido por David (17:25: "B"), frente a dejar eliminarla
+       con un aviso: el costo es un día de espera, y nadie pierde el acceso a su reserva el día de la visita.
+  3. **Criterios de aceptación de `(backlog FE-37)`:**
+     - (a) El pie lleva "Términos y condiciones" y "Política de privacidad", como enlaces, en todas las páginas que tienen pie, con y sin sesión.
+     - (b) Cada uno abre la hoja del registro con el texto de la API, con su carga y su error con "Reintentar". Ningún texto legal se escribe en el cliente, y la versión no se muestra.
+  4. **Textos:**
+
+     | Dónde | Texto |
+     |---|---|
+     | Botón del detalle y del sí; secundarios, de peligro | Cancelar reserva |
+     | Pregunta | ¿Cancelar esta reserva? |
+     | El no. **No dice "Cancelar":** en esa pregunta se entendería al revés | Conservarla |
+     | Sin pagar | La fecha quedará libre. No hay ningún pago aprobado, así que no hay dinero que devolver. Si acabas de pagar, espera a que tu pago se confirme. |
+     | Pagada: rótulo y valor, en `h2` | Se te devolverá · $192.000 |
+     | Pagada, con devolución | De los $240.000 que pagaste. La devolución la hace ASOPRADO por fuera de esta aplicación. La fecha quedará libre y no podrás deshacerlo. |
+     | Pagada, con $0 | Pagaste $240.000 y ya pasó el plazo para recibir una devolución. La fecha quedará libre y no podrás deshacerlo. |
+     | Recién cancelada, sin devolución (éxito) | Tu reserva quedó cancelada · La fecha quedó libre. Ya puedes hacer otra reserva. |
+     | Con devolución sin hacer (informativo) | Devolución pendiente · ASOPRADO te devolverá $192.000 por fuera de esta aplicación. Cuando quede hecha, lo verás aquí. |
+     | Con devolución hecha (éxito); sin punto final, por el de "p. m." | Devolución hecha · ASOPRADO registró la devolución de $192.000 el 5 de enero de 2027, 10:30 a. m. |
+     | Cancelada, y no se pudo volver a leer | Tu reserva quedó cancelada, pero no pudimos volver a cargarla. |
+     | Para hoy | Una reserva se puede cancelar hasta el día anterior. Si necesitas ayuda, escríbenos a asoprado2008@yahoo.es (enlace; `AppFooter.contactEmail`) |
+     | Eliminar la cuenta, con una | Primero cancela tu reserva · Tienes una para el 18 de enero de 2027. Eliminar tu cuenta no la cancela, y después ya no podrías hacerlo. · Ahora no · Ver mi reserva |
+     | Con varias | Primero cancela tus reservas · Tienes reservas activas. Eliminar tu cuenta no las cancela, y después ya no podrías hacerlo. · Ahora no · Ver mis reservas |
+     | Eliminar la cuenta, solo con reservas para hoy | Tienes una reserva para hoy · Las reservas del mismo día ya no se pueden cancelar. Podrás eliminar tu cuenta a partir de mañana. · Entendido |
+
+  5. **Cómo, por archivo.** Primer commit:
+     - `lib/models/reservation_model.dart`: `canCancel` (`false` si no llega), `refundIfCancelled` **como texto, sin convertirlo,** `refundAmount` y `refundedAt`.
+     - `lib/services/reservation_service.dart`: `cancelReservation(id, expectedRefund)`. `lib/utils/date_formatter.dart`: `todayInColombia()` (UTC menos cinco horas, sin la zona del aparato).
+     - `lib/view_models/reservation_detail_viewmodel.dart`: `canCancel`, `isTooLateToCancel`, `isCancelling`, `wasJustCancelled`, `cancelErrorMessage` y `cancel(expectedRefund)`. Repetido mientras dura, no hace nada. Al volver a leer la reserva cierra
+       su `PaymentViewModel`, y con él la pregunta en espera. Si la sesión se cierra, lo olvida todo.
+     - `lib/widgets/reservations/cancel_section.dart`, nuevo: el botón, su pregunta, la línea de hoy y los avisos. Al final de la página en teléfono, a todo el ancho; en escritorio, bajo los datos de la reserva, a la izquierda.
+     - `lib/screens/reservation_detail_screen.dart` lo pinta. `lib/view_models/profile_viewmodel.dart` recibe `ReservationService` y gana `fetchActiveReservations()`, que da `null` si falla; `lib/screens/profile_screen.dart` pregunta antes de su
+       diálogo, que no cambia; `lib/app_router.dart` le pasa el servicio.
+     Segundo commit:
+     - `lib/view_models/legal_text_viewmodel.dart` y `lib/widgets/common/legal_text_sheet.dart`, nuevos. `lib/widgets/auth/terms_sheet.dart` admite otro contenido mientras no hay texto; el registro no cambia lo que hace, y toma los dos
+       títulos del mismo sitio (`lib/widgets/auth/register_form.dart`).
+     - `lib/widgets/common/app_footer.dart`: los dos enlaces (`AppLink.onForest`, `Key('foot_terms')` y `Key('foot_privacyPolicy')`), centrados sobre la frase final. `lib/widgets/common/app_shell.dart` abre la hoja y recibe `userService`, opcional;
+       `lib/screens/catalog_screen.dart` y `lib/app_router.dart` se lo pasan a la portada, para poder probarlo.
+  6. **Archivos (23; el tope es 25):** los 16 de `lib/` del punto 5; `test/models_test.dart`, `test/reservation_detail_viewmodel_test.dart`, `test/profile_viewmodel_test.dart`, `test/booking_flow_test.dart`, `test/auth_flow_test.dart` y
+     `test/ui_render_test.mocks.dart`, que se regenera (`dart run build_runner build`); y `docs/adr/0013-el-turista-cancela-desde-su-reserva-y-antes-de-eliminar-su-cuenta.md`. Ningún paquete y ningún ADR anterior se tocan.
+  7. **Pruebas que cambian, dos:**
+     - `profile_viewmodel_test.dart`: el constructor de `ProfileViewModel` recibe el servicio de reservas.
+     - `booking_flow_test.dart`, "the bar is at the bottom of the window at the top of the page, and at its end it is on top of the foot": con el pie más alto, `BookingDates` queda fuera de la ventana y el buscador no lo encuentra. Pasa a
+       `find.byType(BookingDates, skipOffstage: false)`. Lo que exige no cambia.
+  8. **Pruebas que se añaden (17 en la copia):**
+     - Modelo: las cuatro claves, y una reserva sin ellas no se puede cancelar.
+     - `ReservationDetailViewModel`: envía el texto de la API, vuelve a leer y cierra el pago; un segundo toque no envía nada; envía lo que la persona leyó; 409; sin respuesta; cancelada y sin poder leerse, y el reintento; no se ofrece con un pago en
+       camino y sí cuando la API lo da por no aprobado; y el día de hoy, frente a ayer y a una cancelada.
+     - `ProfileViewModel`: da las reservas activas; si falla da `null`, y no una lista vacía.
+     - De pantalla, en `booking_flow_test.dart`: una pagada enseña el valor antes del sí y envía ese mismo; "Conservarla" no envía nada, y cancelar una sin pagar quita el panel de pago. En `auth_flow_test.dart`: eliminar la cuenta con una reserva
+       por delante lleva a ella y no elimina; con una para hoy, tampoco; sin ninguna, pregunta como siempre; y el pie abre los dos textos sin sesión, con su error y su reintento.
+  9. **Criterio de aceptación** (medido en la copia; entre paréntesis, hoy): `grep -rn "/cancelar" lib | wc -l` da 1 (0); `grep -rn "refund_if_cancelled" lib | wc -l`, 1 (0); `grep -rn "_apiClient\." lib/services | wc -l`, 33 (32);
+     `grep -rn "asoprado2008" lib | wc -l` sigue en 1; `grep -rn "borrador" lib | wc -l` sigue en 0; `grep -rnE "36 horas|80 ?%|0\.80?\b" lib | wc -l` sigue en 1: el cliente no calcula la devolución; `grep -rn "LegalText.values" lib | wc -l`, 1 (0);
+     `grep -rnE "'(Términos y condiciones|Política de privacidad)'" lib | wc -l` sigue en 2; los ADR 0001 a 0012, sin cambios; la comprobación de interfaz da 0 sobre los archivos de `lib/screens/` y `lib/widgets/` que se tocan; compuerta en PASS, con
+     491 pruebas y 95 `testWidgets` como mínimo (474 y 89).
+  10. **Parada visual: sí,** a 1280 y a 375 px, en el equipo de David con su backend: cancelar una sin pagar y reservar otra enseguida; cancelar una pagada para dentro de tres días o más; la misma reserva en dos pestañas, cancelada en una y después en
+      la otra; volver a la lista tras cancelar; una reserva para hoy; eliminar una cuenta con una reserva por delante; y los dos enlaces del pie, con y sin sesión. **En teléfono, mirar si el aviso de un 409 queda a la vista.**
+  11. **Fuera de alcance, y declarado:**
+      - Marcar una devolución como hecha: es de la J `(backlog FE-35)`. Hasta entonces, "Devolución hecha" solo se ve si se marca por la API.
+      - Quien cancela una pagada y después elimina su cuenta deja de ver su devolución. El backend sugiere avisarlo; la lista no dice qué canceladas tienen una pendiente, y habría que pedir el detalle de cada una.
+      - Una reserva recién creada no ofrece cancelar hasta que se vuelve a leer: la respuesta de crearla no trae `can_cancel`.
+      - Enlazar los términos además desde pagar y desde cancelar: esas páginas ya tienen el pie.
+      - Quien llame directo a la API puede eliminar su cuenta con reservas: el backend no lo impide (su BE-85).
+  12. **Lo que la sesión no midió:** `tool/check.dart`, un backend de verdad, Wompi ni Android; y no rompió el código a propósito para ver si cada prueba falla. Ningún desborde a 320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0, en el
+      detalle y su pregunta; el perfil y la hoja legal, solo mirados a 1280 y a 375 px.
+  13. **ADR-0013.** Este texto entra en el primer commit:
+      ```markdown
+      # ADR-0013 — El turista cancela desde su reserva, y antes de eliminar su cuenta
+
+      - **Estado:** aceptada (David, 31 dic 2026, al aprobar la fase I8 del plan de FE-29; bitácora `2026-12-31`).
+      - **Ámbito:** cuándo ofrece el cliente cancelar una reserva, qué envía y qué pide antes de eliminar una cuenta. La regla de la devolución es del backend (su ADR-0047).
+
+      ## Contexto
+
+      - La API dice en el detalle si una reserva se puede cancelar y cuánto se devuelve, y al cancelar exige recibir ese mismo valor: si cambió, responde 409.
+      - Un pago tarda unos siete segundos en llegar a la API. Si se cancela en ese rato, el pago se debe entero, y hoy nadie puede marcar esa devolución.
+      - Eliminar una cuenta no cancela sus reservas: siguen ocupando su fecha, y ya nadie puede entrar a cancelarlas. El backend no lo impide (David, 30 dic).
+      - Una reserva para hoy sigue activa y ya no se puede cancelar.
+
+      ## Decisión
+
+      1. **Se cancela desde el detalle,** pagada o no, cuando la API lo permite, y viendo antes cuánto se devuelve, también si es cero.
+      2. **El valor viaja como texto, tal como llegó, y es el que la persona leyó.** El cliente no lo calcula ni lo cambia por uno más nuevo.
+      3. **No se ofrece mientras un pago va en camino.** Vuelve en cuanto la API dice qué pasó con él.
+      4. **Eliminar la cuenta mira antes las reservas de hoy en adelante.** Con alguna que se pueda cancelar, lleva a ella y no elimina. Con solo una para hoy, pide esperar a mañana. Si no se pueden leer, tampoco elimina.
+
+      ## Consecuencias
+
+      - Nadie cancela creyendo que recibe otra cantidad.
+      - Quien vuelve de Wompi con la flecha, sin transacción, sí puede cancelar aunque acabe de pagar: el cliente no lo sabe. La pregunta le pide esperar a que el pago se confirme.
+      - Lo de la cuenta lo garantiza solo la pantalla: quien llame directo a la API se lo salta.
+      - Quien quiera eliminar su cuenta el día de su reserva espera hasta el día siguiente.
+
+      ## Alternativas descartadas
+
+      - **Cancelar también desde la lista:** no trae si se puede ni cuánto se devuelve; habría que pedir cada detalle.
+      - **Calcular la devolución en el cliente:** repite una regla del backend, y las dos pueden separarse.
+      - **Eliminar la cuenta y avisar de que la reserva queda puesta:** deja una reserva que su dueño ya no puede ver.
+      ```
+  14. **Commits:**
+      ```text
+      feat(reservations): let a tourist cancel a reservation
+
+      A tourist who changed their mind could only wait for the reservation to
+      expire, and the API already told them to cancel it (ADR-0013).
+      - The page of a reservation offers it when the API allows it, and shows
+        what is given back before the yes, also when it is nothing.
+      - The amount goes back as the API wrote it and as the person read it: if
+        it is no longer that one nothing is cancelled, and the page shows the
+        new one.
+      - It is not offered while a payment is on its way.
+      - A cancelled one says what is owed and when it was given back.
+      - Deleting the account asks to cancel first: it cancels nothing, and
+        nobody could do it afterwards.
+      ```
+      ```text
+      feat(legal): link the terms and the data policy from the foot
+
+      Only the sign-up opened the two texts, so whoever had an account, or
+      was only looking, could not find them (RNF-01).
+      - The foot of every page links to both, with or without a session.
+      - They open the sheet of the sign-up with the text of the API, which now
+        has a state while it arrives and one when it does not.
+      ```
+  15. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I7`, y `current_target` es `Fase_I8`: lo escribió la sesión Mentor con esta enmienda, por instrucción de David. **Línea base:** 474 pruebas y 89
+      `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**
