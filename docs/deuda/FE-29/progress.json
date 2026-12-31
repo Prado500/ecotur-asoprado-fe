@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_I6",
+  "current_target": "Fase_J",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -88,8 +88,8 @@
       "description": "Pagar en la misma pestaña con un toque y volver de Wompi al detalle de la reserva que se pagó, que pide la sesión ahí mismo si no la hay (ADR-0010). Entera en la Enmienda 16 del plan, que levanta el bloqueo. 18 archivos previstos. Parada visual: sí, en dos partes: en local antes del PR, y la vuelta real en develop."
     },
     "Fase_I6": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "65f4432, 384d842",
       "description": "Retoque tras la primera parte de la parada de I4, entero en la Enmienda 17 del plan: un intento de pago rechazado se dice también al volver con la flecha del navegador o al recargar (ADR-0011), una petición sin respuesta termina a los 30 segundos, y el icono de los botones que llevan a la página de pago. Dos commits, 7 archivos previstos. Va antes que J. Parada visual: sí."
     },
     "Fase_J": {
@@ -109,6 +109,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I4 completa en un commit, 5d86456: pagar con un toque en la misma pestaña y volver de Wompi al detalle de la reserva, que pide la sesión ahí mismo (ADR-0010). 18 archivos. Compuerta: formato 0, análisis 0, 456 pruebas; 84 testWidgets. Parada visual: SÍ, en dos partes: en local antes del PR, y la vuelta real de Wompi en develop antes de Fase_J. Falta que David la mire.",
+  "last_handoff": "Fase I6 completa en dos commits, 65f4432 y 384d842: un intento de pago rechazado se dice también sin transacción (ADR-0011), una petición sin respuesta termina a los 30 segundos y cambia el icono de ir a pagar. 8 archivos. Compuerta: formato 0, análisis 0, 475 pruebas; 87 testWidgets. Parada visual: SÍ, antes de Fase_J; falta que David la mire. Sigue pendiente la segunda parte de la de I4, en develop.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
