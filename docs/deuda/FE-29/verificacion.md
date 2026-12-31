@@ -1189,3 +1189,13 @@ tests     PASS  (356 passed, 0 failed)
 COMPUERTA: PASS
 ```
 - **La línea base para I2 es esta:** formato 0, análisis 0 y 356 pruebas. Cada PR que se mezcle en `develop` obliga a anotarla otra vez.
+
+## Base de `develop`, vuelta a anotar (31 dic 2026)
+
+El PR #31 mezcló en `develop` las fases I2 a I7 y movió la base. **No es una verificación nueva del ítem:** solo se anota la base.
+
+- Base develop: `9e0912d`
+- `git merge-base HEAD origin/develop` es ese mismo commit: David llevó `item/fe-29` hasta él con `git merge --ff-only origin/develop` (16:17). Encima solo va el commit del cierre del día, que toca `docs/`.
+- `git diff --stat 467400e 9e0912d`, vacío: el merge no cambió nada. `git diff --stat b854dbb 9e0912d -- lib test pubspec.yaml pubspec.lock web tool`, vacío: el código es el que auditó la fase I7.
+- La compuerta no se volvió a correr: vale la del auditor de I7 sobre `b854dbb`, con ese mismo código (`gaps.md`): formato 0, análisis 0, 474 pruebas, COMPUERTA: PASS.
+- **La línea base para la fase siguiente es esta:** formato 0, análisis 0, 474 pruebas y 89 `testWidgets`. Cada PR que se mezcle en `develop` obliga a anotarla otra vez.
