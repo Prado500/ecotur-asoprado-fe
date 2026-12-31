@@ -1329,3 +1329,59 @@ Además, con las herramientas del navegador: `POST /servicios/<id>/vistas`, una 
 | Detener el backend a mitad de una carga, o dejarlo sin contestar | A los 30 segundos como mucho, el error con "Reintentar" |
 
 La segunda parte de la parada de I4, en `develop`, sigue pendiente.
+
+## Auditoría Fase I7 — 2026-12-31
+**Veredicto Fase I7: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I7 — **Ninguna prueba cubre que la API conteste cuando la página de confirmar ya se cerró del todo. No declarado.** Hoy está bien: lo protegen dos condiciones (`mounted` en la pantalla y `_isDisposed` en el ViewModel), y con cualquiera de las dos basta. Quitando las dos en una copia, salta un error ("This widget has been unmounted") y las 67 pruebas de los tres archivos siguen en verde. Lo comprobaba una de las seis que la enmienda manda quitar; la nueva contesta durante la animación de salida, no después. La enmienda no pide más. Destino: `docs/backlog.md`, baja — `lib/screens/checkout_screen.dart` (`_confirm`), `lib/view_models/checkout_viewmodel.dart` (`confirm`).
+[OPCIONAL] — Fase I7 — **En teléfono, si pedir el pago falla, el aviso y "Reintentar" salen debajo de los datos. Declarado (Residual 2).** Medido con el motor de pruebas en una ventana de 375 × 667: el aviso va de 471 a 579 px y el botón de 653 a 701, así que el botón queda cortado; con la letra al doble, los dos quedan fuera. Destino: que David lo mire en la parada — `lib/screens/reservation_detail_screen.dart` (`_buildReservation`).
+[OPCIONAL] — Fase I7 — **La reserva recién creada se titula "Tu reserva", sin el nombre del paquete ni "Reservada el", hasta que se vuelve a leer. Declarado (Residual 1).** Confirmado en el backend: lo que contesta al crear no trae esos dos campos. Es consecuencia de no volver a pedirla, que es lo que dicta la enmienda. Destino: la parada visual — `lib/screens/reservation_detail_screen.dart` (`_unnamedPackage`).
+[OPCIONAL] — Fase I7 — **Dos añadidos del ejecutor y una lectura parcial. Declarados.** `ModalRoute.isActive` además de `mounted`: hace falta, sin él una prueba falla. Una quinta prueba, la de la ruta del pago: cubre lo que dejó de cubrir la de confirmar. No leyó el plan completo: no se encontró ningún efecto. Destino: ninguno.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `d489126` existe: 9 archivos, +340 −342, como dice el handoff. `b854dbb` toca solo `handoff-I7.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensaje, comparado con `diff` contra el punto 12 de la Enmienda 18:** idéntico, más la línea `Co-Authored-By`.
+- **ADR-0012, comparado con `diff` contra el punto 11:** idéntico. Los ADR 0001 a 0011, `pubspec.yaml`, `pubspec.lock` y `lib/theme/`, sin tocar.
+- **Archivos:** los 9 del punto 5 y ninguno más.
+- **`progress.json`:** `Fase_I7` en `completed` con su hash; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `b854dbb`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (474 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I7: formato 0, análisis 0, 475 pruebas (se van 6 y entran 5). Sobre los 8 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, 0 líneas.
+- **Criterio (punto 8):** `Router.neglect(`, 3; `NewReservation(`, 2; `checkout_reservation_created`, 0; `PaymentPanel(viewModel`, 2; `UrlOpener` en la pantalla y el ViewModel de confirmar, 0; `_apiClient.` en servicios, 32; valores a mano en las dos pantallas, 0; 474 pruebas y 89 `testWidgets` (mínimo, 473 y 89).
+- **Puntos 1 a 4 de la enmienda:** todos en el diff.
+- **Pruebas:** se va solo el grupo "the only tap", que manda quitar el punto 6. Existen y pasan las cuatro del punto 7. En las tres de pantalla que cambian de clave, lo demás que exigen sigue igual.
+- **Las pruebas fallan cuando deben:** de 17 roturas hechas en una copia, 13 ponen en rojo alguna prueba. De las otras cuatro: dos son las protecciones del primer hallazgo, quitadas de una en una; otra es una línea que ya existía antes de la fase (que el detalle siga los cambios de su pago); y la última no cambia nada, porque volver con una transacción no trae el encargo de pagar.
+- **Medido con la aplicación montada, en una copia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador), 20 pruebas temporales en verde:**
+  - 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0): confirmar, fallar al pedir el pago, reintentar y volver. Ningún desborde.
+  - Lo que se le dice al navegador: `/paquetes/8`, `/paquetes/8/reservar?fecha=…` como entrada nueva y `/mis-reservas/77` como reemplazo. El encargo se guarda como `null`. Atrás y "adelante" con ese estado: la reserva se pide otra vez, no se pide otro pago y no se abre nada.
+  - Salir antes de que la API conteste, con la flecha de la página, el botón atrás del aparato o yendo a la portada: nadie es llevado a pagar.
+  - Salir de la reserva mientras se pide el pago: no se abre nada. El botón de pagar está deshabilitado mientras dura.
+  - La sesión vence al pedir el pago: la página pide iniciar sesión y, al entrar, muestra la reserva sin pagar por su cuenta.
+  - Un 409 al pedir el pago con la reserva ya confirmada: dice que está confirmada.
+- **Contrato, leído en el backend local** (`origin/develop`, `e8e9614`, sin refrescar): los campos de la respuesta al crear son los que usa el cliente.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; el ViewModel no navega; la pantalla no llama a un servicio.
+- **Verificación final:** no aplica; la fase I7 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android, con Wompi ni contra un backend en marcha. Tampoco la vuelta real desde Wompi, que es lo que originó la fase.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I7: SÍ, antes de J; sirve también para lo que falta de la de I6.** En el equipo de David, con su túnel y con `flutter run --release -d web-server --web-port 3000`, a 1280 y a 375 px. Sin `--release` esta vuelta no se prueba (punto 9 de la enmienda y tabla del handoff):
+
+| Qué hacer | Qué mirar |
+|---|---|
+| "Confirmar y pagar" | La página pasa a ser la de la reserva y de ahí a Wompi, con un solo toque |
+| Volver con la flecha sin pagar | La dirección es `/mis-reservas/<id>`; "Pendiente de pago"; nada lleva otra vez a Wompi |
+| Otra vez la flecha | El paquete, y no la página de confirmar |
+| Pagar con la tarjeta que se rechaza y volver con la flecha | "Un intento de pago no fue aprobado", al volver o al tocar "Actualizar estado" |
+| Recargar | Lo mismo; no lleva a Wompi |
+| Pagar bien y volver con la flecha | La reserva, confirmada al volver o al actualizar; nada dice que la fecha está tomada |
+| Tocar "Confirmar y pagar" y enseguida la flecha de la página | Se queda en el paquete; la reserva está en "Mis reservas" |
+| A 375 px, que falle pedir el pago (por ejemplo, con el backend detenido justo después de crear la reserva) | Si el aviso y "Reintentar" quedan a la vista (añadido por el auditor) |
+
+La segunda parte de la parada de I4, en `develop`, sigue pendiente.
