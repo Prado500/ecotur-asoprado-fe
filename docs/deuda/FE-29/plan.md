@@ -2639,6 +2639,8 @@ ADR-0010. Ya no está bloqueada. Lo que sigue en este apartado es la redacción 
 - Rutas hijas y `GoRouterState.uri` · `go_router` 17.5.0 · https://pub.dev/packages/go_router/versions/17.5.0
 
 ### Fase J — Dar el marco a la administración, contar las reservas y listarlas
+**Antes va la fase I6, el retoque tras la primera parte de la parada de I4: está entera en la Enmienda 17 (al final de este plan). Parada visual: sí.**
+
 **No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
 **Encargo de diseño** (adenda, punto 6: pantallas 8 y 12, y "el administrador navega con el mismo marco").
 - **Archivos (previstos 14; 2 pantallas):** `lib/widgets/common/app_shell.dart` y `app_top_bar.dart` (los destinos del
@@ -3771,3 +3773,116 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
         whoever comes back without one used to land on the cover.
       ```
   19. **Orden:** `/implementar-item FE-29`, solo cuando David lo diga. Línea base: 423 pruebas y 72 `testWidgets`. Se detiene en su parada visual.
+- **Enmienda 17 (31 dic, 10:20 y 10:44): fase I6, el retoque tras la primera parte de la parada de I4.** **La escribe la sesión Mentor y vale desde que David hace el commit que la trae.**
+  Va antes que J. Esta enmienda es la fase entera: no hay otro apartado de I6 en el plan. **Dice qué tiene que pasar y con qué pruebas, y no dicta código:** la sesión no hizo estos cambios en
+  una copia, por decisión de avanzar; lo mide el auditor. David aprobó el aviso del rechazo a las 10:20, el límite de espera y el icono a las 10:44, y el
+  texto de quien vuelve sin transacción a las 10:56.
+  **De dónde sale** (visto por David en su equipo; bitácora `2026-12-31`): le rechazaron un pago, volvió con la flecha del navegador y "Actualizar estado" no cambió nada. Con la flecha la dirección
+  no lleva la transacción, porque Wompi la crea después de que la página se fue; y sin transacción el cliente callaba, aunque la API ya la diera por no aprobada.
+  1. **Un intento rechazado se dice también sin transacción en la dirección (ADR-0011).** Solo con la reserva `pending`:
+     - **Al abrir o recargar la reserva** sin transacción, si `unapproved_payments` trae alguno: el aviso nuevo, la hora límite, "Pagar" (principal) y "Actualizar estado" (secundario). No pregunta sola.
+     - **Al volver a una página que sigue abierta** (la flecha, o volver a primer plano en Android) o al tocar "Actualizar estado": si la API trae un rechazo **que no estaba cuando se tocó pagar,** el
+       aviso nuevo, con los mismos botones. Si no trae ninguno nuevo, el texto de "sin transacción" del punto 2, con los botones de hoy ("Actualizar estado" y "Volver a la
+       página de pago"): quien acaba de pagar bien después de un rechazo no debe leer otra vez el viejo.
+     - Un rechazo se reconoce como nuevo por comparación con los que tenía la reserva al tocar pagar. Uno con `gateway_transaction_id` en `null` también cuenta como rechazo.
+     - "Actualizar estado" funciona también desde el aviso nuevo, y pasa a confirmada, o al estado que dé la API, en cuanto ella lo diga.
+     - **Con transacción en la dirección, nada cambia:** rechazada, "Este pago no fue aprobado"; desconocida, "Estamos confirmando tu pago" aunque haya otro rechazo.
+     - Una reserva que no está `pending` nunca habla de un rechazo. Vale en los tres sitios donde sale el panel: confirmar, "Mis reservas" y el detalle. **La lista no trae `unapproved_payments`:** en su
+       tarjeta el aviso solo puede salir después de volver, y ahí un rechazo anterior contaría como nuevo; se acepta, porque el texto sigue siendo cierto.
+  2. **Textos:**
+
+     | Dónde | Texto |
+     |---|---|
+     | Aviso nuevo, de tipo error, con su propia `Key('payment_attempt_not_approved')` | Un intento de pago no fue aprobado · Puedes intentarlo de nuevo. Si ya pagaste otra vez, actualiza en un momento. |
+     | Su botón principal, el de hoy (`Key('payment_request')`) | Pagar |
+     | Su botón secundario (`Key('payment_refresh')`) | Actualizar estado |
+     | Volver **sin transacción** y sin rechazo nuevo; conserva `Key('payment_confirming')` y su tipo | Tu reserva sigue pendiente de pago · Si ya pagaste, actualiza en un momento. Si no, vuelve a la página de pago. |
+     | Volver **con transacción** que la API no conoce | Estamos confirmando tu pago · Si ya pagaste, actualiza en un momento para ver el estado de tu reserva. (el de hoy, sin cambios) |
+
+     **Por qué cambia el de volver sin transacción:** sin ella el cliente no sabe si la persona pagó. David volvió con la flecha sin pagar y leyó que se confirmaba su pago (31 dic, 10:46).
+
+  3. **Una petición sin respuesta termina a los 30 segundos.** En `ApiClient`, para `get`, `post`, `put`, `patch` y `delete`; la subida de fotos (`postMultipart`) queda sin límite. Al cumplirse, el
+     resultado es el de hoy cuando no llega respuesta: el mismo mensaje y sin `statusCode`. El plazo es una constante con nombre. Las pantallas no cambian: ya pintan ese fallo con "Reintentar". No se
+     reintenta solo: reservar otra vez tras una espera agotada recibe el 409 que ya lleva a "Ver mi reserva", y pagar otra vez devuelve el mismo intento.
+  4. **El icono** de "Ir a la página de pago" y "Volver a la página de pago" pasa de `Icons.open_in_new_outlined` a `Icons.credit_card_outlined`: en la web ya no se abre otra pestaña.
+  5. **Archivos (7).** Primer commit, 5: `lib/view_models/payment_viewmodel.dart`, `lib/widgets/reservations/payment_panel.dart`, `test/payment_viewmodel_test.dart`, `test/booking_flow_test.dart` y
+     `docs/adr/0011-un-intento-rechazado-se-dice-tambien-sin-transaccion.md`. Segundo, 2: `lib/abstractions/api_client.dart` y `test/api_client_test.dart`. Si hace falta
+     `test/reservation_detail_viewmodel_test.dart`, se permite y se declara. Ninguna pantalla, ningún paquete y ningún ADR anterior se tocan.
+  6. **Pruebas que cambian,** porque exigen lo que se corrige: en `payment_viewmodel_test.dart`, "without a transaction claims no payment was not approved, also when the API lists one"; en
+     `booking_flow_test.dart`, "without a transaction shows the reservation as always, and asks for nothing by itself". Ninguna otra se cambia ni se borra: las de la vuelta con transacción siguen igual.
+  7. **Pruebas que se añaden:**
+     - `PaymentViewModel`: abierta con un rechazo y sin transacción, lo dice y no pregunta sola; al volver con un rechazo nuevo, lo dice; al volver solo con los que ya estaban, no habla de ellos y sigue esperando; desde el
+       aviso, actualizar lleva a confirmada y pagar abre la página una vez; confirmada, cancelada o vencida con rechazos y sin transacción, no habla de ellos.
+     - De pantalla, en `booking_flow_test.dart`: abrir la reserva con un rechazo pinta el aviso y los dos botones, y en un minuto la API se consulta una sola vez; volver a la aplicación con un rechazo nuevo
+       cambia el texto de espera por el aviso.
+     - `ApiClient`: una petición que nunca contesta termina a los 30 segundos con el mensaje de hoy y sin `statusCode`; una que tarda 29 llega bien. Sin esperar tiempo real y sin paquete nuevo.
+  8. **Criterio de aceptación:** `grep -rn "Un intento de pago no fue aprobado" lib | wc -l` da 1 (hoy, 0); `grep -rn "Este pago no fue aprobado" lib | wc -l` sigue en 1;
+     `grep -rn "Tu reserva sigue pendiente de pago" lib | wc -l` da 1 (hoy, 0); `grep -rn "Estamos confirmando tu pago" lib | wc -l` sigue en 1; `grep -rn "open_in_new_outlined" lib | wc -l`
+     da 0 (hoy, 1); `grep -rn "\.timeout(" lib | wc -l` da 1 o más, y solo en `api_client.dart` (hoy, 0); `grep -rn "_apiClient\." lib/services | wc -l` sigue en 32; los ADR 0001 a 0010, sin
+     cambios; la comprobación de interfaz da 0 sobre `payment_panel.dart`; compuerta en PASS, con 462 pruebas y 85 `testWidgets` como mínimo (hoy, 456 y 84).
+  9. **Parada visual: sí.** A 375 y a 1280 px, en el equipo de David con su túnel: pagar con la tarjeta que se rechaza y volver con la flecha (el aviso sale al volver o al tocar "Actualizar estado"); recargar
+     (el aviso sigue, con "Pagar"); volver con la flecha sin pagar ("Tu reserva sigue pendiente de pago"); pagar bien y volver con la flecha (no repite el rechazo viejo, y queda confirmada); el icono nuevo; y, con el backend detenido a mitad de una carga o sin contestar, "Reintentar".
+     La segunda parte de la parada de I4, en `develop`, no cambia: va apenas entre el PR.
+  10. **Fuera de alcance:** cancelar una reserva `(backlog FE-32)`; que la página pregunte sola sin transacción; un límite para la subida de fotos; la pantalla de carga de `web/index.html`; cambiar el backend.
+  11. **ADR-0011.** Este texto entra en el primer commit:
+      ```markdown
+      # ADR-0011 — Un intento de pago rechazado se dice también sin la transacción en la dirección
+
+      - **Estado:** aceptada (David, 31 dic 2026, al aprobar la fase I6 del plan de FE-29; bitácora `2026-12-31`).
+      - **Cambia:** el punto 3 de ADR-0010, solo en su última frase ("Sin transacción no se afirma nada"). Lo demás de ADR-0010 sigue vigente.
+      - **Ámbito:** qué se le dice de un pago rechazado a quien vuelve de Wompi sin usar su botón.
+
+      ## Contexto
+
+      - Wompi escribe su transacción en la dirección de vuelta solo si el turista toca "Volver al comercio". Con la flecha del navegador se vuelve a la dirección de la que
+        se salió, que es anterior a la transacción. El cliente no puede leer lo que pasa en la página de Wompi.
+      - David lo hizo el 31 dic: pago rechazado, flecha, y "Actualizar estado" no cambiaba nada. Volver con la flecha es un camino normal.
+      - La API ya lo sabe: el detalle de la reserva trae `unapproved_payments`.
+      - Wompi deja pagar otra vez en la misma página tras un rechazo. Entre ese segundo pago y su aviso, unos siete segundos, la API trae el rechazo y la reserva sigue
+        pendiente: decir "tu pago no fue aprobado" sería falso para quien acaba de pagar bien.
+
+      ## Decisión
+
+      1. **Con la reserva pendiente y sin transacción en la dirección, el cliente dice que un intento no fue aprobado** si la API trae alguno, y ofrece pagar otra vez y
+         actualizar. Habla de un intento, no del último pago, y dice qué hacer a quien ya pagó de nuevo: es cierto en los dos casos.
+      2. **Tras tocar pagar, solo cuenta un rechazo que no estaba antes.** El cliente recuerda los que había mientras la página siga abierta; si se recarga, los cuenta todos.
+      3. **Sin transacción y sin rechazo nuevo, no se afirma que haya un pago:** se dice que la reserva sigue pendiente, y qué hacer si ya se pagó y si no.
+      4. **Con transacción en la dirección, y en una reserva que ya no está pendiente, nada cambia.**
+
+      ## Consecuencias
+
+      - Quien recarga una reserva pendiente con un rechazo viejo lo lee otra vez, hasta que pague, venza o se cancele. Es cierto y le da la salida.
+      - Quien pagó bien después de un rechazo y recarga antes de que llegue el aviso lee el rechazo viejo durante unos segundos, con "Actualizar estado" a la vista.
+      - El rechazo se dice en la página de la reserva y al volver; la lista de "Mis reservas" no lo sabe, porque la API no lo da ahí.
+
+      ## Alternativas descartadas
+
+      - **Callar sin transacción,** como hasta ahora: deja a quien vuelve con la flecha sin saber que su pago falló.
+      - **Decir "tu pago no fue aprobado":** es falso para quien pagó otra vez en la misma página.
+      - **Escribir algo propio en la dirección antes de salir:** la transacción no existe todavía, y la API no dice a qué intento pertenece cada rechazo.
+      ```
+  12. **Commits:**
+      ```text
+      fix(payments): tell of a rejected attempt without its transaction
+
+      Whoever came back from Wompi with the arrow of the browser had no
+      transaction in the address, so a rejected payment was never told and
+      "Actualizar estado" seemed to do nothing (ADR-0011).
+      - A pending reservation says that an attempt was not approved whenever
+        the API lists one, and offers to pay again and to ask again.
+      - After paying again, only a rejection that was not there before counts:
+        an old one is not told to whoever has just paid.
+      - Without a transaction nobody knows whether there was a payment, so the
+        page says that the reservation is still pending instead of confirming.
+      - The way to the payment page no longer carries the icon of a new tab.
+      ```
+      ```text
+      fix(api): give up on a request that gets no answer
+
+      A request that never got an answer left its page loading for ever, with
+      no error and no way to try again.
+      - Every request but the upload of photos ends after 30 seconds, with the
+        message the client already has for no answer.
+      ```
+  13. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I4`, y `current_target` es `Fase_I6`: lo escribió la sesión Mentor con esta enmienda. **Línea base:**
+      456 pruebas y 84 `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**

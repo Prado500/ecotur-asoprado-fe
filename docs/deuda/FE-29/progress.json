@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_J",
+  "current_target": "Fase_I6",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -86,6 +86,11 @@
       "status": "completed",
       "commit": "5d86456",
       "description": "Pagar en la misma pestaña con un toque y volver de Wompi al detalle de la reserva que se pagó, que pide la sesión ahí mismo si no la hay (ADR-0010). Entera en la Enmienda 16 del plan, que levanta el bloqueo. 18 archivos previstos. Parada visual: sí, en dos partes: en local antes del PR, y la vuelta real en develop."
+    },
+    "Fase_I6": {
+      "status": "pending",
+      "commit": null,
+      "description": "Retoque tras la primera parte de la parada de I4, entero en la Enmienda 17 del plan: un intento de pago rechazado se dice también al volver con la flecha del navegador o al recargar (ADR-0011), una petición sin respuesta termina a los 30 segundos, y el icono de los botones que llevan a la página de pago. Dos commits, 7 archivos previstos. Va antes que J. Parada visual: sí."
     },
     "Fase_J": {
       "status": "pending",
