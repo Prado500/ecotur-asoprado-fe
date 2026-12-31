@@ -41,6 +41,18 @@ String formatLocalTime(DateTime moment) {
   return '$hour:$minute $period';
 }
 
+/// How far behind UTC Colombia is, all year round.
+const Duration _colombiaOffset = Duration(hours: 5);
+
+/// The calendar day it is in Colombia, whatever the time zone of the device.
+///
+/// The API decides by that day until when a reservation can be cancelled, so
+/// the day of the device is not the one to compare with.
+DateTime todayInColombia() {
+  final now = DateTime.now().toUtc().subtract(_colombiaOffset);
+  return DateTime(now.year, now.month, now.day);
+}
+
 /// A calendar day as the API takes it: `AAAA-MM-DD`, with its leading zeros.
 String formatApiDate(DateTime date) {
   final year = date.year.toString().padLeft(4, '0');

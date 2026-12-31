@@ -1,11 +1,13 @@
 import 'package:ecotur_app/app_router.dart';
 import 'package:ecotur_app/main.dart';
+import 'package:ecotur_app/models/reservation_model.dart';
 import 'package:ecotur_app/screens/admin_dashboard_screen.dart';
 import 'package:ecotur_app/screens/catalog_screen.dart';
 import 'package:ecotur_app/screens/checkout_screen.dart';
 import 'package:ecotur_app/screens/details_screen.dart';
 import 'package:ecotur_app/screens/reservation_detail_screen.dart';
 import 'package:ecotur_app/services/session_service.dart';
+import 'package:ecotur_app/utils/date_formatter.dart';
 import 'package:ecotur_app/widgets/common/app_button.dart';
 import 'package:ecotur_app/widgets/common/app_footer.dart';
 import 'package:ecotur_app/widgets/common/app_logo.dart';
@@ -20,7 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'catalog_viewmodel_test.dart' show packageWith;
 import 'checkout_viewmodel_test.dart' show answered, rejected;
 import 'payment_viewmodel_test.dart' show listedReservation;
-import 'profile_viewmodel_test.dart' show profileJson;
+import 'profile_viewmodel_test.dart' show cedula, profileJson;
+import 'reservation_detail_viewmodel_test.dart' show reservationOn;
 import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
@@ -515,6 +518,78 @@ void main() {
 
       expectOnlyRead();
       expect(contact, findsNothing);
+    });
+  });
+
+  group('deleting the account', () {
+    /// The question that deletes the account.
+    final deletes = find.byKey(const Key('profile_delete_confirm'));
+
+    /// Opens the profile of a tourist whose active reservations are
+    /// [active], and presses the button that deletes the account.
+    Future<void> pressDelete(
+      WidgetTester tester,
+      List<Reservation> active,
+    ) async {
+      when(
+        users.fetchMyProfile(),
+      ).thenAnswer((_) async => answered(profileJson()));
+      when(reservations.fetchMine()).thenAnswer((_) async => active);
+      await openAt(tester, AppRoutes.profile, role: 'tourist');
+      await tap(tester, 'profile_delete');
+    }
+
+    testWidgets('with a reservation ahead asks to cancel it first, leads to '
+        'it and deletes nothing', (tester) async {
+      final ahead = reservationOn(day, id: 41);
+      when(reservations.fetchOneOfMine(any)).thenAnswer((_) async => ahead);
+
+      await pressDelete(tester, [ahead]);
+
+      expect(find.byKey(const Key('profile_cancel_first')), findsOneWidget);
+      expect(deletes, findsNothing);
+
+      await tap(tester, 'profile_cancel_first_open');
+
+      expect(address(tester), AppRoutes.reservation(41));
+      expect(find.byType(ReservationDetailScreen), findsOneWidget);
+      verifyNever(users.deleteUser(any));
+    });
+
+    testWidgets('with only one for today says to wait, offers no way to '
+        'cancel it and deletes nothing', (tester) async {
+      await pressDelete(tester, [reservationOn(todayInColombia())]);
+
+      expect(
+        find.byKey(const Key('profile_reservation_today')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('profile_cancel_first')), findsNothing);
+      expect(deletes, findsNothing);
+
+      await tap(tester, 'profile_reservation_today_close');
+
+      expect(address(tester), AppRoutes.profile);
+      expect(isEnabled(tester, 'profile_delete'), isTrue);
+      verifyNever(users.deleteUser(any));
+    });
+
+    testWidgets('without any asks as always, and a yes deletes it and closes '
+        'the session', (tester) async {
+      when(users.deleteUser(any)).thenAnswer(
+        (_) async => answered({'message': 'Usuario eliminado correctamente.'}),
+      );
+
+      await pressDelete(tester, []);
+
+      expect(deletes, findsOneWidget);
+      verifyNever(users.deleteUser(any));
+
+      await tap(tester, 'profile_delete_confirm');
+
+      verify(users.deleteUser(cedula)).called(1);
+      expect(session.isAuthenticated, isFalse);
+      expect(address(tester), AppRoutes.home);
     });
   });
 

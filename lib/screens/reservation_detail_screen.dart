@@ -23,15 +23,16 @@ import '../widgets/common/app_error_state.dart';
 import '../widgets/common/app_notice.dart';
 import '../widgets/common/app_shell.dart';
 import '../widgets/common/app_skeleton.dart';
+import '../widgets/reservations/cancel_section.dart';
 import '../widgets/reservations/payment_panel.dart';
 import '../widgets/reservations/reservation_card.dart';
 
 /// The page of one reservation of a tourist, with an address of its own:
-/// its state, what was booked, its payments and, while it waits for one,
-/// the way to pay it. It is also where the payment page comes back to, with
-/// the transaction in the address (ADR-0010), and what takes the place of
-/// the page that confirms a reservation once it is created, to take the
-/// tourist to pay it (ADR-0012).
+/// its state, what was booked, its payments, the way to cancel it (ADR-0013)
+/// and, while it waits for its payment, the way to pay it. It is also where
+/// the payment page comes back to, with the transaction in the address
+/// (ADR-0010), and what takes the place of the page that confirms a
+/// reservation once it is created, to take the tourist to pay it (ADR-0012).
 ///
 /// It has five states: the reservation, placeholders while it is asked for,
 /// the error with a way to try again, that the account has no such
@@ -42,6 +43,8 @@ import '../widgets/reservations/reservation_card.dart';
 ///
 /// From 900 px what has to do with paying goes beside the reservation;
 /// below, under it, and over it for whoever has just come back from paying.
+/// What has to do with cancelling goes under the reservation from 900 px,
+/// and at the end of the page below.
 /// A reservation without payments says nothing about them, also when it is
 /// confirmed: the API may not have any to show.
 class ReservationDetailScreen extends StatefulWidget {
@@ -148,6 +151,7 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
   /// the address first, in the same entry of the history of the browser, so
   /// going back from the payment page does not tell of an old one.
   void _pay() {
+    if (_viewModel.isCancelling) return;
     if (widget.returnedTransactionId != null) {
       Router.neglect(
         context,
@@ -273,7 +277,18 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
   Widget _buildReservation(BuildContext context, Reservation reservation) {
     final payment = _viewModel.payment;
     final payments = _viewModel.payments;
-    final data = _ReservationData(reservation: reservation);
+    final isDesktop = ResponsiveHelper.isDesktop(context);
+    final cancelling = CancelSection(viewModel: _viewModel, expand: !isDesktop);
+    final Widget data = isDesktop
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ReservationData(reservation: reservation),
+              cancelling,
+            ],
+          )
+        : _ReservationData(reservation: reservation);
     final paying = payment == null && payments.isEmpty
         ? null
         : _buildPaying(payment, payments);
@@ -298,7 +313,7 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
         const SizedBox(height: AppSpacing.xl),
         if (paying == null)
           data
-        else if (ResponsiveHelper.isDesktop(context))
+        else if (isDesktop)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -313,6 +328,7 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
           const SizedBox(height: AppSpacing.md),
           _viewModel.hasReturnedFromPaying ? data : paying,
         ],
+        if (!isDesktop) cancelling,
       ],
     );
   }

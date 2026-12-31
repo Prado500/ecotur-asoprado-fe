@@ -292,7 +292,7 @@ class AppServices {
   /// Brings and changes the accounts.
   final UserService? userService;
 
-  /// Books, asks for a payment and lists reservations.
+  /// Books, asks for a payment, cancels and lists reservations.
   final ReservationService? reservationService;
 
   /// Opens the payment page, and the mail program from the profile, outside
@@ -463,6 +463,7 @@ GoRouter buildAppRouter(AppServices services) {
             path: _childPath(AppRoutes.home, AppRoutes.profile),
             builder: (context, state) => ProfileScreen(
               userService: services.userService,
+              reservationService: services.reservationService,
               sessionService: session,
               urlOpenerService: services.urlOpenerService,
             ),

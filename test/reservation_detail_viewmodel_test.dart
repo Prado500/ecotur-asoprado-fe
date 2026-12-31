@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ecotur_app/models/reservation_model.dart';
 import 'package:ecotur_app/services/reservation_service.dart';
 import 'package:ecotur_app/services/session_service.dart';
+import 'package:ecotur_app/utils/date_formatter.dart';
 import 'package:ecotur_app/view_models/payment_viewmodel.dart';
 import 'package:ecotur_app/view_models/reservation_detail_viewmodel.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -35,6 +37,44 @@ Map<String, dynamic> ownReservationJson(
   'payments': payments,
   'unapproved_payments': unapproved,
 };
+
+/// The reservation of [ownReservationJson] in the state [status], which the
+/// API lets its tourist cancel giving back [refund].
+Map<String, dynamic> cancellableJson(
+  String status,
+  String refund, {
+  List<Map<String, dynamic>> payments = const [],
+  List<Map<String, dynamic>> unapproved = const [],
+}) => {
+  ...ownReservationJson(status, payments: payments, unapproved: unapproved),
+  'can_cancel': true,
+  'refund_if_cancelled': refund,
+};
+
+/// That reservation once cancelled, with what is owed for it, [refundAmount],
+/// and when it was given back, [refundedAt].
+Map<String, dynamic> cancelledJson({
+  String? refundAmount,
+  String? refundedAt,
+}) => {
+  ...ownReservationJson('cancelled'),
+  'can_cancel': false,
+  'refund_if_cancelled': null,
+  'refund_amount': refundAmount,
+  'refunded_at': refundedAt,
+};
+
+/// A reservation for the day [date] that the API does not let cancel, as in
+/// a row of the list.
+Reservation reservationOn(
+  DateTime date, {
+  int id = 77,
+  String status = 'confirmed',
+}) => Reservation.fromJson({
+  ...ownReservationJson(status),
+  'id': id,
+  'reservation_date': formatApiDate(date),
+});
 
 void main() {
   /// The id of the reservation the page is about.
@@ -312,6 +352,275 @@ void main() {
     expect(viewModel.payment, isNull);
   });
 
+  group('cancelling', () {
+    /// Makes the API answer [result] when the reservation is cancelled.
+    void cancellingAnswers(Map<String, dynamic> result) {
+      when(
+        reservationService.cancelReservation(any, any),
+      ).thenAnswer((_) async => result);
+    }
+
+    /// What the API answers when it cancels the reservation.
+    final cancelled = answered({
+      'id': reservationId,
+      'status': 'cancelled',
+      'refund_amount': '0.00',
+    });
+
+    test('sends the amount as the API wrote it, reads the reservation again '
+        'and closes its payment', () async {
+      apiHas(cancellableJson('pending', '0.00'));
+      await viewModel.load();
+      expect(viewModel.canCancel, isTrue);
+      expect(viewModel.payment, isNotNull);
+      cancellingAnswers(cancelled);
+      apiHas(cancelledJson());
+
+      await viewModel.cancel('0.00');
+
+      verify(
+        reservationService.cancelReservation(reservationId, '0.00'),
+      ).called(1);
+      verify(reservationService.fetchOneOfMine(reservationId)).called(2);
+      expect(viewModel.reservation?.status, 'cancelled');
+      expect(viewModel.payment, isNull);
+      expect(viewModel.canCancel, isFalse);
+      expect(viewModel.isCancelling, isFalse);
+      expect(viewModel.wasJustCancelled, isTrue);
+      expect(viewModel.cancelErrorMessage, isNull);
+    });
+
+    test(
+      'takes the notice of a payment that was not approved with it',
+      () async {
+        final back = ReservationDetailViewModel(
+          reservationService,
+          urlOpener,
+          session,
+          reservationId: reservationId,
+          returnedTransactionId: '1234-1-1',
+        );
+        addTearDown(back.dispose);
+        apiHas(
+          cancellableJson(
+            'pending',
+            '0.00',
+            unapproved: [unapprovedPaymentJson('1234-1-1')],
+          ),
+        );
+        await back.load();
+        expect(back.payment?.stage, PaymentStage.notApproved);
+        cancellingAnswers(cancelled);
+        apiHas(cancelledJson());
+
+        await back.cancel('0.00');
+
+        expect(back.reservation?.status, 'cancelled');
+        expect(back.payment, isNull);
+      },
+    );
+
+    test(
+      'while it runs, neither cancels again nor asks for a payment',
+      () async {
+        apiHas(cancellableJson('pending', '0.00'));
+        await viewModel.load();
+        final answer = Completer<Map<String, dynamic>>();
+        when(
+          reservationService.cancelReservation(any, any),
+        ).thenAnswer((_) => answer.future);
+
+        final cancelling = viewModel.cancel('0.00');
+        expect(viewModel.isCancelling, isTrue);
+        await viewModel.cancel('0.00');
+        await viewModel.pay();
+        apiHas(cancelledJson());
+        answer.complete(cancelled);
+        await cancelling;
+
+        verify(reservationService.cancelReservation(any, any)).called(1);
+        verifyNever(reservationService.createPayment(any));
+      },
+    );
+
+    test('sends what the person read, also when the API has said another '
+        'amount since', () async {
+      apiHas(
+        cancellableJson(
+          'pending',
+          '0.00',
+          unapproved: [unapprovedPaymentJson('1234-1-1')],
+        ),
+      );
+      await viewModel.load();
+      apiHas(cancellableJson('confirmed', '68000.00'));
+      await viewModel.payment?.refresh();
+      expect(viewModel.reservation?.refundIfCancelled, '68000.00');
+      cancellingAnswers(rejected('El valor cambió.', statusCode: 409));
+
+      await viewModel.cancel('0.00');
+
+      verify(
+        reservationService.cancelReservation(reservationId, '0.00'),
+      ).called(1);
+    });
+
+    test('that gets a 409 says what the API said and shows the amount it has '
+        'now', () async {
+      apiHas(cancellableJson('confirmed', '68000.00'));
+      await viewModel.load();
+      cancellingAnswers(rejected('El valor cambió.', statusCode: 409));
+      apiHas(cancellableJson('confirmed', '0.00'));
+
+      await viewModel.cancel('68000.00');
+
+      expect(viewModel.cancelErrorMessage, 'El valor cambió.');
+      expect(viewModel.reservation?.status, 'confirmed');
+      expect(viewModel.reservation?.refundIfCancelled, '0.00');
+      expect(viewModel.canCancel, isTrue);
+      expect(viewModel.wasJustCancelled, isFalse);
+      expect(viewModel.isCancelling, isFalse);
+    });
+
+    test('without an answer says so and changes nothing', () async {
+      apiHas(cancellableJson('pending', '0.00'));
+      await viewModel.load();
+      cancellingAnswers(rejected('No recibimos respuesta del servidor.'));
+
+      await viewModel.cancel('0.00');
+
+      expect(
+        viewModel.cancelErrorMessage,
+        'No recibimos respuesta del servidor.',
+      );
+      expect(viewModel.reservation?.status, 'pending');
+      expect(viewModel.payment?.stage, PaymentStage.idle);
+      expect(viewModel.canCancel, isTrue);
+      expect(viewModel.isCancelling, isFalse);
+      verify(reservationService.fetchOneOfMine(reservationId)).called(1);
+    });
+
+    test('that works says so also when the reservation cannot be read again, '
+        'offers no way to pay it, and trying again brings it', () async {
+      const notRead =
+          'Tu reserva quedó cancelada, pero no pudimos volver a cargarla.';
+      apiHas(cancellableJson('pending', '0.00'));
+      await viewModel.load();
+      cancellingAnswers(cancelled);
+      when(
+        reservationService.fetchOneOfMine(any),
+      ).thenAnswer((_) async => throw Exception('Sin respuesta.'));
+
+      await viewModel.cancel('0.00');
+
+      expect(viewModel.errorMessage, notRead);
+      expect(viewModel.reservation, isNull);
+      expect(viewModel.payment, isNull);
+
+      await viewModel.load();
+      expect(viewModel.errorMessage, notRead);
+
+      apiHas(cancelledJson());
+      await viewModel.load();
+
+      expect(viewModel.errorMessage, isNull);
+      expect(viewModel.reservation?.status, 'cancelled');
+      expect(viewModel.wasJustCancelled, isTrue);
+    });
+
+    test('is not offered with a payment on its way, and it is once the API '
+        'gives it as not approved', () async {
+      final back = ReservationDetailViewModel(
+        reservationService,
+        urlOpener,
+        session,
+        reservationId: reservationId,
+        returnedTransactionId: '1234-1-1',
+      );
+      addTearDown(back.dispose);
+      apiHas(cancellableJson('pending', '0.00'));
+      await back.load();
+      expect(back.payment?.stage, PaymentStage.confirming);
+      expect(back.canCancel, isFalse);
+
+      await back.cancel('0.00');
+      verifyNever(reservationService.cancelReservation(any, any));
+
+      apiHas(
+        cancellableJson(
+          'pending',
+          '0.00',
+          unapproved: [unapprovedPaymentJson('1234-1-1')],
+        ),
+      );
+      await back.payment?.refresh();
+      expect(back.canCancel, isTrue);
+
+      // On the way to the payment page there is one again.
+      final checkout = Completer<Map<String, dynamic>>();
+      when(
+        reservationService.createPayment(any),
+      ).thenAnswer((_) => checkout.future);
+      when(urlOpener.open(any)).thenAnswer((_) async => true);
+      final paying = back.pay();
+      expect(back.canCancel, isFalse);
+      checkout.complete(answered(checkoutJson()));
+      await paying;
+      expect(back.payment?.stage, PaymentStage.opened);
+      expect(back.canCancel, isFalse);
+    });
+
+    test('is too late for an active reservation for today, and there is '
+        'nothing to say of one for yesterday or of a cancelled one', () async {
+      final today = todayInColombia();
+      final yesterday = DateTime(today.year, today.month, today.day - 1);
+
+      /// Whether the page of [reservation] says that it is too late.
+      Future<bool> isTooLate(Reservation reservation) async {
+        when(
+          reservationService.fetchOneOfMine(any),
+        ).thenAnswer((_) async => reservation);
+        final page = ReservationDetailViewModel(
+          reservationService,
+          urlOpener,
+          session,
+          reservationId: reservationId,
+        );
+        addTearDown(page.dispose);
+        await page.load();
+        expect(page.canCancel, isFalse);
+        return page.isTooLateToCancel;
+      }
+
+      expect(await isTooLate(reservationOn(today)), isTrue);
+      expect(await isTooLate(reservationOn(today, status: 'pending')), isTrue);
+      expect(await isTooLate(reservationOn(yesterday)), isFalse);
+      expect(
+        await isTooLate(reservationOn(today, status: 'cancelled')),
+        isFalse,
+      );
+    });
+
+    test('is forgotten when the session closes before the API '
+        'answers', () async {
+      apiHas(cancellableJson('confirmed', '68000.00'));
+      await viewModel.load();
+      final answer = Completer<Map<String, dynamic>>();
+      when(
+        reservationService.cancelReservation(any, any),
+      ).thenAnswer((_) => answer.future);
+
+      final cancelling = viewModel.cancel('68000.00');
+      await session.expire();
+      answer.complete(rejected('Tu sesión terminó.', statusCode: 401));
+      await cancelling;
+
+      expect(viewModel.isCancelling, isFalse);
+      expect(viewModel.cancelErrorMessage, isNull);
+      expect(viewModel.reservation, isNull);
+    });
+  });
+
   group('the session', () {
     test('without one nothing is asked for, and signing in brings the '
         'reservation', () async {
@@ -440,6 +749,47 @@ void main() {
       expect(asked.single.path, '/reservas/$reservationId/pagos');
       verify(urlOpener.open(checkoutUrl)).called(1);
       verifyNever(network.get(any, headers: anyNamed('headers')));
+    });
+
+    test('cancelling sends to its own route the amount as text, as the API '
+        'wrote it', () async {
+      late Uri asked;
+      late Object? sent;
+      when(network.get(any, headers: anyNamed('headers'))).thenAnswer(
+        (_) async => jsonAnswer(200, cancellableJson('confirmed', '68000.00')),
+      );
+      when(
+        network.patch(
+          any,
+          headers: anyNamed('headers'),
+          body: anyNamed('body'),
+          encoding: anyNamed('encoding'),
+        ),
+      ).thenAnswer((invocation) async {
+        asked = invocation.positionalArguments.first as Uri;
+        sent = json.decode(invocation.namedArguments[#body] as String);
+        return jsonAnswer(200, {
+          'id': reservationId,
+          'status': 'cancelled',
+          'refund_amount': '68000.00',
+        });
+      });
+      final overTheWire = ReservationDetailViewModel(
+        ReservationService(),
+        urlOpener,
+        session,
+        reservationId: reservationId,
+      );
+      addTearDown(overTheWire.dispose);
+
+      await http.runWithClient(() async {
+        await overTheWire.load();
+        await overTheWire.cancel(overTheWire.reservation!.refundIfCancelled!);
+      }, () => network);
+
+      expect(asked.path, '/reservas/$reservationId/cancelar');
+      expect(sent, {'expected_refund': '68000.00'});
+      expect(overTheWire.wasJustCancelled, isTrue);
     });
 
     for (final statusCode in [404, 422]) {

@@ -6,9 +6,11 @@ import '../utils/date_formatter.dart';
 /// answer to creating one carries the tourist's [cedula]; a row of the
 /// tourist's own list carries [serviceName] and [createdAt] instead; one of
 /// the tourist's own asked for by its id is that same row plus its
-/// [payments] and its [unapprovedPayments]; a row of the administrator's
-/// list carries all of the first two and [touristDeletedAt]. What a shape
-/// does not bring stays `null`, and the two lists of payments, empty.
+/// [payments], its [unapprovedPayments] and what cancelling it means
+/// ([canCancel], [refundIfCancelled], [refundAmount] and [refundedAt]); a
+/// row of the administrator's list carries all of the first two and
+/// [touristDeletedAt]. What a shape does not bring stays `null`, the two
+/// lists of payments, empty, and [canCancel], `false`.
 class Reservation {
   /// Creates a reservation from values already read.
   const Reservation({
@@ -25,6 +27,10 @@ class Reservation {
     this.touristDeletedAt,
     this.payments = const [],
     this.unapprovedPayments = const [],
+    this.canCancel = false,
+    this.refundIfCancelled,
+    this.refundAmount,
+    this.refundedAt,
   });
 
   /// Reads a reservation in any of the four shapes of the API.
@@ -49,6 +55,12 @@ class Reservation {
         for (final payment in json['unapproved_payments'] as List? ?? const [])
           UnapprovedPayment.fromJson(payment as Map<String, dynamic>),
       ],
+      canCancel: json['can_cancel'] ?? false,
+      refundIfCancelled: json['refund_if_cancelled']?.toString(),
+      refundAmount: json['refund_amount'] == null
+          ? null
+          : _readAmount(json['refund_amount']),
+      refundedAt: _readUtc(json['refunded_at']),
     );
   }
 
@@ -98,6 +110,24 @@ class Reservation {
   /// Only the answer for one reservation brings them. A payment without an
   /// outcome is neither here nor in [payments].
   final List<UnapprovedPayment> unapprovedPayments;
+
+  /// Whether the API lets its tourist cancel it now. A shape that does not
+  /// say it cannot be cancelled from.
+  final bool canCancel;
+
+  /// What cancelling it now gives back, in pesos and also when it is zero,
+  /// or `null` when it cannot be cancelled. It is the text of the API,
+  /// untouched: cancelling sends it back, and the API compares it with its
+  /// own (ADR-0013).
+  final String? refundIfCancelled;
+
+  /// What its tourist is owed for having cancelled it, in pesos, or `null`
+  /// when nothing. It is not [ReservationPayment.refundDue], which is about
+  /// a payment.
+  final double? refundAmount;
+
+  /// When [refundAmount] was given back, in UTC, or `null` while it was not.
+  final DateTime? refundedAt;
 }
 
 /// A payment of a reservation that the payment gateway approved.

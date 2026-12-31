@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
+import '../models/reservation_model.dart';
 import '../models/user_model.dart';
+import '../services/reservation_service.dart';
 import '../services/session_service.dart';
 import '../services/user_service.dart';
+import '../utils/date_formatter.dart';
 import '../utils/validators.dart';
 
 /// One of the three values of the account its owner can change. The e-mail
@@ -41,13 +44,15 @@ enum ProfileSaveResult {
 
 /// State of the profile page: the account of whoever is signed in, as the
 /// API gives it, and what the person can do with it: change three of its
-/// values, close the session and, a tourist, delete the account.
+/// values, close the session and, a tourist, delete the account. Deleting it
+/// cancels no reservation, so the page asks first for the ones that are
+/// still active (ADR-0013).
 ///
 /// It does not navigate. Deleting the account closes the session here, and
 /// what it returns tells the page that it has to leave.
 class ProfileViewModel extends ChangeNotifier {
   /// Creates the ViewModel with no account loaded yet.
-  ProfileViewModel(this._userService, this._session);
+  ProfileViewModel(this._userService, this._reservationService, this._session);
 
   /// The role of whoever books, the only one that can delete its account.
   static const String _touristRole = 'tourist';
@@ -60,6 +65,7 @@ class ProfileViewModel extends ChangeNotifier {
   static const String _accountDeleted = 'Tu cuenta fue eliminada.';
 
   final UserService _userService;
+  final ReservationService _reservationService;
   final SessionService _session;
 
   UserModel? _user;
@@ -69,6 +75,7 @@ class ProfileViewModel extends ChangeNotifier {
   ProfileSaveResult? _saveResult;
   String? _saveErrorMessage;
   final Map<ProfileField, String> _rejections = {};
+  bool _isCheckingReservations = false;
   bool _isDeleting = false;
   String? _deleteErrorMessage;
   bool _isDisposed = false;
@@ -101,10 +108,15 @@ class ProfileViewModel extends ChangeNotifier {
   /// API refuses it to an administrative account.
   bool get canDeleteAccount => isTourist;
 
+  /// Whether the active reservations are being asked for, before deleting
+  /// the account.
+  bool get isCheckingReservations => _isCheckingReservations;
+
   /// Whether the account is being deleted, or already was.
   bool get isDeleting => _isDeleting;
 
-  /// What the API said when it did not delete the account, or `null`.
+  /// Why the account was not deleted, or `null`: what the API said when it
+  /// refused, or when its reservations could not be read.
   String? get deleteErrorMessage => _deleteErrorMessage;
 
   /// Asks the API for the account of whoever is signed in. It is also how a
@@ -210,6 +222,37 @@ class ProfileViewModel extends ChangeNotifier {
     final data = result['data'];
     if (data is Map<String, dynamic>) _user = UserModel.fromJson(data);
     return _endSave(ProfileSaveResult.saved);
+  }
+
+  /// The reservations of the tourist that are still active, from today on,
+  /// or `null` when they could not be read, or are already being asked for.
+  /// A failure is never an empty list: [deleteErrorMessage] says why, and the
+  /// account must not be deleted without knowing.
+  Future<List<Reservation>?> fetchActiveReservations() async {
+    if (_isCheckingReservations) return null;
+    _isCheckingReservations = true;
+    _deleteErrorMessage = null;
+    _notify();
+
+    List<Reservation>? active;
+    try {
+      active = await _reservationService.fetchMine();
+    } catch (e) {
+      _deleteErrorMessage = e.toString().replaceAll('Exception: ', '');
+    }
+    _isCheckingReservations = false;
+    _notify();
+    return active;
+  }
+
+  /// The ones of [active] that can still be cancelled: those from tomorrow
+  /// on. One for today no longer can.
+  List<Reservation> cancellableAmong(List<Reservation> active) {
+    final today = todayInColombia();
+    return [
+      for (final reservation in active)
+        if (reservation.reservationDate.isAfter(today)) reservation,
+    ];
   }
 
   /// Deletes the account and closes the session. Returns what the API said

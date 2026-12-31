@@ -1,16 +1,18 @@
 import 'package:ecotur_app/services/session_service.dart';
+import 'package:ecotur_app/utils/date_formatter.dart';
 import 'package:ecotur_app/view_models/profile_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'checkout_viewmodel_test.dart' show answered, rejected;
+import 'reservation_detail_viewmodel_test.dart' show reservationOn;
 import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
-// The service of the accounts is doubled. The session is a real one over
-// empty storage: that saving leaves it open and deleting closes it is part
-// of what is checked.
+// The services of the accounts and of the reservations are doubled. The
+// session is a real one over empty storage: that saving leaves it open and
+// deleting closes it is part of what is checked.
 
 /// The cédula of the account of [profileJson].
 const String cedula = '1234567890';
@@ -32,6 +34,7 @@ Map<String, dynamic> profileJson([Map<String, dynamic> changes = const {}]) => {
 
 void main() {
   late MockUserService userService;
+  late MockReservationService reservationService;
   late SessionService session;
   late ProfileViewModel viewModel;
 
@@ -39,9 +42,10 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     userService = MockUserService();
+    reservationService = MockReservationService();
     session = SessionService();
     await session.establishSession(tokenWith({'role': 'tourist'}));
-    viewModel = ProfileViewModel(userService, session);
+    viewModel = ProfileViewModel(userService, reservationService, session);
   });
 
   tearDown(() => viewModel.dispose());
@@ -189,6 +193,47 @@ void main() {
       expect(viewModel.rejectionOf(ProfileField.firstName), isNull);
       expect(viewModel.user?.firstName, 'Ana');
       expect(session.isAuthenticated, isTrue);
+    });
+  });
+
+  group('the active reservations', () {
+    test('are the ones the API lists without a group, and only those after '
+        'today can still be cancelled', () async {
+      final today = todayInColombia();
+      final forToday = reservationOn(today, id: 41);
+      final forTomorrow = reservationOn(
+        DateTime(today.year, today.month, today.day + 1),
+        id: 42,
+      );
+      when(
+        reservationService.fetchMine(),
+      ).thenAnswer((_) async => [forToday, forTomorrow]);
+
+      final asking = viewModel.fetchActiveReservations();
+      expect(viewModel.isCheckingReservations, isTrue);
+      final active = await asking;
+
+      expect(active, [forToday, forTomorrow]);
+      expect(viewModel.cancellableAmong(active!), [forTomorrow]);
+      expect(viewModel.isCheckingReservations, isFalse);
+      expect(viewModel.deleteErrorMessage, isNull);
+    });
+
+    test('that could not be read are null and not an empty list, and it says '
+        'why until they are read', () async {
+      when(
+        reservationService.fetchMine(),
+      ).thenAnswer((_) async => throw Exception('Sin respuesta.'));
+
+      expect(await viewModel.fetchActiveReservations(), isNull);
+
+      expect(viewModel.deleteErrorMessage, 'Sin respuesta.');
+      expect(viewModel.isCheckingReservations, isFalse);
+
+      when(reservationService.fetchMine()).thenAnswer((_) async => []);
+
+      expect(await viewModel.fetchActiveReservations(), isEmpty);
+      expect(viewModel.deleteErrorMessage, isNull);
     });
   });
 

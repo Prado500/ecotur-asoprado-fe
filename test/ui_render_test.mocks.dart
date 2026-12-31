@@ -491,6 +491,22 @@ class MockReservationService extends _i1.Mock
           as _i4.Future<Map<String, dynamic>>);
 
   @override
+  _i4.Future<Map<String, dynamic>> cancelReservation(
+    int? reservationId,
+    String? expectedRefund,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#cancelReservation, [
+              reservationId,
+              expectedRefund,
+            ]),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
+
+  @override
   _i4.Future<List<_i2.Reservation>> fetchMine({
     String? group,
     String? status,
