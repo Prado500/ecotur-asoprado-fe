@@ -2639,7 +2639,7 @@ ADR-0010. Ya no está bloqueada. Lo que sigue en este apartado es la redacción 
 - Rutas hijas y `GoRouterState.uri` · `go_router` 17.5.0 · https://pub.dev/packages/go_router/versions/17.5.0
 
 ### Fase J — Dar el marco a la administración, contar las reservas y listarlas
-**Antes va la fase I6, el retoque tras la primera parte de la parada de I4: está entera en la Enmienda 17 (al final de este plan). Parada visual: sí.**
+**Antes van las fases I6 e I7, los retoques tras la primera parte de la parada de I4: están enteras en las Enmiendas 17 y 18 (al final de este plan). Parada visual: sí, las dos.**
 
 **No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
 **Encargo de diseño** (adenda, punto 6: pantallas 8 y 12, y "el administrador navega con el mismo marco").
@@ -3886,3 +3886,94 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
       ```
   13. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I4`, y `current_target` es `Fase_I6`: lo escribió la sesión Mentor con esta enmienda. **Línea base:**
       456 pruebas y 84 `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**
+- **Enmienda 18 (31 dic, 14:39): fase I7, la flecha del navegador lleva a la reserva y no a confirmarla otra vez.** **La escribe la sesión Mentor y vale desde que David hace el commit que la trae.**
+  Va antes que J. Esta enmienda es la fase entera. **Dicta la forma, y está medida:** la sesión hizo estos cambios en una copia de `a70b3eb`, con 473 pruebas en verde, y los miró en Chrome a 1280 y a 375 px con una API falsa.
+  David aprobó la opción A a las 14:39.
+  **De dónde sale** (parada de I6, 31 dic, 11:49 a 12:03; bitácora `2026-12-31`): David pagó, volvió con la flecha y la página se cargó de cero. **Medido después, con el cliente compilado:** en la dirección de confirmar, una
+  carga de cero ofrece "Confirmar y pagar" como si no hubiera reserva. Al tocarlo, quien no ha pagado lee "Ya tiene una reserva sin pagar…", y **quien ya pagó lee "La fecha elegida ya está reservada para este paquete",
+  y esa reserva es la suya.** La API impide reservar dos veces; lo que falla es lo que se lee. Tampoco sale ahí el aviso del rechazo de I6, que la página del detalle sí da al cargar de cero.
+  1. **Qué cambia (ADR-0012).** "Confirmar y pagar" sigue siendo un toque. La página de confirmar solo crea la reserva; en cuanto la API la da, **el detalle de esa reserva ocupa su lugar en la misma entrada del historial**
+     (`Router.neglect`), muestra la reserva sin volver a pedirla, pide el pago y abre Wompi. Ejemplo: de `/paquetes/84/reservar?fecha=2027-01-18` se pasa a `/mis-reservas/47`, y de ahí a Wompi. La flecha vuelve a
+     `/mis-reservas/47`, y otra vez la flecha, a `/paquetes/84`.
+  2. **Se paga una sola vez por toque.** El encargo de pagar viaja en el `extra` de la navegación, con un tipo propio, y se pierde al recargar y al volver: ni la flecha, ni recargar, ni "adelante" llevan otra vez a Wompi. Nunca va
+     en la dirección.
+  3. **Cómo, por archivo:**
+     - `lib/app_router.dart`: `class NewReservation` con la `Reservation` creada, junto a `EntryNotice`; `_newReservationIn(Object? extra)`, como `_noticeIn`; el detalle recibe `newReservation`, y la página de confirmar deja de
+       recibir `urlOpenerService`.
+     - `lib/view_models/checkout_viewmodel.dart`: solo crea. Pierde `UrlOpenerService` y `payment`; `reservation` es la que dio la API. Creada la reserva, `isConfirming` sigue en `true`: el botón no vuelve a activarse
+       mientras cambia la página. Lo de después de un 409, 400 o 422 no cambia.
+     - `lib/screens/checkout_screen.dart`: el botón llama a un `_confirm()` que espera al ViewModel y, si hay reserva y la página sigue abierta, navega con `Router.neglect`. Se van el aviso verde "Tu reserva está creada…", el
+       título "Tu reserva", la fila "Estado" y el panel de pago.
+     - `lib/view_models/reservation_detail_viewmodel.dart`: parámetro opcional `newReservation`; con él, la reserva y su pago están desde el principio, y `load()` no la pide.
+     - `lib/screens/reservation_detail_screen.dart`: parámetro opcional `newReservation`; si viene, `initState` llama una vez a `pay()`. `didUpdateWidget` no lo vuelve a usar.
+  4. **Lo que se pierde, aceptado por David:** la página "Tu reserva" con su aviso verde. Quien vuelve lee "Pendiente de pago" y el aviso que toque.
+  5. **Archivos (9), en un commit:** los cinco de `lib/` del punto 3; `test/checkout_viewmodel_test.dart`, `test/reservation_detail_viewmodel_test.dart` y `test/booking_flow_test.dart`; y
+     `docs/adr/0012-al-reservar-la-direccion-pasa-a-ser-la-de-la-reserva.md`. Ningún paquete y ningún ADR anterior se tocan.
+  6. **Pruebas que cambian:**
+     - En `checkout_viewmodel_test.dart` se va el grupo "the only tap" (6 pruebas): el pago ya no es de ese ViewModel, y lo que comprobaba pasa al detalle y a las de pantalla. Las demás pierden lo del pago; la que
+       crea la reserva exige ahora que siga confirmando, y la del servicio real, una sola petición.
+     - En `booking_flow_test.dart`, tres buscan claves que se van (`checkout_reservation_created` y el total en `checkout_summary`): buscan las del detalle (`reservation_detail`, `reservation_data`) y, en la del toque único, la dirección
+       nueva. Lo demás que exigen no se afloja.
+  7. **Pruebas que se añaden (4):**
+     - `ReservationDetailViewModel`: con una reserva recién creada, no la pide a la API ni paga por su cuenta; si pedir el pago falla, reintentar pide solo el pago.
+     - De pantalla: tras confirmar, el navegador recibe una sola dirección, la del detalle, y como reemplazo; y abrir otra vez esa dirección no pide otro pago ni abre nada. Y quien sale antes de que la API responda no
+       es llevado a pagar.
+     - **Medido en la copia:** quitar `Router.neglect`, no pagar al llegar al detalle, o pagar siempre al abrirlo hace fallar alguna.
+  8. **Criterio de aceptación** (los números, medidos en la copia): `grep -rn "Router.neglect(" lib | wc -l` da 3 (hoy, 2); `grep -rn "NewReservation(" lib | wc -l` da 2 (hoy, 0);
+     `grep -rn "checkout_reservation_created" lib test | wc -l` da 0 (hoy, 3); `grep -rn "PaymentPanel(viewModel" lib | wc -l` da 2 (hoy, 3);
+     `grep -n "UrlOpener" lib/screens/checkout_screen.dart lib/view_models/checkout_viewmodel.dart | wc -l` da 0 (hoy, 3); `grep -rn "_apiClient\." lib/services | wc -l` sigue en 32; los ADR 0001 a 0011, sin cambios; la comprobación de
+     interfaz da 0 sobre las dos pantallas; compuerta en PASS, con 473 pruebas y 89 `testWidgets` como mínimo (hoy, 475 y 87: se van 6 y entran 4).
+  9. **Parada visual: sí,** y sirve también para lo que falta de la de I6. En el equipo de David, con su túnel y con `flutter run --release -d web-server --web-port 3000`, a 1280 y a 375 px: "Confirmar y pagar" y volver con la flecha
+     sin pagar; pagar con la tarjeta que se rechaza y volver con la flecha; recargar; pagar bien y volver con la flecha. En las cuatro la dirección es la de la reserva y nada lleva otra vez a Wompi.
+     **Sin `--release` no se prueba esta vuelta:** `flutter run` deja de servir la página si se pasa un rato fuera de ella (medido: 60 segundos), y no es un fallo de la aplicación.
+  10. **Fuera de alcance:** cancelar una reserva `(backlog FE-32)`; el texto de la API cuando la fecha está tomada; que la lista de "Mis reservas" hable de un rechazo; cambiar el backend.
+  11. **ADR-0012.** Este texto entra en el commit:
+      ```markdown
+      # ADR-0012 — Al reservar, la dirección pasa a ser la de la reserva
+
+      - **Estado:** aceptada (David, 31 dic 2026, al aprobar la fase I7 del plan de FE-29; bitácora `2026-12-31`).
+      - **Cambia:** el punto 3 de ADR-0008, que contaba los usos de `Router.neglect` (ADR-0010 añadió el segundo; este es el tercero). Lo demás de ADR-0008, ADR-0010 y ADR-0011 sigue vigente.
+      - **Ámbito:** qué dirección queda en el navegador cuando un turista confirma una reserva y sale a pagarla.
+
+      ## Contexto
+
+      - El pago se abre en la misma pestaña (ADR-0010). Con la flecha del navegador se vuelve a la dirección de la que se salió, que era la de confirmar.
+      - El navegador a veces conserva la página en memoria y a veces la carga de cero, y el cliente no lo decide. De cero, la página de confirmar no sabe que ya hay una reserva y ofrece crearla otra vez.
+      - La API no deja reservar dos veces, pero a quien acaba de pagar le contesta que la fecha ya está reservada, sin decir que es suya.
+
+      ## Decisión
+
+      1. **En cuanto la API crea la reserva, su página ocupa el lugar de la de confirmar,** en la misma entrada del historial (`Router.neglect`), y es ella la que lleva a pagar. Sigue siendo un toque.
+      2. **El encargo de pagar viaja en el `extra` de la navegación, no en la dirección.** Se pierde al recargar y al volver: nadie es llevado a pagar dos veces por un solo toque.
+      3. **La página de confirmar solo crea.** Lo que pasa con el pago se dice en un solo sitio, la página de la reserva, también cuando falla.
+
+      ## Consecuencias
+
+      - Volver con la flecha dice lo mismo con la página en memoria que cargada de cero.
+      - "Atrás" desde la reserva lleva al paquete, y no a confirmarla. En Android, y con la flecha de la página, a "Mis reservas".
+      - Se pierde la página "Tu reserva" con su aviso de reserva creada.
+      - Quien cierra la página de confirmar antes de que la API conteste no es llevado a pagar: la reserva está en su lista.
+
+      ## Alternativas descartadas
+
+      - **Dejar la dirección y preguntar a la API, al abrir, si esa reserva ya existe:** añade una consulta cada vez y deja dos páginas que cuentan lo mismo.
+      - **Escribir en la dirección que hay que pagar:** recargar o volver llevaría otra vez a Wompi.
+      - **Impedir que el navegador cargue de cero:** no está en manos del cliente.
+      ```
+  12. **Commit:**
+      ```text
+      fix(payments): hand over to the reservation before paying it
+
+      The payment page opens in the same tab, so the arrow of the browser led
+      back to the address that confirms a booking. Loaded from scratch, that
+      page offered to book again, and whoever had just paid was told that the
+      day was taken: by themselves (ADR-0012).
+      - The page of the new reservation takes the place of that one in the
+        history of the browser, and is the one that takes the tourist to pay.
+      - The order to pay travels with the navigation and not in the address:
+        neither a reload nor coming back takes anyone to pay again.
+      - The page that confirms only creates the reservation, so what happens to
+        a payment is told in a single place.
+      ```
+  13. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I6`, y `current_target` es `Fase_I7`: lo escribió la sesión Mentor con esta enmienda, con el permiso de David. **Línea base:**
+      475 pruebas y 87 `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**

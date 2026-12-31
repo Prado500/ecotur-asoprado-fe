@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_J",
+  "current_target": "Fase_I7",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -91,6 +91,11 @@
       "status": "completed",
       "commit": "65f4432, 384d842",
       "description": "Retoque tras la primera parte de la parada de I4, entero en la Enmienda 17 del plan: un intento de pago rechazado se dice también al volver con la flecha del navegador o al recargar (ADR-0011), una petición sin respuesta termina a los 30 segundos, y el icono de los botones que llevan a la página de pago. Dos commits, 7 archivos previstos. Va antes que J. Parada visual: sí."
+    },
+    "Fase_I7": {
+      "status": "pending",
+      "commit": null,
+      "description": "Al crear una reserva, la página de su detalle ocupa el lugar de la de confirmar en el historial del navegador y es la que lleva a pagar (ADR-0012), para que volver de Wompi con la flecha no ofrezca reservar otra vez. Entera en la Enmienda 18 del plan. Un commit, 9 archivos previstos. Va antes que J. Parada visual: sí."
     },
     "Fase_J": {
       "status": "pending",
