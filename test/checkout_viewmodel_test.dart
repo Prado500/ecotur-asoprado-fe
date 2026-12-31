@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:ecotur_app/models/reservation_model.dart';
 import 'package:ecotur_app/services/reservation_service.dart';
 import 'package:ecotur_app/view_models/checkout_viewmodel.dart';
-import 'package:ecotur_app/view_models/payment_viewmodel.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client_test.mocks.dart';
 import 'catalog_service_test.dart' show jsonAnswer;
+import 'payment_viewmodel_test.dart' show listedReservation;
 import 'ui_render_test.mocks.dart';
 
 /// The address of the payment page of [checkoutJson], with what a real one
@@ -64,15 +65,12 @@ void main() {
   const reservationId = 77;
 
   late MockReservationService reservationService;
-  late MockUrlOpenerService urlOpener;
   late CheckoutViewModel viewModel;
 
   setUp(() {
     reservationService = MockReservationService();
-    urlOpener = MockUrlOpenerService();
     viewModel = CheckoutViewModel(
       reservationService,
-      urlOpener,
       serviceId: packageId,
       day: day,
     );
@@ -87,23 +85,25 @@ void main() {
     ).thenAnswer((_) async => result);
   }
 
-  /// Makes the API answer [result] to asking for the checkout.
-  void checkoutAnswers(Map<String, dynamic> result) {
-    when(reservationService.createPayment(any)).thenAnswer((_) async => result);
+  /// Makes the API list [unpaid] when the unpaid reservations of the
+  /// tourist are asked for.
+  void unpaidOnesAre(Future<List<Reservation>> Function() unpaid) {
+    when(
+      reservationService.fetchMine(group: 'all', status: 'pending'),
+    ).thenAnswer((_) => unpaid());
   }
 
   group('confirm', () {
-    test('creates the reservation of the package for the day, exposes it '
-        'and stops confirming', () async {
+    test('creates the reservation of the package for the day and exposes it, '
+        'still confirming so the button takes no other tap', () async {
       creatingAnswers(answered(reservationJson()));
-      checkoutAnswers(answered(checkoutJson()));
 
       await viewModel.confirm();
 
       verify(reservationService.createReservation(packageId, day)).called(1);
       expect(viewModel.reservation?.id, reservationId);
       expect(viewModel.reservation?.totalAmount, 85000);
-      expect(viewModel.isConfirming, isFalse);
+      expect(viewModel.isConfirming, isTrue);
       expect(viewModel.errorMessage, isNull);
       expect(viewModel.needsAnotherDate, isFalse);
     });
@@ -113,12 +113,12 @@ void main() {
       creatingAnswers(
         rejected('Ya tienes una reserva para esa fecha.', statusCode: 409),
       );
+      unpaidOnesAre(() async => []);
 
       await viewModel.confirm();
 
       expect(viewModel.errorMessage, 'Ya tienes una reserva para esa fecha.');
       expect(viewModel.reservation, isNull);
-      expect(viewModel.payment, isNull);
       expect(viewModel.needsAnotherDate, isFalse);
       expect(viewModel.isConfirming, isFalse);
     });
@@ -136,6 +136,14 @@ void main() {
         expect(viewModel.needsAnotherDate, isTrue);
         expect(viewModel.reservation, isNull);
         expect(viewModel.isConfirming, isFalse);
+        // The way out is another day: no other reservation is looked for.
+        expect(viewModel.unpaidReservation, isNull);
+        verifyNever(
+          reservationService.fetchMine(
+            group: anyNamed('group'),
+            status: anyNamed('status'),
+          ),
+        );
       });
     }
 
@@ -149,7 +157,6 @@ void main() {
       expect(viewModel.reservation, isNull);
 
       creatingAnswers(answered(reservationJson()));
-      checkoutAnswers(answered(checkoutJson()));
       await viewModel.confirm();
 
       expect(viewModel.errorMessage, isNull);
@@ -158,7 +165,7 @@ void main() {
     });
 
     test('an answer without the fields of a reservation is told as '
-        'unreadable, and nothing is asked for after it', () async {
+        'unreadable, and leaves no reservation', () async {
       creatingAnswers(answered({'id': reservationId}));
 
       await viewModel.confirm();
@@ -166,7 +173,6 @@ void main() {
       expect(viewModel.errorMessage, isNotNull);
       expect(viewModel.reservation, isNull);
       expect(viewModel.isConfirming, isFalse);
-      verifyNever(reservationService.createPayment(any));
     });
 
     test('a second tap while the request lasts does not create another '
@@ -175,7 +181,6 @@ void main() {
       when(
         reservationService.createReservation(any, any),
       ).thenAnswer((_) => answer.future);
-      checkoutAnswers(answered(checkoutJson()));
 
       final firstTap = viewModel.confirm();
       expect(viewModel.isConfirming, isTrue);
@@ -188,79 +193,71 @@ void main() {
 
     test('once the reservation exists, another tap creates nothing', () async {
       creatingAnswers(answered(reservationJson()));
-      checkoutAnswers(answered(checkoutJson()));
       await viewModel.confirm();
 
       await viewModel.confirm();
 
       verify(reservationService.createReservation(any, any)).called(1);
-      verify(reservationService.createPayment(any)).called(1);
     });
   });
 
-  // Paying takes two taps: the first one creates the reservation and, with
-  // it, asks for the checkout without anyone calling again.
-  group('the two taps', () {
-    test('with the reservation created the checkout is asked for once, with '
-        'its id and without another call', () async {
-      creatingAnswers(answered(reservationJson()));
-      checkoutAnswers(answered(checkoutJson()));
+  // The API answers 409 for several reasons and tells none apart. Only an
+  // unpaid reservation changes what the page offers.
+  group('after a 409', () {
+    const message = 'Tienes una reserva pendiente de pago.';
+
+    setUp(() => creatingAnswers(rejected(message, statusCode: 409)));
+
+    test('with an unpaid reservation it exposes that one next to the message '
+        'of the API', () async {
+      unpaidOnesAre(() async => [listedReservation('pending', id: 41)]);
 
       await viewModel.confirm();
 
-      verify(reservationService.createPayment(reservationId)).called(1);
-      expect(viewModel.payment?.stage, PaymentStage.ready);
-      expect(viewModel.payment?.checkoutUrl, checkoutUrl);
-      // Asking for the checkout opens nothing: that takes the second tap.
-      verifyNever(urlOpener.open(any));
+      expect(viewModel.unpaidReservation?.id, 41);
+      expect(viewModel.errorMessage, message);
+      expect(viewModel.reservation, isNull);
+      expect(viewModel.isConfirming, isFalse);
     });
 
-    test('when creating the reservation fails the checkout is not asked '
-        'for', () async {
-      creatingAnswers(
-        rejected('Ya tienes una reserva para esa fecha.', statusCode: 409),
+    test('without an unpaid reservation it exposes none, and the message '
+        'stays', () async {
+      unpaidOnesAre(() async => []);
+
+      await viewModel.confirm();
+
+      expect(viewModel.unpaidReservation, isNull);
+      expect(viewModel.errorMessage, message);
+      expect(viewModel.needsAnotherDate, isFalse);
+      expect(viewModel.isConfirming, isFalse);
+    });
+
+    test('when the unpaid ones cannot be asked for it exposes none, and the '
+        'message of the booking stays', () async {
+      unpaidOnesAre(() async => throw Exception('Sin respuesta.'));
+
+      await viewModel.confirm();
+
+      expect(viewModel.unpaidReservation, isNull);
+      expect(viewModel.errorMessage, message);
+      expect(viewModel.isConfirming, isFalse);
+    });
+
+    test('it is still confirming until the unpaid ones are known', () async {
+      final unpaid = Completer<List<Reservation>>();
+      unpaidOnesAre(() => unpaid.future);
+
+      final confirming = viewModel.confirm();
+      await untilCalled(
+        reservationService.fetchMine(group: 'all', status: 'pending'),
       );
 
-      await viewModel.confirm();
+      expect(viewModel.isConfirming, isTrue);
 
-      verifyNever(reservationService.createPayment(any));
-    });
+      unpaid.complete([]);
+      await confirming;
 
-    test('when asking for the checkout fails the reservation stays exposed, '
-        'and trying again asks for the checkout and creates no other '
-        'reservation', () async {
-      creatingAnswers(answered(reservationJson()));
-      checkoutAnswers(rejected('No recibimos respuesta del servidor.'));
-
-      await viewModel.confirm();
-
-      expect(viewModel.reservation?.id, reservationId);
-      expect(viewModel.payment?.stage, PaymentStage.failed);
-      expect(
-        viewModel.payment?.errorMessage,
-        'No recibimos respuesta del servidor.',
-      );
-
-      checkoutAnswers(answered(checkoutJson()));
-      await viewModel.payment?.requestCheckout();
-
-      expect(viewModel.payment?.stage, PaymentStage.ready);
-      verify(reservationService.createPayment(reservationId)).called(2);
-      verify(reservationService.createReservation(any, any)).called(1);
-    });
-
-    test('tells its listeners what happens to the payment', () async {
-      creatingAnswers(answered(reservationJson()));
-      checkoutAnswers(rejected('No recibimos respuesta del servidor.'));
-      await viewModel.confirm();
-      var notifications = 0;
-      viewModel.addListener(() => notifications++);
-
-      checkoutAnswers(answered(checkoutJson()));
-      await viewModel.payment?.requestCheckout();
-
-      // Once when the request starts and once when it is answered.
-      expect(notifications, 2);
+      expect(viewModel.isConfirming, isFalse);
     });
   });
 
@@ -278,9 +275,8 @@ void main() {
       network = MockClient();
     });
 
-    test('creating sends the id of the package and the day as '
-        'AAAA-MM-DD, and the checkout is asked for at the route of the new '
-        'reservation', () async {
+    test('creating sends the id of the package and the day as AAAA-MM-DD, '
+        'and is the only request', () async {
       final sent = <(Uri, Object?)>[];
       when(
         network.post(
@@ -292,13 +288,10 @@ void main() {
       ).thenAnswer((invocation) async {
         final uri = invocation.positionalArguments.first as Uri;
         sent.add((uri, json.decode(invocation.namedArguments[#body])));
-        return uri.path.endsWith('/pagos')
-            ? jsonAnswer(201, checkoutJson())
-            : jsonAnswer(201, reservationJson());
+        return jsonAnswer(201, reservationJson());
       });
       final overTheWire = CheckoutViewModel(
         ReservationService(),
-        urlOpener,
         serviceId: packageId,
         // A day and a month of one digit: the API takes them with zeros.
         day: DateTime(2027, 3, 5),
@@ -307,14 +300,10 @@ void main() {
 
       await http.runWithClient(overTheWire.confirm, () => network);
 
-      expect(sent, hasLength(2));
-      expect(sent[0].$1.path, '/reservas/');
-      expect(sent[0].$2, {
-        'service_id': packageId,
-        'reservation_date': '2027-03-05',
-      });
-      expect(sent[1].$1.path, '/reservas/$reservationId/pagos');
-      expect(overTheWire.payment?.stage, PaymentStage.ready);
+      final (uri, body) = sent.single;
+      expect(uri.path, '/reservas/');
+      expect(body, {'service_id': packageId, 'reservation_date': '2027-03-05'});
+      expect(overTheWire.reservation?.id, reservationId);
     });
   });
 }

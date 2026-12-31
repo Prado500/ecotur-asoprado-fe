@@ -49,7 +49,7 @@ void main() {
       expect(viewModel.errorMessage, isNull);
     });
 
-    test('a failure exposes the message of the API and offers to ask for '
+    test('a link the API rejects exposes its message and offers to ask for '
         'another link', () async {
       when(authService.verifyEmail(any)).thenAnswer(
         (_) async => rejected(
@@ -70,6 +70,40 @@ void main() {
       );
       expect(viewModel.offersResend, isTrue);
       expect(viewModel.isLoading, isFalse);
+    });
+
+    test('without an answer the reason stays and no other link is offered: '
+        'this one may still be good', () async {
+      when(authService.verifyEmail(any)).thenAnswer(
+        (_) async => rejected('No recibimos respuesta del servidor.'),
+      );
+
+      await viewModel.performVerification();
+
+      expect(viewModel.errorMessage, 'No recibimos respuesta del servidor.');
+      expect(viewModel.offersResend, isFalse);
+      expect(viewModel.isVerified, isFalse);
+      expect(viewModel.isLoading, isFalse);
+    });
+
+    test('with a 500 the reason stays and no other link is offered, and '
+        'trying again can still verify', () async {
+      when(authService.verifyEmail(any)).thenAnswer(
+        (_) async => rejected('Error en el servidor.', statusCode: 500),
+      );
+
+      await viewModel.performVerification();
+
+      expect(viewModel.errorMessage, 'Error en el servidor.');
+      expect(viewModel.offersResend, isFalse);
+
+      when(
+        authService.verifyEmail(any),
+      ).thenAnswer((_) async => answered({'message': 'Listo.'}));
+      await viewModel.performVerification();
+
+      expect(viewModel.isVerified, isTrue);
+      expect(viewModel.errorMessage, isNull);
     });
 
     test('while the token is being sent it is loading and is not sent '

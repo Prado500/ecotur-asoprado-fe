@@ -67,6 +67,36 @@
       "commit": "e8c04f2",
       "description": "Mis reservas (cuatro grupos, pagar una pendiente) y perfil con datos reales, edición y eliminación; la contraseña, en el marco."
     },
+    "Fase_I2": {
+      "status": "completed",
+      "commit": "5bb048f, 2d9f4d0",
+      "description": "Registro con las dos versiones (términos y política) y sin data_consent, el logo del diálogo de ingreso solo en teléfono, y la barra de reservar que se detiene encima del pie. 12 archivos previstos. Parada visual: no (se mira con I3)."
+    },
+    "Fase_I3": {
+      "status": "completed",
+      "commit": "ea59eda, 94ec8ff",
+      "description": "\"Mis reservas\" completa: grupo \"Todas\" con filtros por estado y fechas, detalle con dirección propia y sus pagos, \"Ver mi reserva\" tras un 409, y el aviso de cada vista de un paquete. Dos commits, 24 archivos previstos, con regla de parada. Parada visual: sí; recoge I2, el perfil y los 375 px."
+    },
+    "Fase_I5": {
+      "status": "completed",
+      "commit": "34f6bd7, 2f08889",
+      "description": "Retoque tras la parada de I3, entero en la Enmienda 15 del plan: el correo de solo lectura en el perfil, el aviso al eliminar la cuenta, la verificación con una sola indicación y la barra con el logo solo, la línea bajo la cabecera del ingreso y el registro, 48 px antes del pie en \"Mis reservas\" y \"Celular\" en el registro. Dos commits, 14 archivos previstos. Va antes que I4. Parada visual: sí."
+    },
+    "Fase_I4": {
+      "status": "completed",
+      "commit": "5d86456",
+      "description": "Pagar en la misma pestaña con un toque y volver de Wompi al detalle de la reserva que se pagó, que pide la sesión ahí mismo si no la hay (ADR-0010). Entera en la Enmienda 16 del plan, que levanta el bloqueo. 18 archivos previstos. Parada visual: sí, en dos partes: en local antes del PR, y la vuelta real en develop."
+    },
+    "Fase_I6": {
+      "status": "completed",
+      "commit": "65f4432, 384d842",
+      "description": "Retoque tras la primera parte de la parada de I4, entero en la Enmienda 17 del plan: un intento de pago rechazado se dice también al volver con la flecha del navegador o al recargar (ADR-0011), una petición sin respuesta termina a los 30 segundos, y el icono de los botones que llevan a la página de pago. Dos commits, 7 archivos previstos. Va antes que J. Parada visual: sí."
+    },
+    "Fase_I7": {
+      "status": "completed",
+      "commit": "d489126",
+      "description": "Al crear una reserva, la página de su detalle ocupa el lugar de la de confirmar en el historial del navegador y es la que lleva a pagar (ADR-0012), para que volver de Wompi con la flecha no ofrezca reservar otra vez. Entera en la Enmienda 18 del plan. Un commit, 9 archivos previstos. Va antes que J. Parada visual: sí."
+    },
     "Fase_J": {
       "status": "pending",
       "commit": null,
@@ -84,6 +114,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I COMPLETA en e8c04f2 (feat(account): add my reservations and a profile with real data). 11 archivos de los 14 previstos (no hizo falta tocar catalog_screen.dart, lib/theme/ ni los dobles generados). /mis-reservas (solo turista con sesión; ruta hija de /) lista los cuatro grupos de 20 en 20 con \"Ver más\", y una pendiente lleva el PaymentPanel de G; /perfil carga GET /usuarios/mi-perfil, edita con PATCH solo lo que cambió, cierra sesión y, a un turista, le deja eliminar la cuenta tras confirmar; cambiar el correo y eliminar cierran la sesión y la portada lo dice (EntryNotice en extra); la contraseña vive dentro de AppShell con sus textos. Criterio de la fase: entero. Compuerta: formato 0, análisis 0, 356 pruebas (326 + 30); 57 testWidgets (ninguna nueva: el plan no pide de pantalla aquí). PARADA VISUAL: sí (Enmienda 10): David mira G, H e I a 375 y a 1280 px antes de J. Dudas para David en handoff-I.md: un botón naranja \"Pagar\" por cada reserva pendiente; el total sale dos veces en una pendiente; un teléfono vaciado viaja como phone: null (el contrato no lo dice). current_target pasa a Fase_J.",
+  "last_handoff": "Fase I7 completa en un commit, d489126: al crear una reserva, la página de su detalle ocupa el lugar de la de confirmar en la misma entrada del historial y es la que lleva a pagar (ADR-0012). 9 archivos. Compuerta: formato 0, análisis 0, 474 pruebas; 89 testWidgets. Parada visual: SÍ, antes de Fase_J, y sirve para lo que falta de la de I6; falta que David la mire. Sigue pendiente la segunda parte de la de I4, en develop.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }

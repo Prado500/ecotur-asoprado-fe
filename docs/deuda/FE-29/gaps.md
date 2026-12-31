@@ -1058,3 +1058,330 @@ Además, las dos tablas "Qué mirar a mano" de `handoff-H.md` y su tabla de text
 | Direcciones (lo de I) | Recargar conserva la página; `#/mis-reservas`, sin sesión, abre la portada | — |
 
 Además, la tabla "Qué mirar a mano" de `handoff-I.md` y su tabla de textos nuevos. Lo que pide una decisión: un botón naranja por cada reserva pendiente; el total dos veces en una pendiente; si una reserva sin pago se ve vacía a la derecha a 1280 px; y que, tras eliminar la cuenta, la portada muestra el mensaje de la API, que lleva el correo y la cédula (`app/api/routers/user.py:61-63` del backend).
+
+## Auditoría Fase I2 — 2026-12-30
+**Veredicto Fase I2: PASS (0 bloqueantes, 5 opcionales).**
+[OPCIONAL] — Fase I2 — **Con el teclado, un día del calendario puede quedar enfocado y tapado por la barra, en menos de 900 px. Declarado sin medir (Residual 2); medido aquí, y antes no pasaba.** A 375 × 667, al llegar con el tabulador al día libre, este queda de 619 a 667 px, con la barra desde 603: tapado entero. En el commit anterior a la fase (`5bb048f~1`) quedaba de 555 a 603, justo encima. Tocar la fecha en la barra sí deja los días a la vista, que es lo que pide el mínimo 5. Destino: `docs/backlog.md`, baja — `lib/widgets/common/app_shell.dart:176-218`.
+[OPCIONAL] — Fase I2 — **La barra puede lanzar un aviso de redondeo de Flutter, solo en modo de depuración. No está en el handoff.** "SliverGeometry has a paintOffset that exceeds the remainingPaintExtent": `paintOrigin` se calcula restando y Flutter vuelve a sumar, y el resultado se pasó por 3 × 10⁻¹⁵ px. Visto una vez, con el rebote de iOS; ninguna en 9.000 posiciones al azar ni en 240 lanzamientos (Android e iOS). La comprobación de Flutter que lo lanza es un `assert`, que no va en la compilación de producción. Importa porque podría poner en rojo una prueba sin motivo. Destino: `docs/backlog.md`, baja — `lib/widgets/common/app_shell.dart:200`.
+[OPCIONAL] — Fase I2 — **Cuatro comportamientos sin prueba que los proteja. No está en el handoff.** Con cada uno roto en una copia, las 365 pruebas siguen en verde: que el diálogo conserve el logo en teléfono; que "Leer la política" abra la política y no los términos; que el botón de crear la cuenta se vea deshabilitado sin los dos textos (aunque se pulse, no envía); y que llegar a "Reservar" con el tabulador no mueva la página. Los cuatro funcionan hoy (los dos primeros y el último, medidos; el tercero, leído). El plan no pide pruebas para ellos. Destino: ninguno obligatorio.
+[OPCIONAL] — Fase I2 — **Tres límites de la barra y de la casilla. Declarados (Residuales 1, 3 y 4).** Con el pie más alto que la ventana (teléfono acostado, o la letra al doble a 375 px), la barra sale por arriba al llegar al final; si el contenido no llenara la ventana, quedaría un espacio entre la barra y el pie; y un lector de pantalla oye "Leer la política" dentro del nombre de la casilla. Destino: David, en la parada de I3, el primero; `docs/backlog.md`, baja, los otros dos.
+[OPCIONAL] — Fase I2 — **Ninguno de los dos ejecutores leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** árbol limpio al empezar. `5bb048f` (12 archivos, +726 −318) y `2d9f4d0` (2 archivos, +18 −15) existen y son como dice el handoff. `ee35575` y `3dbbd38` tocan solo `handoff-I2.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensajes, comparados con `diff` contra el plan:** el de `2d9f4d0`, idéntico al de la Enmienda 13; el de `5bb048f`, idéntico salvo el punto del logo, que la Enmienda 13.3 acepta que falte. Los dos llevan además la línea `Co-Authored-By`.
+- **Archivos:** 13 en total: los 12 previstos más `test/ui_render_test.dart`, que permite la Enmienda 13. `pubspec.yaml`, `pubspec.lock` y `lib/theme/`, sin tocar.
+- **`progress.json`:** `Fase_I2` en `completed` con los dos hashes; `current_target` en `Fase_I3`; `last_handoff` presente y con cifras que coinciden; `edit_rules` idéntico (mismo `sha256`) al de antes de la fase.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `3dbbd38`):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (365 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I2: formato 0, análisis 0, 356 pruebas. Sobre los 13 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio de la fase:** `data_consent` en `lib`, 1 línea (`admin_user_form_viewmodel.dart:124`), y ese archivo sin cambios; `accepted_privacy_policy_version` en `lib/services`, 1; `_apiClient.` en `lib/services`, 30 (antes, 29); `bottomNavigationBar` en `lib/widgets/common`, 0; la frase de la casilla, 0; comprobación de interfaz sobre las dos pantallas y los tres widgets, 0, 0 y 0.
+- **Mínimos:** los cinco, presentes en el diff. El cambio de `2d9f4d0` es el que traía escrito el handoff, sin nada más.
+- **Pruebas:** existen y pasan todas las que lista el plan. `testWidgets`, de 57 a 59. Ninguna se borró: las que cambian de nombre pasan al contrato nuevo.
+- **Contrato, leído en el backend local** (`origin/develop`, `4a19778`, sin refrescar): la ruta de la política, el nombre del campo y `raw_field` son los que usa el cliente.
+- **Medido con la aplicación montada, en una copia, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - La barra, en 12 combinaciones (de 320 × 568 a 899 × 1400, con la letra a 1,0 y a 2,0), cada 41 px de recorrido: su borde de abajo es siempre el de la ventana o el de arriba del pie. Ningún desborde.
+  - Tocar la fecha a 375 px, con la letra a 1,0, deja los días enteros por encima de la barra. A 320 × 568 no caben: terminan 46 px por debajo de su borde, como dice el handoff.
+  - Pasar de 375 a 900 px y a 899: un solo `booking_submit` en cada paso. Con administrador, sin barra.
+  - El diálogo: un logo a 320 y 599 px, ninguno a 600 y 1280; la equis, 48 × 48 y a 28 px de arriba a 320 y 599.
+  - El registro a los cuatro anchos: los textos no se piden hasta abrirlo; con la política caída, un error y ninguna casilla; "Reintentar" los trae; cada enlace abre su hoja con su título y su texto; ninguna versión se ve.
+  - Un 409 con solo la política nueva, a 375 px: se desmarca solo su casilla, lo dice debajo y el formulario conserva lo escrito.
+- **Las pruebas fallan cuando deben:** de 16 roturas válidas hechas en la copia, 12 ponen en rojo alguna prueba; las otras cuatro son el tercer hallazgo.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; el ViewModel no navega.
+- **Verificación final:** no aplica; la fase I2 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend: tampoco que el registro responda 201.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I2: no.** Se mira en la de I3. La tabla del plan no tiene filas propias de I2 para la barra; estas son las del handoff, más la del plan para el registro:
+
+| Pantalla | Ancho | Qué mirar |
+|---|---|---|
+| Inicio de sesión y registro (plan) | 375 y 1280 | Un diálogo solo, sobre la página y sin foto; se cierra con la equis, con Escape y pulsando fuera, y deja a la persona donde estaba |
+| Diálogo de ingreso | 375 y 1280 | Con logo en teléfono; sin logo en escritorio, con la equis en su sitio y sin un hueco raro arriba |
+| Crear cuenta | 375 y 1280 | Las dos casillas, sus dos enlaces y sus dos hojas; **crear una cuenta contra el backend local** |
+| Crear cuenta | 375 y 1280 | Cargando; sin conexión, con "Reintentar"; una casilla sin marcar; correo ya registrado |
+| Paquete | 375 | La barra acompaña y se detiene encima del pie; tocar la fecha deja los días a la vista; con y sin día elegido; con administrador, sin barra; con el teléfono acostado, qué pasa al llegar al final |
+| Paquete | 1280 | Nada cambia: la tarjeta, sin barra |
+
+Los textos nuevos, para que David los confirme, están en la tabla "Textos nuevos que lee la persona" de `handoff-I2.md`.
+
+## Auditoría Fase I3 — 2026-12-30
+**Veredicto Fase I3: PASS (0 bloqueantes, 6 opcionales).**
+[OPCIONAL] — Fase I3 — **Nueve comportamientos de las pantallas sin prueba que los proteja. No está en el handoff.** Con cada uno roto en una copia, las 418 pruebas siguen en verde: que el detalle pinte los pagos; que pinte el aviso de devolución; que los filtros salgan solo en "Todas"; que el selector de estado filtre; que "Hasta" cambie "Hasta" y no "Desde"; que "Quitar filtros" quite algo; que "ninguna coincide" se distinga de "no tienes"; que "Ver todas las experiencias" lleve a la portada; y la frase nueva del aviso de reserva creada. Hoy funcionan: siete medidos con la aplicación montada; el de "Hasta" y el de la frase, leídos. El plan no pide prueba de pantalla para ellos; los dos primeros hablan de dinero. Destino: David decide si esos dos entran — `lib/screens/reservation_detail_screen.dart:239` y `:335`, `lib/widgets/reservations/reservation_filters.dart`, `lib/screens/my_reservations_screen.dart`.
+[OPCIONAL] — Fase I3 — **Si la reserva vence con el detalle abierto, la página dice dos cosas a la vez. No está en el handoff.** Medido: al pulsar "Pagar" y responder la API 409, el panel dice "Esta reserva ya no se puede pagar" y arriba sigue "Pendiente de pago" hasta recargar o volver. El plan no describe ese caso. Destino: `docs/backlog.md`, baja, o la fase I4, que ya lee la reserva tras un 409 — `lib/view_models/reservation_detail_viewmodel.dart:90`.
+[OPCIONAL] — Fase I3 — **Un comentario de la tarjeta dice algo que no pasa. No está en el handoff.** "A screen reader hears it as one button": medido, el botón anuncia el estado, el paquete y "Ver detalles", y la fecha, el grupo y el total quedan en tres nodos aparte; además el botón sale marcado como encabezado. Nada deja de leerse. Destino: `docs/backlog.md`, baja — `lib/widgets/reservations/reservation_card.dart:65-66`.
+[OPCIONAL] — Fase I3 — **Seis restos menores. Declarados (Residuales 1 a 6).** El comentario y el `amount` de `payment_viewmodel.dart`, viejos (el plan prohíbe tocarlo: es de I4); no se puede quitar una sola fecha; al volver del detalle la lista empieza por la primera página, y se pierde el sitio (medido: tras "Ver más", la reserva que se abrió ya no está a la vista); el `POST` de la vista lleva `{}`; el ruido en la consola de `test/package_addresses_test.dart`; y el menú del selector, más ancho que su campo. Destino: I4 el primero; David, en la parada, el segundo y el tercero; `docs/backlog.md`, baja, los demás.
+[OPCIONAL] — Fase I3 — **Un añadido que el plan no pide. Declarado.** Cuando el pago se confirma dentro del detalle, se pide la reserva una vez más para enseñar su referencia. Es corto, tiene prueba, y sin él el mínimo 3 solo se cumpliría al recargar. Destino: ninguno; se acepta salvo que David diga otra cosa — `lib/view_models/reservation_detail_viewmodel.dart:90-109`.
+[OPCIONAL] — Fase I3 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+**Opcionales de la auditoría de la fase I que esta fase cierra (Enmienda 12):** la reserva repetida entre dos páginas, RESUELTO (`ea59eda`); la prueba de pagar desde "Mis reservas", RESUELTO (`ea59eda`); el total dos veces en una pendiente, RESUELTO (`ea59eda`). Sigue el botón naranja por cada pendiente.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** al empezar, solo este `gaps.md` modificado (el bloque de I2, que se conserva). `ea59eda` (20 archivos, +2272 −155) y `94ec8ff` (5 archivos, +194 −3) existen y son como dice el handoff. `28446c6` toca solo `handoff-I3.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensajes, comparados con `diff` contra el plan:** los dos idénticos, más la línea `Co-Authored-By`.
+- **Archivos:** 24 en total, todos entre los previstos y `payment_panel.dart` (Enmienda 12.4); el primer commit, 20: la regla de parada no salta. `pubspec.yaml`, `pubspec.lock`, `lib/theme/` y `payment_viewmodel.dart`, sin tocar.
+- **`progress.json`:** JSON válido; `Fase_I3` en `completed` con los dos hashes; `current_target` en `Fase_I4`; `last_handoff` presente y con cifras que coinciden; `edit_rules` idéntico (mismo `sha256`) al de antes de la fase.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `28446c6`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (418 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I3: formato 0, análisis 0, 365 pruebas. Sobre los 24 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio de la fase:** `_apiClient\.` en `lib/services`, 31 en `ea59eda` y 32 en `94ec8ff`; `/vistas`, 1 en servicios y 0 en pantallas, ViewModels y widgets; `Ver experiencias`, 0; `'Total a pagar'`, 0; `caption: 'Precio'`, 0; `payment_amount`, 0; comprobación de interfaz sobre las tres pantallas y `lib/widgets/reservations/`, 0, 0 y 0.
+- **Mínimos y Enmienda 12:** los siete mínimos y los puntos 1 a 5 de la enmienda, presentes en el diff.
+- **Pruebas:** existen y pasan todas las que lista el plan y las dos de la enmienda. `testWidgets`, de 59 a 67. Ninguna se borró: una cambia "amount" por "total" en su nombre y lee el mismo monto en el resumen. `test/auth_flow_test.dart`, sin tocar.
+- **Contrato, leído en el backend local** (`origin/develop`, `4a19778`, sin refrescar): las dos rutas nuevas, `group=all`, `status`, `date_from`, `date_to` y los cuatro campos de cada pago son los que usa el cliente; la ruta de la vista es pública y no lee el token.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - 16 combinaciones (320, 360, 375, 599, 768, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0): la lista, "Todas", el calendario, el menú de estados, sin resultados, seis detalles (pendiente hasta "confirmando", confirmada con y sin pagos, vencida con devolución, cancelada y no encontrada) y la confirmación con 409 y con éxito. Ningún desborde.
+  - "Total" sale una sola vez en el detalle y en la confirmación. Sin pagos no se habla de pagos; sin `settled_at` no sale la fecha; el aviso de devolución, solo con `refund_due`.
+  - "Quitar filtros" devuelve también el selector a "Todos los estados". "Hasta" no deja tocar un día anterior a "Desde".
+  - La vista: una al abrir el paquete, sus fotos o la confirmación por su dirección; ninguna más al ir y volver entre el paquete y sus fotos; otra al volver a la portada y abrirlo de nuevo; ninguna con administrador ni con un paquete que no existe.
+  - Con el teclado se llega a la tarjeta y Intro abre el detalle.
+- **Las pruebas fallan cuando deben:** de 26 roturas hechas en la copia, 17 ponen en rojo alguna prueba, entre ellas las 11 que declara el handoff; las otras nueve son el primer hallazgo.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModel no navegan.
+- **Verificación final:** no aplica; la fase I3 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend en marcha: tampoco que un 409 real por una reserva sin pagar la traiga con `group=all` y `status=pending`, ni la forma real de `payments`.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I3: SÍ.** Recoge I2, el perfil y los 375 px. A 375 y a 1280 px, contra el backend local (tabla del plan, más el "Total" de la Enmienda 12):
+
+| Pantalla | Qué mirar | Estados |
+|---|---|---|
+| Crear cuenta (I2) | Las dos casillas y sus dos textos; crear una cuenta de verdad contra el backend local | Cargando; sin conexión, con "Reintentar"; una casilla sin marcar; correo ya registrado |
+| Diálogo de ingreso (I2) | Logo en teléfono; sin logo en escritorio; la equis en su sitio | — |
+| Paquete (I2) | A 375 px, la barra acompaña y se detiene encima del pie; tocar la fecha en ella deja los días a la vista | Con y sin día elegido; con un administrador, sin barra |
+| Mis reservas | Los cinco grupos; los filtros en "Todas"; "Quitar filtros" | Cargando, vacía, sin resultados, error, "Ver más" |
+| Detalle de una reserva | Abrirlo desde la tarjeta, recargar y volver | Pendiente, confirmada con su pago, vencida, cancelada; una dirección de otra cuenta |
+| Confirmar | "Total" antes de confirmar; con una reserva sin pagar, reservar otra: un aviso y "Ver mi reserva" | Fecha ocupada sin ninguna pendiente: como antes |
+| Perfil y las demás pantallas del turista | Lo que no se reportó en la parada de I, a 375 px | — |
+
+Además, con las herramientas del navegador: `POST /servicios/<id>/vistas`, una vez al abrir un paquete como visitante y ninguna como administrador. Los textos nuevos, para que David los confirme, están en la tabla "Textos nuevos que lee la persona" de `handoff-I3.md`.
+
+## Auditoría Fase I5 — 2026-12-30
+**Veredicto Fase I5: PASS (0 bloqueantes, 3 opcionales).**
+[OPCIONAL] — Fase I5 — **Un añadido que el plan no pide (declarado), y que ninguna prueba protege (no declarado).** Con un enlace rechazado la página vuelve a su principio. Es una condición más en una línea que ya existía y funciona (medido: el motivo queda a la vista en los 14 casos). Rota en una copia, las pruebas de sesión, verificación, perfil y pantallas siguen en verde. Destino: ninguno; se acepta salvo que David diga otra cosa — `lib/screens/verification_screen.dart:75`.
+[OPCIONAL] — Fase I5 — **Tres restos. Declarados (Residuales 1 a 3).** La API sigue aceptando que un turista cambie su correo (el plan lo deja fuera: es A8 de `docs/para-el-backend.md`); cuando ASOPRADO cambie el correo de una cuenta con la sesión abierta, su dueño leerá "Tu sesión terminó."; y un 4xx que no hable del enlace también quita el botón, que es lo que dicta la enmienda. Sobre el tercero, leído en el backend local: esa ruta no tiene límite de peticiones, así que hoy no da 429. Destino: A8 el primero; ninguno los otros dos.
+[OPCIONAL] — Fase I5 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `34f6bd7` (5 archivos, +135 −115) y `2f08889` (10 archivos, +266 −78) existen y son como dice el handoff. `a4894f0` toca solo `handoff-I5.md` y `progress.json`.
+- **Mensajes, comparados por programa contra el punto 13 de la Enmienda 15:** los dos idénticos, más la línea `Co-Authored-By`.
+- **Archivos:** 14, los del punto 7 y en el commit que les toca. `test/ui_render_test.dart`, `pubspec.yaml` y `lib/theme/`, sin tocar.
+- **`progress.json`:** `Fase_I5` en `completed` con los dos hashes; `current_target` en `Fase_I4`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `a4894f0`):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (423 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I5: formato 0, análisis 0, 418 pruebas. Sobre los 14 archivos: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio de la fase:** `emailChanged`, 0; `ProfileField.email`, 0; `cerraremos tu sesión`, 0; `asoprado2008`, 1; `showsNavigation: false`, 1; `const Divider()`, 1; `Teléfono`, 0; `bottom: AppSpacing.section`, 1; comprobación de interfaz sobre las cuatro pantallas y los dos widgets de `lib/widgets/auth/`, 0, 0 y 0; 423 pruebas y 72 `testWidgets` (mínimo, 422 y 72).
+- **Puntos 1 a 6 de la enmienda:** todos en el diff, con los textos dictados. El formulario del inicio de sesión conserva su encabezado y su botón secundario. El formulario de usuario del panel, que ya tiene el correo, no se tocó.
+- **Pruebas:** se fueron las dos que nombra la enmienda y ninguna más; entran siete, todas las del punto 8. Una cambió de nombre y otra mira `firstName` donde miraba `email`.
+- **Las pruebas fallan cuando deben:** de 13 roturas hechas en una copia, 8 ponen en rojo alguna prueba, y son las que tocan lo que la enmienda pide probar. De las otras cinco: volver al principio (primer hallazgo); el botón principal y la línea del diálogo, que son aspecto; rellenar el formulario tras guardar, que ya existía; y reiniciar la marca de rechazo al reintentar, que no cambia nada: tras un rechazo no hay botón.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):** 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0).
+  - Ningún desborde en el perfil, el diálogo de eliminar, la verificación (antes, sin respuesta, rechazada y con otro enlace pedido), el ingreso, su reenvío, el registro y "Mis reservas" con lista y vacía.
+  - Tras un fallo sin respuesta, el botón reintenta; si el reintento da un 400, queda solo el formulario, y pedir otro enlace desde él funciona.
+  - Del final de la lista al pie hay 48 px: es la medida que el handoff dejó sin hacer.
+- **Contrato, leído en el backend local** (`develop`, `ce29502`): un enlace vencido o inválido responde 400, y una cuenta que no existe, 404. Los dos dejan el formulario. Resuelve la duda del handoff sobre ese código.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModel no navegan.
+- **Verificación final:** no aplica; la fase I5 no es la última.
+- **Para I4, sin ser un hallazgo:** BE-105 (A1 y A2) entró en el `develop` del backend local a las 15:01 (`ce29502`, PR #137), después de escribirse la enmienda. No se auditó. I4 sigue sin aprobar y le falta el resultado de la prueba de la vuelta de Wompi.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend en marcha: tampoco que el enlace abra de verdad el programa de correo.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I5: SÍ.** A 375 y a 1280 px (punto 11 de la enmienda y tabla del handoff):
+
+| Pantalla | Qué mirar | Estados |
+|---|---|---|
+| Perfil de un turista | El correo como dato, su frase debajo y el enlace, que abre el programa de correo; guardar un nombre sigue funcionando | Con un administrador: el correo, sin la frase |
+| Diálogo de eliminar la cuenta | El texto nuevo, entero, y los dos botones | — |
+| Verificación | La barra con el logo solo, que lleva a la portada; el pie, igual | Antes de tocar; con la API apagada: motivo y botón; con un enlace vencido: motivo y formulario, con "Pedir otro enlace" en naranja; con sesión y sin ella |
+| Ingreso y registro | La línea bajo la cabecera, quietos y desplazados; en escritorio, la equis queda justo encima de ella; "Celular (opcional)" | "¿No te llegó el correo de verificación?": su formulario no cambia |
+| Mis reservas | El aire antes del pie, al final de la lista | Con lista y vacía |
+
+## Auditoría Fase I4 — 2026-12-30
+**Veredicto Fase I4: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I4 — **Tres comportamientos que funcionan y que ninguna prueba protege. No está en el handoff.** Con cada uno roto en una copia, las 456 pruebas siguen en verde: que pagar cancele la pregunta automática que estaba en espera (sin eso, el aviso de "te llevamos a pagar" cambiaría solo a "Estamos confirmando"); que la tarjeta del pago salga también al volver de Wompi a una reserva confirmada; y que el panel pinte el error cuando falla "Actualizar estado". Los tres medidos con la aplicación montada: hoy están bien. La Enmienda 16 no pide prueba para ellos. Destino: `docs/backlog.md`, baja, salvo que David quiera la segunda, que habla de dinero — `lib/view_models/payment_viewmodel.dart` (`pay`), `lib/screens/reservation_detail_screen.dart` (`_buildPaying`), `lib/widgets/reservations/payment_panel.dart` (`_buildConfirming`).
+[OPCIONAL] — Fase I4 — **Dos añadidos que el plan no pide. Declarados.** "Atrás" de Android, en la página de una reserva sin sesión, lleva a la portada; y si la persona cierra la página mientras se pide el pago, no se abre la de Wompi. Los dos son cortos, tienen prueba (rota la línea, se pone en rojo) y encajan con los puntos 2 y 8 de la enmienda. Destino: ninguno; se aceptan salvo que David diga otra cosa — `lib/screens/reservation_detail_screen.dart` (`PopScope`), `lib/view_models/payment_viewmodel.dart` (`pay`), `lib/view_models/checkout_viewmodel.dart` (`confirm`).
+[OPCIONAL] — Fase I4 — **Tres restos. Declarados (Residuales 1 a 3).** Un administrador que entra desde esa página hace que se pida la reserva una vez antes de ir a su panel; tras un 401 ahí no se dice "Tu sesión terminó."; y si se vuelve a pagar desde "Estamos confirmando" y pedir el pago falla, queda "Reintentar" y no "Actualizar estado". Ninguno contradice la enmienda. Destino: David, en la parada, el tercero; ninguno los otros dos.
+[OPCIONAL] — Fase I4 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+**Opcionales de la auditoría de I3 que esta fase cierra:** la prueba de que el detalle pinta los pagos y la del aviso de devolución, RESUELTO (`5d86456`); el detalle que decía dos cosas a la vez tras un 409 por vencida, RESUELTO (`5d86456`; medido: el estado y el panel dicen lo mismo); el comentario y el `amount` viejos de `payment_viewmodel.dart`, RESUELTO (`5d86456`).
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `5d86456` (18 archivos, +1497 −660) existe y es como dice el handoff. `7139c3f` toca solo `handoff-I4.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensaje, comparado con `diff` contra el punto 18 de la Enmienda 16:** idéntico, más la línea `Co-Authored-By`.
+- **ADR-0010, comparado con `diff` contra el punto 17:** idéntico. Los demás ADR, sin tocar.
+- **Archivos:** los 18 del punto 11, ninguno más. `pubspec.yaml`, `pubspec.lock` y `lib/theme/`, sin tocar.
+- **`progress.json`:** JSON válido; `Fase_I4` en `completed` con su hash; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `7139c3f`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (456 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I4: formato 0, análisis 0, 423 pruebas. Sobre los 17 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, 0 líneas.
+- **Criterio (punto 14):** `'_blank'`, 0; `'_self'` en servicios, 1; `se abre aparte`, 0; `30 minutos`, 1; `requestCheckout|openCheckout`, 0; `Router.neglect(`, 2; `_apiClient\.` en servicios, 32; comprobación de interfaz sobre las dos pantallas y el panel, 0, 0 y 0; 456 pruebas y 84 `testWidgets` (mínimo, 430 y 77).
+- **Puntos 1 a 10 de la enmienda:** todos en el diff. Los textos del punto 10, buscados en el código: cada uno, una vez.
+- **Pruebas:** existen y pasan todas las del punto 13. Se fueron las tres que nombra el punto 12; las demás que faltan están reescritas o juntadas con otra, como declara el handoff, dentro de los grupos que ese punto manda reescribir.
+- **Las pruebas fallan cuando deben:** de 31 roturas hechas en una copia, 27 ponen en rojo alguna prueba. De las otras cuatro, tres son el primer hallazgo y la cuarta es `'_self'`, que el ADR ya declara sin prueba.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0) y 11 estados en cada una: ningún desborde.
+  - Si una pregunta automática falla, se ve su error y la siguiente sigue en pie. Pagar antes de la primera la cancela.
+  - Si la sesión termina mientras se pide el pago, no se abre nada y la página pide entrar.
+  - `/mis-reservas` sin sesión, y un 401 en ella, siguen llevando a la portada.
+  - Un toque desde la lista abre el pago; al confirmar, la pantalla no cambia hasta que la página de pago se abre.
+- **Contrato, leído en el backend local** (`origin/develop`, `ce29502`, sin refrescar): `unapproved_payments` trae `gateway_transaction_id`, que puede ser `null`, y `status`; `redirect-url` termina en `/mis-reservas/<id de la reserva>`. Es lo que lee el cliente.
+- **`url_launcher_web` 2.4.3, leído:** abre con el nombre de ventana que se le da y responde `true` salvo con esquemas prohibidos, como dice el ADR.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModel no navegan y la pantalla no lee la sesión por su cuenta.
+- **Verificación final:** no aplica; la fase I4 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android, con Wompi ni contra un backend en marcha: tampoco que la página se abra en la misma pestaña, ni que el id que Wompi escribe en la dirección sea el que da la API.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I4: SÍ, en dos partes** (punto 15 de la enmienda y tabla del handoff).
+
+**1. En local, antes del PR, a 375 y a 1280 px.** Se pega `/#/mis-reservas/<id>?id=<transacción>&env=test` con datos de la base de David:
+
+| Pantalla | Qué mirar |
+|---|---|
+| Confirmar | El texto con los 30 minutos y "Confirmar y pagar": un toque, la misma pestaña |
+| Mis reservas y detalle | "Pagar", con un toque |
+| Vuelta, reserva pendiente recién creada, id inventado | "Estamos confirmando tu pago"; pregunta sola tres veces y se detiene. En teléfono, el pago arriba |
+| Vuelta, reserva pendiente, id de `unapproved_payments` | "Este pago no fue aprobado"; al tocar "Pagar", la dirección queda limpia, y "atrás" desde Wompi no repite el rechazo |
+| Vuelta, reserva confirmada, id de `payments` | "Tu reserva está confirmada" y la tarjeta del pago |
+| Vuelta, reserva cerrada, id de un rechazo viejo | No habla de un rechazo |
+| Sin sesión | El texto y "Iniciar sesión"; al entrar, la misma reserva |
+| Reserva de otra cuenta | "No encontramos esta reserva en tu cuenta." |
+
+**2. En `develop`, apenas entre el PR y antes de la fase J:** un pago rechazado y uno aprobado, tocando "Volver al comercio" en los dos. Que el id de la dirección aparezca en su lista.
+
+## Auditoría Fase I6 — 2026-12-31
+**Veredicto Fase I6: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I6 — **Cuatro detalles del panel que ninguna prueba protege. Dos declarados (el texto de cada caso de "volver" y el icono); dos no (la hora límite y el error al actualizar, en el aviso nuevo).** Rotos en una copia, las pruebas de pago, de pantalla y del cliente HTTP siguen en verde. El que más importa: si se intercambian los dos textos, quien vuelve sin transacción leería otra vez "Estamos confirmando tu pago", que es lo que David vio y pidió corregir. Con la aplicación montada, hoy los cuatro están bien. La enmienda no pide prueba para ellos. Destino: `docs/backlog.md`, baja, salvo que David quiera la de los textos — `lib/widgets/reservations/payment_panel.dart` (`_buildConfirming`, `_buildAttemptNotApproved`, `_buildReopenButton`).
+[OPCIONAL] — Fase I6 — **Con el aviso nuevo a la vista, volver a la aplicación pregunta a la API una vez, aunque no se haya tocado "Pagar" ahí. Declarado.** La enmienda dice "No pregunta sola"; por tiempo no lo hace (en un minuto, una consulta, la de abrir). Destino: ninguno; se acepta salvo que David diga otra cosa — `lib/view_models/payment_viewmodel.dart` (`_canRefresh`).
+[OPCIONAL] — Fase I6 — **Tres restos. Declarados (Residuales 1 a 3).** Los 30 segundos no se midieron contra `develop`; un rechazo que la página no había leído al salir a pagar otra vez cuenta como nuevo; y el límite vale también para lo que crea algo: en la administración, que no se revisó, reintentar tras una espera agotada podría repetir una operación que el servidor sí hizo. Destino: el primero, la segunda parte de la parada de I4; el tercero, tenerlo en cuenta al planear K; ninguno el segundo — `lib/abstractions/api_client.dart:177`.
+[OPCIONAL] — Fase I6 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `65f4432` (6 archivos, +343 −26) y `384d842` (2 archivos, +101 −21) existen y son como dice el handoff. `8f0371d` toca solo `handoff-I6.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensajes, comparados con `diff` contra el punto 12 de la Enmienda 17:** los dos idénticos, más la línea `Co-Authored-By`.
+- **ADR-0011, comparado con `diff` contra el punto 11:** idéntico. Los ADR 0001 a 0010, sin tocar.
+- **Archivos:** los 7 del punto 5, cada uno en su commit, y `test/reservation_detail_viewmodel_test.dart`, que ese punto permite y el handoff declara. Ninguna pantalla, `pubspec.yaml`, `pubspec.lock` ni `lib/theme/`.
+- **`progress.json`:** `Fase_I6` en `completed` con los dos hashes; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `8f0371d`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (475 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I6: formato 0, análisis 0, 456 pruebas. Sobre los 7 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio (punto 8):** `Un intento de pago no fue aprobado`, 1; `Este pago no fue aprobado`, 1; `Tu reserva sigue pendiente de pago`, 1; `Estamos confirmando tu pago`, 1; `open_in_new_outlined`, 0; `.timeout(`, 1, en `api_client.dart`; `_apiClient.` en servicios, 32; comprobación de interfaz sobre `payment_panel.dart`, 0, 0 y 0; 475 pruebas y 87 `testWidgets` (mínimo, 462 y 85).
+- **Puntos 1 a 4 de la enmienda:** todos en el diff, con los textos y las claves dictados. La subida de fotos sigue sin límite.
+- **Pruebas:** existen y pasan todas las del punto 7. Cambian las dos del punto 6 y la del archivo declarado, cuya última comprobación espera ahora el aviso nuevo: es lo que manda el punto 1 al cargar otra vez la reserva. Ninguna borrada.
+- **Las pruebas fallan cuando deben:** de 22 roturas hechas en una copia, 18 ponen en rojo alguna prueba. Las otras cuatro son el primer hallazgo.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0), con el recorrido entero en cada una: abrir con un rechazo, fallar al actualizar, pagar, volver y confirmar. Ningún desborde. Al volver no repite el rechazo viejo.
+  - Con una transacción desconocida y otro rechazo en la lista: "Estamos confirmando tu pago", tres preguntas solas y ninguna más. Si luego la API la da por rechazada, "Este pago no fue aprobado"; al pagar otra vez y volver, "Tu reserva sigue pendiente de pago".
+  - Desde "Mis reservas": al volver de pagar, la tarjeta dice el rechazo.
+  - Un 409 al pagar desde el aviso nuevo, con la reserva todavía pendiente: solo "Esta reserva ya no se puede pagar".
+- **Contrato, leído en el backend local** (`origin/develop`, `e8e9614`, sin refrescar): `unapproved_payments` trae los rechazados, anulados y fallidos; `gateway_transaction_id` puede ser `null`; un intento sin resultado no está en ninguna lista. Es lo que lee el cliente.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; el ViewModel no navega.
+- **Verificación final:** no aplica; la fase I6 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android, con Wompi ni contra un backend en marcha: tampoco si al volver con la flecha la página pregunta sola o hace falta tocar "Actualizar estado".
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I6: SÍ, antes de J.** En el equipo de David, con su túnel, a 375 y a 1280 px (punto 9 de la enmienda y tabla del handoff):
+
+| Qué hacer | Qué mirar |
+|---|---|
+| Pagar con la tarjeta que se rechaza y volver con la flecha | "Un intento de pago no fue aprobado", al volver o al tocar "Actualizar estado"; debajo, la hora límite, "Pagar" y "Actualizar estado" |
+| Recargar esa reserva | El mismo aviso, con "Pagar"; no pregunta sola |
+| Volver con la flecha sin pagar | "Tu reserva sigue pendiente de pago" |
+| Pagar bien después del rechazo y volver con la flecha | Si la página seguía abierta, no repite el rechazo viejo; queda confirmada. Si el navegador la recargó, puede repetirlo hasta que llegue el aviso de Wompi (ADR-0011) |
+| Lo mismo desde "Mis reservas" | La tarjeta sí puede decir un rechazo anterior (aceptado en el plan) |
+| "Ir a la página de pago" y "Volver a la página de pago" | El icono de tarjeta |
+| Detener el backend a mitad de una carga, o dejarlo sin contestar | A los 30 segundos como mucho, el error con "Reintentar" |
+
+La segunda parte de la parada de I4, en `develop`, sigue pendiente.
+
+## Auditoría Fase I7 — 2026-12-31
+**Veredicto Fase I7: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I7 — **Ninguna prueba cubre que la API conteste cuando la página de confirmar ya se cerró del todo. No declarado.** Hoy está bien: lo protegen dos condiciones (`mounted` en la pantalla y `_isDisposed` en el ViewModel), y con cualquiera de las dos basta. Quitando las dos en una copia, salta un error ("This widget has been unmounted") y las 67 pruebas de los tres archivos siguen en verde. Lo comprobaba una de las seis que la enmienda manda quitar; la nueva contesta durante la animación de salida, no después. La enmienda no pide más. Destino: `docs/backlog.md`, baja — `lib/screens/checkout_screen.dart` (`_confirm`), `lib/view_models/checkout_viewmodel.dart` (`confirm`).
+[OPCIONAL] — Fase I7 — **En teléfono, si pedir el pago falla, el aviso y "Reintentar" salen debajo de los datos. Declarado (Residual 2).** Medido con el motor de pruebas en una ventana de 375 × 667: el aviso va de 471 a 579 px y el botón de 653 a 701, así que el botón queda cortado; con la letra al doble, los dos quedan fuera. Destino: que David lo mire en la parada — `lib/screens/reservation_detail_screen.dart` (`_buildReservation`).
+[OPCIONAL] — Fase I7 — **La reserva recién creada se titula "Tu reserva", sin el nombre del paquete ni "Reservada el", hasta que se vuelve a leer. Declarado (Residual 1).** Confirmado en el backend: lo que contesta al crear no trae esos dos campos. Es consecuencia de no volver a pedirla, que es lo que dicta la enmienda. Destino: la parada visual — `lib/screens/reservation_detail_screen.dart` (`_unnamedPackage`).
+[OPCIONAL] — Fase I7 — **Dos añadidos del ejecutor y una lectura parcial. Declarados.** `ModalRoute.isActive` además de `mounted`: hace falta, sin él una prueba falla. Una quinta prueba, la de la ruta del pago: cubre lo que dejó de cubrir la de confirmar. No leyó el plan completo: no se encontró ningún efecto. Destino: ninguno.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `d489126` existe: 9 archivos, +340 −342, como dice el handoff. `b854dbb` toca solo `handoff-I7.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensaje, comparado con `diff` contra el punto 12 de la Enmienda 18:** idéntico, más la línea `Co-Authored-By`.
+- **ADR-0012, comparado con `diff` contra el punto 11:** idéntico. Los ADR 0001 a 0011, `pubspec.yaml`, `pubspec.lock` y `lib/theme/`, sin tocar.
+- **Archivos:** los 9 del punto 5 y ninguno más.
+- **`progress.json`:** `Fase_I7` en `completed` con su hash; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `b854dbb`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (474 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I7: formato 0, análisis 0, 475 pruebas (se van 6 y entran 5). Sobre los 8 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, 0 líneas.
+- **Criterio (punto 8):** `Router.neglect(`, 3; `NewReservation(`, 2; `checkout_reservation_created`, 0; `PaymentPanel(viewModel`, 2; `UrlOpener` en la pantalla y el ViewModel de confirmar, 0; `_apiClient.` en servicios, 32; valores a mano en las dos pantallas, 0; 474 pruebas y 89 `testWidgets` (mínimo, 473 y 89).
+- **Puntos 1 a 4 de la enmienda:** todos en el diff.
+- **Pruebas:** se va solo el grupo "the only tap", que manda quitar el punto 6. Existen y pasan las cuatro del punto 7. En las tres de pantalla que cambian de clave, lo demás que exigen sigue igual.
+- **Las pruebas fallan cuando deben:** de 17 roturas hechas en una copia, 13 ponen en rojo alguna prueba. De las otras cuatro: dos son las protecciones del primer hallazgo, quitadas de una en una; otra es una línea que ya existía antes de la fase (que el detalle siga los cambios de su pago); y la última no cambia nada, porque volver con una transacción no trae el encargo de pagar.
+- **Medido con la aplicación montada, en una copia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador), 20 pruebas temporales en verde:**
+  - 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0): confirmar, fallar al pedir el pago, reintentar y volver. Ningún desborde.
+  - Lo que se le dice al navegador: `/paquetes/8`, `/paquetes/8/reservar?fecha=…` como entrada nueva y `/mis-reservas/77` como reemplazo. El encargo se guarda como `null`. Atrás y "adelante" con ese estado: la reserva se pide otra vez, no se pide otro pago y no se abre nada.
+  - Salir antes de que la API conteste, con la flecha de la página, el botón atrás del aparato o yendo a la portada: nadie es llevado a pagar.
+  - Salir de la reserva mientras se pide el pago: no se abre nada. El botón de pagar está deshabilitado mientras dura.
+  - La sesión vence al pedir el pago: la página pide iniciar sesión y, al entrar, muestra la reserva sin pagar por su cuenta.
+  - Un 409 al pedir el pago con la reserva ya confirmada: dice que está confirmada.
+- **Contrato, leído en el backend local** (`origin/develop`, `e8e9614`, sin refrescar): los campos de la respuesta al crear son los que usa el cliente.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; el ViewModel no navega; la pantalla no llama a un servicio.
+- **Verificación final:** no aplica; la fase I7 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android, con Wompi ni contra un backend en marcha. Tampoco la vuelta real desde Wompi, que es lo que originó la fase.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I7: SÍ, antes de J; sirve también para lo que falta de la de I6.** En el equipo de David, con su túnel y con `flutter run --release -d web-server --web-port 3000`, a 1280 y a 375 px. Sin `--release` esta vuelta no se prueba (punto 9 de la enmienda y tabla del handoff):
+
+| Qué hacer | Qué mirar |
+|---|---|
+| "Confirmar y pagar" | La página pasa a ser la de la reserva y de ahí a Wompi, con un solo toque |
+| Volver con la flecha sin pagar | La dirección es `/mis-reservas/<id>`; "Pendiente de pago"; nada lleva otra vez a Wompi |
+| Otra vez la flecha | El paquete, y no la página de confirmar |
+| Pagar con la tarjeta que se rechaza y volver con la flecha | "Un intento de pago no fue aprobado", al volver o al tocar "Actualizar estado" |
+| Recargar | Lo mismo; no lleva a Wompi |
+| Pagar bien y volver con la flecha | La reserva, confirmada al volver o al actualizar; nada dice que la fecha está tomada |
+| Tocar "Confirmar y pagar" y enseguida la flecha de la página | Se queda en el paquete; la reserva está en "Mis reservas" |
+| A 375 px, que falle pedir el pago (por ejemplo, con el backend detenido justo después de crear la reserva) | Si el aviso y "Reintentar" quedan a la vista (añadido por el auditor) |
+
+La segunda parte de la parada de I4, en `develop`, sigue pendiente.

@@ -188,8 +188,9 @@ class BookingCard extends StatelessWidget {
   }
 }
 
-/// The bar that books a package on a phone, fixed at the bottom of the
-/// window: the price, the chosen day and the only orange button of the page.
+/// The bar that books a package below 900 px: the price, the chosen day and
+/// the only orange button of the page. Where it stands is up to the frame,
+/// which keeps it in view until the foot of the page arrives.
 ///
 /// The price and the day lead to the calendar, which is further down the
 /// page, so a button that waits for a day never leaves the person without a
@@ -232,53 +233,46 @@ class BookingBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          // The column keeps the bar as tall as its content: AppContent
-          // alone would take all the height the window offers.
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppContent(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        key: const Key('booking_bar_dates'),
-                        borderRadius: AppRadii.card,
-                        onTap: onChooseDate,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: AppSizes.touchTarget,
+          child: AppContent(
+            child: Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    key: const Key('booking_bar_dates'),
+                    borderRadius: AppRadii.card,
+                    onTap: onChooseDate,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: AppSizes.touchTarget,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatCop(service.basePrice),
+                            style: AppTextStyles.bodyStrong,
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                formatCop(service.basePrice),
-                                style: AppTextStyles.bodyStrong,
-                              ),
-                              Text(
-                                dayLine,
-                                style: AppTextStyles.bodySmallStrong.copyWith(
-                                  color: AppColors.info,
-                                ),
-                              ),
-                            ],
+                          Text(
+                            dayLine,
+                            style: AppTextStyles.bodySmallStrong.copyWith(
+                              color: AppColors.info,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    AppButton.primary(
-                      key: const Key('booking_submit'),
-                      label: _bookLabel,
-                      onPressed: viewModel.canBook ? onBook : null,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                AppButton.primary(
+                  key: const Key('booking_submit'),
+                  label: _bookLabel,
+                  onPressed: viewModel.canBook ? onBook : null,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -115,7 +115,7 @@ class _RegisterFormState extends State<RegisterForm> {
                 const SizedBox(height: AppSpacing.md),
                 _buildField(
                   RegisterField.phone,
-                  label: 'Teléfono (opcional)',
+                  label: 'Celular (opcional)',
                   hint: '3001234567',
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
@@ -158,14 +158,34 @@ class _RegisterFormState extends State<RegisterForm> {
                   autofillHints: const [AutofillHints.newPassword],
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                _buildTerms(context),
-                ConsentCheckbox(
+                if (_viewModel.textsStatus == LegalTextsStatus.failed)
+                  AppErrorState(
+                    key: const Key('register_terms_error'),
+                    message:
+                        'No pudimos cargar los textos que debes aceptar para '
+                        'crear tu cuenta. Sin ellos no puedes crearla.',
+                    onRetry: _viewModel.loadTexts,
+                  ),
+                _buildAcceptance(
+                  key: const Key('register_terms'),
+                  value: _viewModel.termsAccepted,
+                  onChanged: _viewModel.setTermsAccepted,
+                  label: 'Acepto los',
+                  linkLabel: 'términos y condiciones',
+                  sheetTitle: 'Términos y condiciones',
+                  text: _viewModel.termsText,
+                  errorText: _viewModel.termsError,
+                ),
+                _buildAcceptance(
                   key: const Key('register_data_consent'),
                   value: _viewModel.dataConsent,
                   onChanged: _viewModel.setDataConsent,
                   label:
                       'Acepto la política de privacidad y el tratamiento de '
                       'mis datos personales.',
+                  linkLabel: 'Leer la política',
+                  sheetTitle: 'Política de privacidad',
+                  text: _viewModel.policyText,
                   errorText: _viewModel.dataConsentError,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -184,9 +204,9 @@ class _RegisterFormState extends State<RegisterForm> {
                   key: const Key('register_submit'),
                   label: 'Crear mi cuenta',
                   isLoading: _viewModel.isLoading,
-                  // Without the terms there is no version to accept: the
+                  // Without the two texts there is nothing to accept: the
                   // button waits for them, and their place says why.
-                  onPressed: _viewModel.termsStatus == TermsStatus.ready
+                  onPressed: _viewModel.textsStatus == LegalTextsStatus.ready
                       ? _submit
                       : null,
                   expand: true,
@@ -296,33 +316,36 @@ class _RegisterFormState extends State<RegisterForm> {
     );
   }
 
-  /// The acceptance of the terms, or what stands in its place while the
-  /// terms are loading or could not be loaded.
-  Widget _buildTerms(BuildContext context) {
-    return switch (_viewModel.termsStatus) {
-      TermsStatus.loading => const Padding(
+  /// The acceptance of one of the two texts, with the link that opens it.
+  ///
+  /// While either text is on its way a placeholder holds the place of the
+  /// checkbox; if one could not be loaded there is nothing to accept, and
+  /// nothing is painted here.
+  Widget _buildAcceptance({
+    required Key key,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+    required String label,
+    required String linkLabel,
+    required String sheetTitle,
+    required String? text,
+    required String? errorText,
+  }) {
+    return switch (_viewModel.textsStatus) {
+      LegalTextsStatus.loading => const Padding(
         padding: EdgeInsets.only(bottom: AppSpacing.xs),
-        child: AppSkeleton(
-          key: Key('register_terms_loading'),
-          height: AppSizes.touchTarget,
-        ),
+        child: AppSkeleton(height: AppSizes.touchTarget),
       ),
-      TermsStatus.failed => AppErrorState(
-        key: const Key('register_terms_error'),
-        message:
-            'No pudimos cargar los términos y condiciones. Sin ellos no '
-            'puedes crear tu cuenta.',
-        onRetry: _viewModel.loadTerms,
-      ),
-      TermsStatus.ready => ConsentCheckbox(
-        key: const Key('register_terms'),
-        value: _viewModel.termsAccepted,
-        onChanged: _viewModel.setTermsAccepted,
-        label: 'Acepto los',
-        linkLabel: 'términos y condiciones',
+      LegalTextsStatus.failed => const SizedBox.shrink(),
+      LegalTextsStatus.ready => ConsentCheckbox(
+        key: key,
+        value: value,
+        onChanged: onChanged,
+        label: label,
+        linkLabel: linkLabel,
         onLinkTap: () =>
-            TermsSheet.show(context, text: _viewModel.termsText ?? ''),
-        errorText: _viewModel.termsError,
+            TermsSheet.show(context, title: sheetTitle, text: text ?? ''),
+        errorText: errorText,
       ),
     };
   }

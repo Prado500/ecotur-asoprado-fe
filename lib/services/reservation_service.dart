@@ -4,11 +4,12 @@ import '../models/reservation_model.dart';
 import '../utils/date_formatter.dart';
 
 /// Talks to the reservations resource of the API: booking, paying, the
-/// tourist's own list, the administrator's list and the counts by state.
+/// tourist's own list and one reservation of it, the administrator's list
+/// and the counts by state.
 ///
 /// The two calls that change something return the result of the HTTP client
 /// as it is, so a ViewModel can tell a 409 from a 422 by its `statusCode`.
-/// The three that read return models, or throw an [Exception] that carries
+/// The four that read return models, or throw an [Exception] that carries
 /// the message of the HTTP client.
 class ReservationService {
   final ApiClient _apiClient = ApiClient();
@@ -39,22 +40,47 @@ class ReservationService {
 
   /// The reservations of the tourist who is signed in.
   ///
-  /// [group] is `upcoming`, `past`, `cancelled` or `expired`. What is not
-  /// passed is not sent, and the API then uses its own value: the upcoming
-  /// ones, 20 at a time.
+  /// [group] is `upcoming`, `past`, `cancelled`, `expired` or `all`.
+  /// [status] is one of the four states of a reservation, and [dateFrom] and
+  /// [dateTo] are the ends of a range of days of the service, both included;
+  /// each narrows the group, so looking through every reservation asks for
+  /// `all`. What is not passed is not sent, and the API then uses its own
+  /// value: the upcoming ones, 20 at a time.
   Future<List<Reservation>> fetchMine({
     String? group,
+    String? status,
+    DateTime? dateFrom,
+    DateTime? dateTo,
     int? limit,
     int? offset,
   }) async {
     final response = await _apiClient.get(
       _withQuery('/reservas/mias', {
         'group': ?group,
+        'status': ?status,
+        'date_from': ?_day(dateFrom),
+        'date_to': ?_day(dateTo),
         'limit': ?limit?.toString(),
         'offset': ?offset?.toString(),
       }),
     );
     return _read(response, _readReservations);
+  }
+
+  /// The reservation [reservationId] of the tourist who is signed in, with
+  /// its payments, or `null` when the tourist has none with that id.
+  ///
+  /// The API answers 404 for one that does not exist and for one of someone
+  /// else, without telling them apart, and 422 for a number no reservation
+  /// can have: the three are the same absence, and not a failure.
+  Future<Reservation?> fetchOneOfMine(int reservationId) async {
+    final response = await _apiClient.get('/reservas/mias/$reservationId');
+    final statusCode = response['statusCode'];
+    if (statusCode == 404 || statusCode == 422) return null;
+    return _read(
+      response,
+      (data) => Reservation.fromJson(data as Map<String, dynamic>),
+    );
   }
 
   /// The reservations of every tourist, for an administrator.

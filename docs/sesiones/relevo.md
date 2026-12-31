@@ -1,94 +1,83 @@
 # Relevo entre sesiones Mentor
 
-> **Escrito el 29 dic 2026 a las 18:21** (hora de `date`) por la sesión Mentor que abrió el 25 dic. Se reescribe entero en cada
-> cierre; los anteriores están en el historial de `git`. **Repasado el 30 dic a las 07:57,** antes de abrir la sesión nueva. Es un punto de partida, no una fuente de verdad: si algo de aquí
-> contradice a otro archivo, manda el dueño del dato (`docs/CONTEXT.md` §0) y se le dice a David.
+> **Escrito el 30 dic 2026 a las 18:18** (hora de `date`) por la sesión Mentor que abrió ese día a las 16:48. Se reescribe entero en cada cierre; los
+> anteriores están en el historial de `git`. Es un punto de partida, no una fuente de verdad: si algo de aquí contradice a otro archivo, manda el dueño del
+> dato (`docs/CONTEXT.md` §0) y se le dice a David.
 
 ## 1. Dónde está el trabajo, y cómo comprobarlo
 
 | Afirmación | Cómo se comprueba |
 |---|---|
-| Rama `item/fe-29`, con el commit "docs(item-fe29): record the visual stop after phase I…" (`c4a67a1`) y, encima, "docs(context): gather what only the conversation knew" | `git --no-optional-locks log --oneline -4` |
-| Árbol limpio | `git --no-optional-locks status --short` |
-| La rama está en el remoto y al día | `git --no-optional-locks status -sb` nombra `origin/item/fe-29`, sin `ahead` |
-| FE-29: fases A a I hechas y auditadas en PASS. **I2, I3 e I4 están decididas y no existen en el plan:** el planificador no se ha corrido. J, K y L están escritas sobre un contrato viejo | `grep -n "### Fase" docs/deuda/FE-29/plan.md` y `gaps.md` |
-| `progress.json` apunta todavía a `Fase_J`: **no se lanza `/implementar-item FE-29`** hasta que el planificador lo pase a `Fase_I2` | `docs/deuda/FE-29/progress.json`, línea 3 |
-| Compuerta en verde, 356 pruebas (sobre `e8c04f2`) | la corre David: `dart tool/check.dart` |
+| Rama `item/fe-29`; arriba, el commit "docs(item-fe29): close the day with I4 built and audited", y debajo `7139c3f` | `git --no-optional-locks log --oneline -3` |
+| Árbol limpio, y la rama en el remoto y al día | `git --no-optional-locks status -sb` nombra `origin/item/fe-29`, sin `ahead` y sin archivos |
+| FE-29: fases A a I, I2, I3, I5 e I4 hechas y auditadas en PASS. A a I están en `develop` (PR #30); las otras cuatro, solo en la rama | `docs/deuda/FE-29/progress.json`; `git --no-optional-locks log --oneline origin/develop -1` da `038d4a3` |
+| **La parada visual de I4 está sin hacer.** Va en dos partes: en local antes del PR, y en `develop` apenas entre | punto 15 de la Enmienda 16, al final de `docs/deuda/FE-29/plan.md` |
+| `current_target` es `Fase_J`, y **J, K y L no se corren como están: no se lanza `/implementar-item FE-29`** | `progress.json`; `docs/CONTEXT.md` §4, punto 5 |
+| Compuerta en verde, 456 pruebas, 84 `testWidgets` (corrida del auditor de I4) | último bloque de `docs/deuda/FE-29/gaps.md`; la corre David: `dart tool/check.dart` |
 
 ## 2. Lo primero que hace la sesión que entra
 
-1. Llevarle a David las preguntas del apartado 4, de una en una y en pocas líneas.
-2. Darle el encargo al planificador (al final de este archivo), que él pega en Claude Code después de `/clear`.
-3. Contrastar I2, I3 e I4 con el punto 13 de la segunda adenda de `docs/deuda/FE-29/verificacion.md` antes de que las apruebe.
+**La parada visual de I4** (pagar en la misma pestaña, con un toque, y volver de Wompi a la reserva), primera parte, en el equipo de David. Se le da **un caso a la vez,** con el gesto y lo que
+debe ver, a ancho de escritorio y de teléfono. El caso 1 ya lo tiene escrito en la conversación; no lo ha hecho.
 
-**El camino, en este orden: I2, I3, I4, J, K, L.** Primero todo el turista y después todo el administrador. I4 necesita A1 y A2 del
-backend. J, K y L se reescriben durante la parada visual de I4, con otro encargo, sobre los bloques 5 a 9 de
-`docs/para-el-cliente.md` del backend y HU-07, HU-08, HU-10, HU-11 y HU-12.
+1. **Un toque, y volver sin aviso.** Reinicia el cliente en el puerto 3000. Reserva, toca "Confirmar y pagar" una vez: Wompi se abre en la misma pestaña. No paga; vuelve con "atrás"; "Mis reservas",
+   "Ver detalles" en la pendiente; pega `?id=prueba-123&env=test` al final de la dirección. Debe decir "Estamos confirmando tu pago"; el botón carga solo tres veces, en unos 16 segundos, y se detiene.
+   Si Wompi responde 403, el backend local está mandando la vuelta a `localhost`: le falta `PAYMENT_RETURN_ENABLED=false`.
+2. **Aprobado.** En una reserva ya pagada, con un `gateway_transaction_id` de su lista `payments` (la respuesta de `GET /reservas/mias/<id>`, en la pestaña de red del navegador): "Tu reserva está confirmada" y
+   la tarjeta del pago.
+3. **Rechazo viejo.** En una reserva vencida o pagada, con un id de `unapproved_payments`: no habla de un rechazo. **"Este pago no fue aprobado" solo sale con la reserva pendiente:** se ve en `develop`.
+4. **Sin sesión.** La misma dirección con la sesión cerrada: pide entrar y, al entrar, queda en esa reserva.
+5. **Reserva de otra cuenta:** "No encontramos esta reserva en tu cuenta."
+
+Además, "Pagar" con un toque desde "Mis reservas" y desde el detalle. Cada ronda deja una reserva sin pagar: **tres vencidas en 24 horas impiden reservar.**
+
+**Después, en este orden** (`docs/CONTEXT.md` §4): lo que David pida corregir; el PR a `develop`; **la segunda parte,** un pago rechazado y uno aprobado con "Volver al comercio", mirando que el id
+de la dirección esté en su lista; y el encargo que reescribe J, K y L sobre el contrato de hoy.
+
+**Tras el PR, antes de lanzar ninguna fase, se anota la base nueva de `develop`** al final de `docs/deuda/FE-29/verificacion.md` (hoy, `038d4a3`): el ejecutor la compara al arrancar y, si no coincide, se detiene.
 
 ## 3. Decidido por David y sin ejecutar
 
-- Los cinco retoques de la parada visual de la fase I, y que todo el contrato nuevo del backend entra en FE-29: punto 13.A.
-- El orden de arriba (18:20).
-- En el backend entran A1 y A2, en cuanto acabe BE-102; A7, la contraseña, solo si el 6 de enero el trabajo de grado está
-  terminado; A5, los nombres de paquetes, no entra (`docs/para-el-backend.md`).
+- La parada visual en dos partes, sin túnel (30 dic, 17:29). Los cinco casos, con datos reales de su base.
+- Un PR a `develop` al terminar I4, y otro al terminar L.
+- J, K y L se reescriben antes de correrlas. **Las devoluciones que marca un administrador `(backlog FE-35)` van en la J.**
+- **Cancelar una reserva `(backlog FE-32)`,** con el aviso al eliminar la cuenta que hace de BE-85: no se diseña hasta que el backend publique rutas y campos en su `docs/para-el-cliente.md`. A las 18:17 del 30 dic su BE-72
+  tenía las fases A a E auditadas en PASS e iba por la F, sin mezclar.
+- El backend, para el turista, hace dos cosas más y ninguna otra: BE-72 y recuperar la contraseña, con BE-108 dentro. **Si el 6 de enero no ha empezado la segunda, no se hace, ni allá ni aquí.**
 
 ## 4. Espera respuesta de David
 
-1. **El modelo del ejecutor, antes de correr I2.** `.claude/agents/fase-ejecutor.md`, línea 5, dice `model: fable`, y David lleva gastado
-   el 93 % de su cuota semanal de ese modelo. La sesión recomienda `model: opus`. Ese archivo solo lo edita él.
-2. **Su prueba de la vuelta de Wompi, antes de que el backend haga A1:** ¿respeta el `#`?, ¿vuelve también tras un rechazo? Al final de la
-   dirección de Wompi se añade `&redirect-url=http%3A%2F%2Flocalhost%3A3000%2F%23%2Fmis-reservas`; una vez con la tarjeta
-   rechazada y otra con la aprobada.
-3. **Cancelar reservas.** Recomendado: A3 (sin pagar) y la parte sin pagar de A4 entran; A6 (pagada) y B1 (la cancela ASOPRADO), solo si
-   alcanza el tiempo el 6 de enero, como A7. B1 se decide antes de reescribir la J. Ya eran filas del backend (BE-71, BE-72, BE-85).
-4. **Las fechas cerradas** (B3): ¿basta con las franjas de cada paquete, sin código?
-5. **Dos textos del pago** (13.D.2): "Precio" pasa a "Total", y el total sale una sola vez en una reserva sin pagar.
-6. **Un PR a `develop`** al terminar el camino del turista, antes de J (13.D.1).
-7. La severidad y los criterios de `(backlog FE-32)`, cancelar una reserva.
+1. **Lo que diga de la parada de I4.** Con eso se le llevan dos detalles que caben en el mismo retoque: el icono de los botones que llevan a la página de pago, que es el de "abrir en otra
+   pestaña" (`lib/widgets/reservations/payment_panel.dart`); y si gana prueba que la tarjeta del pago salga al volver de Wompi a una reserva confirmada (primer opcional de la auditoría; habla de dinero).
+2. **Cancelar por parte de ASOPRADO** (B1 de `docs/para-el-backend.md`): si entra, antes de reescribir la J.
+3. **Las fechas cerradas** (B3): ¿basta con las franjas de cada paquete, sin código?
+4. La severidad y los criterios de `(backlog FE-32)` a `(backlog FE-35)`.
+5. Qué pasa con la pantalla de contraseña si el 6 de enero el backend no ha empezado A7.
+
+De una en una. De la 2 a la 5, ninguna frena el PR.
 
 ## 5. Propuesto por la sesión y sin decidir: no presentarlo como decidido
 
-- Las recomendaciones del apartado 4 y todo el punto 13.D.
-- Que el botón "Ver mi reserva" sustituya a los otros dos (13.A.2): David pidió que no se vea atiborrado; la forma es de la sesión.
+- Juntar el icono con lo que David encuentre en la parada, en un solo retoque.
+- Dejar sin arreglar los detalles menores de `(backlog FE-34)` hasta ver si sobra tiempo.
 - El orden dentro de cada apartado de `docs/para-el-backend.md`. El orden entre apartados sí es de David.
-- Que A3 quepa en I4 si el backend la tiene para entonces; que A6 y A7 abran cada una una fase propia, al final.
 
 ## 6. Dónde se equivocó la sesión que sale, para no repetirlo
 
-- **Explicó el orden de las fases con demasiadas condiciones y códigos.** David preguntó lo mismo cinco veces en una tarde. Una
-  secuencia, sin excepciones a la vista, y los códigos (A1, I4) siempre con lo que significan al lado.
-- **Escribió que al backend le faltaban cinco cosas que ya tenía,** copiadas de un documento sin abrir el repositorio. Antes
-  de decir qué hace o no hace la API, se abre `docs/para-el-cliente.md` del backend y el código que cita.
-- **Propuso detectar un pago rechazado por el cambio de `reference`.** Daba un falso rechazo a quien paga por segunda vez en
-  la misma página de Wompi (13.A.3). No recuperar esa idea.
-- **Probó en el navegador una ruta que no existe:** `/paquetes`, sin número, lleva al inicio. Se prueba con una que esté en
-  `lib/app_router.dart`.
+- **Repitió el trabajo de los agentes:** rompió pruebas a propósito y midió desbordes en una copia, que es lo del auditor. David lo paró: "vas a haber durado mas tu haciendo comprobaciones". Lo que ningún agente
+  puede hacer es mirar la pantalla; ahí sí vale la pena compilar.
+- **Le llevó cinco decisiones juntas y con códigos,** aunque las había pedido de una en una: "no entendi ni 1". Lo que funcionó: una pregunta por mensaje, un ejemplo contado paso a paso, dos opciones con lo que se
+  pierde en cada una, y la recomendación.
+- **Trabajó 27 minutos sin decirle en qué iba.**
 
 ## 7. No comprobado
 
-- El perfil y las pantallas de G, H e I a 375 px con datos, salvo el detalle del paquete: David no las ha reportado. Se miran en la
-  parada visual de I3.
-- **A dónde avisa hoy el entorno de pruebas de Wompi.** Guarda una sola URL de eventos, y David probó el 29 dic por un túnel hacia
-  su equipo: si no la devolvió a `develop`, los pagos hechos en el cliente desplegado no se confirman.
-- Android: nadie ha instalado el APK `(backlog FE-30)`.
-- En qué va BE-102 en el backend: el 30 dic a las 07:56, con su fase D auditada en PASS (`8578cf1`).
+- **I4 contra un backend de verdad, con Wompi o en Android.** La sesión la miró en Chrome con datos inventados y una página de pago neutra.
+- **Que el id que Wompi escribe en la dirección sea el que da la API** en `unapproved_payments` o en `payments`.
+- **Qué enseña el navegador al volver con "atrás" si conserva la página en memoria:** el Chrome de la sesión la carga de nuevo.
+- **Que en `develop` quien vuelve de Wompi caiga hoy en la portada:** leído en el código del cliente publicado (`038d4a3`), que no tiene la ruta de una reserva; no visto.
+- **Que el despliegue del backend con BE-105 haya terminado bien,** y su `FRONTEND_URL` en `develop`.
+- El cliente desplegado, a ancho de teléfono; y Android: nadie ha instalado el APK `(backlog FE-30)`.
 
-**Comprobado, para que nadie lo repita:** el registro responde 422 contra el backend de hoy, hasta la fase I2; y ningún punto de A
-cambia lo que lee el camino del administrador.
-
-## Encargo al planificador
-
-```text
-Usa el subagente plan-redactor con esta instrucción:
-
-Lee entero el punto 13 de la segunda adenda de docs/deuda/FE-29/verificacion.md. En docs/deuda/FE-29/plan.md escribe tres
-fases nuevas, I2, I3 e I4, después de la I y antes de la J, con lo que 13.C dice de cada una y lo decidido en 13.A. Lo de
-13.D no está decidido: no lo des por hecho, y trae 13.D.2 como una decisión mía. El contrato se lee, en solo lectura, en
-C:\projects\ecotur-asoprado\docs\para-el-cliente.md (bloques 1, 3, 4 y 10) y en los routers y schemas de esas rutas; su
-.env no se lee. I3 e I4 llevan "Parada visual: sí". I4 queda escrita y marcada como bloqueada hasta que A1 y A2 de
-docs/para-el-backend.md estén en el backend, y propone un ADR nuevo que cambie los puntos 2, 3 y 4 de ADR-0006. J, K y L
-no se reescriben en este encargo: solo ganan una línea al principio que diga que no se ejecutan hasta que otro encargo las
-reescriba sobre el contrato de hoy. Añade las tres fases a progress.json, pendientes, con current_target en Fase_I2 y este
-orden de ejecución: I2, I3, I4, J, K, L. No escribas código de lib/ ni de
-test/. Al terminar, dime primero qué tengo que decidir yo.
-```
+**Comprobado, para que nadie lo repita:** las pantallas de I4 a 375 y a 1280 px con datos inventados (un toque, una sola pestaña, la dirección intacta, las formas de volver, tres preguntas y ninguna más, entrar desde la
+reserva y "atrás" sin repetir un rechazo). Los guiones, con lo que I4 necesitaba, van en `revision-visual.zip`, que tiene David, fuera del repositorio.

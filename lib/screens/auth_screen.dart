@@ -31,16 +31,17 @@ enum AuthMode {
 }
 
 /// Sign-in and sign-up in one dialog, painted over the page the person was
-/// on. The logo, the cross that closes and the selector stay in place; only
-/// the form below them changes between the two modes. After a sign-up, the
-/// form gives its place to the notice that says which inbox to check.
+/// on. The cross that closes and the selector stay in place; only the form
+/// below them changes between the two modes. After a sign-up, the form gives
+/// its place to the notice that says which inbox to check.
 ///
 /// From 600 px it is a dialog that hangs near the top of the window, at the
 /// width of a form, with the page in view around it. On a phone it takes
 /// the whole window, where a dialog would leave no room for the keyboard and
-/// almost nothing outside it to tap. At both sizes the cross stays in view
-/// while the form scrolls, and nothing but the logo is painted above the
-/// form.
+/// almost nothing outside it to tap; there it covers the top bar, so it
+/// carries the logo itself, which the dialog leaves to the bar behind it. At
+/// both sizes the cross stays in view while the form scrolls, and a line
+/// under it shows where the form goes out of sight.
 ///
 /// Closing it is not signing in: the cross, Escape and a tap outside leave
 /// the person where they were. Signing in closes it and says so to whoever
@@ -57,7 +58,8 @@ class AuthScreen extends StatefulWidget {
   /// Keeps the session after a sign-in; a test may pass its own.
   final SessionService? sessionService;
 
-  /// Loads the terms and sends the sign-up; a test may pass its own.
+  /// Loads the two texts of the sign-up and sends it; a test may pass its
+  /// own.
   final UserService? userService;
 
   /// Creates the authentication screen.
@@ -113,7 +115,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _resendViewModel = VerificationViewModel(authService);
 
     _registerViewModel = RegisterViewModel(widget.userService ?? UserService());
-    if (_mode == AuthMode.register) _registerViewModel.loadTerms();
+    if (_mode == AuthMode.register) _registerViewModel.loadTexts();
   }
 
   @override
@@ -150,12 +152,12 @@ class _AuthScreenState extends State<AuthScreen> {
     context.push(AppRoutes.passwordRecovery);
   }
 
-  /// Shows the form of [mode]. The terms are asked for when the sign-up
-  /// opens, not before: the sign-in does not need them.
+  /// Shows the form of [mode]. The terms and the data policy are asked for
+  /// when the sign-up opens, not before: the sign-in does not need them.
   void _switchMode(AuthMode mode) {
     if (_mode == mode) return;
     setState(() => _mode = mode);
-    if (mode == AuthMode.register) _registerViewModel.loadTerms();
+    if (mode == AuthMode.register) _registerViewModel.loadTexts();
   }
 
   /// Goes to the sign-in. After a sign-up it carries the new address over,
@@ -205,9 +207,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// The logo and the cross, which stay in place, and under them what
-  /// scrolls: the selector and the form of the current mode, or the
-  /// confirmation of a sign-up.
+  /// The cross and, on a phone, the logo, which stay in place over a line,
+  /// and under it what scrolls: the selector and the form of the current
+  /// mode, or the confirmation of a sign-up.
   Widget _buildContent({required bool isPhone}) {
     final sideInset = isPhone ? AppSpacing.md : AppSpacing.xxl;
     // The cross keeps its own margin around its drawing: the row gives it
@@ -223,12 +225,14 @@ class _AuthScreenState extends State<AuthScreen> {
             // The plate of the logo is as white as the dialog: the drawing
             // is what lines up with the form.
             left: sideInset - AppLogo.platePadding,
-            top: AppSpacing.md,
+            // Without the logo the row is only as tall as the cross, which
+            // goes down to where it stands beside the logo.
+            top: isPhone ? AppSpacing.md : AppSpacing.md + AppSpacing.sm,
             right: crossInset,
           ),
           child: Row(
             children: [
-              const AppLogo(height: _logoHeight),
+              if (isPhone) const AppLogo(height: _logoHeight),
               const Spacer(),
               IconButton(
                 key: const Key('login_close'),
@@ -244,13 +248,12 @@ class _AuthScreenState extends State<AuthScreen> {
             ],
           ),
         ),
+        const Divider(),
         Flexible(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              sideInset,
-              AppSpacing.xl,
-              sideInset,
-              AppSpacing.xl,
+            padding: EdgeInsets.symmetric(
+              horizontal: sideInset,
+              vertical: AppSpacing.xl,
             ),
             child: ListenableBuilder(
               listenable: _registerViewModel,

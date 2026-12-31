@@ -4,7 +4,9 @@ import '../services/session_service.dart';
 import '../services/user_service.dart';
 import '../utils/validators.dart';
 
-/// One of the four values of the account its owner can change.
+/// One of the three values of the account its owner can change. The e-mail
+/// address is not one of them: whoever held an open session could otherwise
+/// move the account to an address of their own.
 enum ProfileField {
   /// First names.
   firstName('first_name'),
@@ -13,10 +15,7 @@ enum ProfileField {
   lastName('last_name'),
 
   /// Mobile number, which the API does not require.
-  phone('phone'),
-
-  /// E-mail address, which is also what the person signs in with.
-  email('email');
+  phone('phone');
 
   const ProfileField(this.apiName);
 
@@ -36,26 +35,21 @@ enum ProfileSaveResult {
   /// The API saved the changes and the session goes on.
   saved,
 
-  /// The API saved a new e-mail address. The token in use carried the old
-  /// one and is worth nothing now, so the session was closed.
-  emailChanged,
-
   /// The API did not save the changes.
   failed,
 }
 
 /// State of the profile page: the account of whoever is signed in, as the
-/// API gives it, and what the person can do with it: change four of its
+/// API gives it, and what the person can do with it: change three of its
 /// values, close the session and, a tourist, delete the account.
 ///
-/// It does not navigate. Saving a new e-mail address and deleting the
-/// account close the session here, and what they return tells the page that
-/// it has to leave.
+/// It does not navigate. Deleting the account closes the session here, and
+/// what it returns tells the page that it has to leave.
 class ProfileViewModel extends ChangeNotifier {
   /// Creates the ViewModel with no account loaded yet.
   ProfileViewModel(this._userService, this._session);
 
-  /// The role of an account that can delete itself.
+  /// The role of whoever books, the only one that can delete its account.
   static const String _touristRole = 'tourist';
 
   /// What is said when the API gave no message of its own.
@@ -99,9 +93,13 @@ class ProfileViewModel extends ChangeNotifier {
   /// A rejection that names a value is in [rejectionOf].
   String? get saveErrorMessage => _saveErrorMessage;
 
+  /// Whether the account is a tourist's. A tourist asks ASOPRADO for another
+  /// e-mail address; an administrative account is ASOPRADO's own.
+  bool get isTourist => _user?.role == _touristRole;
+
   /// Whether the account can be deleted by its owner: only a tourist's. The
   /// API refuses it to an administrative account.
-  bool get canDeleteAccount => _user?.role == _touristRole;
+  bool get canDeleteAccount => isTourist;
 
   /// Whether the account is being deleted, or already was.
   bool get isDeleting => _isDeleting;
@@ -135,7 +133,6 @@ class ProfileViewModel extends ChangeNotifier {
     ProfileField.firstName => Validators.firstName(value),
     ProfileField.lastName => Validators.lastName(value),
     ProfileField.phone => Validators.optionalPhone(value),
-    ProfileField.email => Validators.email(value),
   };
 
   /// What the API said about [field] when it rejected the last attempt to
@@ -155,13 +152,11 @@ class ProfileViewModel extends ChangeNotifier {
   /// changed. A phone that was emptied goes as `null`, which is how the API
   /// gives an account without one. When the API rejects a value by its name
   /// the message stays with that value ([rejectionOf]); any other failure
-  /// is in [saveErrorMessage]. After the API saves a new e-mail address the
-  /// session is closed before this returns.
+  /// is in [saveErrorMessage].
   Future<ProfileSaveResult> save({
     required String firstName,
     required String lastName,
     required String phone,
-    required String email,
   }) async {
     final user = _user;
     if (user == null || _isSaving) return ProfileSaveResult.notSent;
@@ -170,13 +165,11 @@ class ProfileViewModel extends ChangeNotifier {
       ProfileField.firstName: firstName.trim(),
       ProfileField.lastName: lastName.trim(),
       ProfileField.phone: phone.trim(),
-      ProfileField.email: email.trim(),
     };
     final current = {
       ProfileField.firstName: user.firstName,
       ProfileField.lastName: user.lastName,
       ProfileField.phone: user.phone ?? '',
-      ProfileField.email: user.email,
     };
 
     _rejections.clear();
@@ -216,11 +209,6 @@ class ProfileViewModel extends ChangeNotifier {
 
     final data = result['data'];
     if (data is Map<String, dynamic>) _user = UserModel.fromJson(data);
-
-    if (changes.containsKey(ProfileField.email.apiName)) {
-      await _session.destroySession();
-      return _endSave(ProfileSaveResult.emailChanged);
-    }
     return _endSave(ProfileSaveResult.saved);
   }
 

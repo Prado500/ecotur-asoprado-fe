@@ -9,7 +9,8 @@ import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
 // The service of the accounts is doubled. The session is a real one over
-// empty storage: whether saving or deleting closes it is what is checked.
+// empty storage: that saving leaves it open and deleting closes it is part
+// of what is checked.
 
 /// The cédula of the account of [profileJson].
 const String cedula = '1234567890';
@@ -65,13 +66,11 @@ void main() {
     String firstName = 'Ana',
     String lastName = 'Rojas',
     String phone = '3001234567',
-    String email = 'ana@correo.com',
   }) {
     return viewModel.save(
       firstName: firstName,
       lastName: lastName,
       phone: phone,
-      email: email,
     );
   }
 
@@ -129,7 +128,7 @@ void main() {
           'phone': null,
         }),
       ).called(1);
-      // Nothing about the e-mail changed: the session goes on.
+      // Saving never closes the session.
       expect(session.isAuthenticated, isTrue);
     });
 
@@ -166,7 +165,7 @@ void main() {
         viewModel.rejectionOf(ProfileField.phone),
         'Ese celular ya está registrado.',
       );
-      expect(viewModel.rejectionOf(ProfileField.email), isNull);
+      expect(viewModel.rejectionOf(ProfileField.firstName), isNull);
       expect(viewModel.saveErrorMessage, isNull);
       expect(viewModel.isSaving, isFalse);
 
@@ -189,40 +188,6 @@ void main() {
       );
       expect(viewModel.rejectionOf(ProfileField.firstName), isNull);
       expect(viewModel.user?.firstName, 'Ana');
-      expect(session.isAuthenticated, isTrue);
-    });
-
-    test('a new e-mail address closes the session and says so', () async {
-      await loadAccount();
-      savingAnswers(answered(profileJson({'email': 'ana@nuevo.com'})));
-
-      final result = await saveWith(email: 'ana@nuevo.com');
-
-      expect(result, ProfileSaveResult.emailChanged);
-      expect(session.isAuthenticated, isFalse);
-      expect(await session.readToken(), isNull);
-      // It was closed on purpose: there is no ended session to tell about.
-      expect(session.sessionExpired, isFalse);
-      verify(
-        userService.updateUser(cedula, {'email': 'ana@nuevo.com'}),
-      ).called(1);
-    });
-
-    test('a new e-mail address the API rejects leaves the session '
-        'open', () async {
-      await loadAccount();
-      savingAnswers({
-        ...rejected('Ese correo ya está registrado.', statusCode: 422),
-        'field': 'email',
-      });
-
-      final result = await saveWith(email: 'otra@correo.com');
-
-      expect(result, ProfileSaveResult.failed);
-      expect(
-        viewModel.rejectionOf(ProfileField.email),
-        'Ese correo ya está registrado.',
-      );
       expect(session.isAuthenticated, isTrue);
     });
   });

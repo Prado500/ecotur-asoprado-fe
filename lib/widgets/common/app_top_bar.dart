@@ -11,7 +11,8 @@ import 'app_logo.dart';
 
 /// The bar at the top of every page of the frame: the logo of the client,
 /// "Experiencias" and the account, always in that order. It is as tall at
-/// every width, and so is its logo.
+/// every width, and so is its logo. A page that asks for one thing leaves
+/// the logo alone.
 ///
 /// From 900 px the account is written out; below, it is the person icon,
 /// with and without a session, so the three fit in one line of a phone
@@ -25,6 +26,7 @@ class AppTopBar extends StatelessWidget {
     required this.isSignedIn,
     required this.canOpenAdminPanel,
     required this.onSignOut,
+    this.showsNavigation = true,
     this.categories = const [],
     this.onCategorySelected,
   });
@@ -40,6 +42,10 @@ class AppTopBar extends StatelessWidget {
 
   /// Closes the session; the bar does not know how.
   final VoidCallback onSignOut;
+
+  /// Whether "Experiencias" and the account go beside the logo. Without them
+  /// the logo, which leads to the cover, is all the bar offers.
+  final bool showsNavigation;
 
   /// The categories "Experiencias" lists, as the API names them. Empty when
   /// the page does not have them.
@@ -71,25 +77,27 @@ class AppTopBar extends StatelessWidget {
           child: Row(
             children: [
               const _HomeLink(logoHeight: _logoHeight),
-              const SizedBox(width: AppSpacing.xs),
-              // Takes what the logo and the account leave, so a narrow
-              // window shortens this label instead of overflowing.
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: _ExperiencesLink(
-                    categories: categories,
-                    onCategorySelected: onCategorySelected,
+              if (showsNavigation) ...[
+                const SizedBox(width: AppSpacing.xs),
+                // Takes what the logo and the account leave, so a narrow
+                // window shortens this label instead of overflowing.
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: _ExperiencesLink(
+                      categories: categories,
+                      onCategorySelected: onCategorySelected,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              _Account(
-                isWide: isWide,
-                isSignedIn: isSignedIn,
-                canOpenAdminPanel: canOpenAdminPanel,
-                onSignOut: onSignOut,
-              ),
+                const SizedBox(width: AppSpacing.xs),
+                _Account(
+                  isWide: isWide,
+                  isSignedIn: isSignedIn,
+                  canOpenAdminPanel: canOpenAdminPanel,
+                  onSignOut: onSignOut,
+                ),
+              ],
             ],
           ),
         ),

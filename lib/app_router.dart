@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'models/reservation_model.dart';
 import 'models/tourist_service_model.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_kanban_screen.dart';
@@ -12,6 +13,7 @@ import 'screens/password_screen.dart';
 import 'screens/photo_gallery_screen.dart';
 import 'screens/photo_viewer_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/reservation_detail_screen.dart';
 import 'screens/verification_screen.dart';
 import 'services/auth_service.dart';
 import 'services/catalog_service.dart';
@@ -54,6 +56,33 @@ abstract final class AppRoutes {
   /// The reservations of the tourist who is signed in. Only they can open
   /// it: an administrator books nothing, and the API lists none for them.
   static const String myReservations = '/mis-reservas';
+
+  /// Name of the path parameter that carries the id of a reservation.
+  static const String reservationIdParameter = 'id';
+
+  /// The page of the reservation [id] of a tourist. The payment page comes
+  /// back to it, so it opens without a session and asks for one itself
+  /// (ADR-0010).
+  static String reservation(int id) => '$myReservations/$id';
+
+  /// Name of the query parameter that carries, in the address of a
+  /// reservation, the transaction the tourist comes back from the payment
+  /// page with. The gateway writes it, with others that are not read.
+  static const String transactionParameter = 'id';
+
+  /// The transaction [location] carries, or `null` when it carries none.
+  static String? returnedTransactionIn(Uri location) {
+    final transactionId = location.queryParameters[transactionParameter] ?? '';
+    return transactionId.isEmpty ? null : transactionId;
+  }
+
+  /// Whether the page at [location] asks for a session itself, keeping its
+  /// address, instead of being closed to whoever has none. Only the page of
+  /// one reservation does.
+  static bool asksForSession(Uri location) =>
+      _reservationPath.hasMatch(location.path);
+
+  static final RegExp _reservationPath = RegExp('^$myReservations/\\d+\$');
 
   /// Where the pages of the packages hang from. It has no page of its own:
   /// the packages are listed on the cover.
@@ -125,14 +154,18 @@ abstract final class AppRoutes {
   /// It is a pure function, so which screen an address leads to for each
   /// kind of session is tested without mounting a screen. An address that
   /// needs a session, or a role the person lacks, opens the entry, which
-  /// asks for nothing. The tourist's own reservations and the page that
-  /// confirms one are only for a signed-in tourist; without a day to book,
-  /// that page opens the one of its package, where a day is chosen. An
-  /// address that has no route is not its business: the router sends it to
-  /// the entry on its own.
+  /// asks for nothing. The list of the tourist's own reservations and the
+  /// page that confirms one are only for a signed-in tourist; without a day
+  /// to book, the last one opens the page of its package, where a day is
+  /// chosen. The page of one reservation also opens without a session, which
+  /// it asks for itself ([asksForSession]), but not for an administrator,
+  /// who has none. An address that has no route is not its business: the
+  /// router sends it to the entry on its own.
   ///
   /// The guard runs when an address is asked for, not when a page is closed:
-  /// a route must never ask for more than the routes declared under it.
+  /// a route must never ask for more than the routes declared under it. The
+  /// page of a reservation is the exception, and it asks for the address of
+  /// the list when it closes without a session.
   static String? redirect(
     Uri location, {
     required bool isAuthenticated,
@@ -148,7 +181,8 @@ abstract final class AppRoutes {
     if (path == profile) {
       return isAuthenticated ? null : home;
     }
-    if (path == myReservations) {
+    if (asksForSession(location)) return isAdmin ? home : null;
+    if (path == myReservations || path.startsWith('$myReservations/')) {
       return allowsBooking(isAuthenticated: isAuthenticated, role: role)
           ? null
           : home;
@@ -195,10 +229,9 @@ abstract final class AppRoutes {
 }
 
 /// What the entry tells whoever was left without a session and sent to it:
-/// because the API ended the session, because the person changed the e-mail
-/// address they sign in with, or because they deleted their account. It
-/// travels to the cover as the `extra` of the navigation, and the cover
-/// paints it above everything else.
+/// because the API ended the session, or because the person deleted their
+/// account. It travels to the cover as the `extra` of the navigation, and the
+/// cover paints it above everything else.
 ///
 /// It is told once: `extra` is lost on a reload and when the person leaves
 /// the cover.
@@ -215,14 +248,21 @@ class EntryNotice {
   static const EntryNotice sessionEnded = EntryNotice(
     'Tu sesión terminó. Inicia sesión de nuevo para continuar.',
   );
+}
 
-  /// The notice for a session the client closed after the API saved a new
-  /// e-mail address for the account: the token in use carried the old one
-  /// and the API no longer takes it.
-  static const EntryNotice emailChanged = EntryNotice(
-    'Guardamos tu correo nuevo y cerramos tu sesión. Inicia sesión de nuevo '
-    'con ese correo.',
-  );
+/// The reservation the API has just created, handed over by the page that
+/// confirms it to the page of that reservation, which takes the tourist to
+/// pay it (ADR-0012). It travels as the `extra` of the navigation.
+///
+/// Carrying it is the order to pay, so it never goes in the address: `extra`
+/// is lost on a reload and when the person comes back to the page, and
+/// neither of them takes anyone to pay again.
+class NewReservation {
+  /// Creates the order to pay [reservation].
+  const NewReservation(this.reservation);
+
+  /// The reservation, as the API answered when it created it.
+  final Reservation reservation;
 }
 
 /// The services the route table hands to the screens it mounts.
@@ -255,7 +295,8 @@ class AppServices {
   /// Books, asks for a payment and lists reservations.
   final ReservationService? reservationService;
 
-  /// Opens the payment page outside the application.
+  /// Opens the payment page, and the mail program from the profile, outside
+  /// the application.
   final UrlOpenerService? urlOpenerService;
 
   final SessionService? _session;
@@ -288,6 +329,17 @@ int _photoNumberOf(GoRouterState state) =>
 /// A number no photo has: the first photo is the 1.
 const int _noPhotoNumber = 0;
 
+/// The id the route of a reservation carries in its address. The route only
+/// matches digits; a number too long to be an id is one no reservation has.
+int _reservationIdOf(GoRouterState state) =>
+    int.tryParse(
+      state.pathParameters[AppRoutes.reservationIdParameter] ?? '',
+    ) ??
+    _noReservationId;
+
+/// An id no reservation has: the API answers it as one it does not find.
+const int _noReservationId = -1;
+
 /// A day no package can be booked for. The guard only lets the address of
 /// a checkout through with a day, so this never reaches the API from there;
 /// if it ever did, the API would reject it instead of booking some day
@@ -303,6 +355,12 @@ TouristService? _packageIn(Object? extra) =>
 /// The notice the navigation to the entry carried, or `null` when it
 /// carried none. Like the package, it is read by its type.
 EntryNotice? _noticeIn(Object? extra) => extra is EntryNotice ? extra : null;
+
+/// The reservation that was just created, or `null` when the page of a
+/// reservation was opened in any other way. Like the package, it is read by
+/// its type.
+Reservation? _newReservationIn(Object? extra) =>
+    extra is NewReservation ? extra.reservation : null;
 
 /// How long the sign-in takes to fade in over the page, and to fade out.
 const Duration _dialogFadeDuration = Duration(milliseconds: 200);
@@ -406,15 +464,40 @@ GoRouter buildAppRouter(AppServices services) {
             builder: (context, state) => ProfileScreen(
               userService: services.userService,
               sessionService: session,
+              urlOpenerService: services.urlOpenerService,
             ),
           ),
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.myReservations),
             builder: (context, state) => MyReservationsScreen(
+              // The state of a parent route carries the whole address, so
+              // it tells whether a reservation is open over the list.
+              isInFront: state.uri.path == AppRoutes.myReservations,
               reservationService: services.reservationService,
               urlOpenerService: services.urlOpenerService,
               sessionService: session,
             ),
+            routes: [
+              GoRoute(
+                // Only digits are an id: any other text has no route here.
+                path: ':${AppRoutes.reservationIdParameter}(\\d+)',
+                builder: (context, state) {
+                  final id = _reservationIdOf(state);
+                  return ReservationDetailScreen(
+                    // Another reservation starts from scratch.
+                    key: ValueKey<int>(id),
+                    reservationId: id,
+                    returnedTransactionId: AppRoutes.returnedTransactionIn(
+                      state.uri,
+                    ),
+                    newReservation: _newReservationIn(state.extra),
+                    reservationService: services.reservationService,
+                    urlOpenerService: services.urlOpenerService,
+                    sessionService: session,
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             // Only digits are an id: any other text has no route here.
@@ -448,7 +531,6 @@ GoRouter buildAppRouter(AppServices services) {
                     service: _packageIn(state.extra),
                     catalogService: publicCatalog,
                     reservationService: services.reservationService,
-                    urlOpenerService: services.urlOpenerService,
                     sessionService: session,
                   );
                 },

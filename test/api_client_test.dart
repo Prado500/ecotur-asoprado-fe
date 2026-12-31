@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:ecotur_app/abstractions/api_client.dart';
@@ -259,9 +260,93 @@ void main() {
     });
   });
 
+  // These are widget tests only for their clock, which moves when it is told
+  // to: nobody waits for thirty seconds.
+  group('ApiClient when the answer takes long', () {
+    /// The answer the network is still working on.
+    late Completer<http.Response> answer;
+
+    /// Leaves every kind of request waiting for [answer].
+    setUp(() {
+      answer = Completer();
+      when(
+        network.get(any, headers: anyNamed('headers')),
+      ).thenAnswer((_) => answer.future);
+      for (final send in [network.post, network.put, network.patch]) {
+        when(
+          send(
+            any,
+            headers: anyNamed('headers'),
+            body: anyNamed('body'),
+            encoding: anyNamed('encoding'),
+          ),
+        ).thenAnswer((_) => answer.future);
+      }
+      when(
+        network.delete(
+          any,
+          headers: anyNamed('headers'),
+          body: anyNamed('body'),
+          encoding: anyNamed('encoding'),
+        ),
+      ).thenAnswer((_) => answer.future);
+    });
+
+    for (final (method, send)
+        in <(String, Future<Map<String, dynamic>> Function(ApiClient))>[
+          ('GET', (client) => client.get('/reservas/mias')),
+          ('POST', (client) => client.post('/reservas/', {})),
+          ('PUT', (client) => client.put('/servicios/8', {})),
+          ('PATCH', (client) => client.patch('/usuarios/mi-perfil')),
+          ('DELETE', (client) => client.delete('/servicios/8')),
+        ]) {
+      testWidgets('a $method that is never answered ends after 30 seconds, as '
+          'a request that gets no response', (tester) async {
+        final client = ApiClient(session: SessionService());
+        Map<String, dynamic>? result;
+        unawaited(
+          overNetwork(() => send(client)).then((value) => result = value),
+        );
+
+        await tester.pump(const Duration(seconds: 29));
+        expect(result, isNull);
+        await tester.pump(const Duration(seconds: 1));
+
+        when(
+          network.get(any, headers: anyNamed('headers')),
+        ).thenThrow(http.ClientException('XMLHttpRequest error.'));
+        final noResponse = await overNetwork(() => client.get('/servicios/'));
+        expect(result, noResponse);
+        expect(result!.containsKey('statusCode'), isFalse);
+      });
+    }
+
+    testWidgets('one that is answered after 29 seconds arrives', (
+      tester,
+    ) async {
+      // Made here, and not in setUp, to be completed on the clock of the test.
+      answer = Completer();
+      Map<String, dynamic>? result;
+      unawaited(
+        overNetwork(
+          () => ApiClient(session: SessionService()).get('/servicios/'),
+        ).then((value) => result = value),
+      );
+
+      await tester.pump(const Duration(seconds: 29));
+      answer.complete(jsonAnswer(200, {'total': 1}));
+      await tester.pump();
+
+      expect(result, {
+        'success': true,
+        'data': {'total': 1},
+      });
+    });
+  });
+
   group('UserService sign-up payload', () {
-    test('carries the accepted terms version and no phone when there is '
-        'none', () async {
+    test('carries the two accepted versions and nothing else, without a '
+        'phone when there is none', () async {
       answerPostsWith(jsonAnswer(201, {'cedula': '1234567'}));
 
       await overNetwork(
@@ -272,8 +357,8 @@ void main() {
           firstName: 'Ana',
           lastName: 'Pérez',
           phone: '',
-          dataConsent: true,
           acceptedTermsVersion: 'borrador-1',
+          acceptedPrivacyPolicyVersion: 'politica-3',
         ),
       );
 
@@ -285,8 +370,8 @@ void main() {
         'password': 'Secreta123',
         'first_name': 'Ana',
         'last_name': 'Pérez',
-        'data_consent': true,
         'accepted_terms_version': 'borrador-1',
+        'accepted_privacy_policy_version': 'politica-3',
       });
     });
 
@@ -301,8 +386,8 @@ void main() {
           firstName: 'Ana',
           lastName: 'Pérez',
           phone: '3001234567',
-          dataConsent: true,
           acceptedTermsVersion: 'borrador-1',
+          acceptedPrivacyPolicyVersion: 'politica-3',
         ),
       );
 
@@ -327,6 +412,27 @@ void main() {
       expect(result, {
         'success': true,
         'data': {'version': 'borrador-1', 'text': '1. Uno.'},
+      });
+    });
+
+    test('asks for the data policy on its public route', () async {
+      answerGetsWith(
+        jsonAnswer(200, {'version': 'politica-3', 'text': '1. Datos.'}),
+      );
+
+      final result = await overNetwork(
+        () => UserService().fetchPrivacyPolicy(),
+      );
+
+      final uri =
+          verify(
+                network.get(captureAny, headers: anyNamed('headers')),
+              ).captured.single
+              as Uri;
+      expect(uri.path, '/usuarios/politica-de-datos');
+      expect(result, {
+        'success': true,
+        'data': {'version': 'politica-3', 'text': '1. Datos.'},
       });
     });
   });

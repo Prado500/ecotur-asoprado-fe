@@ -71,6 +71,15 @@ class MockCatalogService extends _i1.Mock implements _i3.CatalogService {
           as _i4.Future<List<DateTime>>);
 
   @override
+  _i4.Future<void> reportView(int? serviceId) =>
+      (super.noSuchMethod(
+            Invocation.method(#reportView, [serviceId]),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
   _i4.Future<Map<String, dynamic>> createService(
     Map<String, dynamic>? serviceData,
   ) =>
@@ -336,6 +345,16 @@ class MockUserService extends _i1.Mock implements _i11.UserService {
           as _i4.Future<Map<String, dynamic>>);
 
   @override
+  _i4.Future<Map<String, dynamic>> fetchPrivacyPolicy() =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchPrivacyPolicy, []),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
+
+  @override
   _i4.Future<Map<String, dynamic>> registerTourist({
     required String? cedula,
     required String? email,
@@ -343,8 +362,8 @@ class MockUserService extends _i1.Mock implements _i11.UserService {
     required String? firstName,
     required String? lastName,
     String? phone,
-    required bool? dataConsent,
-    String? acceptedTermsVersion,
+    required String? acceptedTermsVersion,
+    required String? acceptedPrivacyPolicyVersion,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#registerTourist, [], {
@@ -354,8 +373,8 @@ class MockUserService extends _i1.Mock implements _i11.UserService {
               #firstName: firstName,
               #lastName: lastName,
               #phone: phone,
-              #dataConsent: dataConsent,
               #acceptedTermsVersion: acceptedTermsVersion,
+              #acceptedPrivacyPolicyVersion: acceptedPrivacyPolicyVersion,
             }),
             returnValue: _i4.Future<Map<String, dynamic>>.value(
               <String, dynamic>{},
@@ -474,12 +493,18 @@ class MockReservationService extends _i1.Mock
   @override
   _i4.Future<List<_i2.Reservation>> fetchMine({
     String? group,
+    String? status,
+    DateTime? dateFrom,
+    DateTime? dateTo,
     int? limit,
     int? offset,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#fetchMine, [], {
               #group: group,
+              #status: status,
+              #dateFrom: dateFrom,
+              #dateTo: dateTo,
               #limit: limit,
               #offset: offset,
             }),
@@ -488,6 +513,14 @@ class MockReservationService extends _i1.Mock
             ),
           )
           as _i4.Future<List<_i2.Reservation>>);
+
+  @override
+  _i4.Future<_i2.Reservation?> fetchOneOfMine(int? reservationId) =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchOneOfMine, [reservationId]),
+            returnValue: _i4.Future<_i2.Reservation?>.value(),
+          )
+          as _i4.Future<_i2.Reservation?>);
 
   @override
   _i4.Future<List<_i2.Reservation>> fetchAll({

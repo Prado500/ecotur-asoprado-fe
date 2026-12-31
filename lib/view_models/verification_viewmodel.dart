@@ -29,6 +29,12 @@ class VerificationViewModel extends ChangeNotifier {
   static const String _failedWithoutMessage =
       'Algo salió mal. Inténtalo de nuevo.';
 
+  /// The first status code that means the request itself was refused.
+  static const int _firstRejectionCode = 400;
+
+  /// The first status code that means the server failed.
+  static const int _firstServerErrorCode = 500;
+
   final AuthService _authService;
 
   /// The token the link of the e-mail carried; empty where there is none.
@@ -37,6 +43,7 @@ class VerificationViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _verifiedMessage;
   String? _errorMessage;
+  bool _isLinkRejected = false;
   bool _isResending = false;
   String? _resendMessage;
   String? _resendError;
@@ -55,9 +62,11 @@ class VerificationViewModel extends ChangeNotifier {
   /// Why the token was not accepted, or `null`.
   String? get errorMessage => _errorMessage;
 
-  /// Whether the page offers to ask for another link: once the token was
-  /// not accepted. A link that ran out is the usual reason.
-  bool get offersResend => _errorMessage != null;
+  /// Whether the page offers to ask for another link, instead of sending the
+  /// token again: only once the API rejected the token. Without an answer, or
+  /// when the server failed, the link may still be good and what is left is
+  /// to try again.
+  bool get offersResend => _isLinkRejected;
 
   /// Whether another link is being asked for.
   bool get isResending => _isResending;
@@ -68,11 +77,13 @@ class VerificationViewModel extends ChangeNotifier {
   /// Why another link could not be asked for, or `null`.
   String? get resendError => _resendError;
 
-  /// Sends the token and keeps what the API answers.
+  /// Sends the token and keeps what the API answers. It is also how a request
+  /// that got no answer is tried again.
   Future<void> performVerification() async {
     if (_isLoading) return;
     _isLoading = true;
     _errorMessage = null;
+    _isLinkRejected = false;
     _notify();
 
     final result = await _authService.verifyEmail(token);
@@ -82,6 +93,7 @@ class VerificationViewModel extends ChangeNotifier {
       _verifiedMessage = _messageIn(result['data'], _verifiedWithoutMessage);
     } else {
       _errorMessage = result['message']?.toString() ?? _failedWithoutMessage;
+      _isLinkRejected = _isRejection(result['statusCode']);
     }
     _notify();
   }
@@ -110,6 +122,13 @@ class VerificationViewModel extends ChangeNotifier {
     }
     _notify();
   }
+
+  /// Whether [statusCode] is one the API refuses a request with, a 4xx. A
+  /// request that got no answer has none.
+  static bool _isRejection(Object? statusCode) =>
+      statusCode is int &&
+      statusCode >= _firstRejectionCode &&
+      statusCode < _firstServerErrorCode;
 
   /// The `message` the API wrote in [data], or [fallback] when it wrote
   /// none.

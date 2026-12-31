@@ -1138,3 +1138,54 @@ backend `6e3251c` en `item/be-102`, cliente `ee21c7c`): 16 rutas. Once en uso; u
 3. **La prueba de la vuelta de Wompi,** a mano y sin código: la firma no cubre `redirect-url`, así que se añade al final de
    la dirección. Falta saber si Wompi respeta el `#` y si también vuelve tras un rechazo. Pedida a David a las 15:10; sin
    resultado. El cliente abre la misma ruta con `?id=…` antes o después del `#` (probado a las 15:07).
+
+**E. Decidido por David el 30 dic (09:40), y lo medido ese día. Donde A.6, C o D digan otra cosa, manda esto.** El orden entero, en
+`docs/CONTEXT.md` §4; sus palabras, en la bitácora `2026-12-30`.
+
+1. **I2, I3 e I4 se escriben en un solo encargo.** I4 no lleva cancelar una reserva.
+2. **I4 no frena a nadie.** Si al terminar I3 el backend tiene A1 y A2, sigue I4. Si no los tiene, no se espera: se reescriben J, K y L, se
+   empieza por J, e I4 va después de L. Sustituye a la elección que C le dejaba a David.
+3. **J, K y L se reescriben cuando les toque el turno,** después de I4 o, si I4 espera, después de I3.
+4. **El PR a `develop` (responde D.1):** al terminar I4, o al terminar I3 si I4 espera. El de J, K y L va al terminar L, con su revisión hecha; si
+   I4 llegó tarde, va en ese mismo PR.
+5. **La prueba de la vuelta de Wompi (D.3) la hace David antes de que el backend empiece A1.** D.2 sigue sin decidir.
+6. **Cancelar una reserva y recuperar la contraseña no van en este encargo.** Sus fases se planean cuando el backend las tenga.
+
+Para el encargo de I2 (medido, backend `4a19778`): **`data_consent` sale del registro del turista y se queda al crear una cuenta de
+administración.** `TouristRegistration` ya no la lleva; `UserCreateByAdmin` la exige (`app/schemas/user.py:151`), y el cliente la envía en
+`lib/view_models/admin_user_form_viewmodel.dart:124`: esa línea no se toca.
+
+Para el encargo de J, K y L (dato de David, comprobado sobre `4a19778` y `038d4a3`): de las 20 rutas de administración, **el cliente no tiene código
+para dos:** `GET /reservas/por-paquete` y `GET /reservas/{id}`. Al backend no le falta nada para estas tres fases. Además, cuatro rutas que el
+cliente ya llama no envían todo lo que hoy admiten:
+
+| Ruta | Lo que el cliente no envía |
+|---|---|
+| `GET /reservas/` | `search` y `sort` (`lib/models/reservation_model.dart:165-222`) |
+| `GET /usuarios/` y `GET /usuarios/admin/eliminados` | `search`, `role`, `limit` y `offset` (`lib/services/user_service.dart:78` y `:96`) |
+| `GET /auditoria/` | `performed_by`, `action`, `date_from` y `date_to` (`lib/services/audit_service.dart:10-25`) |
+
+**F. Decidido por David el 30 dic (10:57): Wompi devuelve al detalle de la reserva que se pagó,** `/#/mis-reservas/<id de la reserva>`, y no a la lista.
+Cambia el destino de A.4. Es para probar: lo juzga en la parada visual de I4. Con esto D.3 queda respondido: la prueba de la vuelta la hizo David ese día con la
+sesión del backend. El detalle, en la Enmienda 14 del plan.
+
+## Base de `develop`, vuelta a anotar (30 dic 2026)
+
+El PR #30 mezcló en `develop` las fases A a I y movió la base. **No es una verificación nueva del ítem:** solo se anota la base y se repite la
+compuerta, porque el merge no cambió ningún archivo.
+
+- Base develop: `038d4a3`
+- `git merge-base HEAD origin/develop` es ese mismo commit: `git log origin/develop..HEAD`, en `item/fe-29`, solo da `0be1a30`, que toca `docs/`.
+  Leído por la sesión Mentor sobre la referencia local, después del `git push` de David.
+- `git diff --stat a93c102 038d4a3`, vacío: el merge no cambió nada. `git diff --stat e8c04f2 HEAD -- lib test pubspec.yaml pubspec.lock web tool`,
+  vacío: el código es el que auditó la fase I.
+- `dart tool/check.dart`, corrida por David en su equipo (salida pegada a las 09:55):
+```
+==================== RESUMEN ====================
+format    PASS  (0 files need formatting)
+analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+tests     PASS  (356 passed, 0 failed)
+=================================================
+COMPUERTA: PASS
+```
+- **La línea base para I2 es esta:** formato 0, análisis 0 y 356 pruebas. Cada PR que se mezcle en `develop` obliga a anotarla otra vez.

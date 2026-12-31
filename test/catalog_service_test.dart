@@ -224,6 +224,33 @@ void main() {
     });
   });
 
+  group('reportView', () {
+    test('posts to the route of the views of the package, and an answer '
+        'without content is enough', () async {
+      final client = MockClient();
+      final posted = <Uri>[];
+      when(
+        client.post(
+          any,
+          headers: anyNamed('headers'),
+          body: anyNamed('body'),
+          encoding: anyNamed('encoding'),
+        ),
+      ).thenAnswer((invocation) async {
+        posted.add(invocation.positionalArguments.first as Uri);
+        return http.Response('', 204);
+      });
+
+      await http.runWithClient(
+        () => CatalogService(sharesRequestsInFlight: true).reportView(8),
+        () => client,
+      );
+
+      expect(posted.single.path, '/servicios/8/vistas');
+      verifyNever(client.get(any, headers: anyNamed('headers')));
+    });
+  });
+
   group('a CatalogService built without saying so', () {
     test('sends a request for each call, also while the first is not '
         'answered', () async {

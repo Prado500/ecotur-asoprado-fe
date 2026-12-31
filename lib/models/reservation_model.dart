@@ -2,11 +2,13 @@ import '../utils/date_formatter.dart';
 
 /// A reservation: one package on one day, for the people the package fixes.
 ///
-/// The API sends it in three shapes, and this class reads the three. The
+/// The API sends it in four shapes, and this class reads the four. The
 /// answer to creating one carries the tourist's [cedula]; a row of the
-/// tourist's own list carries [serviceName] and [createdAt] instead; a row of
-/// the administrator's list carries all of them and [touristDeletedAt]. What
-/// a shape does not bring stays `null`.
+/// tourist's own list carries [serviceName] and [createdAt] instead; one of
+/// the tourist's own asked for by its id is that same row plus its
+/// [payments] and its [unapprovedPayments]; a row of the administrator's
+/// list carries all of the first two and [touristDeletedAt]. What a shape
+/// does not bring stays `null`, and the two lists of payments, empty.
 class Reservation {
   /// Creates a reservation from values already read.
   const Reservation({
@@ -21,9 +23,11 @@ class Reservation {
     this.createdAt,
     this.cedula,
     this.touristDeletedAt,
+    this.payments = const [],
+    this.unapprovedPayments = const [],
   });
 
-  /// Reads a reservation in any of the three shapes of the API.
+  /// Reads a reservation in any of the four shapes of the API.
   factory Reservation.fromJson(Map<String, dynamic> json) {
     return Reservation(
       id: json['id'] ?? 0,
@@ -37,6 +41,14 @@ class Reservation {
       createdAt: _readUtc(json['created_at']),
       cedula: json['cedula'],
       touristDeletedAt: _readUtc(json['tourist_deleted_at']),
+      payments: [
+        for (final payment in json['payments'] as List? ?? const [])
+          ReservationPayment.fromJson(payment as Map<String, dynamic>),
+      ],
+      unapprovedPayments: [
+        for (final payment in json['unapproved_payments'] as List? ?? const [])
+          UnapprovedPayment.fromJson(payment as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -76,6 +88,73 @@ class Reservation {
   /// When the tourist's account went to the bin, in UTC; `null` when it is
   /// not there. Only the administrator's list sends it.
   final DateTime? touristDeletedAt;
+
+  /// The approved payments the API has for the reservation. Only the answer
+  /// for one reservation brings them, and it may bring none, also for a
+  /// confirmed one: an empty list does not say that it was not paid.
+  final List<ReservationPayment> payments;
+
+  /// The payments of the reservation that ended without being approved.
+  /// Only the answer for one reservation brings them. A payment without an
+  /// outcome is neither here nor in [payments].
+  final List<UnapprovedPayment> unapprovedPayments;
+}
+
+/// A payment of a reservation that the payment gateway approved.
+class ReservationPayment {
+  /// Creates a payment from values already read.
+  const ReservationPayment({
+    required this.reference,
+    required this.refundDue,
+    this.gatewayTransactionId,
+    this.settledAt,
+  });
+
+  /// Reads one of the `payments` of `GET /reservas/mias/{id}`.
+  factory ReservationPayment.fromJson(Map<String, dynamic> json) {
+    return ReservationPayment(
+      reference: json['reference'] ?? '',
+      gatewayTransactionId: json['gateway_transaction_id'],
+      settledAt: _readUtc(json['settled_at']),
+      refundDue: json['refund_due'] ?? false,
+    );
+  }
+
+  /// Reference of the payment attempt.
+  final String reference;
+
+  /// Identifier the gateway gave the transaction, or `null` when the API has
+  /// none.
+  final String? gatewayTransactionId;
+
+  /// When the payment was settled, in UTC, or `null` when the API does not
+  /// say.
+  final DateTime? settledAt;
+
+  /// Whether the money arrived and has to be given back: `false` for the
+  /// payment that confirmed the reservation.
+  final bool refundDue;
+}
+
+/// A payment of a reservation that the payment gateway did not approve.
+class UnapprovedPayment {
+  /// Creates a payment from values already read.
+  const UnapprovedPayment({required this.status, this.gatewayTransactionId});
+
+  /// Reads one of the `unapproved_payments` of `GET /reservas/mias/{id}`.
+  factory UnapprovedPayment.fromJson(Map<String, dynamic> json) {
+    return UnapprovedPayment(
+      gatewayTransactionId: json['gateway_transaction_id'],
+      status: json['status'] ?? '',
+    );
+  }
+
+  /// Identifier the gateway gave the transaction, or `null` when the API has
+  /// none.
+  final String? gatewayTransactionId;
+
+  /// How it ended, as the API names it: `declined`, `voided` or `error`.
+  final String status;
 }
 
 /// How many reservations are in each state, as `GET /reservas/por-estado`

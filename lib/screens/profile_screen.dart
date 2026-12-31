@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../app_router.dart';
 import '../models/user_model.dart';
 import '../services/session_service.dart';
+import '../services/url_opener_service.dart';
 import '../services/user_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
@@ -15,28 +16,39 @@ import '../widgets/common/app_back_button.dart';
 import '../widgets/common/app_button.dart';
 import '../widgets/common/app_content.dart';
 import '../widgets/common/app_error_state.dart';
+import '../widgets/common/app_footer.dart';
+import '../widgets/common/app_link.dart';
 import '../widgets/common/app_notice.dart';
 import '../widgets/common/app_shell.dart';
 import '../widgets/common/app_skeleton.dart';
 import '../widgets/common/app_text_field.dart';
 
 /// The profile of whoever is signed in: the account as the API gives it, in
-/// a form that changes its names, its phone and its e-mail address, the way
-/// to close the session and, for a tourist, the way to delete the account.
+/// a form that changes its names and its phone, the way to close the session
+/// and, for a tourist, the way to delete the account. The e-mail address is
+/// only read, as the ID number is; a tourist is told who can change it.
 ///
 /// It paints the state of [ProfileViewModel] and decides where to go: to
 /// the cover after the session is closed, with a notice when it was closed
-/// because the e-mail address changed or the account was deleted. What goes
-/// wrong is painted next to the form, never floating.
+/// because the account was deleted. What goes wrong is painted next to the
+/// form, never floating.
 class ProfileScreen extends StatefulWidget {
   /// Creates the profile screen; a test may pass its own services.
-  const ProfileScreen({super.key, this.userService, this.sessionService});
+  const ProfileScreen({
+    super.key,
+    this.userService,
+    this.sessionService,
+    this.urlOpenerService,
+  });
 
   /// Brings, changes and deletes the account; a test may pass its own.
   final UserService? userService;
 
   /// The session this screen closes; a test may pass its own.
   final SessionService? sessionService;
+
+  /// Opens the mail program to write to ASOPRADO; a test may pass its own.
+  final UrlOpenerService? urlOpenerService;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -89,11 +101,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _controllers[ProfileField.firstName]!.text = user.firstName;
     _controllers[ProfileField.lastName]!.text = user.lastName;
     _controllers[ProfileField.phone]!.text = user.phone ?? '';
-    _controllers[ProfileField.email]!.text = user.email;
   }
 
-  /// Sends what changed. A new e-mail address closes the session: the page
-  /// leaves for the cover, which says so.
+  /// Sends what changed. Once it is saved, the form shows the account as the
+  /// API saved it.
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -101,22 +112,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       firstName: _controllers[ProfileField.firstName]!.text,
       lastName: _controllers[ProfileField.lastName]!.text,
       phone: _controllers[ProfileField.phone]!.text,
-      email: _controllers[ProfileField.email]!.text,
     );
-    if (!mounted) return;
-
-    switch (result) {
-      case ProfileSaveResult.emailChanged:
-        // go() replaces the stack: nothing of the closed session stays.
-        context.go(AppRoutes.home, extra: EntryNotice.emailChanged);
-      case ProfileSaveResult.saved:
-        // The form shows the account as the API saved it.
-        _fillForm();
-      case ProfileSaveResult.notSent ||
-          ProfileSaveResult.unchanged ||
-          ProfileSaveResult.failed:
-        break;
-    }
+    if (mounted && result == ProfileSaveResult.saved) _fillForm();
   }
 
   /// Closes the session and goes to the cover, the page anyone can see.
@@ -126,8 +123,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     context.go(AppRoutes.home);
   }
 
-  /// Asks whether to delete the account and, with a yes, deletes it. The
-  /// cover then shows what the API said about it.
+  /// Asks whether to delete the account, saying what cannot be undone from
+  /// here, and, with a yes, deletes it. The cover then shows what the API
+  /// said about it.
   Future<void> _deleteAccount() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -139,7 +137,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
           child: const Text(
-            'Si la eliminas, cerraremos tu sesión en este dispositivo.',
+            'No podrás volver a entrar ni crear otra cuenta con este correo '
+            'o esta cédula. Si después quieres recuperarla, escríbenos a '
+            '${AppFooter.contactEmail}.',
           ),
         ),
         actions: [
@@ -171,6 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return AppShell(
       sessionService: widget.sessionService,
+      urlOpenerService: widget.urlOpenerService,
       slivers: [
         SliverToBoxAdapter(
           child: Column(
@@ -252,6 +253,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         _AccountFact(caption: 'Cédula', value: user.cedula),
         _AccountFact(caption: 'Tipo de cuenta', value: roleLabel(user.role)),
+        _AccountFact(caption: 'Correo electrónico', value: user.email),
+        if (_viewModel.isTourist) const _EmailChangeContact(),
         const SizedBox(height: AppSpacing.xl),
         Form(
           key: _formKey,
@@ -289,15 +292,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(Validators.phoneLength),
                 ],
-              ),
-              _buildField(
-                ProfileField.email,
-                label: 'Correo electrónico',
-                helper:
-                    'Si lo cambias, cerraremos tu sesión para que entres '
-                    'con el correo nuevo.',
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
               ),
             ],
           ),
@@ -383,7 +377,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildField(
     ProfileField field, {
     required String label,
-    String? helper,
     TextInputType? keyboardType,
     TextCapitalization textCapitalization = TextCapitalization.none,
     Iterable<String> autofillHints = const <String>[],
@@ -392,7 +385,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return AppTextField(
       key: Key('profile_${field.name}'),
       label: label,
-      helper: helper,
       controller: _controllers[field]!,
       validator: (value) => _viewModel.validate(field, value),
       errorText: _viewModel.rejectionOf(field),
@@ -401,6 +393,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
       autofillHints: autofillHints,
       inputFormatters: inputFormatters,
       onChanged: (_) => _viewModel.onFieldEdited(field),
+    );
+  }
+}
+
+/// Who a tourist writes to for another e-mail address. The address of
+/// ASOPRADO is a link that asks the frame around the page to open the mail
+/// program, as the foot does.
+class _EmailChangeContact extends StatelessWidget {
+  const _EmailChangeContact();
+
+  @override
+  Widget build(BuildContext context) {
+    final openEmail = AppShell.emailOpenerOf(context);
+
+    // The address goes on to the next line where both do not fit in one.
+    return Wrap(
+      spacing: AppSpacing.xxs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          'Para cambiarlo, escríbenos a',
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.inkMuted),
+        ),
+        AppLink(
+          key: const Key('profile_email_contact'),
+          label: AppFooter.contactEmail,
+          onTap: () => openEmail(AppFooter.contactEmail),
+        ),
+      ],
     );
   }
 }

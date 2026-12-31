@@ -15,12 +15,13 @@ import '../widgets/common/app_shell.dart';
 
 /// Where the link of the verification e-mail lands, inside the frame every
 /// page shares: one column, as wide as a form, that asks the person to
-/// confirm the address.
+/// confirm the address. The bar carries the logo alone.
 ///
-/// Once the API accepts the token the page shows what the API answered and
-/// the way to the sign-in; it promises nothing of its own. When the API does
-/// not accept it, the reason goes next to the button and, under it, the
-/// form that asks for another link.
+/// The page asks for one thing at a time. Once the API accepts the token it
+/// shows what the API answered and the way to the sign-in; it promises
+/// nothing of its own. Without an answer, or when the server failed, the
+/// reason goes over the button, which tries again. When the API rejects the
+/// token, the form that asks for another link takes the place of the button.
 ///
 /// It only paints: [VerificationViewModel] holds the token and sends it.
 class VerificationScreen extends StatefulWidget {
@@ -66,13 +67,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
     super.dispose();
   }
 
-  /// Sends the token. When the API accepts it the page gets shorter, and
-  /// whoever had scrolled down to the button after a failure would be left
-  /// looking at the foot: the page goes back to its start, where the answer
-  /// is.
+  /// Sends the token. When the API accepts or rejects it the button goes
+  /// away, and whoever had scrolled down to it would be left looking at
+  /// something else: the page goes back to its start, where the answer is.
   Future<void> _verify() async {
     await _viewModel.performVerification();
-    if (!_viewModel.isVerified) return;
+    if (!_viewModel.isVerified && !_viewModel.offersResend) return;
     final top = _topKey.currentContext;
     if (top != null && top.mounted) Scrollable.ensureVisible(top);
   }
@@ -88,6 +88,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   Widget build(BuildContext context) {
     return AppShell(
       sessionService: widget.sessionService,
+      showsNavigation: false,
       slivers: [
         SliverToBoxAdapter(
           child: AppContent.form(
@@ -105,7 +106,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
   }
 
   /// The title, which stays, and under it what the moment asks for: the
-  /// button that confirms, or what the API answered once it did.
+  /// button that confirms, the form that asks for another link, or what the
+  /// API answered once it accepted the token.
   Widget _buildContent() {
     final verifiedMessage = _viewModel.verifiedMessage;
 
@@ -134,6 +136,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
         const SizedBox(height: AppSpacing.xs),
         if (verifiedMessage != null)
           ..._buildVerified(verifiedMessage)
+        else if (_viewModel.offersResend)
+          ..._buildRejected()
         else
           ..._buildPending(),
       ],
@@ -163,18 +167,27 @@ class _VerificationScreenState extends State<VerificationScreen> {
     ];
   }
 
-  /// The button that sends the token. After a failure, its reason goes over
-  /// the button and the form that asks for another link under it.
-  List<Widget> _buildPending() {
+  /// Why the API rejected the token and the form that asks for another link,
+  /// alone: that link is worth nothing now, so it is not sent again.
+  List<Widget> _buildRejected() {
+    return [
+      const SizedBox(height: AppSpacing.md),
+      ..._buildError(),
+      const SizedBox(height: AppSpacing.md),
+      ResendVerificationForm(
+        key: const Key('verification_resend'),
+        viewModel: _viewModel,
+        title: '¿Problemas con el enlace?',
+        isMainAction: true,
+      ),
+    ];
+  }
+
+  /// Why the last attempt to send the token did not work, or nothing.
+  List<Widget> _buildError() {
     final errorMessage = _viewModel.errorMessage;
 
     return [
-      Text(
-        'Toca el botón para confirmar el correo de tu cuenta en Ecotur '
-        'ASOPRADO.',
-        style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
-      ),
-      const SizedBox(height: AppSpacing.xl),
       if (errorMessage != null) ...[
         Semantics(
           liveRegion: true,
@@ -186,6 +199,20 @@ class _VerificationScreenState extends State<VerificationScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
       ],
+    ];
+  }
+
+  /// The button that sends the token. After an attempt that got no answer,
+  /// or one the server failed, the reason goes over it.
+  List<Widget> _buildPending() {
+    return [
+      Text(
+        'Toca el botón para confirmar el correo de tu cuenta en Ecotur '
+        'ASOPRADO.',
+        style: AppTextStyles.body.copyWith(color: AppColors.inkMuted),
+      ),
+      const SizedBox(height: AppSpacing.xl),
+      ..._buildError(),
       AppButton.primary(
         key: const Key('verification_submit'),
         label: 'Verificar mi cuenta',
@@ -193,15 +220,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
         isLoading: _viewModel.isLoading,
         onPressed: _verify,
       ),
-      if (_viewModel.offersResend) ...[
-        const SizedBox(height: AppSpacing.xxl),
-        const Divider(),
-        const SizedBox(height: AppSpacing.xl),
-        ResendVerificationForm(
-          key: const Key('verification_resend'),
-          viewModel: _viewModel,
-        ),
-      ],
     ];
   }
 }

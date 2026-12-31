@@ -1,27 +1,27 @@
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Opens an address outside the application: a page in a new tab on the web
-/// and in the browser on Android (ADR-0006), and an e-mail address or a
-/// phone in the program the device has for them.
+/// Opens an address outside the application: a page in the place of the
+/// application on the web and in the browser on Android (ADR-0010), and an
+/// e-mail address or a phone in the program the device has for them.
 ///
 /// It is the only class that imports `url_launcher`, so a screen gets it as
 /// any other service and a test replaces it with a double.
 class UrlOpenerService {
-  /// Opens [url] outside the application and says whether it was opened.
+  /// Opens [url] and says whether it was opened: in the same tab on the web,
+  /// where the application is left behind, and in the browser on Android.
   ///
   /// The address is handed over as it came: nothing in it is read, added or
-  /// taken away. A browser only opens a tab while the tap that asked for it
-  /// is being handled, so this is called from a tap and with nothing awaited
-  /// before it. When the tab is blocked, or the address cannot be opened,
-  /// the answer is `false`: the caller says so and lets the person try
-  /// again.
+  /// taken away. On the web the answer is `true` even when nothing was
+  /// opened, except for an address of a forbidden scheme; so whoever calls
+  /// this keeps a way to open it again in view. Anywhere else, `false` says
+  /// that it was not opened.
   Future<bool> open(String url) async {
     try {
       return await launchUrl(
         Uri.parse(url),
         mode: LaunchMode.externalApplication,
-        webOnlyWindowName: '_blank',
+        webOnlyWindowName: '_self',
       );
     } catch (e) {
       debugPrint('Error in UrlOpenerService (open): $e');
@@ -33,11 +33,10 @@ class UrlOpenerService {
   /// whether it was handed over: a `mailto:` address to the mail program and
   /// a `tel:` one to the dialer.
   ///
-  /// Unlike [open], it names no window: these addresses are not a page to
-  /// show in a new tab. Without a name, the web side of the package picks
-  /// the target itself, which in Safari is the window the application is in;
-  /// a name would override that choice. When nothing can take the address
-  /// the answer is `false`.
+  /// Unlike [open], it names no window: these addresses are not a page that
+  /// takes the place of the application. Without a name, the web side of the
+  /// package picks the target itself; a name would override that choice.
+  /// When nothing can take the address the answer is `false`.
   Future<bool> openContact(String url) async {
     try {
       return await launchUrl(Uri.parse(url));

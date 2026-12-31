@@ -75,10 +75,10 @@ API_URL=http://localhost:8000
         expect(find.byKey(const Key('login_password')), findsOneWidget);
         expect(find.byKey(const Key('login_submit')), findsOneWidget);
         // It is a dialog of its own: the cross that closes it is in view,
-        // and the logo is the only image it paints.
+        // and it paints no logo: the bar behind it already shows one.
         expect(find.byKey(const Key('login_close')), findsOneWidget);
-        expect(find.byType(AppLogo), findsOneWidget);
-        expect(find.byType(Image), findsOneWidget);
+        expect(find.byType(AppLogo), findsNothing);
+        expect(find.byType(Image), findsNothing);
       },
     );
 
