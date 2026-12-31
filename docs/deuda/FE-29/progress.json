@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_I7",
+  "current_target": "Fase_J",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -93,8 +93,8 @@
       "description": "Retoque tras la primera parte de la parada de I4, entero en la Enmienda 17 del plan: un intento de pago rechazado se dice también al volver con la flecha del navegador o al recargar (ADR-0011), una petición sin respuesta termina a los 30 segundos, y el icono de los botones que llevan a la página de pago. Dos commits, 7 archivos previstos. Va antes que J. Parada visual: sí."
     },
     "Fase_I7": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "d489126",
       "description": "Al crear una reserva, la página de su detalle ocupa el lugar de la de confirmar en el historial del navegador y es la que lleva a pagar (ADR-0012), para que volver de Wompi con la flecha no ofrezca reservar otra vez. Entera en la Enmienda 18 del plan. Un commit, 9 archivos previstos. Va antes que J. Parada visual: sí."
     },
     "Fase_J": {
@@ -114,6 +114,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I6 completa en dos commits, 65f4432 y 384d842: un intento de pago rechazado se dice también sin transacción (ADR-0011), una petición sin respuesta termina a los 30 segundos y cambia el icono de ir a pagar. 8 archivos. Compuerta: formato 0, análisis 0, 475 pruebas; 87 testWidgets. Parada visual: SÍ, antes de Fase_J; falta que David la mire. Sigue pendiente la segunda parte de la de I4, en develop.",
+  "last_handoff": "Fase I7 completa en un commit, d489126: al crear una reserva, la página de su detalle ocupa el lugar de la de confirmar en la misma entrada del historial y es la que lleva a pagar (ADR-0012). 9 archivos. Compuerta: formato 0, análisis 0, 474 pruebas; 89 testWidgets. Parada visual: SÍ, antes de Fase_J, y sirve para lo que falta de la de I6; falta que David la mire. Sigue pendiente la segunda parte de la de I4, en develop.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
