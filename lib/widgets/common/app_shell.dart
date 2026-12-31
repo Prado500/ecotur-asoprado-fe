@@ -6,9 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../app_router.dart';
 import '../../services/session_service.dart';
 import '../../services/url_opener_service.dart';
+import '../../services/user_service.dart';
+import '../../view_models/legal_text_viewmodel.dart';
 import '../../view_models/shell_viewmodel.dart';
 import 'app_footer.dart';
 import 'app_top_bar.dart';
+import 'legal_text_sheet.dart';
 
 /// The frame every page of the tourist shares: the top bar, the page and the
 /// foot.
@@ -20,7 +23,8 @@ import 'app_top_bar.dart';
 /// The frame asks [ShellViewModel] what the account offers, how to close
 /// the session and how to open an e-mail address or a phone; it calls no
 /// service itself. The foot gets those two ways from it, and so does the
-/// page inside the frame, with [emailOpenerOf].
+/// page inside the frame, with [emailOpenerOf]. The two legal texts the
+/// foot links to open over the page, in a sheet of their own.
 class AppShell extends StatefulWidget {
   /// Creates the frame around the [slivers] of a page.
   const AppShell({
@@ -32,6 +36,7 @@ class AppShell extends StatefulWidget {
     this.bottomBar,
     this.sessionService,
     this.urlOpenerService,
+    this.userService,
   });
 
   /// The page, as the slivers of the one scroll view of the frame. A page
@@ -61,6 +66,10 @@ class AppShell extends StatefulWidget {
   /// Opens the addresses and the phones of the foot; a test may pass its
   /// own. Without it the frame creates one.
   final UrlOpenerService? urlOpenerService;
+
+  /// Brings the legal texts of the foot; a test may pass its own. Without
+  /// it the sheet that shows one creates it.
+  final UserService? userService;
 
   /// What opens the mail program for whatever is painted inside the nearest
   /// frame above [context]: called with an address, it asks the ViewModel of
@@ -116,6 +125,11 @@ class _AppShellState extends State<AppShell> {
     _viewModel.openPhone(phone);
   }
 
+  /// Opens [legalText] over the page.
+  void _openLegalText(LegalText legalText) {
+    LegalTextSheet.show(context, legalText, userService: widget.userService);
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomBar = widget.bottomBar;
@@ -153,6 +167,7 @@ class _AppShellState extends State<AppShell> {
                       child: AppFooter(
                         onOpenEmail: _openEmail,
                         onOpenPhone: _openPhone,
+                        onOpenLegalText: _openLegalText,
                       ),
                     ),
                   ),

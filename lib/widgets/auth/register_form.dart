@@ -4,6 +4,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text_style.dart';
 import '../../utils/validators.dart';
+import '../../view_models/legal_text_viewmodel.dart';
 import '../../view_models/register_viewmodel.dart';
 import '../common/app_button.dart';
 import '../common/app_error_state.dart';
@@ -172,7 +173,7 @@ class _RegisterFormState extends State<RegisterForm> {
                   onChanged: _viewModel.setTermsAccepted,
                   label: 'Acepto los',
                   linkLabel: 'términos y condiciones',
-                  sheetTitle: 'Términos y condiciones',
+                  sheetTitle: LegalText.terms.title,
                   text: _viewModel.termsText,
                   errorText: _viewModel.termsError,
                 ),
@@ -184,7 +185,7 @@ class _RegisterFormState extends State<RegisterForm> {
                       'Acepto la política de privacidad y el tratamiento de '
                       'mis datos personales.',
                   linkLabel: 'Leer la política',
-                  sheetTitle: 'Política de privacidad',
+                  sheetTitle: LegalText.privacyPolicy.title,
                   text: _viewModel.policyText,
                   errorText: _viewModel.dataConsentError,
                 ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecotur_app/app_router.dart';
 import 'package:ecotur_app/main.dart';
 import 'package:ecotur_app/models/reservation_model.dart';
@@ -590,6 +592,64 @@ void main() {
       verify(users.deleteUser(cedula)).called(1);
       expect(session.isAuthenticated, isFalse);
       expect(address(tester), AppRoutes.home);
+    });
+  });
+
+  group('the foot of the cover', () {
+    testWidgets('opens the two legal texts without a session, and says why '
+        'when one does not arrive, with a way to try again', (tester) async {
+      const terms = 'Texto de los términos.';
+      const policy = 'Texto de la política.';
+      final text = find.byKey(const Key('legal_text'));
+      final error = find.byKey(const Key('legal_text_error'));
+      when(users.fetchTerms()).thenAnswer(
+        (_) async => answered({'version': 'version-2', 'text': terms}),
+      );
+      await openAt(tester, AppRoutes.home);
+      // The foot is only built once the page is scrolled down to it.
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -5000),
+        9000,
+      );
+      await tester.pumpAndSettle();
+
+      await tap(tester, 'foot_terms');
+
+      expect(text, findsOneWidget);
+      expect(find.text(terms), findsOneWidget);
+      // The version is not for the person to read.
+      expect(find.textContaining('version-2'), findsNothing);
+
+      Navigator.of(tester.element(text)).pop();
+      await tester.pumpAndSettle();
+      expect(text, findsNothing);
+
+      final late = Completer<Map<String, dynamic>>();
+      when(users.fetchPrivacyPolicy()).thenAnswer((_) => late.future);
+      await tap(tester, 'foot_privacyPolicy');
+
+      expect(find.byKey(const Key('legal_text_loading')), findsOneWidget);
+
+      late.complete(rejected('Sin respuesta.'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sin respuesta.'), findsOneWidget);
+      expect(text, findsNothing);
+
+      when(users.fetchPrivacyPolicy()).thenAnswer(
+        (_) async => answered({'version': 'version-3', 'text': policy}),
+      );
+      await tapOn(
+        tester,
+        find.descendant(
+          of: error,
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+
+      expect(find.text(policy), findsOneWidget);
+      expect(error, findsNothing);
     });
   });
 

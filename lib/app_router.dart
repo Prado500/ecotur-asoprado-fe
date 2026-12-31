@@ -408,6 +408,7 @@ GoRouter buildAppRouter(AppServices services) {
         builder: (context, state) => CatalogScreen(
           catalogService: publicCatalog,
           sessionService: session,
+          userService: services.userService,
           // A notice is for whoever was left without a session: once
           // someone signs in over the cover there is nothing left to tell.
           notice: session.isAuthenticated

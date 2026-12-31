@@ -409,7 +409,9 @@ void main() {
       expect(tester.getRect(bar).bottom, tester.getRect(foot).top);
       expect(
         tester.getRect(bar).top,
-        greaterThanOrEqualTo(tester.getRect(find.byType(BookingDates)).bottom),
+        greaterThanOrEqualTo(
+          tester.getRect(find.byType(BookingDates, skipOffstage: false)).bottom,
+        ),
       );
       expect(find.byKey(const Key('booking_submit')), findsOneWidget);
     });
