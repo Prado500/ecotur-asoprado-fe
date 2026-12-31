@@ -1276,3 +1276,56 @@ Además, con las herramientas del navegador: `POST /servicios/<id>/vistas`, una 
 | Reserva de otra cuenta | "No encontramos esta reserva en tu cuenta." |
 
 **2. En `develop`, apenas entre el PR y antes de la fase J:** un pago rechazado y uno aprobado, tocando "Volver al comercio" en los dos. Que el id de la dirección aparezca en su lista.
+
+## Auditoría Fase I6 — 2026-12-31
+**Veredicto Fase I6: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I6 — **Cuatro detalles del panel que ninguna prueba protege. Dos declarados (el texto de cada caso de "volver" y el icono); dos no (la hora límite y el error al actualizar, en el aviso nuevo).** Rotos en una copia, las pruebas de pago, de pantalla y del cliente HTTP siguen en verde. El que más importa: si se intercambian los dos textos, quien vuelve sin transacción leería otra vez "Estamos confirmando tu pago", que es lo que David vio y pidió corregir. Con la aplicación montada, hoy los cuatro están bien. La enmienda no pide prueba para ellos. Destino: `docs/backlog.md`, baja, salvo que David quiera la de los textos — `lib/widgets/reservations/payment_panel.dart` (`_buildConfirming`, `_buildAttemptNotApproved`, `_buildReopenButton`).
+[OPCIONAL] — Fase I6 — **Con el aviso nuevo a la vista, volver a la aplicación pregunta a la API una vez, aunque no se haya tocado "Pagar" ahí. Declarado.** La enmienda dice "No pregunta sola"; por tiempo no lo hace (en un minuto, una consulta, la de abrir). Destino: ninguno; se acepta salvo que David diga otra cosa — `lib/view_models/payment_viewmodel.dart` (`_canRefresh`).
+[OPCIONAL] — Fase I6 — **Tres restos. Declarados (Residuales 1 a 3).** Los 30 segundos no se midieron contra `develop`; un rechazo que la página no había leído al salir a pagar otra vez cuenta como nuevo; y el límite vale también para lo que crea algo: en la administración, que no se revisó, reintentar tras una espera agotada podría repetir una operación que el servidor sí hizo. Destino: el primero, la segunda parte de la parada de I4; el tercero, tenerlo en cuenta al planear K; ninguno el segundo — `lib/abstractions/api_client.dart:177`.
+[OPCIONAL] — Fase I6 — **El ejecutor no leyó el plan completo. Declarado.** No se encontró ningún efecto. Destino: ninguno en el código.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `65f4432` (6 archivos, +343 −26) y `384d842` (2 archivos, +101 −21) existen y son como dice el handoff. `8f0371d` toca solo `handoff-I6.md` y `progress.json`. `origin/develop` y el `merge-base`: `038d4a3`, sin refrescar.
+- **Mensajes, comparados con `diff` contra el punto 12 de la Enmienda 17:** los dos idénticos, más la línea `Co-Authored-By`.
+- **ADR-0011, comparado con `diff` contra el punto 11:** idéntico. Los ADR 0001 a 0010, sin tocar.
+- **Archivos:** los 7 del punto 5, cada uno en su commit, y `test/reservation_detail_viewmodel_test.dart`, que ese punto permite y el handoff declara. Ninguna pantalla, `pubspec.yaml`, `pubspec.lock` ni `lib/theme/`.
+- **`progress.json`:** `Fase_I6` en `completed` con los dos hashes; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `8f0371d`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (475 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I6: formato 0, análisis 0, 456 pruebas. Sobre los 7 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio (punto 8):** `Un intento de pago no fue aprobado`, 1; `Este pago no fue aprobado`, 1; `Tu reserva sigue pendiente de pago`, 1; `Estamos confirmando tu pago`, 1; `open_in_new_outlined`, 0; `.timeout(`, 1, en `api_client.dart`; `_apiClient.` en servicios, 32; comprobación de interfaz sobre `payment_panel.dart`, 0, 0 y 0; 475 pruebas y 87 `testWidgets` (mínimo, 462 y 85).
+- **Puntos 1 a 4 de la enmienda:** todos en el diff, con los textos y las claves dictados. La subida de fotos sigue sin límite.
+- **Pruebas:** existen y pasan todas las del punto 7. Cambian las dos del punto 6 y la del archivo declarado, cuya última comprobación espera ahora el aviso nuevo: es lo que manda el punto 1 al cargar otra vez la reserva. Ninguna borrada.
+- **Las pruebas fallan cuando deben:** de 22 roturas hechas en una copia, 18 ponen en rojo alguna prueba. Las otras cuatro son el primer hallazgo.
+- **Medido con la aplicación montada, en una copia limpia de `HEAD`, con las fuentes del proyecto (motor de pruebas, no un navegador):**
+  - 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0), con el recorrido entero en cada una: abrir con un rechazo, fallar al actualizar, pagar, volver y confirmar. Ningún desborde. Al volver no repite el rechazo viejo.
+  - Con una transacción desconocida y otro rechazo en la lista: "Estamos confirmando tu pago", tres preguntas solas y ninguna más. Si luego la API la da por rechazada, "Este pago no fue aprobado"; al pagar otra vez y volver, "Tu reserva sigue pendiente de pago".
+  - Desde "Mis reservas": al volver de pagar, la tarjeta dice el rechazo.
+  - Un 409 al pagar desde el aviso nuevo, con la reserva todavía pendiente: solo "Esta reserva ya no se puede pagar".
+- **Contrato, leído en el backend local** (`origin/develop`, `e8e9614`, sin refrescar): `unapproved_payments` trae los rechazados, anulados y fallidos; `gateway_transaction_id` puede ser `null`; un intento sin resultado no está en ninguna lista. Es lo que lee el cliente.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; el ViewModel no navega.
+- **Verificación final:** no aplica; la fase I6 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android, con Wompi ni contra un backend en marcha: tampoco si al volver con la flecha la página pregunta sola o hace falta tocar "Actualizar estado".
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I6: SÍ, antes de J.** En el equipo de David, con su túnel, a 375 y a 1280 px (punto 9 de la enmienda y tabla del handoff):
+
+| Qué hacer | Qué mirar |
+|---|---|
+| Pagar con la tarjeta que se rechaza y volver con la flecha | "Un intento de pago no fue aprobado", al volver o al tocar "Actualizar estado"; debajo, la hora límite, "Pagar" y "Actualizar estado" |
+| Recargar esa reserva | El mismo aviso, con "Pagar"; no pregunta sola |
+| Volver con la flecha sin pagar | "Tu reserva sigue pendiente de pago" |
+| Pagar bien después del rechazo y volver con la flecha | Si la página seguía abierta, no repite el rechazo viejo; queda confirmada. Si el navegador la recargó, puede repetirlo hasta que llegue el aviso de Wompi (ADR-0011) |
+| Lo mismo desde "Mis reservas" | La tarjeta sí puede decir un rechazo anterior (aceptado en el plan) |
+| "Ir a la página de pago" y "Volver a la página de pago" | El icono de tarjeta |
+| Detener el backend a mitad de una carga, o dejarlo sin contestar | A los 30 segundos como mucho, el error con "Reintentar" |
+
+La segunda parte de la parada de I4, en `develop`, sigue pendiente.
