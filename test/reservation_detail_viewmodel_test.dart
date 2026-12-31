@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client_test.mocks.dart';
 import 'catalog_service_test.dart' show jsonAnswer;
 import 'checkout_viewmodel_test.dart'
-    show answered, checkoutJson, reservationJson;
+    show answered, checkoutJson, checkoutUrl, rejected, reservationJson;
 import 'models_test.dart' show paymentJson, unapprovedPaymentJson;
 import 'payment_viewmodel_test.dart' show listedReservation;
 import 'session_service_test.dart' show tokenWith;
@@ -236,6 +236,63 @@ void main() {
     });
   });
 
+  group('a reservation that was just created', () {
+    late ReservationDetailViewModel created;
+
+    setUp(() {
+      created = ReservationDetailViewModel(
+        reservationService,
+        urlOpener,
+        session,
+        reservationId: reservationId,
+        newReservation: Reservation.fromJson(reservationJson()),
+      );
+      addTearDown(created.dispose);
+    });
+
+    test('is here from the start, without asking the API for it and without '
+        'paying it by itself', () async {
+      expect(created.reservation?.id, reservationId);
+      expect(created.payment?.stage, PaymentStage.idle);
+
+      await created.load();
+
+      expect(created.isLoading, isFalse);
+      expect(created.payment?.stage, PaymentStage.idle);
+      verifyNever(reservationService.fetchOneOfMine(any));
+      verifyNever(reservationService.createPayment(any));
+    });
+
+    test('stays when asking for its payment fails, and trying again asks '
+        'only for the payment', () async {
+      when(reservationService.createPayment(any)).thenAnswer(
+        (_) async => rejected('No recibimos respuesta del servidor.'),
+      );
+      when(urlOpener.open(any)).thenAnswer((_) async => true);
+
+      await created.pay();
+
+      expect(created.reservation?.id, reservationId);
+      expect(created.payment?.stage, PaymentStage.failed);
+      expect(
+        created.payment?.errorMessage,
+        'No recibimos respuesta del servidor.',
+      );
+      verifyNever(urlOpener.open(any));
+
+      when(
+        reservationService.createPayment(any),
+      ).thenAnswer((_) async => answered(checkoutJson()));
+      await created.pay();
+
+      expect(created.payment?.stage, PaymentStage.opened);
+      verify(reservationService.createPayment(reservationId)).called(2);
+      verify(urlOpener.open(checkoutUrl)).called(1);
+      verifyNever(reservationService.createReservation(any, any));
+      verifyNever(reservationService.fetchOneOfMine(any));
+    });
+  });
+
   test('a confirmed reservation the tourist comes back to has its payment '
       'settled, and without coming back it has none', () async {
     apiHas(ownReservationJson('confirmed'));
@@ -352,6 +409,37 @@ void main() {
       expect(asked.path, '/reservas/mias/$reservationId');
       expect(loaded.reservation?.id, reservationId);
       expect(loaded.payments, hasLength(1));
+    });
+
+    test('paying a reservation that was just created asks for its payment at '
+        'its own route, and for nothing else', () async {
+      final asked = <Uri>[];
+      when(
+        network.post(
+          any,
+          headers: anyNamed('headers'),
+          body: anyNamed('body'),
+          encoding: anyNamed('encoding'),
+        ),
+      ).thenAnswer((invocation) async {
+        asked.add(invocation.positionalArguments.first as Uri);
+        return jsonAnswer(201, checkoutJson());
+      });
+      when(urlOpener.open(any)).thenAnswer((_) async => true);
+      final overTheWire = ReservationDetailViewModel(
+        ReservationService(),
+        urlOpener,
+        session,
+        reservationId: reservationId,
+        newReservation: Reservation.fromJson(reservationJson()),
+      );
+      addTearDown(overTheWire.dispose);
+
+      await http.runWithClient(overTheWire.pay, () => network);
+
+      expect(asked.single.path, '/reservas/$reservationId/pagos');
+      verify(urlOpener.open(checkoutUrl)).called(1);
+      verifyNever(network.get(any, headers: anyNamed('headers')));
     });
 
     for (final statusCode in [404, 422]) {

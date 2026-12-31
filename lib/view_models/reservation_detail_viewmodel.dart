@@ -20,16 +20,20 @@ class ReservationDetailViewModel extends ChangeNotifier {
   /// Creates the ViewModel of the reservation [reservationId], with nothing
   /// asked for yet. [_urlOpener] is what a payment opens its page with.
   /// [returnedTransactionId] is the transaction the tourist came back from
-  /// the payment page with, if they did.
+  /// the payment page with, if they did. [newReservation] is the reservation
+  /// when the API has just created it: it is here from the start, ready to be
+  /// paid, and [load] does not ask for it (ADR-0012).
   ReservationDetailViewModel(
     this._reservationService,
     this._urlOpener,
     this._session, {
     required this.reservationId,
     String? returnedTransactionId,
+    Reservation? newReservation,
   }) : hasReturnedFromPaying = returnedTransactionId != null,
        _returnedTransactionId = returnedTransactionId {
     _session.addListener(_followSession);
+    if (newReservation != null) _take(newReservation);
   }
 
   /// The state of a reservation that still waits for its payment.
@@ -98,24 +102,29 @@ class ReservationDetailViewModel extends ChangeNotifier {
     try {
       final found = await _reservationService.fetchOneOfMine(reservationId);
       if (_isDisposed || generation != _generation) return;
-      _reservation = found;
       _isNotFound = found == null;
-      final isAboutPaying =
-          found?.status == _pendingStatus || _returnedTransactionId != null;
-      if (found != null && isAboutPaying) {
-        _payment = PaymentViewModel(
-          _reservationService,
-          _urlOpener,
-          reservation: found,
-          returnedTransactionId: _returnedTransactionId,
-        )..addListener(_notify);
-      }
+      if (found != null) _take(found);
     } catch (e) {
       if (generation != _generation) return;
       _errorMessage = e.toString().replaceAll('Exception: ', '');
     }
     _isLoading = false;
     _notify();
+  }
+
+  /// Takes [reservation] as the one of the page, with the state of its
+  /// payment when there is something to say of it.
+  void _take(Reservation reservation) {
+    _reservation = reservation;
+    final isAboutPaying =
+        reservation.status == _pendingStatus || _returnedTransactionId != null;
+    if (!isAboutPaying) return;
+    _payment = PaymentViewModel(
+      _reservationService,
+      _urlOpener,
+      reservation: reservation,
+      returnedTransactionId: _returnedTransactionId,
+    )..addListener(_notify);
   }
 
   /// Takes the tourist to pay the reservation. The transaction they came

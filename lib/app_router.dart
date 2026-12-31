@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'models/reservation_model.dart';
 import 'models/tourist_service_model.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_kanban_screen.dart';
@@ -249,6 +250,21 @@ class EntryNotice {
   );
 }
 
+/// The reservation the API has just created, handed over by the page that
+/// confirms it to the page of that reservation, which takes the tourist to
+/// pay it (ADR-0012). It travels as the `extra` of the navigation.
+///
+/// Carrying it is the order to pay, so it never goes in the address: `extra`
+/// is lost on a reload and when the person comes back to the page, and
+/// neither of them takes anyone to pay again.
+class NewReservation {
+  /// Creates the order to pay [reservation].
+  const NewReservation(this.reservation);
+
+  /// The reservation, as the API answered when it created it.
+  final Reservation reservation;
+}
+
 /// The services the route table hands to the screens it mounts.
 ///
 /// Every one is optional: left out, each screen builds its own, as it does
@@ -339,6 +355,12 @@ TouristService? _packageIn(Object? extra) =>
 /// The notice the navigation to the entry carried, or `null` when it
 /// carried none. Like the package, it is read by its type.
 EntryNotice? _noticeIn(Object? extra) => extra is EntryNotice ? extra : null;
+
+/// The reservation that was just created, or `null` when the page of a
+/// reservation was opened in any other way. Like the package, it is read by
+/// its type.
+Reservation? _newReservationIn(Object? extra) =>
+    extra is NewReservation ? extra.reservation : null;
 
 /// How long the sign-in takes to fade in over the page, and to fade out.
 const Duration _dialogFadeDuration = Duration(milliseconds: 200);
@@ -468,6 +490,7 @@ GoRouter buildAppRouter(AppServices services) {
                     returnedTransactionId: AppRoutes.returnedTransactionIn(
                       state.uri,
                     ),
+                    newReservation: _newReservationIn(state.extra),
                     reservationService: services.reservationService,
                     urlOpenerService: services.urlOpenerService,
                     sessionService: session,
@@ -508,7 +531,6 @@ GoRouter buildAppRouter(AppServices services) {
                     service: _packageIn(state.extra),
                     catalogService: publicCatalog,
                     reservationService: services.reservationService,
-                    urlOpenerService: services.urlOpenerService,
                     sessionService: session,
                   );
                 },

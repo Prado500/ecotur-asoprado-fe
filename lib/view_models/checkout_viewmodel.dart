@@ -1,15 +1,12 @@
 import 'package:flutter/foundation.dart';
 import '../models/reservation_model.dart';
 import '../services/reservation_service.dart';
-import '../services/url_opener_service.dart';
-import 'payment_viewmodel.dart';
 
 /// State of the page that confirms a reservation: one package on one day.
 ///
-/// Confirming and paying are one tap (ADR-0010): it creates the reservation
-/// and, as soon as the API says it exists, asks for its payment and opens
-/// the payment page. From then on the payment has its own state, [payment],
-/// and a failure there never creates another reservation.
+/// It only creates the reservation. Paying it belongs to the page of that
+/// reservation, which takes the place of this one as soon as the API says it
+/// exists (ADR-0012), so a failure there never creates another one.
 ///
 /// The API turns down a booking (409) for several reasons and does not say
 /// which with a code. One of them is that the tourist has a reservation
@@ -23,8 +20,7 @@ class CheckoutViewModel extends ChangeNotifier {
   /// Creates the ViewModel of the reservation of the package [serviceId]
   /// for the day [day].
   CheckoutViewModel(
-    this._reservationService,
-    this._urlOpener, {
+    this._reservationService, {
     required this.serviceId,
     required this.day,
   });
@@ -34,7 +30,6 @@ class CheckoutViewModel extends ChangeNotifier {
       'No pudimos leer la respuesta del servidor.';
 
   final ReservationService _reservationService;
-  final UrlOpenerService _urlOpener;
 
   /// The id of the package to book.
   final int serviceId;
@@ -46,9 +41,7 @@ class CheckoutViewModel extends ChangeNotifier {
   String? _errorMessage;
   bool _needsAnotherDate = false;
   Reservation? _unpaidReservation;
-
-  /// Set as soon as the reservation exists; [payment] exposes it later.
-  PaymentViewModel? _payment;
+  Reservation? _reservation;
   bool _isDisposed = false;
 
   /// The state of a reservation that still waits for its payment.
@@ -58,8 +51,9 @@ class CheckoutViewModel extends ChangeNotifier {
   static const String _allGroup = 'all';
 
   /// Whether the tap that confirms is still at work: creating the
-  /// reservation and taking the tourist to pay it or, after a 409, looking
-  /// for the one they have without paying.
+  /// reservation or, after a 409, looking for the one the tourist has without
+  /// paying. Once the reservation exists it stays `true`, so the button takes
+  /// no other tap while the page changes.
   bool get isConfirming => _isConfirming;
 
   /// What the API answered when the reservation was not created, or `null`.
@@ -74,23 +68,16 @@ class CheckoutViewModel extends ChangeNotifier {
   /// could not be asked for.
   Reservation? get unpaidReservation => _unpaidReservation;
 
-  /// The reservation the API created, as it was last described; `null`
-  /// before, and also while [isConfirming].
-  Reservation? get reservation => payment?.reservation;
+  /// The reservation, as the API answered when it created it; `null` until
+  /// then.
+  Reservation? get reservation => _reservation;
 
-  /// The state of the payment of the reservation; `null` while there is no
-  /// reservation to pay, and also while [isConfirming]: the page changes
-  /// once, when the payment page is open or something failed.
-  PaymentViewModel? get payment => _isConfirming ? null : _payment;
-
-  /// Creates the reservation, asks for its payment and opens the payment
-  /// page.
+  /// Creates the reservation.
   ///
   /// It does nothing while a request runs or once the reservation exists,
-  /// so a second tap never books twice. When creating fails nothing else is
-  /// asked for.
+  /// so a second tap never books twice.
   Future<void> confirm() async {
-    if (_isConfirming || _payment != null) return;
+    if (_isConfirming) return;
     _isConfirming = true;
     _errorMessage = null;
     _needsAnotherDate = false;
@@ -98,26 +85,20 @@ class CheckoutViewModel extends ChangeNotifier {
     _notify();
 
     final result = await _reservationService.createReservation(serviceId, day);
-    // Whoever closed the page is not taken to pay: the reservation is in
-    // their list, and it can be paid from there.
     if (_isDisposed) return;
-    final payment = _paymentOf(result);
-    if (payment != null) {
-      _payment = payment;
-      await payment.pay();
-      if (_isDisposed) return;
-      payment.addListener(_notify);
-    } else if (result['statusCode'] == 409) {
+    _reservation = _reservationOf(result);
+    // Nothing the page paints changes: it is about to leave its place.
+    if (_reservation != null) return;
+    if (result['statusCode'] == 409) {
       _unpaidReservation = await _findUnpaidReservation();
     }
     _isConfirming = false;
     _notify();
   }
 
-  /// The state of the payment of the reservation a [result] of the API
-  /// brings, or `null`, with the reason in [errorMessage], when it brings
-  /// none.
-  PaymentViewModel? _paymentOf(Map<String, dynamic> result) {
+  /// The reservation a [result] of the API brings, or `null`, with the
+  /// reason in [errorMessage], when it brings none.
+  Reservation? _reservationOf(Map<String, dynamic> result) {
     if (result['success'] != true) {
       final statusCode = result['statusCode'];
       _errorMessage = result['message']?.toString() ?? _unreadableAnswer;
@@ -125,13 +106,7 @@ class CheckoutViewModel extends ChangeNotifier {
       return null;
     }
     try {
-      return PaymentViewModel(
-        _reservationService,
-        _urlOpener,
-        reservation: Reservation.fromJson(
-          result['data'] as Map<String, dynamic>,
-        ),
-      );
+      return Reservation.fromJson(result['data'] as Map<String, dynamic>);
     } catch (e) {
       debugPrint('Error in CheckoutViewModel reading the reservation: $e');
       _errorMessage = _unreadableAnswer;
@@ -164,7 +139,6 @@ class CheckoutViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
-    _payment?.dispose();
     super.dispose();
   }
 }

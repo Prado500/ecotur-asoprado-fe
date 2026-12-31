@@ -29,7 +29,9 @@ import '../widgets/reservations/reservation_card.dart';
 /// The page of one reservation of a tourist, with an address of its own:
 /// its state, what was booked, its payments and, while it waits for one,
 /// the way to pay it. It is also where the payment page comes back to, with
-/// the transaction in the address (ADR-0010).
+/// the transaction in the address (ADR-0010), and what takes the place of
+/// the page that confirms a reservation once it is created, to take the
+/// tourist to pay it (ADR-0012).
 ///
 /// It has five states: the reservation, placeholders while it is asked for,
 /// the error with a way to try again, that the account has no such
@@ -48,6 +50,7 @@ class ReservationDetailScreen extends StatefulWidget {
     super.key,
     required this.reservationId,
     this.returnedTransactionId,
+    this.newReservation,
     this.reservationService,
     this.urlOpenerService,
     this.sessionService,
@@ -59,6 +62,11 @@ class ReservationDetailScreen extends StatefulWidget {
   /// The transaction the address carries when the payment page came back to
   /// it, or `null`.
   final String? returnedTransactionId;
+
+  /// The reservation, when it was created just before opening this page, or
+  /// `null`. The page shows it without asking for it, and takes the tourist
+  /// to pay it once, when it opens.
+  final Reservation? newReservation;
 
   /// Brings the reservation and asks for its payment; a test may pass its
   /// own.
@@ -89,7 +97,10 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = _startViewModel();
+    final newReservation = widget.newReservation;
+    _viewModel = _startViewModel(newReservation: newReservation);
+    // The tap that confirmed the reservation is also the one that pays it.
+    if (newReservation != null) _viewModel.pay();
   }
 
   /// Coming back with another transaction while the page is open starts it
@@ -107,14 +118,16 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
   }
 
   /// The ViewModel of the address of the page, already asking for the
-  /// reservation.
-  ReservationDetailViewModel _startViewModel() => ReservationDetailViewModel(
-    widget.reservationService ?? ReservationService(),
-    widget.urlOpenerService ?? UrlOpenerService(),
-    widget.sessionService ?? SessionService.shared,
-    reservationId: widget.reservationId,
-    returnedTransactionId: widget.returnedTransactionId,
-  )..load();
+  /// reservation unless it is the [newReservation].
+  ReservationDetailViewModel _startViewModel({Reservation? newReservation}) =>
+      ReservationDetailViewModel(
+        widget.reservationService ?? ReservationService(),
+        widget.urlOpenerService ?? UrlOpenerService(),
+        widget.sessionService ?? SessionService.shared,
+        reservationId: widget.reservationId,
+        returnedTransactionId: widget.returnedTransactionId,
+        newReservation: newReservation,
+      )..load();
 
   @override
   void dispose() {

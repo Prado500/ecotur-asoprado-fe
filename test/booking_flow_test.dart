@@ -144,6 +144,24 @@ void main() {
     tester.element(find.byType(CatalogScreen, skipOffstage: false)),
   ).state.uri.toString();
 
+  /// Every address the browser is told from now on, and whether it takes the
+  /// entry of the history it is in instead of a new one.
+  List<(String, bool)> addressesToldToTheBrowser(WidgetTester tester) {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final told = <(String, bool)>[];
+    messenger.setMockMethodCallHandler(SystemChannels.navigation, (call) async {
+      if (call.method == 'routeInformationUpdated') {
+        final arguments = call.arguments as Map<Object?, Object?>;
+        told.add((arguments['uri']! as String, arguments['replace']! as bool));
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.navigation, null),
+    );
+    return told;
+  }
+
   /// Whether the button with [key] takes a tap.
   bool isEnabled(WidgetTester tester, String key) =>
       tester
@@ -273,8 +291,8 @@ void main() {
     });
 
     testWidgets('one tap creates the reservation, asks for its payment and '
-        'hands over the exact address of the payment page, once '
-        'each', (tester) async {
+        'hands over the exact address of the payment page, once each, on '
+        'the page of the reservation', (tester) async {
       await openCheckout(tester);
 
       await tap(tester, 'checkout_confirm');
@@ -282,10 +300,59 @@ void main() {
       verify(reservations.createReservation(packageId, day)).called(1);
       verify(reservations.createPayment(reservationId)).called(1);
       verify(urlOpener.open(checkoutUrl)).called(1);
-      expect(
-        find.byKey(const Key('checkout_reservation_created')),
-        findsOneWidget,
-      );
+      expect(address(tester), AppRoutes.reservation(reservationId));
+      expect(find.byKey(const Key('reservation_detail')), findsOneWidget);
+      expect(find.byType(CheckoutScreen), findsNothing);
+      // The API gave it when it created it.
+      verifyNever(reservations.fetchOneOfMine(any));
+    });
+
+    testWidgets('once confirmed, the page of the reservation takes the entry '
+        'of the browser, and opening that address again neither asks for '
+        'another payment nor opens anything', (tester) async {
+      await openCheckout(tester);
+      final told = addressesToldToTheBrowser(tester);
+
+      await tap(tester, 'checkout_confirm');
+
+      expect(told, [(AppRoutes.reservation(reservationId), true)]);
+      verify(reservations.createPayment(reservationId)).called(1);
+      verify(urlOpener.open(checkoutUrl)).called(1);
+
+      // The browser loads the address from scratch, as when it comes back
+      // from the payment page.
+      await tester.pumpWidget(const SizedBox.shrink());
+      reservationAskedForIs(listedReservation('pending'));
+      await openAt(tester, told.single.$1);
+
+      expect(find.byKey(const Key('reservation_detail')), findsOneWidget);
+      expect(isEnabled(tester, 'payment_request'), isTrue);
+      verify(reservations.fetchOneOfMine(reservationId)).called(1);
+      verifyNever(reservations.createPayment(any));
+      verifyNever(urlOpener.open(any));
+    });
+
+    testWidgets('whoever leaves before the API answers is not taken to '
+        'pay', (tester) async {
+      final answer = Completer<Map<String, dynamic>>();
+      when(
+        reservations.createReservation(any, any),
+      ).thenAnswer((_) => answer.future);
+      await openCheckout(tester);
+      await tester.tap(find.byKey(const Key('checkout_confirm')));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('checkout_back')));
+      // The answer arrives while the page is still on its way out.
+      await tester.pump();
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+      answer.complete(answered(reservationJson()));
+      await tester.pumpAndSettle();
+
+      expect(address(tester), AppRoutes.package(packageId));
+      expect(find.byType(DetailsScreen), findsOneWidget);
+      verifyNever(reservations.createPayment(any));
+      verifyNever(urlOpener.open(any));
     });
 
     testWidgets('from the page of the package, "Reservar" with a day chosen '
@@ -382,7 +449,7 @@ void main() {
 
       expect(
         find.descendant(
-          of: find.byKey(const Key('checkout_summary')),
+          of: find.byKey(const Key('reservation_data')),
           matching: find.text(formatCop(85000)),
         ),
         findsOneWidget,
@@ -432,10 +499,7 @@ void main() {
       );
       await confirmReservation(tester);
 
-      expect(
-        find.byKey(const Key('checkout_reservation_created')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('reservation_detail')), findsOneWidget);
       expect(find.byKey(const Key('payment_deadline')), findsOneWidget);
       expect(find.text('No recibimos respuesta del servidor.'), findsOneWidget);
       verifyNever(urlOpener.open(any));
@@ -702,28 +766,7 @@ void main() {
       expect(notApproved, findsOneWidget);
       expect(confirming, findsNothing);
 
-      // What the browser is told of the address, and whether it replaces
-      // the entry it is in.
-      final reported = <(String, bool)>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.navigation,
-        (call) async {
-          if (call.method == 'routeInformationUpdated') {
-            final arguments = call.arguments as Map<Object?, Object?>;
-            reported.add((
-              arguments['uri']! as String,
-              arguments['replace']! as bool,
-            ));
-          }
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.navigation,
-          null,
-        ),
-      );
+      final reported = addressesToldToTheBrowser(tester);
       await tap(tester, 'payment_request');
 
       verify(reservations.createPayment(id)).called(1);
