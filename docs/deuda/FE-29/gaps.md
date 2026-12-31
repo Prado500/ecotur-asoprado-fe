@@ -1385,3 +1385,58 @@ La segunda parte de la parada de I4, en `develop`, sigue pendiente.
 | A 375 px, que falle pedir el pago (por ejemplo, con el backend detenido justo después de crear la reserva) | Si el aviso y "Reintentar" quedan a la vista (añadido por el auditor) |
 
 La segunda parte de la parada de I4, en `develop`, sigue pendiente.
+
+## Auditoría Fase I8 — 2026-12-31
+**Veredicto Fase I8: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I8 — **Queda un caso en que se ofrece cancelar con un pago que podría ir en camino. Declarado (Residual 1).** Reproducido: al volver de Wompi con transacción no hay botón; se toca "Volver a la página de pago", la petición falla, y aparece "Cancelar reserva" sin que la API haya dicho nada del primer pago. Los dos momentos que nombra el criterio (g) sí están cubiertos, y por eso no es bloqueante; pero se aparta de su "vuelve en cuanto la API dice qué pasó" y del punto 3 del ADR-0013. Si se cancela en esos segundos, el pago se debe entero. Destino: que David decida si se acepta o va a `docs/backlog.md` — `lib/view_models/reservation_detail_viewmodel.dart` (`_isPaymentOnItsWay`).
+[OPCIONAL] — Fase I8 — **16 de 45 roturas no ponen en rojo ninguna prueba. No declarado.** Hoy el código está bien en todas, y existen las pruebas que pide el punto 8. Las que más importan: en la pantalla del perfil, tratar "no se pudieron leer las reservas" como "no hay ninguna" (llevaría a la pregunta de eliminar); no enseñar el $0 de una pagada fuera de plazo, o intercambiar sus dos textos; no pintar el mensaje de un 409; decir "pendiente" de una devolución hecha; y que en teléfono no salga la sección de cancelar. Las otras diez: la línea de "para hoy", el botón que espera al cancelar y el que espera al eliminar, varias reservas que llevan a la primera, volver con la flecha sin poder cancelar, el error de cancelar que se queda al pagar, la segunda protección de "Pagar" (la primera sí tiene prueba), un texto legal vacío, y dos del día de Colombia (las pruebas usan la misma función que comprueban). Destino: `docs/backlog.md`, baja; la primera es de pocas líneas — `lib/screens/profile_screen.dart` (`_deleteAccount`), `lib/widgets/reservations/cancel_section.dart`.
+[OPCIONAL] — Fase I8 — **En un teléfono pequeño, el aviso de un 409 puede quedar cortado.** Medido con el motor de pruebas a 375 × 667, con el botón junto al borde de abajo: en una sin pagar el aviso va de 595 a 699 px, y el botón queda más abajo, fuera; en una pagada cabe (510 a 614). Con la letra al doble se corta en las dos. Los avisos de "cancelada" sí se ven a ese tamaño con la letra normal. La enmienda ya pide mirarlo. Destino: la parada visual — `lib/widgets/reservations/cancel_section.dart`.
+[OPCIONAL] — Fase I8 — **Decisiones y añadidos del ejecutor, y lectura parcial del plan. Declarados.** "Pagar" no se ve deshabilitado mientras se cancela, aunque no hace nada; cuatro pruebas de más; `cancellableAmong` e `isCheckingReservations`; y los espacios del pie. No se encontró ningún efecto. Destino: ninguno, salvo lo que David diga al mirar.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `2c5ba35` (16 archivos, +1260 −37) y `72ba1b2` (10 archivos, +335 −32) existen y son como dice el handoff. `160b896` toca solo `handoff-I8.md` y `progress.json`. `origin/develop` y el `merge-base`: `9e0912d`, sin refrescar.
+- **Mensajes, comparados con `diff` contra el punto 14 de la Enmienda 19:** los dos idénticos, más la línea `Co-Authored-By`.
+- **ADR-0013, comparado con `diff` contra el punto 13:** idéntico. Los ADR 0001 a 0012, `pubspec.yaml`, `pubspec.lock` y `lib/theme/`, sin tocar.
+- **Archivos:** los 23 del punto 6 y ninguno más.
+- **`progress.json`:** `Fase_I8` en `completed` con los dos hashes; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `160b896`, código 0):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (495 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I8: formato 0, análisis 0, 474 pruebas. Sobre los 22 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio (punto 9):** `/cancelar`, 1; `refund_if_cancelled`, 1; `_apiClient.` en servicios, 33; `asoprado2008`, 1; `borrador`, 0; `36 horas|80 ?%|0\.80?\b`, 1; `LegalText.values`, 1; los dos títulos, 2; comprobación de interfaz sobre los 9 archivos, 0, 0 y 0; 495 pruebas y 95 `testWidgets` (mínimo, 491 y 95).
+- **Puntos 2 a 5 de la enmienda:** todos en el diff. Los textos del punto 4, leídos uno a uno: iguales.
+- **Pruebas:** existen y pasan todas las del punto 8. Cambian solo las dos del punto 7. Ninguna borrada.
+- **Las pruebas fallan cuando deben:** de 45 roturas hechas en una copia, 29 ponen en rojo alguna prueba. Las otras 16 son el segundo hallazgo.
+- **Medido con la aplicación montada, en una copia de `HEAD` (motor de pruebas, no un navegador), 24 pruebas temporales en verde:**
+  - 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0), con las fuentes del proyecto: las tres preguntas, un 409, los avisos, la línea de hoy, los diálogos de la cuenta y la hoja legal con su texto y su error. Ningún desborde, y los dos botones de la pregunta siempre a la vista.
+  - Pagada y fuera de plazo: "Se te devolverá · $0", con su texto. Devolución hecha: con su fecha y hora.
+  - Cancelada en otra pestaña: el mensaje de la API y "Devolución pendiente", sin botón.
+  - Con varias reservas por delante, lleva a la lista. Si no se pueden leer, dice por qué y no pregunta ni elimina.
+  - Si la sesión termina con la pregunta abierta, el sí no envía nada. Salir de la página mientras se cancela no da error.
+  - De vuelta con una transacción que la API no conoce, no hay botón tampoco a los 30 segundos.
+- **Contrato, leído en el backend local** (`origin/develop`, `92502db`, sin refrescar): las cuatro claves, la ruta, el cuerpo, los 409 y `GET /reservas/mias` sin `group` son lo que usa el cliente.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModel no navegan y las pantallas no llaman a un servicio.
+- **Verificación final:** no aplica; la fase I8 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android, con Wompi ni contra un backend en marcha.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I8: SÍ, antes de J.** En el equipo de David, con su backend, a 1280 y a 375 px (punto 10 de la enmienda y tabla del handoff):
+
+| Qué hacer | Qué mirar |
+|---|---|
+| Cancelar una sin pagar, y reservar otra enseguida | La pregunta dice que no hay dinero que devolver; "Cancelada", "Tu reserva quedó cancelada", y ya no está "Pagar" |
+| Cancelar una pagada, para dentro de tres días o más | "Se te devolverá" con su valor antes del sí; después, "Devolución pendiente" |
+| La misma reserva en dos pestañas, cancelada en una y después en la otra | El mensaje de la API, y la reserva pasa a "Cancelada". **A 375 px, si el aviso queda a la vista** |
+| Volver a la lista tras cancelar | Ya no sale en "Próximas" |
+| Una reserva para hoy | Sin botón; la línea con el correo, que abre el programa de correo |
+| Recién vuelto de Wompi, en "Estamos confirmando tu pago" | No hay "Cancelar reserva" hasta que se sepa qué pasó |
+| Eliminar la cuenta con una reserva por delante, con varias y con una para hoy | Los tres diálogos; los dos primeros llevan a la reserva o a la lista |
+| Los dos enlaces del pie, con y sin sesión | La hoja con el texto; con el backend detenido, el error con "Reintentar" |
+| El registro, "términos y condiciones" y "Leer la política" | Igual que antes |
