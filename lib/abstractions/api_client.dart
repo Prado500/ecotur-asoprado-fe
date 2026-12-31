@@ -18,6 +18,11 @@ class ApiClient {
   ApiClient({SessionService? session})
     : _session = session ?? SessionService.shared;
 
+  /// How long a request waits for its answer before it counts as one that
+  /// got none. The upload of photos has no limit: how long it takes depends
+  /// on their size.
+  static const Duration _answerTimeLimit = Duration(seconds: 30);
+
   final SessionService _session;
 
   /// Resolves the base URL dynamically based on the environment (CI/CD or local).
@@ -133,7 +138,8 @@ class ApiClient {
 
   /// Internal method to handle the actual HTTP request and response parsing.
   ///
-  /// Asking and reading fail apart. When asking fails no response arrived,
+  /// Asking and reading fail apart. When asking fails no response arrived, or
+  /// not within [_answerTimeLimit] (one that arrives later is dropped),
   /// and the result carries no `statusCode`: the client cannot know why (a
   /// 500 without CORS headers reaches a browser the same way), so the message
   /// states no cause. When a response arrived and could not be read, the
@@ -157,29 +163,18 @@ class ApiClient {
 
       final uri = Uri.parse('$_baseUrl$endpoint');
 
-      if (method == 'POST') {
-        response = await http.post(
-          uri,
-          headers: headers,
-          body: json.encode(body),
-        );
-      } else if (method == 'PUT') {
-        response = await http.put(
-          uri,
-          headers: headers,
-          body: json.encode(body),
-        );
-      } else if (method == 'PATCH') {
-        response = await http.patch(
+      final answer = switch (method) {
+        'POST' => http.post(uri, headers: headers, body: json.encode(body)),
+        'PUT' => http.put(uri, headers: headers, body: json.encode(body)),
+        'PATCH' => http.patch(
           uri,
           headers: headers,
           body: body != null ? json.encode(body) : null,
-        );
-      } else if (method == 'DELETE') {
-        response = await http.delete(uri, headers: headers);
-      } else {
-        response = await http.get(uri, headers: headers);
-      }
+        ),
+        'DELETE' => http.delete(uri, headers: headers),
+        _ => http.get(uri, headers: headers),
+      };
+      response = await answer.timeout(_answerTimeLimit);
     } catch (e) {
       debugPrint('HTTP Client Error: $e');
       return {
