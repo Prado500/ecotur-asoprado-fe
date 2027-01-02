@@ -54,7 +54,8 @@
 | **C1** | Un 500 llega al navegador sin cabeceras CORS | Un manejador general | Cabe en BE-99 | Nada |
 | **C2** | El README nombra un servicio que no existe | Una línea en dos archivos | No tiene | Nada |
 | **C3** | Los mensajes de la API tratan de usted | Los textos que lee un turista | No tiene | No se hace: consecuencia de lo que David decidió el 30 dic (16:43) |
-| **C4** | El botón de los correos no se ve en todos los buzones, y su pie dice 2026 | Una plantilla (`app/core/email.py`) | No tiene | Nada. **Conviene antes de la demostración** |
+| **C4** | El botón de los correos no se ve en todos los buzones, y su pie dice 2026 | Una plantilla (`app/core/email.py`) | No tiene | Nada. **Llevado por David el 2 ene (11:06)** |
+| **C5** | La regla 3 de los términos promete lo que la aplicación no hace | El texto y su versión (`app/core/terms.py`) | No tiene | Nada. **Llevado por David el 2 ene (11:06); en su local desde las 11:33** |
 
 **Reparto en ítems, decidido por David el 30 dic (09:40):** BE-72 se hace entero, con A3 y A6 juntas, y ningún ítem se parte; sustituye a la
 propuesta de la sesión de hacer A3 con la parte sin dinero de A4. A1 y A2 van juntas en BE-105, abierta ese día en el backend. A5 no entra: está en "No entra".
@@ -101,6 +102,8 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
 - **C4. El botón de los correos no se ve en yopmail, y el pie dice "© 2026"** (2 ene; capturas de David, en local y en `develop`, en el correo de verificación y en el de la contraseña). Donde el texto anuncia un botón hay un hueco.
   **Leído** en `app/core/email.py:85-87` y en su hoja de estilos: el color del texto, blanco, va en el propio enlace, y el fondo verde, en la clase `.btn` de un `<style>`. **Deducido:** yopmail descarta ese `<style>` y queda blanco sobre blanco.
   **No visto:** Gmail ni Outlook. *Lo arregla* poner también en el enlace el fondo, el relleno y `display: inline-block`. El año está escrito a mano en `:154`. Mientras tanto, el enlace en texto de debajo funciona.
+- **C5. La regla 3 de los términos decía que, si ASOPRADO cancela una reserva pagada, se devuelve el 100 % "por la pasarela de pagos" y "se le avisa por correo electrónico"** (2 ene). Con la B1 fuera de la entrega, la aplicación no hace ninguna de las dos cosas. **Texto nuevo,
+  decidido por David (11:06):** "3. Si ASOPRADO no puede prestarle el servicio de una reserva que usted ya pagó, se le devuelve el 100 % de lo que pagó. La devolución la hace ASOPRADO por fuera de la aplicación." El cliente no cambia: lee la versión de su ruta.
 
 ## D. Para saber: no hace falta hacer nada
 
@@ -139,11 +142,11 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 | 5. Antelación mínima | Se lee y se pinta. Escribirla, y `reservations_left_outside`, van en la fase K |
 | 6. Buscar cuentas | Va en la fase L. Hasta entonces, el tablero enseña solo las primeras 20 |
 | 7. Auditoría | Lista por páginas. Los filtros entran al reescribir la fase L |
-| 8. Reservas para un admin | Escrito en la fase J (2 ene), sin hacer: listado con búsqueda, filtros y orden, y el detalle con pagos e historial |
+| 8. Reservas para un admin | Implementado (FE-29, fase J, `a643ba5`): listado con búsqueda, filtros y orden, y el detalle con pagos e historial. Falta que David lo mire, y `develop`. No se usan `cedula`, `created_from` ni `created_to` |
 | 9. Panel de paquetes y métricas | Va en la fase J2, sin escribir. De la J, solo los nombres de los paquetes para un filtro |
 | 10. Avisar de cada vista | Implementado (FE-29, fase I3) |
 | 11. Volver de Wompi y pagos no aprobados | Implementado (FE-29, fase I4, `5d86456`), en el `develop` del cliente desde el 31 dic (PR #31). **Visto el 31 dic por David en local, con Wompi y un túnel:** el número que enseña Wompi es el que da la API en `payments` y en `unapproved_payments`; la dirección de vuelta la escribió a mano. **La vuelta con "Volver al comercio",** vista por él en `develop` el mismo día, con un rechazo y con un pago aprobado: el número de la dirección es el de la respuesta |
-| 12. Cancelar, y la devolución | Lo del turista, implementado (FE-29, fase I8, `2c5ba35`) y visto por David en local, sin pagar y pagada; eliminar la cuenta pide cancelar antes. En `develop` del cliente desde el 2 ene (PR #32). Lo del administrador, escrito en la fase J `(backlog FE-35)`, sin hacer |
+| 12. Cancelar, y la devolución | Lo del turista, implementado (FE-29, fase I8, `2c5ba35`) y visto por David en local, sin pagar y pagada; eliminar la cuenta pide cancelar antes. En `develop` del cliente desde el 2 ene (PR #32). Lo del administrador, implementado en la fase J `(backlog FE-35)`; falta que David lo mire, y `develop` |
 | 13. Recuperar la contraseña, y el correo de una cuenta | Implementado (FE-29, fase I9, `7e8443f`): pedir el enlace, `/restablecer-contrasena` y `no-referrer`. Visto por David en local y, desde el 2 ene, en `develop` (PR #32), con un correo de verdad: la página ya está publicada allí. **A `staging`, cliente y backend van juntos (D6).** El perfil ya no envía el correo. **El cliente recorta los espacios de los extremos de la contraseña, y lo seguirá haciendo** (2 ene; su ADR-0014): el registro de la API también los recorta, y el inicio de sesión no (Residual 1 de BE-110). Si el registro dejara de hacerlo, hay que avisar al cliente. El aviso al administrador va en la fase L |
 
 **Lo que el backend preguntó:**
@@ -157,9 +160,9 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 
 **Las diez pruebas de punta a punta en `develop`** (pedidas por la sesión del backend el 31 dic). El cliente publicó I8 e I9 el 2 ene (PR #32), y David las recorre allí.
 
-- **Hechas, y bien:** registro y verificación, también con un segundo enlace (1); un pago rechazado y otro aprobado en la misma reserva (2 y 3, el 31 dic); pedir el enlace con un correo con cuenta y con otro sin ella, con el mismo texto (7);
-  contraseña débil rechazada y enlace usado que no sirve (8); y que cambiarla cierra la sesión de otro navegador (9). Además: cancelar una pagada anuncia y deja pendiente el mismo valor, $144.000 de $180.000; a una cuenta ya verificada no le llega otro correo de verificación, y la contraseña anterior deja de servir.
-- **Sin resultado todavía:** cancelar sin pagar y reservar otra (4); la misma en dos pestañas, 409 (5); y los textos legales sin sesión (6).
+- **Hechas, y bien, de la 1 a la 9:** registro y verificación, también con un segundo enlace (1); un pago rechazado y otro aprobado en la misma reserva (2 y 3, el 31 dic); cancelar sin pagar y reservar otra (4); la misma en dos pestañas, 409 (5); los textos
+  legales sin sesión (6); pedir el enlace con un correo con cuenta y con otro sin ella, con el mismo texto (7); contraseña débil rechazada y enlace usado que no sirve (8); y que cambiarla cierra la sesión de otro navegador (9). Además: cancelar una pagada
+  anuncia y deja pendiente el mismo valor, $144.000 de $180.000; a una cuenta ya verificada no le llega otro correo de verificación, y la contraseña anterior deja de servir.
 - **Espera a la fase L:** un administrador que cambia el correo de un turista (10).
 
 ## Resuelto

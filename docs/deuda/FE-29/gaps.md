@@ -1494,3 +1494,59 @@ La segunda parte de la parada de I4, en `develop`, sigue pendiente.
 | Eliminar la cuenta con varias reservas | "Tienes reservas activas, pagadas o por pagar…" |
 | Pedir otro enlace de verificación, desde iniciar sesión | Igual que antes: ahora usa el formulario compartido |
 | Pagar una reserva hasta Wompi y volver | Que siga igual con `no-referrer` |
+
+## Auditoría Fase J — 2027-01-02
+**Veredicto Fase J: PASS (0 bloqueantes, 4 opcionales).**
+
+[OPCIONAL] — Fase J — **En el filtro "Paquete" cerrado, un nombre largo pierde el final, y con él "(inactivo)" o "(en la papelera)".** Es el residual 1 del handoff, que lo dedujo del código; aquí está medido. Con un nombre de 64 caracteres (la API admite de 20 a 65) y "(en la papelera)", a 375, 900 y 1280 px el selector cerrado deja una sola línea, y no pone puntos suspensivos. Con la lista abierta el texto sale entero, y el filtro funciona. Destino: backlog, o la fase L — `lib/widgets/common/app_dropdown.dart`, que no es de esta fase.
+[OPCIONAL] — Fase J — **13 de 36 roturas hechas en una copia no ponen en rojo ninguna prueba.** Sin prueba: los avisos de la fila ("Devolución pendiente", "Cuenta eliminada"); "(en la papelera)", "Vigentes" y "Anulado"; el tope de 150 caracteres del buscador; que el aviso de `refund_due` salga solo en el pago que lo lleva; el medio de pago; el reintento del detalle; que el botón "Administración" pase a icono si no cabe; "Reservas" en la barra inferior; que "Ver más" descarte una respuesta vieja; y el mes en que abre el calendario. El punto 8 de la enmienda no las pide, y el handoff declara sin prueba parte de ellas. Leído el código, está bien; lo que se comprobó montándolo va abajo — `test/admin_flow_test.dart`, `test/admin_reservations_viewmodel_test.dart`.
+[OPCIONAL] — Fase J — **A 900 px justos y con la letra a 1,3, un total de ocho cifras ("$12.180.000") se parte en dos líneas,** aunque el comentario de `_maxInLineTextScale` dice que a ese tamaño cabe entero. Se lee completo y nada se desborda. Con la letra normal no pasa a ningún ancho — `lib/screens/admin_reservations_screen.dart` (`_ReservationRow`).
+[OPCIONAL] — Fase J — **Decisiones y textos que la enmienda no dictaba. Declarados.** Los rótulos del detalle y de la fila ("Datos de la reserva", "Reservada el", "Número de la pasarela"…) esperan que David los confirme; "Quitar filtros" quita también el texto buscado y el orden; un pago que nace con resultado dice "Pago: Rechazado"; y las filas pasan a tarjetas con la letra a más de 1,3. Una precisión al handoff: el botón del menú es solo un icono también a 340 y 360 px con la letra normal, no solo a 320. Destino: lo que David diga al mirar.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar y al terminar. `0b0a53f` (8 archivos, +654 −261) y `a643ba5` (19 archivos, +3848 −234) existen y son como dice el handoff. `dd1ba7b` toca solo `handoff-J.md` y `progress.json`; `e6f45d8`, solo `handoff-J.md`. `origin/develop` (sin refrescar) y el `merge-base`: `434f9b7`.
+- **Mensajes, comparados con `diff` contra el punto 13 de la Enmienda 21:** los dos idénticos, más la línea `Co-Authored-By`.
+- **ADR-0015, comparado con `diff` contra el punto 12:** idéntico. Los ADR 0001 a 0014, `pubspec.yaml` y `pubspec.lock`, sin tocar.
+- **Archivos:** 24; los 23 del punto 7 y `lib/widgets/admin/admin_data_field.dart`. Lo admite la "Regla de alcance" del plan (widget nuevo, declarado, sin pasar de 25). El primer commit, 8: la regla de parada pedía 9 como mucho.
+- **`progress.json`:** `Fase_J` en `completed` con los dos hashes; `current_target` en `Fase_J2`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `e6f45d8`):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (608 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de J: formato 0, análisis 0, 525 pruebas. Sobre los 23 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio (punto 9):** textos viejos, 0; `/devolucion`, 1; `por-paquete`, 1; `_apiClient.`, 38; `showSnackBar` en el panel, 0; la comprobación de interfaz, 0 sobre las 3 pantallas y los 4 widgets de la fase fuera de `lib/widgets/common/`; 608 pruebas y 131 `testWidgets` (mínimo, 550 y 114).
+- **Puntos 2 a 6 de la enmienda:** todos en el diff. Los textos del punto 5, leídos uno a uno: iguales. `AppDayField` es el campo que vivía en `reservation_filters.dart`, con la misma composición, y conserva las claves.
+- **Pruebas:** existen y pasan todas las del punto 8. Ninguna borrada, y ninguna cambia lo que exigía.
+- **Las pruebas fallan cuando deben:** de 36 roturas, 23 ponen en rojo alguna prueba; entre ellas, todas las de no registrar dos veces, el 200 sin releer, el 409, el 422, la pregunta y la búsqueda. Las otras 13 son el segundo hallazgo.
+- **Medido con la aplicación montada, en otra copia (motor de pruebas) y con las fuentes del proyecto:**
+  - El listado a 10 anchos (320 a 1280 px) y 5 tamaños de letra (1,0 a 2,0), y el detalle con la pregunta a 6 anchos y 2 tamaños: ningún desborde. Con 120 caracteres de comprobante, los dos botones de la pregunta quedan dentro de la ventana.
+  - El botón del menú, a 12 anchos y 3 tamaños: "Administración" sale entero o es un icono; nunca cortado.
+  - Los cinco resultados de un pago, los avisos de la fila, los tres vacíos y el aviso de `refund_due` (solo en su pago) salen con los textos de la enmienda. Escape en la pregunta no envía nada. Tras un 409, el mensaje y "Devolución hecha" a la vez, sin campo.
+  - `/admin/reservas/0` y un número de 23 cifras dicen que no existe. "Reservas" de la barra inferior abre el listado. El buscador corta a 150. Una página siguiente vieja no se mezcla con la lista nueva.
+  - En teléfono: datos, devolución, pagos, historial. A 1280 px, la devolución y los pagos en la segunda columna.
+- **Contrato, leído en el backend local** (`92502db`, sin refrescar): las cuatro rutas, sus cuerpos, sus códigos y lo que se escribe en el historial son lo que usa el cliente.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; los ViewModels no navegan y las pantallas no llaman a un servicio.
+- **Verificación final:** no aplica; la fase J no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada en un navegador, en Android ni contra un backend en marcha. Tampoco repitió las 16 roturas del ejecutor ni la compuerta del primer commit por separado (542 pruebas, según el handoff).
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de J: SÍ.** En el equipo de David, con su backend, a 1280 y a 375 px (punto 10 de la enmienda y tabla del handoff):
+
+| Qué hacer | Qué mirar |
+|---|---|
+| Entrar como administrador | El panel con su nombre; los cinco destinos, con "Panel" subrayado; en teléfono, el menú "Administración" con los cinco y una marca en el actual. **A 360 px el botón es solo un icono** (añadido por el auditor) |
+| Ir a la portada tocando el logo | La barra de siempre, con "Experiencias" |
+| En "Paquetes" o "Usuarios" | La barra inferior lleva a "Reservas" donde estaba "Ajustes" |
+| En "Reservas", buscar por parte de un nombre y de un correo | Busca al dejar de escribir; se combina con paquete, estado, fechas y orden; "Quitar filtros" lo quita todo |
+| Abrir una reserva y volver | La búsqueda y los filtros siguen puestos |
+| Elegir un paquete de nombre largo, inactivo o en la papelera | Que el final del nombre no se ve con el filtro cerrado (primer hallazgo) |
+| El detalle de una con un pago rechazado y otro aprobado | Los dos pagos; el historial en palabras; "Ver todo"; los rótulos nuevos |
+| "Devoluciones pendientes", la que se canceló esta mañana: enviar en blanco, "Volver", y registrar | El mensaje bajo el campo; lo escrito sigue ahí tras "Volver"; "Devolución hecha" con fecha y comprobante. **No se puede deshacer** |
+| La misma, desde la cuenta del turista | También la lee como hecha |
+| La misma abierta antes en otra pestaña, y registrar ahí | El mensaje del 409, y la página pasa a "Devolución hecha" |

@@ -188,17 +188,17 @@ Ese mismo día David hizo la segunda parte de la parada de I4 en `develop`, con 
 **Lo que sigue, en el orden que David fijó el 31 dic (15:41 y 15:44).** Sustituye al del 30 dic (bitácora `2026-12-30`, 09:40): lo que falta del turista va antes que la administración.
 
 1. **El PR con I2 a I7. Hecho el 31 dic (PR #31),** y la base, anotada. **La segunda parte de la parada de I4,** con "Volver al comercio" en `develop`, hecha el mismo día.
-2. **Cancelar una reserva `(backlog FE-32)`,** con el aviso al eliminar la cuenta; y en la misma tanda, los dos enlaces del pie a los términos y a la política `(backlog FE-37)`. **Hecho: fase I8, mirada el 2 ene y en `develop` desde ese día.** David canceló allí la reserva 4, pagada, ese mismo día (10:54): su devolución, $144.000, queda pendiente y sirve para probar la J en `develop`. Falta que mire allí cancelar sin pagar y los dos textos del pie. El contrato está en `develop` (bloque 12 de
+2. **Cancelar una reserva `(backlog FE-32)`,** con el aviso al eliminar la cuenta; y en la misma tanda, los dos enlaces del pie a los términos y a la política `(backlog FE-37)`. **Hecho: fase I8, mirada el 2 ene y en `develop` desde ese día.** David canceló allí la reserva 4, pagada, ese mismo día (10:54): su devolución, $144.000, queda pendiente y sirve para probar la J en `develop`. También cancelar sin pagar y los dos textos del pie (11:01): el camino del turista está recorrido entero allí. El contrato está en `develop` (bloque 12 de
    `docs/para-el-cliente.md` del backend).
 3. **Recuperar la contraseña `(backlog FE-36)`,** con `(backlog FE-17)`. **Hecho: fase I9, en `develop` desde el 2 ene (PR #32) y vista allí por David.** Cuáles de las diez pruebas del backend faltan, en `docs/para-el-backend.md`. A `staging`, cliente y backend van juntos. El backend la tiene en `develop` desde el 31 dic (BE-110, PR #139); el contrato, en el bloque 13.
-4. **J, J2, K y L,** la administración, cada una reescrita sobre el contrato de hoy antes de correrla. **Aquí estamos:** la J (el marco, las reservas y las devoluciones, `(backlog FE-35)`) está escrita el 2 ene, en la Enmienda 21 del plan; la J2 es el panel con números.
+4. **J, J2, K y L,** la administración, cada una reescrita sobre el contrato de hoy antes de correrla. **Aquí estamos:** la J (el marco, las reservas y las devoluciones, `(backlog FE-35)`) está hecha y auditada el 2 ene (`0b0a53f` y `a643ba5`; PASS, 608 pruebas y 131 `testWidgets`; ADR-0015), a falta de la parada visual de David; la J2 es el panel con números, y lleva antes cuatro retoques de la J (bitácora `2027-01-02`).
    **J2, K y L no se corren hasta que se escriban.**
 5. **Validar el cliente contra el documento de requisitos,** criterio por criterio y con su evidencia.
 
 **Qué falta para dar por terminado el camino del turista** (revisión de lectura del 31 dic; bitácora `2026-12-31`): los puntos 1 a 3; la pantalla de las devoluciones, porque sin ella el turista nunca lee que la suya se hizo `(backlog FE-35)`; el texto
 definitivo de ASOPRADO para los términos y la política, que hoy son borradores (BE-93 del backend); y ver el APK en un teléfono `(backlog FE-30)`.
 
-**`progress.json` apunta a `Fase_J`, que se corre desde que David hace el commit con la Enmienda 21.** Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
+**`progress.json` apunta a `Fase_J2`, que no está escrita: no se lanza `/implementar-item FE-29`.** Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
 los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
 **Al cerrar FE-29, además del cierre de siempre:**
