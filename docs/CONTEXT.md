@@ -181,23 +181,24 @@ e I5, el retoque de su parada (Enmienda 15). Las tres en PASS, sin bloqueantes; 
 dirección pasa a ser la de la reserva, `d489126`, ADR-0012). Las dos en PASS, sin bloqueantes; 474 pruebas y 89 `testWidgets`. David las dio por buenas a las 15:33. **Mezclado en `develop` ese día (PR #31, `9e0912d`):** I2 a I7.
 Ese mismo día David hizo la segunda parte de la parada de I4 en `develop`, con dos pagos rechazados y uno aprobado, y la dio por buena.
 
-**Hecha y auditada el 31 dic, y mirada el 2 ene:** I8 (cancelar una reserva, `2c5ba35`, y los textos legales del pie, `72ba1b2`; ADR-0013). PASS, sin bloqueantes; 495 pruebas y 95 `testWidgets`. David la dio por buena a las 08:16. Está en `item/fe-29`, no en `develop`.
+**Hecha y auditada el 31 dic, y mirada el 2 ene:** I8 (cancelar una reserva, `2c5ba35`, y los textos legales del pie, `72ba1b2`; ADR-0013). PASS, sin bloqueantes; 495 pruebas y 95 `testWidgets`. David la dio por buena a las 08:16. En `develop` desde el 2 ene (PR #32, `434f9b7`).
 
-**Hecha, auditada y mirada el 2 ene:** I9 (recuperar la contraseña, `7e8443f`, y los dos arreglos de la parada de I8, `4d9253a`; ADR-0014). PASS, sin bloqueantes; 525 pruebas y 106 `testWidgets`. Lo que David no llegó a mirar, en la bitácora `2027-01-02` (09:58). También está solo en `item/fe-29`.
+**Hecha, auditada y mirada el 2 ene:** I9 (recuperar la contraseña, `7e8443f`, y los dos arreglos de la parada de I8, `4d9253a`; ADR-0014). PASS, sin bloqueantes; 525 pruebas y 106 `testWidgets`. Lo que David no llegó a mirar, en la bitácora `2027-01-02` (09:58). En `develop` desde el mismo PR, y recorrida allí por David ese día.
 
 **Lo que sigue, en el orden que David fijó el 31 dic (15:41 y 15:44).** Sustituye al del 30 dic (bitácora `2026-12-30`, 09:40): lo que falta del turista va antes que la administración.
 
 1. **El PR con I2 a I7. Hecho el 31 dic (PR #31),** y la base, anotada. **La segunda parte de la parada de I4,** con "Volver al comercio" en `develop`, hecha el mismo día.
-2. **Cancelar una reserva `(backlog FE-32)`,** con el aviso al eliminar la cuenta; y en la misma tanda, los dos enlaces del pie a los términos y a la política `(backlog FE-37)`. **Hecho: fase I8, mirada el 2 ene.** Falta verla en `develop`, donde la reserva 4 se guarda sin tocar para probarlo antes del 10 de enero a las 11:59. El contrato está en `develop` (bloque 12 de
+2. **Cancelar una reserva `(backlog FE-32)`,** con el aviso al eliminar la cuenta; y en la misma tanda, los dos enlaces del pie a los términos y a la política `(backlog FE-37)`. **Hecho: fase I8, mirada el 2 ene y en `develop` desde ese día.** David canceló allí la reserva 4, pagada, ese mismo día (10:54): su devolución, $144.000, queda pendiente y sirve para probar la J en `develop`. Falta que mire allí cancelar sin pagar y los dos textos del pie. El contrato está en `develop` (bloque 12 de
    `docs/para-el-cliente.md` del backend).
-3. **Recuperar la contraseña `(backlog FE-36)`,** con `(backlog FE-17)`. **Hecho: fase I9. Aquí estamos:** el PR a `develop` con I8 e I9, y allí, las pruebas de punta a punta que pidió el backend (`docs/para-el-backend.md`). `staging` del backend espera a que esta página esté publicada. El backend la tiene en `develop` desde el 31 dic (BE-110, PR #139); el contrato, en el bloque 13.
-4. **J, K y L,** la administración: se reescriben sobre el contrato de hoy, con un encargo aparte, se construyen y se revisan. **No se corren como están.** Las devoluciones que marca un administrador `(backlog FE-35)` van en la J.
+3. **Recuperar la contraseña `(backlog FE-36)`,** con `(backlog FE-17)`. **Hecho: fase I9, en `develop` desde el 2 ene (PR #32) y vista allí por David.** Cuáles de las diez pruebas del backend faltan, en `docs/para-el-backend.md`. A `staging`, cliente y backend van juntos. El backend la tiene en `develop` desde el 31 dic (BE-110, PR #139); el contrato, en el bloque 13.
+4. **J, J2, K y L,** la administración, cada una reescrita sobre el contrato de hoy antes de correrla. **Aquí estamos:** la J (el marco, las reservas y las devoluciones, `(backlog FE-35)`) está escrita el 2 ene, en la Enmienda 21 del plan; la J2 es el panel con números.
+   **J2, K y L no se corren hasta que se escriban.**
 5. **Validar el cliente contra el documento de requisitos,** criterio por criterio y con su evidencia.
 
 **Qué falta para dar por terminado el camino del turista** (revisión de lectura del 31 dic; bitácora `2026-12-31`): los puntos 1 a 3; la pantalla de las devoluciones, porque sin ella el turista nunca lee que la suya se hizo `(backlog FE-35)`; el texto
 definitivo de ASOPRADO para los términos y la política, que hoy son borradores (BE-93 del backend); y ver el APK en un teléfono `(backlog FE-30)`.
 
-**Con I9 hecha, `progress.json` apunta a `Fase_J`, que no se corre como está:** se reescribe antes. Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
+**`progress.json` apunta a `Fase_J`, que se corre desde que David hace el commit con la Enmienda 21.** Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
 los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
 **Al cerrar FE-29, además del cierre de siempre:**
@@ -256,8 +257,8 @@ de HU-02 en `lib/screens/auth_screen.dart`.
   David quiere y pide un cambio en la API, y lo que conviene saber. Del camino del turista ya no queda nada por pedir (31 dic). Los textos "cuarto"
   a "séptimo" y los "tres textos" que este apartado traía están ahí.
 - **La severidad y los criterios de FE-33, FE-34 y FE-35.** Los de FE-32, FE-36 y FE-37 los decidió David el 31 dic (16:50): fases nuevas de FE-29, con sus criterios en la enmienda de cada una.
-- **Si después de esas dos va otro PR** a `develop` antes de la administración, o uno solo al terminar L. El orden del 30 dic hablaba de uno al terminar L.
-- **Que ASOPRADO cancele reservas** (B1 de `docs/para-el-backend.md`; BE-71 del backend): si entra, antes de reescribir la J. **Y las fechas cerradas** (B3): si basta con las franjas de cada paquete.
+- **Cuándo va el PR de la administración:** uno al terminar L, como decía el orden del 30 dic, o antes por partes. El de I8 e I9 fue aparte (PR #32, 2 ene).
+- **Las fechas cerradas** (B3 de `docs/para-el-backend.md`): si basta con las franjas de cada paquete. La B1, que ASOPRADO cancele reservas, la decidió David el 2 ene (10:50): no entra en esta entrega.
 - El origen y el permiso de uso de la foto `assets/images/prado_splash.jpeg`.
 
 ## 6. Notas de entorno para la sesión Mentor

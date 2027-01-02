@@ -110,7 +110,12 @@
     "Fase_J": {
       "status": "pending",
       "commit": null,
-      "description": "Administración: marco común, panel con las cuentas por estado y listado de reservas con filtros."
+      "description": "Administración: el marco común con sus cinco destinos, el listado de reservas con búsqueda y filtros, y el detalle de una, con sus pagos, su historial y el registro de la devolución (ADR-0015). Entera en la Enmienda 21 del plan. Dos commits, 23 archivos previstos, con regla de parada. Parada visual: sí."
+    },
+    "Fase_J2": {
+      "status": "pending",
+      "commit": null,
+      "description": "NO SE EJECUTA TODAVÍA: falta escribirla. El panel con números: cuentas por estado, métricas por paquete y por mes, vistas, y las reservas de un paquete por fecha (HU-08 y HU-10)."
     },
     "Fase_K": {
       "status": "pending",

@@ -1199,3 +1199,13 @@ El PR #31 mezcló en `develop` las fases I2 a I7 y movió la base. **No es una v
 - `git diff --stat 467400e 9e0912d`, vacío: el merge no cambió nada. `git diff --stat b854dbb 9e0912d -- lib test pubspec.yaml pubspec.lock web tool`, vacío: el código es el que auditó la fase I7.
 - La compuerta no se volvió a correr: vale la del auditor de I7 sobre `b854dbb`, con ese mismo código (`gaps.md`): formato 0, análisis 0, 474 pruebas, COMPUERTA: PASS.
 - **La línea base para la fase siguiente es esta:** formato 0, análisis 0, 474 pruebas y 89 `testWidgets`. Cada PR que se mezcle en `develop` obliga a anotarla otra vez.
+
+## Base de `develop`, vuelta a anotar (2 ene 2027)
+
+El PR #32 mezcló en `develop` las fases I8 e I9 y movió la base. **No es una verificación nueva del ítem:** solo se anota la base.
+
+- Base develop: `434f9b7`
+- `git merge-base HEAD origin/develop` es ese mismo commit: David llevó `item/fe-29` hasta él con `git merge --ff-only origin/develop`. Leído por la sesión Mentor sobre las referencias locales (10:50): `HEAD`, `origin/item/fe-29` y `origin/develop` coinciden.
+- `git diff --stat f8e7495 434f9b7`, vacío: el merge no cambió nada. `git diff --stat 4d9253a 434f9b7 -- lib test web tool pubspec.yaml pubspec.lock`, vacío: el código es el que auditó la fase I9.
+- La compuerta no se volvió a correr: vale la del auditor de I9, con ese mismo código (`gaps.md`): formato 0, análisis 0, 525 pruebas, COMPUERTA: PASS.
+- **La línea base para la fase J es esta:** formato 0, análisis 0, 525 pruebas y 106 `testWidgets`. Cada PR que se mezcle en `develop` obliga a anotarla otra vez.

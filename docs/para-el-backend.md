@@ -36,6 +36,8 @@
 > **Al cerrar el 31 dic: del apartado A no queda nada por pedir.** BE-72 (A3 y A6) está en `develop` desde ese día (PR #138); y BE-110 (A7, con A8), también (PR #139). Los cuatro
 > puntos pasan a "Resuelto". Lo que sigue por decidir es B1 y B3.
 >
+> **El 2 ene (10:50) David decidió la B1: no entra en esta entrega.** Queda por decidir la B3. Ese día entra la C4, que se ve en los correos.
+>
 > **Cómo se mantiene.** Lo escribe la sesión Mentor del cliente. Un punto hecho pasa a "Resuelto", con su fecha, y no se borra.
 > Los números cambiaron el 29 dic: "antes B2" es el que el punto tenía esa mañana.
 
@@ -44,7 +46,7 @@
 | Orden | Qué se pide | Tamaño, por lo que toca | Fila del backend | Qué espera |
 |---|---|---|---|---|
 | **A4** | Borrar una cuenta suelta sus reservas vivas | El borrado que ya existe | BE-85 | **No se hace (David, 30 dic, 16:45):** lo resuelve el cliente |
-| **B1** | ASOPRADO cancela una reserva | Solicitud, aprobación y devolución | BE-71 | La fase J, si entra |
+| **B1** | ASOPRADO cancela una reserva | Solicitud, aprobación y devolución | BE-71 | **No entra en esta entrega (David, 2 ene, 10:50)** |
 | **B2** | "Qué incluye", como dato del paquete | Un campo nuevo | No tiene | `(backlog FE-31)`, fase K |
 | **B3** | Fechas cerradas para todos los paquetes | Una regla nueva, si hace falta | No tiene | **Que David diga si basta con las franjas** |
 | **B4** | El nombre de quien hizo cada cambio en la auditoría | Un dato más en el listado | No tiene | La fase L |
@@ -52,6 +54,7 @@
 | **C1** | Un 500 llega al navegador sin cabeceras CORS | Un manejador general | Cabe en BE-99 | Nada |
 | **C2** | El README nombra un servicio que no existe | Una línea en dos archivos | No tiene | Nada |
 | **C3** | Los mensajes de la API tratan de usted | Los textos que lee un turista | No tiene | No se hace: consecuencia de lo que David decidió el 30 dic (16:43) |
+| **C4** | El botón de los correos no se ve en todos los buzones, y su pie dice 2026 | Una plantilla (`app/core/email.py`) | No tiene | Nada. **Conviene antes de la demostración** |
 
 **Reparto en ítems, decidido por David el 30 dic (09:40):** BE-72 se hace entero, con A3 y A6 juntas, y ningún ítem se parte; sustituye a la
 propuesta de la sesión de hacer A3 con la parte sin dinero de A4. A1 y A2 van juntas en BE-105, abierta ese día en el backend. A5 no entra: está en "No entra".
@@ -71,7 +74,7 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
 **Las fases J, K y L del cliente no esperan a nada de este apartado:** el contrato de hoy les alcanza. Esto les añade algo.
 
 - **B1. Que ASOPRADO cancele una reserva,** pagada o no: la pide un administrador y la aprueba un superadministrador (su fila
-  BE-71). En el cliente no está en ninguna fase; se decide al reescribir la J.
+  BE-71). **No entra en esta entrega (David, 2 ene, 10:50).** Mientras tanto, si ASOPRADO no puede prestar un servicio, el turista cancela y la diferencia se arregla por fuera (ADR-0015 del cliente).
 - **B2. Lo que incluye un paquete, como dato** (antes C1). Etiquetas cortas, de hasta cinco palabras (refrigerio, transporte, guía),
   que quien administra elige al crear y al editar un paquete. *Mientras tanto:* el cliente las lee del último párrafo de
   `description` cuando empieza por `Incluye:` `(ADR-0009; backlog FE-31)`.
@@ -94,6 +97,10 @@ que lee el turista, y A3, A4 y A6 producen reservas `cancelled`, un estado que y
 - **C3. Los mensajes que escribe la API tratan de usted** ("Revise su bandeja de entrada", "Ya tiene una reserva sin pagar: páguela…") y el cliente, de tú. El cliente
   los pinta como llegan, así que en una misma pantalla se leen los dos tratos. Propuesto por la sesión el 30 dic. No se hace: David no toca más el
   backend para el turista.
+
+- **C4. El botón de los correos no se ve en yopmail, y el pie dice "© 2026"** (2 ene; capturas de David, en local y en `develop`, en el correo de verificación y en el de la contraseña). Donde el texto anuncia un botón hay un hueco.
+  **Leído** en `app/core/email.py:85-87` y en su hoja de estilos: el color del texto, blanco, va en el propio enlace, y el fondo verde, en la clase `.btn` de un `<style>`. **Deducido:** yopmail descarta ese `<style>` y queda blanco sobre blanco.
+  **No visto:** Gmail ni Outlook. *Lo arregla* poner también en el enlace el fondo, el relleno y `display: inline-block`. El año está escrito a mano en `:154`. Mientras tanto, el enlace en texto de debajo funciona.
 
 ## D. Para saber: no hace falta hacer nada
 
@@ -132,12 +139,12 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 | 5. Antelación mínima | Se lee y se pinta. Escribirla, y `reservations_left_outside`, van en la fase K |
 | 6. Buscar cuentas | Va en la fase L. Hasta entonces, el tablero enseña solo las primeras 20 |
 | 7. Auditoría | Lista por páginas. Los filtros entran al reescribir la fase L |
-| 8. Reservas para un admin | Va en la fase J, escrita sobre el contrato anterior: sin nombre, correo, búsqueda ni detalle |
-| 9. Panel de paquetes y métricas | Entra al reescribir la fase J |
+| 8. Reservas para un admin | Escrito en la fase J (2 ene), sin hacer: listado con búsqueda, filtros y orden, y el detalle con pagos e historial |
+| 9. Panel de paquetes y métricas | Va en la fase J2, sin escribir. De la J, solo los nombres de los paquetes para un filtro |
 | 10. Avisar de cada vista | Implementado (FE-29, fase I3) |
 | 11. Volver de Wompi y pagos no aprobados | Implementado (FE-29, fase I4, `5d86456`), en el `develop` del cliente desde el 31 dic (PR #31). **Visto el 31 dic por David en local, con Wompi y un túnel:** el número que enseña Wompi es el que da la API en `payments` y en `unapproved_payments`; la dirección de vuelta la escribió a mano. **La vuelta con "Volver al comercio",** vista por él en `develop` el mismo día, con un rechazo y con un pago aprobado: el número de la dirección es el de la respuesta |
-| 12. Cancelar, y la devolución | Lo del turista, implementado (FE-29, fase I8, `2c5ba35`) y visto por David en local, sin pagar y pagada; eliminar la cuenta pide cancelar antes. Falta en `develop`. Lo del administrador, en la fase J `(backlog FE-35)` |
-| 13. Recuperar la contraseña, y el correo de una cuenta | Implementado (FE-29, fase I9, `7e8443f`): pedir el enlace, `/restablecer-contrasena` y `no-referrer`. Visto por David en local con un correo de verdad. Falta en `develop`; **hasta que esté publicado, no promover a `staging`.** El perfil ya no envía el correo. **El cliente recorta los espacios de los extremos de la contraseña, y lo seguirá haciendo** (2 ene; su ADR-0014): el registro de la API también los recorta, y el inicio de sesión no (Residual 1 de BE-110). Si el registro dejara de hacerlo, hay que avisar al cliente. El aviso al administrador va en la fase L |
+| 12. Cancelar, y la devolución | Lo del turista, implementado (FE-29, fase I8, `2c5ba35`) y visto por David en local, sin pagar y pagada; eliminar la cuenta pide cancelar antes. En `develop` del cliente desde el 2 ene (PR #32). Lo del administrador, escrito en la fase J `(backlog FE-35)`, sin hacer |
+| 13. Recuperar la contraseña, y el correo de una cuenta | Implementado (FE-29, fase I9, `7e8443f`): pedir el enlace, `/restablecer-contrasena` y `no-referrer`. Visto por David en local y, desde el 2 ene, en `develop` (PR #32), con un correo de verdad: la página ya está publicada allí. **A `staging`, cliente y backend van juntos (D6).** El perfil ya no envía el correo. **El cliente recorta los espacios de los extremos de la contraseña, y lo seguirá haciendo** (2 ene; su ADR-0014): el registro de la API también los recorta, y el inicio de sesión no (Residual 1 de BE-110). Si el registro dejara de hacerlo, hay que avisar al cliente. El aviso al administrador va en la fase L |
 
 **Lo que el backend preguntó:**
 
@@ -148,9 +155,12 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 3. **Qué bloques usa ya el cliente:** la tabla de arriba.
 4. **Las siete preguntas sobre BE-110:** respondidas el 31 dic por la sesión del cliente, leídas en su código (`8f0371d`). Lo que quedó acordado está bien recogido en su documento.
 
-**Las diez pruebas de punta a punta en `develop`** (pedidas por la sesión del backend el 31 dic). Hechas, la 2 y la 3: un pago rechazado y otro aprobado en la misma reserva, el 31 dic. Las demás esperan a que el cliente publique I8 e I9:
-registro y verificación (1); cancelar sin pagar y reservar otra (4); la misma en dos pestañas, 409 (5); los textos legales sin sesión (6); pedir el enlace con un correo con cuenta y otro sin ella (7); contraseña débil y enlace usado (8); que cambiarla
-cierre la otra sesión (9); y un administrador que cambia el correo de un turista (10).
+**Las diez pruebas de punta a punta en `develop`** (pedidas por la sesión del backend el 31 dic). El cliente publicó I8 e I9 el 2 ene (PR #32), y David las recorre allí.
+
+- **Hechas, y bien:** registro y verificación, también con un segundo enlace (1); un pago rechazado y otro aprobado en la misma reserva (2 y 3, el 31 dic); pedir el enlace con un correo con cuenta y con otro sin ella, con el mismo texto (7);
+  contraseña débil rechazada y enlace usado que no sirve (8); y que cambiarla cierra la sesión de otro navegador (9). Además: cancelar una pagada anuncia y deja pendiente el mismo valor, $144.000 de $180.000; a una cuenta ya verificada no le llega otro correo de verificación, y la contraseña anterior deja de servir.
+- **Sin resultado todavía:** cancelar sin pagar y reservar otra (4); la misma en dos pestañas, 409 (5); y los textos legales sin sesión (6).
+- **Espera a la fase L:** un administrador que cambia el correo de un turista (10).
 
 ## Resuelto
 

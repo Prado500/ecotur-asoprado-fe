@@ -2641,7 +2641,7 @@ ADR-0010. Ya no está bloqueada. Lo que sigue en este apartado es la redacción 
 ### Fase J — Dar el marco a la administración, contar las reservas y listarlas
 **Antes van las fases I6 e I7, los retoques tras la primera parte de la parada de I4: están enteras en las Enmiendas 17 y 18 (al final de este plan). Parada visual: sí, las dos.** **Y después la I8, cancelar una reserva y los textos legales en el pie: entera en la Enmienda 19. Parada visual: sí.** **Y después la I9, recuperar la contraseña: entera en la Enmienda 20. Parada visual: sí.**
 
-**No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
+**Esta fase está entera en la Enmienda 21 (al final de este plan), que sustituye a todo lo que sigue en este apartado. Parada visual: sí.** El panel con números pasa a la fase J2, que se escribe después; **la J2 no se ejecuta hasta entonces.**
 **Encargo de diseño** (adenda, punto 6: pantallas 8 y 12, y "el administrador navega con el mismo marco").
 - **Archivos (previstos 14; 2 pantallas):** `lib/widgets/common/app_shell.dart` y `app_top_bar.dart` (los destinos del
   administrador), `lib/screens/admin_dashboard_screen.dart`, `lib/view_models/admin_dashboard_viewmodel.dart`; nuevos
@@ -4239,3 +4239,157 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
       ```
   13. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I8`, y `current_target` es `Fase_I9`: lo escribió la sesión Mentor con esta enmienda, por instrucción de David. **Línea base:** 495 pruebas y 95
       `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**
+- **Enmienda 21 (2 ene, 10:50): fase J, las reservas y las devoluciones para quien administra.** **La escribe la sesión Mentor y vale desde que David hace el commit que la trae.** Sustituye entero al apartado "Fase J" de este plan, escrito sobre un contrato
+  viejo. Cierra `(backlog FE-35)` y la sección de reservas de HU-10. **Dice qué tiene que pasar y con qué pruebas; el código lo escribe el ejecutor.** No hay prototipo: nada de esto está medido en pantalla.
+  David decidió: que las devoluciones van en la J (30 dic, 16:43), y que ASOPRADO **no** cancela reservas desde la aplicación en esta entrega (2 ene, 10:50: "sobre B1, vamos con A"). **El panel con números** (HU-08 y la sección de paquetes de HU-10) pasa
+  a una fase nueva, la **J2**, que se escribe después de esta. K y L siguen esperando a que se reescriban.
+  **Ejemplo.** Un turista canceló una reserva de $180.000 para el 27 de enero, y se le deben $144.000. Quien administra abre "Reservas", toca "Devoluciones pendientes" y la encuentra. Le envía el dinero por Nequi, por fuera; entra a la reserva, escribe
+  "Nequi M-48213", lee que no se puede deshacer y dice que sí. La página pasa a "Devolución hecha", y el turista lee lo mismo en la suya.
+  1. **Contrato** (backend, `docs/para-el-cliente.md`, bloques 8, 9 y 12; `app/schemas/reservation.py` y `app/schemas/reservation_detail.py`, sobre `92502db`). Todas piden sesión de administrador o superadministrador; para las dos responden lo mismo.
+     - `GET /reservas/`: los filtros que ya envía `ReservationFilters`, y además `search` (150 caracteres como mucho; más, 422) y `sort` (`newest`, el que vale sin enviarlo, o `service_day`). `status` admite también `live` y `refund_pending`.
+       Un filtro vacío no se envía. Cada fila gana `first_name`, `last_name`, `email`, `refund_amount`, `refunded_at` y `refund_receipt`. 20 filas si no se envía `limit`; no dice cuántas hay en total.
+     - `GET /reservas/{id}`: la fila, y `payments` y `audit_trail`. De cada pago: `id`, `status` (`pending`, `approved`, `declined`, `voided`, `error`), `amount`, `payment_method`, `reference`, `gateway_transaction_id`, `settled_at`, `created_at` y
+       `refund_due`; pueden venir en `null` el medio, el número de la pasarela y `settled_at`. `audit_trail`, de lo más antiguo a lo más nuevo, con la forma de `AuditLogModel`; en una edición, `changes` es `{campo: {"old", "new"}}`; `performed_by` es una
+       cédula o `system`. 404, no existe; 422, el número no puede ser de una reserva.
+     - `PATCH /reservas/{id}/devolucion` con `{"refund_receipt"}`, de 1 a 100 caracteres: 200 con `id`, `refund_amount`, `refunded_at` y `refund_receipt`; 409, no se debe nada o ya estaba hecha; 404; 422 con `raw_field` `refund_receipt`. **No se puede
+       deshacer ni corregir.**
+     - `GET /reservas/por-paquete`: de aquí la J solo lee `id`, `name`, `is_available` y `deleted_at` de cada paquete, para el filtro. Trae todos, también los inactivos y los de la papelera. Las cifras son de la J2.
+  2. **Criterios de aceptación del marco,** que David confirma al aprobar esta enmienda:
+     - (a) `/admin`, `/admin/reservas` y `/admin/reservas/<id>` usan `AppShell`. En lugar de "Experiencias", la barra lleva Panel, Reservas, Paquetes, Usuarios y Auditoría, y la cuenta, como siempre. Se distingue en cuál se está, y no solo por el color.
+     - (b) Desde 900 px van escritas; por debajo, en un botón de menú con las cinco. Donde escritas no quepan (900 px justos, o letra grande), también van al menú: nada se corta ni se desborda.
+     - (c) En la portada y las demás páginas públicas, quien administra ve la barra de hoy.
+     - (d) El panel saluda por el nombre. Si el perfil no llega, saluda sin nombre, y no avisa: nunca "ADMIN". Lleva a Reservas, Paquetes, Usuarios y Auditoría. Se van "Opciones adicionales", "V 0.2.0" y el aviso flotante.
+     - (e) `/admin/auditoria` tiene dirección y abre la pantalla de hoy. En la barra inferior del tablero, que sigue hasta la L, "Ajustes" deja su sitio a "Reservas".
+     - (f) Las direcciones de `/admin/…` siguen cerradas a un turista y a quien no tiene sesión.
+  3. **Criterios del listado** (HU-10):
+     - (a) Las reservas de todos, las más recientes primero, de 20 en 20 con "Ver más". Cada una: nombre y correo del turista, paquete, personas, día de la visita, total, estado y cuándo se hizo. Un nombre o un correo largo se ve entero o acaba en puntos
+       suspensivos.
+     - (b) Si se debe una devolución, la fila lo dice con su valor; si ya se hizo, también. Si la cuenta está en la papelera, dice "Cuenta eliminada".
+     - (c) Se busca por nombre o correo mientras se escribe, tras una pausa corta. Un texto en blanco no se envía, y una respuesta vieja que llega tarde no pisa la nueva.
+     - (d) Dos grupos, con el selector de "Mis reservas": "Todas" y "Devoluciones pendientes". En "Todas", el estado se elige (los cuatro y "Vigentes"). En los dos: paquete, desde, hasta y orden. Se combinan, y se quitan de una vez.
+     - (e) Si los paquetes del filtro no llegan, ese filtro no sale y lo demás funciona.
+     - (f) Cargando; vacío, distinto si es por los filtros, si no hay ninguna reserva o si no hay devoluciones pendientes; error con reintento; y "Ver más" que falla sin perder lo cargado.
+     - (g) Al volver de una reserva, los filtros y la búsqueda siguen puestos, y lo que se ve está al día.
+  4. **Criterios del detalle y de la devolución** (HU-10 y `(backlog FE-35)`):
+     - (a) Los datos de la fila, más la cédula; todos los pagos, también los rechazados y los que no tienen resultado; y el historial. Una que no existe, o un número imposible, lo dice y lleva al listado.
+     - (b) De cada pago: su resultado en español, el valor, la fecha, la referencia y, si los hay, el medio y el número de la pasarela. Uno con `refund_due` dice que se debe entero y que aquí no se puede marcar.
+     - (c) El historial enseña los tres cambios más recientes, el último arriba, y "Ver todo" despliega el resto sin otra petición. Cada uno: qué pasó, cuándo y quién ("Sistema", "El turista" si es su cédula, o la cédula). Los estados, en español. Nunca se
+       ve el JSON.
+     - (d) Con una devolución pendiente, dice cuánto se debe y pide el comprobante. En blanco no se envía, y lo dice bajo el campo. Sin devolución, o ya hecha, no hay campo.
+     - (e) Antes de enviar pregunta, con el valor, el turista y el comprobante a la vista, y dice que no se puede deshacer ni corregir. El no conserva lo escrito.
+     - (f) 200: "Devolución hecha", con la fecha y el comprobante, y el historial al día. Si no se puede volver a leer la reserva, se pinta con lo que respondió la API: nunca se ofrece marcarla otra vez.
+     - (g) 409: el mensaje de la API, y la reserva se vuelve a pedir. 422: el mensaje bajo el campo. Sin respuesta o con un 5xx: se dice, lo escrito sigue ahí y se puede reintentar; si la primera sí había llegado, el 409 lo aclara.
+     - (h) Un segundo toque mientras dura no envía nada.
+  5. **Textos:**
+
+     | Dónde | Texto |
+     |---|---|
+     | Barra, y su botón de menú en teléfono | Panel · Reservas · Paquetes · Usuarios · Auditoría · (botón) Administración |
+     | Panel, sin nombre | Hola |
+     | Listado: título, grupos y buscador | Reservas · Todas · Devoluciones pendientes · Buscar por nombre o correo |
+     | Filtros | Paquete: Todos los paquetes · Estado: Todos los estados, los cuatro de `reservationStatusLabel` y Vigentes · Desde · Hasta · Orden: Más recientes, Fecha de la visita · Quitar filtros |
+     | Paquete que no está a la venta, en el filtro | Su nombre, y detrás (inactivo) o (en la papelera) |
+     | En una fila | Devolución pendiente: $144.000 · Devolución hecha · Cuenta eliminada |
+     | Vacíos | Todavía no hay reservas. · Ninguna reserva coincide con estos filtros. · No hay devoluciones pendientes. |
+     | Detalle, no existe | No encontramos esta reserva. · Ir a Reservas |
+     | Resultado de un pago | Sin resultado · Aprobado · Rechazado · Anulado · Con error |
+     | Pago con `refund_due` | Este pago se debe entero. Por ahora, su devolución no se puede registrar aquí. |
+     | Historial | Reserva creada · Pago iniciado · Reserva: Pendiente de pago → Confirmada · Pago: Sin resultado → Aprobado · Devolución registrada · Ver todo |
+     | Devolución pendiente | Devolución pendiente · Se le deben $144.000 al turista. Regístrala cuando ASOPRADO ya le haya enviado el dinero. |
+     | Su campo, su ayuda y su botón | Comprobante · Por ejemplo, Nequi M-48213 · Registrar devolución |
+     | Comprobante en blanco | Escribe el comprobante. |
+     | La pregunta; el sí y el no | ¿Registrar esta devolución? · $144.000 para Ana Ruiz, con el comprobante "Nequi M-48213". No podrás deshacerlo ni corregirlo. · Registrar devolución · Volver |
+     | Hecha; sin punto final si acaba en "p. m." | Devolución hecha · Comprobante: Nequi M-48213 · Registrada el 2 de enero de 2027, 3:10 p. m. |
+
+  6. **Cómo.** Primer commit, el marco:
+     - `lib/widgets/common/app_shell.dart` recibe la sección de la administración en la que está la página, o ninguna; `app_top_bar.dart` pinta los destinos. `lib/widgets/admin/admin_bottom_nav_bar.dart`: "Reservas" en lugar de "Ajustes".
+     - `lib/screens/admin_dashboard_screen.dart` y `lib/view_models/admin_dashboard_viewmodel.dart`: el punto 2 (d). Conserva las `Key` `dashboard_packages`, `dashboard_users` y `dashboard_greeting`. Las cifras que trae la J2 ocuparán el sitio de los accesos:
+       no gastar aquí más de lo que piden los criterios.
+     - `lib/app_router.dart`: `/admin/auditoria`, `/admin/reservas` y, bajo ella, `/admin/reservas/:id`, solo con dígitos, como `/mis-reservas/:id`.
+     Segundo commit, las reservas:
+     - `lib/models/reservation_model.dart`: lo nuevo de la fila; `search` y `sort` en `ReservationFilters`; el detalle de quien administra, con sus pagos y su historial, en una clase aparte que lleva dentro la `Reservation`; y el paquete del filtro.
+     - `lib/services/reservation_service.dart`: pedir una, marcar la devolución y pedir los paquetes. `lib/utils/labels.dart`: "Vigentes", los resultados de un pago, y Reserva y Pago en `auditEntityLabel`.
+     - Nuevos: `lib/screens/admin_reservations_screen.dart`, `lib/screens/admin_reservation_detail_screen.dart`, sus dos ViewModels y `lib/widgets/admin/refund_section.dart`. Qué dice cada cambio del historial lo decide el ViewModel, no la vista.
+     - `lib/widgets/common/app_day_field.dart`, nuevo: el campo de fecha con su calendario, sacado de `lib/widgets/reservations/reservation_filters.dart`, que pasa a usarlo sin cambiar lo que hace ni sus claves. Así no hay dos copias.
+     - *Escritorio:* las filas, con sus columnas en línea; los filtros, en una o dos filas; el detalle, en dos columnas como el del turista. *Teléfono:* tarjetas; los filtros, en columna; la devolución, antes que los pagos.
+  7. **Archivos (23; el tope es 25):** los 16 de `lib/` del punto 6, contando los dos ViewModels; `test/admin_reservations_viewmodel_test.dart`, `test/admin_reservation_detail_viewmodel_test.dart` y `test/admin_flow_test.dart`, nuevos;
+     `test/models_test.dart`, `test/app_router_test.dart` y `test/ui_render_test.mocks.dart`, que se regenera; y el ADR-0015. Ningún paquete y ningún ADR anterior se tocan. **Regla de parada:** si el primer commit necesita más de 9 archivos, el ejecutor lo
+     cierra, deja la fase `partial` y lo dice, sin empezar el segundo.
+  8. **Pruebas que se añaden:**
+     - Modelo: la fila y el detalle de quien administra, con y sin devolución, y con los `null` del contrato. `ReservationFilters`: `search` en blanco no viaja; `sort` sí.
+     - Listado: los dos grupos; los filtros combinados, y quitarlos; buscar tras la pausa, sin esperar tiempo real; la respuesta vieja que llega tarde; la página siguiente con `offset` 20, y su fallo; y los paquetes que no llegan.
+     - Detalle: no existe; cada frase del historial, quién la hizo y su orden; 200, y 200 sin poder releer; 409; 422; sin respuesta; en blanco; y el segundo toque.
+     - Direcciones: las tres nuevas, para administrador, superadministrador, turista y sin sesión.
+     - De pantalla: la barra escrita y en menú, sin desbordes a 320, 375, 899, 900 y 1280 px con la letra a 1,0 y a 2,0; el panel sin nombre; buscar, filtrar, abrir una y volver con los filtros puestos; registrar una devolución de principio a fin; que "Volver"
+       no envía nada; y "Ver todo".
+     - Las de hoy no cambian lo que exigen.
+  9. **Criterio de aceptación** (entre paréntesis, hoy): `grep -rnE "Opciones adicionales|'Ajustes'|V 0\.2\.0|'ADMIN'" lib | wc -l` da 0 (5); `grep -rn "/devolucion" lib | wc -l`, 1 (0); `grep -rn "por-paquete" lib/services | wc -l`, 1 (0);
+     `grep -rn "_apiClient\." lib/services | wc -l`, 38 (35); `grep -c "showSnackBar" lib/screens/admin_dashboard_screen.dart`, 0 (1); los ADR 0001 a 0014, sin cambios; la comprobación de interfaz da 0 sobre los archivos de `lib/screens/` y `lib/widgets/` de
+     la fase; compuerta en PASS, con 550 pruebas y 114 `testWidgets` como mínimo (525 y 106).
+  10. **Parada visual: sí,** a 1280 y a 375 px, en el equipo de David con su backend: la barra y el panel; buscar y filtrar; el detalle de una con un pago rechazado y otro aprobado; registrar la devolución de la que canceló esta mañana y verla hecha desde la
+      cuenta del turista; y la misma en dos pestañas, para ver el 409.
+  11. **Fuera de alcance, y declarado:**
+      - Las cifras del panel, las vistas y las reservas de un paquete por fecha: J2.
+      - Que ASOPRADO cancele una reserva (BE-71 del backend): no entra en esta entrega. Si no puede prestar un servicio, el turista cancela, a más tardar el día anterior, y lo que pase del valor que anota la aplicación se arregla por fuera.
+      - Filtrar por cédula y por el día en que se hizo la reserva: la API los admite y HU-10 no los pide.
+      - Cuántas devoluciones hay pendientes: la API no da el total, y no se dice un número que sería el de lo cargado.
+      - El nombre de quien hizo un cambio: la API da su cédula (B4 de `docs/para-el-backend.md`).
+      - Marcar un pago con `refund_due`: la API no lo permite.
+  12. **ADR-0015.** Este texto entra en el segundo commit, en `docs/adr/0015-la-devolucion-se-registra-desde-la-reserva-y-no-se-deshace.md`:
+      ```markdown
+      # ADR-0015 — La devolución se registra desde la reserva, y no se deshace
+
+      - **Estado:** aceptada (David, 2 ene 2027, al aprobar la fase J del plan de FE-29; bitácora `2027-01-02`).
+      - **Ámbito:** cómo navega quien administra, y cómo registra el cliente que se devolvió un dinero. La regla es del backend (su ADR-0047).
+
+      ## Contexto
+
+      - El dinero lo devuelve ASOPRADO por fuera de la aplicación. La API solo anota que se hizo, con un comprobante, y no deja deshacerlo ni corregirlo.
+      - En cuanto se anota, el turista lo lee como hecho.
+      - La administración tenía su propia barra, con un destino que no llevaba a nada, y ninguna pantalla enseñaba una reserva.
+
+      ## Decisión
+
+      1. **La administración usa el marco común,** con sus cinco destinos en lugar de "Experiencias".
+      2. **Una devolución se registra desde el detalle de su reserva,** no desde el listado.
+      3. **Antes se pregunta, con el valor, el turista y el comprobante a la vista,** y se dice que no se puede deshacer.
+      4. **Tras un 200 no se vuelve a ofrecer,** aunque la reserva no se pueda volver a leer. Sin respuesta, sí: si la primera llegó, la API responde 409 y la página lo muestra.
+      5. **ASOPRADO no cancela reservas desde la aplicación en esta entrega.**
+
+      ## Consecuencias
+
+      - Quien se equivoca de comprobante necesita al equipo de desarrollo.
+      - Registrar varias devoluciones seguidas pide abrir cada reserva.
+      - Si ASOPRADO no puede prestar un servicio, el turista cancela, y la diferencia con lo que pagó se arregla por fuera.
+
+      ## Alternativas descartadas
+
+      - **Registrar desde el listado:** más rápido, pero sin ver los pagos ni el historial antes de algo que no se deshace.
+      - **Dejar la barra inferior y añadirle destinos:** seis no caben en un teléfono, y el resto del cliente ya navega por arriba.
+      ```
+  13. **Commits:**
+      ```text
+      feat(admin): give the administration the shared frame
+
+      It had a bar of its own with "Ajustes", which led nowhere, and a home
+      that greeted "ADMIN" when the profile did not arrive.
+      - The bar of the client carries the five places of the administration,
+        written out on a desktop and in a menu on a phone.
+      - The home greets without a name when there is none, and every card
+        leads somewhere.
+      - The audit log has an address.
+      ```
+      ```text
+      feat(admin): list the reservations and record their refunds
+
+      No screen showed a reservation to an administrator, and a tourist who
+      cancelled a paid one read "pending" forever: nobody could record the
+      refund (ADR-0015).
+      - The list searches by name or e-mail and filters by package, state and
+        day of the visit; the pending refunds have a group of their own.
+      - A reservation shows all its payments and its history in words.
+      - A refund is recorded with its receipt, after a question that says it
+        cannot be undone.
+      ```
+  14. **Orden:** `/implementar-item FE-29`. La fase ya está en `progress.json` y `current_target` es `Fase_J`; la sesión Mentor le puso descripción nueva y dio de alta `Fase_J2` detrás, por instrucción de David. **Línea base:** 525 pruebas y 106
+      `testWidgets`. Se detiene en su parada visual; **J2, K y L no se corren hasta que se escriban.**
