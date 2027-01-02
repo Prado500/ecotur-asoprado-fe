@@ -1,6 +1,6 @@
 {
   "plan_file": "docs/deuda/FE-29/plan.md",
-  "current_target": "Fase_J",
+  "current_target": "Fase_J2",
   "phases": {
     "Fase_A": {
       "status": "completed",
@@ -108,8 +108,8 @@
       "description": "Recuperar la contraseña: pedir el enlace y la página que lo abre, con y sin sesión (ADR-0014), con la etiqueta no-referrer; y dos arreglos de la parada de I8, el aviso de la pantalla del logo a los 30 segundos y la frase de las reservas activas al eliminar la cuenta. Entera en la Enmienda 20 del plan. Dos commits, 18 archivos previstos. Va antes que J. Parada visual: sí."
     },
     "Fase_J": {
-      "status": "pending",
-      "commit": null,
+      "status": "completed",
+      "commit": "0b0a53f, a643ba5",
       "description": "Administración: el marco común con sus cinco destinos, el listado de reservas con búsqueda y filtros, y el detalle de una, con sus pagos, su historial y el registro de la devolución (ADR-0015). Entera en la Enmienda 21 del plan. Dos commits, 23 archivos previstos, con regla de parada. Parada visual: sí."
     },
     "Fase_J2": {
@@ -129,6 +129,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I9 completa en dos commits, 7e8443f y 4d9253a: quien olvida su contraseña pide el enlace y pone una nueva, con y sin sesión (ADR-0014), con la etiqueta no-referrer; la pantalla del logo avisa a los 30 segundos, y eliminar la cuenta dice que las reservas pagadas también cuentan. 18 archivos. Compuerta: formato 0, análisis 0, 525 pruebas; 106 testWidgets. Parada visual: SÍ, antes de Fase_J; falta que David la mire.",
+  "last_handoff": "Fase J completa en dos commits, 0b0a53f y a643ba5: la administración usa el marco común con sus cinco destinos, y tiene el listado de reservas con búsqueda y filtros y el detalle de una, con sus pagos, su historial y el registro de la devolución (ADR-0015). 24 archivos, uno más que los previstos. Compuerta: formato 0, análisis 0, 608 pruebas; 131 testWidgets. Parada visual: SÍ; falta que David la mire. Fase_J2 no se ejecuta: falta escribirla.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }
