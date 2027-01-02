@@ -4,6 +4,7 @@ import 'models/reservation_model.dart';
 import 'models/tourist_service_model.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_kanban_screen.dart';
+import 'screens/audit_log_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/catalog_screen.dart';
 import 'screens/checkout_screen.dart';
@@ -153,6 +154,12 @@ abstract final class AppRoutes {
 
   /// The board of users.
   static const String adminUsers = '/admin/usuarios';
+
+  /// The reservations of every tourist.
+  static const String adminReservations = '/admin/reservas';
+
+  /// Who changed what, and when.
+  static const String adminAudit = '/admin/auditoria';
 
   /// The address to open instead of [location], or `null` when [location]
   /// can be opened as it is.
@@ -622,8 +629,11 @@ GoRouter buildAppRouter(AppServices services) {
       ),
       GoRoute(
         path: AppRoutes.admin,
-        builder: (context, state) =>
-            AdminDashboardScreen(userService: services.userService),
+        builder: (context, state) => AdminDashboardScreen(
+          userService: services.userService,
+          sessionService: session,
+          urlOpenerService: services.urlOpenerService,
+        ),
         routes: [
           GoRoute(
             path: _childPath(AppRoutes.admin, AppRoutes.adminPackages),
@@ -640,6 +650,10 @@ GoRouter buildAppRouter(AppServices services) {
               catalogService: services.catalogService,
               userService: services.userService,
             ),
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.admin, AppRoutes.adminAudit),
+            builder: (context, state) => const AuditLogScreen(),
           ),
         ],
       ),

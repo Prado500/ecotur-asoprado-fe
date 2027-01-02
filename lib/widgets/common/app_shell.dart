@@ -13,8 +13,8 @@ import 'app_footer.dart';
 import 'app_top_bar.dart';
 import 'legal_text_sheet.dart';
 
-/// The frame every page of the tourist shares: the top bar, the page and the
-/// foot.
+/// The frame the pages of the client share, the tourist's and the ones of the
+/// administration: the top bar, the page and the foot.
 ///
 /// The bar stays in place and the page scrolls under it. The foot comes
 /// after the page: at the bottom of the window when the page is short, and
@@ -31,6 +31,7 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.slivers,
     this.showsNavigation = true,
+    this.adminSection,
     this.categories = const [],
     this.onCategorySelected,
     this.bottomBar,
@@ -46,6 +47,11 @@ class AppShell extends StatefulWidget {
   /// Whether the bar carries "Experiencias" and the account beside the logo.
   /// A page that asks for one thing leaves them out.
   final bool showsNavigation;
+
+  /// The place of the administration the page belongs to, or `null` for any
+  /// other page. With it the bar carries the five places of the
+  /// administration instead of "Experiencias".
+  final AdminSection? adminSection;
 
   /// The categories "Experiencias" lists in the bar. Only the page that
   /// holds the catalog has them.
@@ -147,6 +153,7 @@ class _AppShellState extends State<AppShell> {
                 canOpenAdminPanel: _viewModel.canOpenAdminPanel,
                 onSignOut: _signOut,
                 showsNavigation: widget.showsNavigation,
+                adminSection: widget.adminSection,
                 categories: widget.categories,
                 onCategorySelected: widget.onCategorySelected,
               ),

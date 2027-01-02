@@ -3,16 +3,49 @@ import 'package:go_router/go_router.dart';
 import '../../app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
+import '../../theme/app_text_style.dart';
 import '../../utils/labels.dart';
 import '../../utils/responsive_helper.dart';
 import 'app_button.dart';
 import 'app_content.dart';
 import 'app_logo.dart';
 
+/// One of the five places of the administration, in the order the bar has
+/// them: its name, its icon and its address, written once for the bar and for
+/// the home of the administration.
+enum AdminSection {
+  /// The home of the administration.
+  panel('Panel', Icons.dashboard_outlined, AppRoutes.admin),
+
+  /// The reservations of every tourist, and the page of each one.
+  reservations('Reservas', Icons.event_outlined, AppRoutes.adminReservations),
+
+  /// The board of packages.
+  packages('Paquetes', Icons.inventory_2_outlined, AppRoutes.adminPackages),
+
+  /// The board of users.
+  users('Usuarios', Icons.people_outlined, AppRoutes.adminUsers),
+
+  /// The audit log.
+  audit('Auditoría', Icons.history_outlined, AppRoutes.adminAudit);
+
+  const AdminSection(this.label, this.icon, this.address);
+
+  /// What the person reads.
+  final String label;
+
+  /// The icon beside the [label].
+  final IconData icon;
+
+  /// Where it leads: one of the addresses of [AppRoutes].
+  final String address;
+}
+
 /// The bar at the top of every page of the frame: the logo of the client,
 /// "Experiencias" and the account, always in that order. It is as tall at
 /// every width, and so is its logo. A page that asks for one thing leaves
-/// the logo alone.
+/// the logo alone, and one of the administration carries its five places
+/// where the others have "Experiencias".
 ///
 /// From 900 px the account is written out; below, it is the person icon,
 /// with and without a session, so the three fit in one line of a phone
@@ -27,6 +60,7 @@ class AppTopBar extends StatelessWidget {
     required this.canOpenAdminPanel,
     required this.onSignOut,
     this.showsNavigation = true,
+    this.adminSection,
     this.categories = const [],
     this.onCategorySelected,
   });
@@ -46,6 +80,10 @@ class AppTopBar extends StatelessWidget {
   /// Whether "Experiencias" and the account go beside the logo. Without them
   /// the logo, which leads to the cover, is all the bar offers.
   final bool showsNavigation;
+
+  /// The place of the administration the page belongs to, which the bar
+  /// marks among the five, or `null` for any other page.
+  final AdminSection? adminSection;
 
   /// The categories "Experiencias" lists, as the API names them. Empty when
   /// the page does not have them.
@@ -67,6 +105,7 @@ class AppTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isWide = ResponsiveHelper.isDesktop(context);
+    final adminSection = this.adminSection;
 
     return Material(
       color: AppColors.surface,
@@ -84,10 +123,12 @@ class AppTopBar extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: _ExperiencesLink(
-                      categories: categories,
-                      onCategorySelected: onCategorySelected,
-                    ),
+                    child: adminSection == null
+                        ? _ExperiencesLink(
+                            categories: categories,
+                            onCategorySelected: onCategorySelected,
+                          )
+                        : _AdminPlaces(current: adminSection, isWide: isWide),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
@@ -196,6 +237,100 @@ class _ExperiencesLink extends StatelessWidget {
   }
 }
 
+/// The five places of the administration, with the one the page belongs to
+/// marked.
+///
+/// On a desktop they are written out if the five fit whole in the room the
+/// logo and the account leave. If they do not (the narrowest desktop with
+/// large text) and on a phone, they go in a menu, which is named in words if
+/// its name fits and is an icon if it does not. So none is ever cut.
+class _AdminPlaces extends StatelessWidget {
+  const _AdminPlaces({required this.current, required this.isWide});
+
+  final AdminSection current;
+  final bool isWide;
+
+  static const String _menuLabel = 'Administración';
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final room = constraints.maxWidth;
+        var writtenOut = 0.0;
+        for (final section in AdminSection.values) {
+          writtenOut += _BarLink.widthOf(context, section.label);
+        }
+        if (isWide && writtenOut <= room) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final section in AdminSection.values)
+                _MarkedWhenSelected(
+                  isSelected: section == current,
+                  child: _BarLink(
+                    key: ValueKey<String>('admin_place_${section.name}'),
+                    label: section.label,
+                    isCurrent: section == current,
+                    onPressed: () => context.go(section.address),
+                  ),
+                ),
+            ],
+          );
+        }
+
+        final nameFits =
+            _BarLink.widthOf(context, _menuLabel, opensMenu: true) <= room;
+        return MenuAnchor(
+          menuChildren: [
+            for (final section in AdminSection.values)
+              _MarkedWhenSelected(
+                isSelected: section == current,
+                child: MenuItemButton(
+                  key: ValueKey<String>('admin_place_${section.name}'),
+                  leadingIcon: Icon(section.icon),
+                  trailingIcon: section == current
+                      ? const Icon(Icons.check_outlined)
+                      : null,
+                  onPressed: () => context.go(section.address),
+                  child: Text(section.label),
+                ),
+              ),
+          ],
+          builder: (context, controller, _) => nameFits
+              ? _BarLink(
+                  key: const Key('admin_menu'),
+                  label: _menuLabel,
+                  opensMenu: true,
+                  onPressed: () => _toggleMenu(controller),
+                )
+              : _BarIconButton(
+                  key: const Key('admin_menu'),
+                  tooltip: _menuLabel,
+                  icon: Icons.menu_outlined,
+                  onPressed: () => _toggleMenu(controller),
+                ),
+        );
+      },
+    );
+  }
+}
+
+/// Has a screen reader say that the control inside is the selected one.
+class _MarkedWhenSelected extends StatelessWidget {
+  const _MarkedWhenSelected({required this.isSelected, required this.child});
+
+  final bool isSelected;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Semantics(selected: isSelected, child: child),
+    );
+  }
+}
+
 /// The account: the sign-in without a session; with one, a menu with the
 /// administrator home for whoever has one or the reservations of a tourist,
 /// the profile and the way out.
@@ -281,25 +416,62 @@ class _Account extends StatelessWidget {
 }
 
 /// A destination of the bar written out: dark text, like a title, with an
-/// arrow after it when it opens a menu.
+/// arrow after it when it opens a menu. The one the page belongs to is blue
+/// and has a line under it, so the colour is not what tells it apart.
 class _BarLink extends StatelessWidget {
   const _BarLink({
+    super.key,
     required this.label,
     required this.onPressed,
     this.icon,
     this.opensMenu = false,
+    this.isCurrent = false,
   });
 
   final String label;
   final VoidCallback onPressed;
   final IconData? icon;
   final bool opensMenu;
+  final bool isCurrent;
+
+  static const TextStyle _textStyle = AppTextStyles.bodySmallStrong;
+
+  /// Space at each side of the label, inside the control.
+  static const double _sidePadding = AppSpacing.sm;
+
+  /// Thickness of the line under the current destination.
+  static const double _currentLineWidth = 2;
+
+  /// How wide a destination without an icon is when its [label] is whole, at
+  /// the text size the person asked the system for.
+  static double widthOf(
+    BuildContext context,
+    String label, {
+    bool opensMenu = false,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _textStyle),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final textWidth = painter.width.ceilToDouble();
+    painter.dispose();
+    final arrowWidth = opensMenu ? AppSpacing.xxs + AppSizes.icon : 0;
+    return textWidth + arrowWidth + 2 * _sidePadding;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+
     return TextButton(
       onPressed: onPressed,
-      style: TextButton.styleFrom(foregroundColor: AppColors.ink),
+      style: TextButton.styleFrom(
+        foregroundColor: isCurrent ? AppColors.info : AppColors.ink,
+        textStyle: _textStyle,
+        padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -308,7 +480,19 @@ class _BarLink extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
           ],
           Flexible(
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: isCurrent
+                ? DecoratedBox(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: AppColors.info,
+                          width: _currentLineWidth,
+                        ),
+                      ),
+                    ),
+                    child: text,
+                  )
+                : text,
           ),
           if (opensMenu) ...[
             const SizedBox(width: AppSpacing.xxs),
@@ -324,6 +508,7 @@ class _BarLink extends StatelessWidget {
 /// the tooltip, which a screen reader also says.
 class _BarIconButton extends StatelessWidget {
   const _BarIconButton({
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.onPressed,

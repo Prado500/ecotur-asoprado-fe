@@ -173,6 +173,21 @@ void main() {
           isNull,
         );
       });
+
+      // Each phase that registers an address of the administration adds it
+      // here.
+      for (final address in [AppRoutes.adminAudit]) {
+        test('opens $address only for an administrator and for a '
+            'superadministrator', () {
+          expect(redirectFor(address, signedIn: true, role: 'admin'), isNull);
+          expect(
+            redirectFor(address, signedIn: true, role: 'superadmin'),
+            isNull,
+          );
+          expect(redirectFor(address, signedIn: true), AppRoutes.home);
+          expect(redirectFor(address), AppRoutes.home);
+        });
+      }
     });
 
     test('leaves alone an address that asks for nothing', () {
@@ -384,6 +399,7 @@ void main() {
         AppRoutes.admin,
         AppRoutes.adminPackages,
         AppRoutes.adminUsers,
+        AppRoutes.adminAudit,
       ];
 
       for (final address in addresses) {

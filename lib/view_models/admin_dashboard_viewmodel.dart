@@ -1,43 +1,50 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../services/user_service.dart';
 
-/// ViewModel orchestrating the Admin Dashboard state.
-/// Strictly isolates the profile hydration logic from the Dumb View.
+/// State of the home of the administration: the name to greet with.
+///
+/// The name is a courtesy. When the profile does not arrive there is none,
+/// and nobody is told: everything else on the page works without it.
 class AdminDashboardViewModel extends ChangeNotifier {
+  /// Creates the ViewModel, with nothing asked for yet.
+  AdminDashboardViewModel(this._userService);
+
   final UserService _userService;
 
   bool _isLoading = false;
-  String? _errorMessage;
-  String _firstName = ""; // Will hold the dynamic name
+  String _firstName = '';
+  bool _isDisposed = false;
 
-  /// Injects the domain service dependency.
-  AdminDashboardViewModel(this._userService);
-
+  /// Whether the profile is being asked for.
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
+
+  /// The first name of whoever is signed in, or empty when it is not known.
   String get firstName => _firstName;
 
-  /// Consumes the domain service to fetch the active admin's profile data.
+  /// Asks for the profile of whoever is signed in.
   Future<void> loadAdminProfile() async {
     _isLoading = true;
-    notifyListeners();
+    _notify();
 
     final result = await _userService.fetchMyProfile();
 
-    _isLoading = false;
-
-    if (result['success']) {
-      // Extract the first name, fallback to 'Admin' if null
-      _firstName = result['data']['first_name'] ?? 'ADMIN';
-    } else {
-      _errorMessage = result['message'];
-      _firstName = 'ADMIN'; // Safe fallback for the UI
+    final profile = result['data'];
+    if (result['success'] == true && profile is Map) {
+      _firstName = profile['first_name']?.toString().trim() ?? '';
     }
-    notifyListeners();
+    _isLoading = false;
+    _notify();
   }
 
-  /// Explicitly clears the error state to prevent UI notification loops.
-  void clearError() {
-    _errorMessage = null;
+  /// Tells the listeners, unless the screen is already closed: an answer may
+  /// arrive after it.
+  void _notify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 }

@@ -3,15 +3,15 @@ import 'package:go_router/go_router.dart';
 import '../../app_router.dart';
 import '../common/app_nav_bar.dart';
 
-/// The bottom bar of the administrator: home, packages, users and settings.
+/// The bottom bar of the boards: home, packages, users and reservations.
 ///
 /// It owns the four destinations and what each one does; [AppNavBar] paints
 /// them. Each destination goes to its address, and the one the administrator
-/// is already in does nothing. Settings has no screen yet, so it is shown and
-/// does nothing.
+/// is already in does nothing. The pages inside the shared frame have the five
+/// places of the administration in the top bar instead.
 class AdminBottomNavBar extends StatelessWidget {
   /// Position of the section the administrator is in: 0 home, 1 packages,
-  /// 2 users and 3 settings.
+  /// 2 users and 3 reservations.
   final int currentIndex;
 
   /// Creates the administrator bar with the destination at [currentIndex]
@@ -21,6 +21,7 @@ class AdminBottomNavBar extends StatelessWidget {
   static const int _homeIndex = 0;
   static const int _packagesIndex = 1;
   static const int _usersIndex = 2;
+  static const int _reservationsIndex = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +55,15 @@ class AdminBottomNavBar extends StatelessWidget {
             }
           },
         ),
-        const AppNavItem(icon: Icons.settings_outlined, label: 'Ajustes'),
+        AppNavItem(
+          icon: Icons.event_outlined,
+          label: 'Reservas',
+          onTap: () {
+            if (currentIndex != _reservationsIndex) {
+              context.go(AppRoutes.adminReservations);
+            }
+          },
+        ),
       ],
     );
   }
