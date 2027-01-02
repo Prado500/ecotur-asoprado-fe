@@ -812,6 +812,47 @@ void main() {
       verifyNever(users.deleteUser(any));
     });
 
+    testWidgets('with several ahead says that the paid ones count too, and '
+        'leads to the list', (tester) async {
+      await pressDelete(tester, [
+        reservationOn(day, id: 41),
+        reservationOn(day, id: 42, status: 'pending'),
+      ]);
+
+      // The text is what is asked for: "active" alone was read as unpaid.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('profile_cancel_first')),
+          matching: find.textContaining('pagadas o por pagar'),
+        ),
+        findsOneWidget,
+      );
+      expect(deletes, findsNothing);
+
+      await tap(tester, 'profile_cancel_first_open');
+
+      expect(address(tester), AppRoutes.myReservations);
+      verifyNever(users.deleteUser(any));
+    });
+
+    testWidgets('says why when the reservations cannot be read, and neither '
+        'asks nor deletes', (tester) async {
+      when(
+        users.fetchMyProfile(),
+      ).thenAnswer((_) async => answered(profileJson()));
+      when(
+        reservations.fetchMine(),
+      ).thenThrow(Exception('No recibimos respuesta.'));
+      await openAt(tester, AppRoutes.profile, role: 'tourist');
+
+      await tap(tester, 'profile_delete');
+
+      expect(find.text('No recibimos respuesta.'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(isEnabled(tester, 'profile_delete'), isTrue);
+      verifyNever(users.deleteUser(any));
+    });
+
     testWidgets('with only one for today says to wait, offers no way to '
         'cancel it and deletes nothing', (tester) async {
       await pressDelete(tester, [reservationOn(todayInColombia())]);

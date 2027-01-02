@@ -195,8 +195,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? 'Tienes una para el ${formatLongDate(only.reservationDate)}. '
                       'Eliminar tu cuenta no la cancela, y después ya no '
                       'podrías hacerlo.'
-                : 'Tienes reservas activas. Eliminar tu cuenta no las '
-                      'cancela, y después ya no podrías hacerlo.',
+                : 'Tienes reservas activas, pagadas o por pagar. Eliminar tu '
+                      'cuenta no las cancela, y después ya no podrías '
+                      'hacerlo.',
           ),
         ),
         actions: [
