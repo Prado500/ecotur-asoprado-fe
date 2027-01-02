@@ -583,6 +583,37 @@ class MockReservationService extends _i1.Mock
           as _i4.Future<List<_i2.Reservation>>);
 
   @override
+  _i4.Future<_i2.AdminReservationDetail?> fetchOne(int? reservationId) =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchOne, [reservationId]),
+            returnValue: _i4.Future<_i2.AdminReservationDetail?>.value(),
+          )
+          as _i4.Future<_i2.AdminReservationDetail?>);
+
+  @override
+  _i4.Future<Map<String, dynamic>> recordRefund(
+    int? reservationId,
+    String? receipt,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#recordRefund, [reservationId, receipt]),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
+
+  @override
+  _i4.Future<List<_i2.PackageChoice>> fetchPackageChoices() =>
+      (super.noSuchMethod(
+            Invocation.method(#fetchPackageChoices, []),
+            returnValue: _i4.Future<List<_i2.PackageChoice>>.value(
+              <_i2.PackageChoice>[],
+            ),
+          )
+          as _i4.Future<List<_i2.PackageChoice>>);
+
+  @override
   _i4.Future<_i2.ReservationStatusCounts> fetchCountsByStatus({
     DateTime? createdFrom,
     DateTime? createdTo,

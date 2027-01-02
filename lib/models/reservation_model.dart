@@ -1,4 +1,5 @@
 import '../utils/date_formatter.dart';
+import 'audit_log_model.dart';
 
 /// A reservation: one package on one day, for the people the package fixes.
 ///
@@ -8,9 +9,11 @@ import '../utils/date_formatter.dart';
 /// the tourist's own asked for by its id is that same row plus its
 /// [payments], its [unapprovedPayments] and what cancelling it means
 /// ([canCancel], [refundIfCancelled], [refundAmount] and [refundedAt]); a
-/// row of the administrator's list carries all of the first two and
-/// [touristDeletedAt]. What a shape does not bring stays `null`, the two
-/// lists of payments, empty, and [canCancel], `false`.
+/// row of the administrator's list carries all of the first two, who the
+/// tourist is ([firstName], [lastName], [email] and [touristDeletedAt]) and
+/// the refund with its [refundReceipt]. What a shape does not bring stays
+/// `null`, the two lists of payments, empty, and [canCancel], `false`. What
+/// an administrator reads of one reservation is an [AdminReservationDetail].
 class Reservation {
   /// Creates a reservation from values already read.
   const Reservation({
@@ -25,12 +28,16 @@ class Reservation {
     this.createdAt,
     this.cedula,
     this.touristDeletedAt,
+    this.firstName,
+    this.lastName,
+    this.email,
     this.payments = const [],
     this.unapprovedPayments = const [],
     this.canCancel = false,
     this.refundIfCancelled,
     this.refundAmount,
     this.refundedAt,
+    this.refundReceipt,
   });
 
   /// Reads a reservation in any of the four shapes of the API.
@@ -47,6 +54,9 @@ class Reservation {
       createdAt: _readUtc(json['created_at']),
       cedula: json['cedula'],
       touristDeletedAt: _readUtc(json['tourist_deleted_at']),
+      firstName: json['first_name'],
+      lastName: json['last_name'],
+      email: json['email'],
       payments: [
         for (final payment in json['payments'] as List? ?? const [])
           ReservationPayment.fromJson(payment as Map<String, dynamic>),
@@ -61,6 +71,7 @@ class Reservation {
           ? null
           : _readAmount(json['refund_amount']),
       refundedAt: _readUtc(json['refunded_at']),
+      refundReceipt: json['refund_receipt'],
     );
   }
 
@@ -101,6 +112,18 @@ class Reservation {
   /// not there. Only the administrator's list sends it.
   final DateTime? touristDeletedAt;
 
+  /// First name on the tourist's account. Only the administrator gets it.
+  final String? firstName;
+
+  /// Last name on the tourist's account. Only the administrator gets it.
+  final String? lastName;
+
+  /// E-mail of the tourist's account. Only the administrator gets it.
+  final String? email;
+
+  /// The whole name of the tourist, or empty when the shape brings none.
+  String get touristName => '${firstName ?? ''} ${lastName ?? ''}'.trim();
+
   /// The approved payments the API has for the reservation. Only the answer
   /// for one reservation brings them, and it may bring none, also for a
   /// confirmed one: an empty list does not say that it was not paid.
@@ -128,6 +151,172 @@ class Reservation {
 
   /// When [refundAmount] was given back, in UTC, or `null` while it was not.
   final DateTime? refundedAt;
+
+  /// The receipt the refund was recorded with. Only the administrator gets
+  /// it, and only once the refund is done.
+  final String? refundReceipt;
+
+  /// Whether its tourist is still owed a refund for having cancelled it.
+  bool get hasPendingRefund => (refundAmount ?? 0) > 0 && refundedAt == null;
+}
+
+/// One reservation as an administrator reads it: the row of the list, every
+/// payment, whatever became of it, and every change that was made to it.
+class AdminReservationDetail {
+  /// Creates a detail from values already read.
+  const AdminReservationDetail({
+    required this.reservation,
+    required this.payments,
+    required this.auditTrail,
+  });
+
+  /// Reads the answer of `GET /reservas/{id}`.
+  ///
+  /// Its `payments` are not the ones of [Reservation.payments], which only
+  /// holds approved ones, so the reservation is read without them.
+  factory AdminReservationDetail.fromJson(Map<String, dynamic> json) {
+    return AdminReservationDetail(
+      reservation: Reservation.fromJson({...json}..remove('payments')),
+      payments: [
+        for (final payment in json['payments'] as List)
+          AdminPayment.fromJson(payment as Map<String, dynamic>),
+      ],
+      auditTrail: [
+        for (final change in json['audit_trail'] as List)
+          AuditLogModel.fromJson(change as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  /// The reservation, with who booked it and its refund.
+  final Reservation reservation;
+
+  /// Every payment, in the order of the API.
+  final List<AdminPayment> payments;
+
+  /// Every change to the reservation and to its payments, the oldest first.
+  final List<AuditLogModel> auditTrail;
+}
+
+/// A payment of a reservation as an administrator reads it.
+class AdminPayment {
+  /// Creates a payment from values already read.
+  const AdminPayment({
+    required this.id,
+    required this.status,
+    required this.amount,
+    required this.reference,
+    required this.refundDue,
+    this.paymentMethod,
+    this.gatewayTransactionId,
+    this.settledAt,
+    this.createdAt,
+  });
+
+  /// Reads one of the `payments` of `GET /reservas/{id}`.
+  factory AdminPayment.fromJson(Map<String, dynamic> json) {
+    return AdminPayment(
+      id: json['id'] ?? 0,
+      status: json['status'] ?? '',
+      amount: _readAmount(json['amount']),
+      reference: json['reference'] ?? '',
+      refundDue: json['refund_due'] ?? false,
+      paymentMethod: json['payment_method'],
+      gatewayTransactionId: json['gateway_transaction_id'],
+      settledAt: _readUtc(json['settled_at']),
+      createdAt: _readUtc(json['created_at']),
+    );
+  }
+
+  /// Identifier of the payment.
+  final int id;
+
+  /// How it ended, as the API names it: `approved`, `declined`, `voided` or
+  /// `error`; `pending` while there is no outcome.
+  final String status;
+
+  /// What was to be paid, in pesos.
+  final double amount;
+
+  /// Reference of the payment attempt.
+  final String reference;
+
+  /// Whether the money arrived for a reservation it did not confirm, and has
+  /// to be given back whole. It is not [Reservation.refundAmount].
+  final bool refundDue;
+
+  /// How it was paid, as the gateway names it, or `null` when it did not say.
+  final String? paymentMethod;
+
+  /// Identifier the gateway gave the transaction, or `null` when there is
+  /// none.
+  final String? gatewayTransactionId;
+
+  /// When the outcome was recorded, in UTC, or `null` while there is none.
+  final DateTime? settledAt;
+
+  /// When the payment was started, in UTC.
+  final DateTime? createdAt;
+}
+
+/// A refund as the API answers it right after recording it.
+class RecordedRefund {
+  /// Creates a refund from values already read.
+  const RecordedRefund({this.amount, this.refundedAt, this.receipt});
+
+  /// Reads the answer of the route that records a refund.
+  factory RecordedRefund.fromJson(Map<String, dynamic> json) {
+    return RecordedRefund(
+      amount: json['refund_amount'] == null
+          ? null
+          : _readAmount(json['refund_amount']),
+      refundedAt: _readUtc(json['refunded_at']),
+      receipt: json['refund_receipt'],
+    );
+  }
+
+  /// What was given back, in pesos.
+  final double? amount;
+
+  /// When it was recorded, in UTC.
+  final DateTime? refundedAt;
+
+  /// The receipt it was recorded with.
+  final String? receipt;
+}
+
+/// A package the list of the administrator can be narrowed by.
+class PackageChoice {
+  /// Creates a choice from values already read.
+  const PackageChoice({
+    required this.id,
+    required this.name,
+    required this.isAvailable,
+    required this.isDeleted,
+  });
+
+  /// Reads one of the packages of the metrics of the API, which brings every
+  /// one, also the inactive ones and the ones in the bin.
+  factory PackageChoice.fromJson(Map<String, dynamic> json) {
+    return PackageChoice(
+      id: json['id'] ?? 0,
+      name: json['name'] ?? '',
+      isAvailable: json['is_available'] ?? false,
+      isDeleted: json['deleted_at'] != null,
+    );
+  }
+
+  /// Identifier of the package.
+  final int id;
+
+  /// Its current name.
+  final String name;
+
+  /// Whether it is active.
+  final bool isAvailable;
+
+  /// Whether it is in the bin. One in the bin is never active.
+  final bool isDeleted;
 }
 
 /// A payment of a reservation that the payment gateway approved.
@@ -280,6 +469,8 @@ class ReservationFilters {
     this.dateTo,
     this.createdFrom,
     this.createdTo,
+    this.search,
+    this.sort,
   });
 
   /// Cédula of the tourist who booked.
@@ -288,8 +479,9 @@ class ReservationFilters {
   /// Identifier of the package.
   final int? serviceId;
 
-  /// One of the four states, or `live`: confirmed, or pending and still
-  /// within its time to pay.
+  /// One of the four states; `live`: confirmed, or pending and still within
+  /// its time to pay; or `refund_pending`: cancelled, with a refund that is
+  /// not recorded as done.
   final String? status;
 
   /// Start of the range of service days (`date_from`).
@@ -304,6 +496,13 @@ class ReservationFilters {
   /// End of the range of creation days (`created_to`).
   final DateTime? createdTo;
 
+  /// Part of the name or of the e-mail of the tourist, up to 150 characters.
+  final String? search;
+
+  /// The order: `newest`, which the API uses when none is sent, or
+  /// `service_day`, from the earliest day of the service to the latest.
+  final String? sort;
+
   /// The query the API takes: only the filters that are set, with the names
   /// of the API and the days as `AAAA-MM-DD`.
   Map<String, String> toQueryParameters() => {
@@ -314,6 +513,8 @@ class ReservationFilters {
     'date_to': ?_day(dateTo),
     'created_from': ?_day(createdFrom),
     'created_to': ?_day(createdTo),
+    'search': ?_filled(search),
+    'sort': ?_filled(sort),
   };
 
   static String? _filled(String? value) {

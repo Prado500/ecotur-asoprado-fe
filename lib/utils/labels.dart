@@ -52,6 +52,8 @@ String auditActionLabel(String action) => switch (action) {
 String auditEntityLabel(String entity) => switch (entity) {
   'User' => 'Usuario',
   'TouristService' => 'Paquete',
+  'Reservation' => 'Reserva',
+  'PaymentAttempt' => 'Pago',
   _ => entity,
 };
 
@@ -64,6 +66,24 @@ String reservationStatusLabel(String status) => switch (status) {
   'confirmed' => 'Confirmada',
   'cancelled' => 'Cancelada',
   'expired' => 'Vencida',
+  _ => status,
+};
+
+/// What an administrator can look for reservations by, as they read it: one
+/// of the four states or `live`, the ones that hold their day.
+String reservationStatusFilterLabel(String status) => switch (status) {
+  'live' => 'Vigentes',
+  _ => reservationStatusLabel(status),
+};
+
+/// How a payment ended, as the user reads it. A `pending` one has no outcome:
+/// the gateway has not told it.
+String paymentStatusLabel(String status) => switch (status) {
+  'pending' => 'Sin resultado',
+  'approved' => 'Aprobado',
+  'declined' => 'Rechazado',
+  'voided' => 'Anulado',
+  'error' => 'Con error',
   _ => status,
 };
 

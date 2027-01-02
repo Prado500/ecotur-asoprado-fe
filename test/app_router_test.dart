@@ -176,7 +176,11 @@ void main() {
 
       // Each phase that registers an address of the administration adds it
       // here.
-      for (final address in [AppRoutes.adminAudit]) {
+      for (final address in [
+        AppRoutes.adminAudit,
+        AppRoutes.adminReservations,
+        AppRoutes.adminReservation(41),
+      ]) {
         test('opens $address only for an administrator and for a '
             'superadministrator', () {
           expect(redirectFor(address, signedIn: true, role: 'admin'), isNull);
@@ -400,6 +404,7 @@ void main() {
         AppRoutes.adminPackages,
         AppRoutes.adminUsers,
         AppRoutes.adminAudit,
+        AppRoutes.adminReservations,
       ];
 
       for (final address in addresses) {
@@ -459,6 +464,13 @@ void main() {
       expect(hasRoute(router, '/mis-reservas/41'), isTrue);
       expect(hasRoute(router, '/mis-reservas/abc'), isFalse);
       expect(hasRoute(router, '/mis-reservas/41/x'), isFalse);
+    });
+
+    test('has a route for a reservation of the administration, and none when '
+        'its id is not a number or for anything under it', () {
+      expect(hasRoute(router, AppRoutes.adminReservation(41)), isTrue);
+      expect(hasRoute(router, '/admin/reservas/abc'), isFalse);
+      expect(hasRoute(router, '/admin/reservas/41/x'), isFalse);
     });
 
     test('has no route for the packages without an id', () {

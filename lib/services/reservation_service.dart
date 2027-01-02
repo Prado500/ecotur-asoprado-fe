@@ -4,13 +4,14 @@ import '../models/reservation_model.dart';
 import '../utils/date_formatter.dart';
 
 /// Talks to the reservations resource of the API: booking, paying,
-/// cancelling, the tourist's own list and one reservation of it, the
-/// administrator's list and the counts by state.
+/// cancelling, the tourist's own list and one reservation of it; for an
+/// administrator, the list of everyone's, one of them, the record of its
+/// refund, the packages to narrow the list by and the counts by state.
 ///
-/// The three calls that change something return the result of the HTTP client
-/// as it is, so a ViewModel can tell a 409 from a 422 by its `statusCode`.
-/// The four that read return models, or throw an [Exception] that carries
-/// the message of the HTTP client.
+/// The calls that change something return the result of the HTTP client as it
+/// is, so a ViewModel can tell a 409 from a 422 by its `statusCode`. The ones
+/// that read return models, or throw an [Exception] that carries the message
+/// of the HTTP client.
 class ReservationService {
   final ApiClient _apiClient = ApiClient();
 
@@ -116,6 +117,53 @@ class ReservationService {
       }),
     );
     return _read(response, _readReservations);
+  }
+
+  /// The reservation [reservationId] of any tourist, with its payments and
+  /// its history, for an administrator, or `null` when there is none.
+  ///
+  /// The API answers 404 for one that does not exist and 422 for a number no
+  /// reservation can have: both are the same absence, and not a failure.
+  Future<AdminReservationDetail?> fetchOne(int reservationId) async {
+    final response = await _apiClient.get('/reservas/$reservationId');
+    final statusCode = response['statusCode'];
+    if (statusCode == 404 || statusCode == 422) return null;
+    return _read(
+      response,
+      (data) => AdminReservationDetail.fromJson(data as Map<String, dynamic>),
+    );
+  }
+
+  /// Records that ASOPRADO gave back what it owed for the reservation
+  /// [reservationId], with the [receipt] of having sent the money. It cannot
+  /// be undone or corrected (ADR-0015).
+  ///
+  /// A successful result carries the refund under `data`
+  /// ([RecordedRefund.fromJson] reads it). When nothing is owed, or it was
+  /// already recorded, the API answers 409.
+  Future<Map<String, dynamic>> recordRefund(
+    int reservationId,
+    String receipt,
+  ) async {
+    return _apiClient.patch(
+      '/reservas/$reservationId/devolucion',
+      body: {'refund_receipt': receipt},
+    );
+  }
+
+  /// Every package, also the inactive ones and the ones in the bin, for an
+  /// administrator to narrow the list by. The route also brings the metrics
+  /// of each one, which are not read here.
+  Future<List<PackageChoice>> fetchPackageChoices() async {
+    final response = await _apiClient.get('/reservas/por-paquete');
+    return _read(
+      response,
+      (data) => [
+        for (final package
+            in (data as Map<String, dynamic>)['packages'] as List)
+          PackageChoice.fromJson(package as Map<String, dynamic>),
+      ],
+    );
   }
 
   /// How many reservations are in each state, for an administrator.

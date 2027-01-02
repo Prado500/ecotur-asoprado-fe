@@ -67,11 +67,64 @@ Map<String, dynamic> unapprovedPaymentJson(
   String status = 'declined',
 }) => {'gateway_transaction_id': transactionId, 'status': status};
 
-/// A row of `GET /reservas/`: the own row plus the tourist.
-Map<String, dynamic> adminReservationJson({String? touristDeletedAt}) => {
+/// A row of `GET /reservas/`, with [changes] on top: the own row plus the
+/// tourist and the refund, which is none unless [changes] say otherwise.
+Map<String, dynamic> adminReservationJson({
+  String? touristDeletedAt,
+  Map<String, dynamic> changes = const {},
+}) => {
   ...ownReservationJson(),
   'cedula': '1094123456',
+  'first_name': 'Ana',
+  'last_name': 'Ruiz',
+  'email': 'ana@correo.com',
   'tourist_deleted_at': touristDeletedAt,
+  'refund_amount': null,
+  'refunded_at': null,
+  'refund_receipt': null,
+  ...changes,
+};
+
+/// A payment as `GET /reservas/{id}` lists it, with [changes] on top.
+Map<String, dynamic> adminPaymentJson([
+  Map<String, dynamic> changes = const {},
+]) => {
+  ...paymentJson(),
+  'id': 5,
+  'status': 'approved',
+  'amount': '85000.00',
+  'payment_method': 'NEQUI',
+  'created_at': '2026-12-26T17:10:00Z',
+  ...changes,
+};
+
+/// A change as the `audit_trail` of `GET /reservas/{id}` lists it.
+Map<String, dynamic> auditJson(
+  String entityName,
+  String action,
+  Map<String, dynamic>? changes, {
+  String performedBy = 'system',
+  String timestamp = '2026-12-26T17:20:00Z',
+}) => {
+  'id': 1,
+  'entity_name': entityName,
+  'entity_id': '41',
+  'action': action,
+  'changes': changes,
+  'performed_by': performedBy,
+  'timestamp': timestamp,
+};
+
+/// The answer of `GET /reservas/{id}`: a row of the list, with [changes] on
+/// top, its [payments] and its [auditTrail].
+Map<String, dynamic> adminDetailJson({
+  Map<String, dynamic> changes = const {},
+  List<Map<String, dynamic>> payments = const [],
+  List<Map<String, dynamic>> auditTrail = const [],
+}) => {
+  ...adminReservationJson(changes: changes),
+  'payments': payments,
+  'audit_trail': auditTrail,
 };
 
 void main() {
@@ -173,6 +226,38 @@ void main() {
 
       expect(reservation.cedula, '1094123456');
       expect(reservation.touristDeletedAt, DateTime.utc(2026, 12, 20, 8, 15));
+    });
+
+    test('reads in a row of the admin list who the tourist is, and that '
+        'nothing is owed', () {
+      final reservation = Reservation.fromJson(adminReservationJson());
+
+      expect(reservation.touristName, 'Ana Ruiz');
+      expect(reservation.email, 'ana@correo.com');
+      expect(reservation.refundReceipt, isNull);
+      expect(reservation.hasPendingRefund, isFalse);
+    });
+
+    test('tells in a row of the admin list a refund that is pending from one '
+        'that is done', () {
+      final pending = Reservation.fromJson(
+        adminReservationJson(changes: {'refund_amount': '68000.00'}),
+      );
+      final done = Reservation.fromJson(
+        adminReservationJson(
+          changes: {
+            'refund_amount': '68000.00',
+            'refunded_at': '2027-01-02T20:10:00Z',
+            'refund_receipt': 'Nequi M-48213',
+          },
+        ),
+      );
+
+      expect(pending.refundAmount, 68000);
+      expect(pending.hasPendingRefund, isTrue);
+      expect(done.hasPendingRefund, isFalse);
+      expect(done.refundedAt, DateTime.utc(2027, 1, 2, 20, 10));
+      expect(done.refundReceipt, 'Nequi M-48213');
     });
 
     test('keeps a moment in UTC whether or not its text carries an offset', () {
@@ -307,6 +392,61 @@ void main() {
     });
   });
 
+  group('AdminReservationDetail.fromJson', () {
+    test('reads the reservation, every payment and the history, in the order '
+        'of the API', () {
+      final detail = AdminReservationDetail.fromJson(
+        adminDetailJson(
+          payments: [
+            adminPaymentJson({'id': 4, 'status': 'declined'}),
+            adminPaymentJson({'refund_due': true}),
+          ],
+          auditTrail: [
+            auditJson('Reservation', 'CREATE', {'status': 'pending'}),
+            auditJson('Reservation', 'UPDATE', {
+              'status': {'old': 'pending', 'new': 'confirmed'},
+            }),
+          ],
+        ),
+      );
+
+      expect(detail.reservation.cedula, '1094123456');
+      // A declined payment never passes for one of the approved ones.
+      expect(detail.reservation.payments, isEmpty);
+      final [declined, toGiveBack] = detail.payments;
+      expect(declined.id, 4);
+      expect(declined.status, 'declined');
+      expect(declined.refundDue, isFalse);
+      expect(toGiveBack.amount, 85000);
+      expect(toGiveBack.paymentMethod, 'NEQUI');
+      expect(toGiveBack.gatewayTransactionId, '1234-1610641025-49201');
+      expect(toGiveBack.settledAt, DateTime.utc(2026, 12, 26, 17, 20));
+      expect(toGiveBack.createdAt, DateTime.utc(2026, 12, 26, 17, 10));
+      expect(toGiveBack.refundDue, isTrue);
+      expect(detail.auditTrail.map((entry) => entry.action), [
+        'CREATE',
+        'UPDATE',
+      ]);
+    });
+
+    test('leaves empty what a payment without an outcome brings as null', () {
+      final payment = AdminPayment.fromJson(
+        adminPaymentJson({
+          'status': 'pending',
+          'payment_method': null,
+          'gateway_transaction_id': null,
+          'settled_at': null,
+        }),
+      );
+
+      expect(payment.status, 'pending');
+      expect(payment.paymentMethod, isNull);
+      expect(payment.gatewayTransactionId, isNull);
+      expect(payment.settledAt, isNull);
+      expect(payment.createdAt, isNotNull);
+    });
+  });
+
   group('ReservationStatusCounts.fromJson', () {
     test('reads the four counts', () {
       final counts = ReservationStatusCounts.fromJson({
@@ -379,6 +519,15 @@ void main() {
       const filters = ReservationFilters(cedula: '   ', status: '');
 
       expect(filters.toQueryParameters(), isEmpty);
+    });
+
+    test('sends the order and leaves out a text to search by that is '
+        'blank', () {
+      const blank = ReservationFilters(search: '   ', sort: 'service_day');
+      const filled = ReservationFilters(search: ' ana ', sort: 'newest');
+
+      expect(blank.toQueryParameters(), {'sort': 'service_day'});
+      expect(filled.toQueryParameters(), {'search': 'ana', 'sort': 'newest'});
     });
 
     test('sends every filter with the name the API gives it and the days as '

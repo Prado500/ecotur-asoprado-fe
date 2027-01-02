@@ -1,8 +1,11 @@
 import 'package:ecotur_app/app_router.dart';
 import 'package:ecotur_app/main.dart';
+import 'package:ecotur_app/models/reservation_model.dart';
 import 'package:ecotur_app/screens/audit_log_screen.dart';
 import 'package:ecotur_app/services/session_service.dart';
 import 'package:ecotur_app/theme/app_text_style.dart';
+import 'package:ecotur_app/view_models/admin_reservations_viewmodel.dart';
+import 'package:ecotur_app/widgets/common/app_button.dart';
 import 'package:ecotur_app/widgets/common/app_top_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -12,7 +15,12 @@ import 'package:go_router/go_router.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'admin_reservation_detail_viewmodel_test.dart'
+    show owedJson, receipt, recordedJson, refundAuditJson, refundedJson;
+import 'admin_reservations_viewmodel_test.dart' show adminRows, choice;
 import 'checkout_viewmodel_test.dart' show answered, rejected;
+import 'models_test.dart'
+    show adminDetailJson, adminPaymentJson, adminReservationJson, auditJson;
 import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
@@ -27,6 +35,9 @@ void main() {
   late MockUserService users;
   late MockReservationService reservations;
   late MockUrlOpenerService urlOpener;
+
+  /// The queries the list of reservations was asked for with, in order.
+  late List<Map<String, String>> asked;
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -63,7 +74,28 @@ void main() {
     ).thenAnswer((_) async => answered({'first_name': 'Marta'}));
     when(users.fetchUsers()).thenAnswer((_) async => []);
     when(users.fetchDeletedUsers()).thenAnswer((_) async => []);
+
+    asked = [];
+    when(
+      reservations.fetchAll(
+        filters: anyNamed('filters'),
+        limit: anyNamed('limit'),
+        offset: anyNamed('offset'),
+      ),
+    ).thenAnswer((invocation) async {
+      final filters = invocation.namedArguments[#filters] as ReservationFilters;
+      asked.add(filters.toQueryParameters());
+      return adminRows(1, firstId: 41);
+    });
+    when(reservations.fetchPackageChoices()).thenAnswer((_) async => [choice]);
   });
+
+  /// Makes the API describe the reservation 41 as [json] from now on.
+  void apiHas(Map<String, dynamic> json) {
+    when(
+      reservations.fetchOne(41),
+    ).thenAnswer((_) async => AdminReservationDetail.fromJson(json));
+  }
 
   /// Mounts the application at [address], signed in with [role], on a
   /// [window] that is a desktop unless a test says otherwise, with the text
@@ -242,8 +274,10 @@ void main() {
       expect(find.byKey(const Key('dashboard_users')), findsOneWidget);
     });
 
-    testWidgets('leads to the users and to the audit log', (tester) async {
+    testWidgets('leads to the reservations, to the users and to the audit '
+        'log', (tester) async {
       for (final (card, destination) in [
+        ('dashboard_reservations', AppRoutes.adminReservations),
         ('dashboard_users', AppRoutes.adminUsers),
         ('dashboard_audit', AppRoutes.adminAudit),
       ]) {
@@ -251,6 +285,321 @@ void main() {
         await tap(tester, card);
         expect(address(tester), destination);
       }
+    });
+  });
+
+  /// Every width and text size the pages of the reservations are mounted at.
+  /// An overflow fails the test by itself.
+  final sizes = [
+    for (final textScale in [1.0, 2.0])
+      for (final width in [320.0, 375.0, 899.0, 900.0, 1280.0])
+        (width, textScale),
+  ];
+
+  group('the reservations of the administration', () {
+    /// The row of the reservation 41.
+    final row = find.byKey(const Key('admin_reservation_41'));
+
+    /// Chooses [value] in the selector with [key].
+    Future<void> choose<T>(WidgetTester tester, String key, T value) async {
+      await tap(tester, key);
+      final item = find
+          .byWidgetPredicate(
+            (widget) => widget is DropdownMenuItem<T> && widget.value == value,
+          )
+          .last;
+      await tester.tap(find.descendant(of: item, matching: find.byType(Text)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('fit at every width and text size, also with long names, a '
+        'refund and an account in the bin', (tester) async {
+      final long = Reservation.fromJson(
+        adminReservationJson(
+          touristDeletedAt: '2027-01-01T08:15:00Z',
+          changes: {
+            'first_name': 'Maximiliano Bartolomé',
+            'last_name': 'Montealegre-Santacruz Villavicencio',
+            'email': 'maximiliano.montealegre.santacruz@un-correo-largo.com.co',
+            'service_name': 'Cabalgata Por La Ribera Del Embalse De Prado',
+            'total_amount': '12180000.00',
+            'refund_amount': '9744000.00',
+          },
+        ),
+      );
+      when(
+        reservations.fetchAll(
+          filters: anyNamed('filters'),
+          limit: anyNamed('limit'),
+          offset: anyNamed('offset'),
+        ),
+      ).thenAnswer((_) async => [long, ...adminRows(19, firstId: 100)]);
+
+      for (final (width, textScale) in sizes) {
+        await openAt(
+          tester,
+          AppRoutes.adminReservations,
+          window: Size(width, 800),
+          textScale: textScale,
+        );
+
+        expect(row, findsOneWidget, reason: '$width px at $textScale');
+        expect(find.byKey(const Key('admin_reservations_more')), findsOne);
+      }
+    });
+
+    testWidgets('are searched and filtered, and one of them opens and closes '
+        'with the search and the filters as they were', (tester) async {
+      apiHas(adminDetailJson());
+      await openAt(tester, AppRoutes.adminReservations);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('admin_reservations_search')),
+          matching: find.byType(EditableText),
+        ),
+        'ana',
+      );
+      await tester.pump(AdminReservationsViewModel.searchPause);
+      await tester.pumpAndSettle();
+      await choose<String?>(tester, 'admin_reservations_status', 'live');
+      await choose<int?>(tester, 'admin_reservations_package', choice.id);
+      final filtered = asked.last;
+      expect(filtered, {
+        'search': 'ana',
+        'status': 'live',
+        'service_id': '${choice.id}',
+        'sort': 'newest',
+      });
+      final askedBefore = asked.length;
+
+      await tapOn(tester, row);
+      expect(address(tester), AppRoutes.adminReservation(41));
+      expect(find.byKey(const Key('admin_reservation_detail')), findsOneWidget);
+      // Opening it asks for nothing of the list.
+      expect(asked, hasLength(askedBefore));
+
+      await tap(tester, 'admin_reservation_back');
+
+      expect(address(tester), AppRoutes.adminReservations);
+      expect(asked, hasLength(askedBefore + 1));
+      expect(asked.last, filtered);
+      expect(find.text('ana'), findsOneWidget);
+
+      await tap(tester, 'admin_reservations_clear_filters');
+
+      expect(asked.last, {'sort': 'newest'});
+      expect(find.text('ana'), findsNothing);
+      expect(
+        find.byKey(const Key('admin_reservations_clear_filters')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('leave the filter by package out when the packages do not '
+        'arrive', (tester) async {
+      when(
+        reservations.fetchPackageChoices(),
+      ).thenAnswer((_) async => throw Exception('Sin respuesta.'));
+
+      await openAt(tester, AppRoutes.adminReservations);
+
+      expect(find.byKey(const Key('admin_reservations_package')), findsNothing);
+      expect(find.byKey(const Key('admin_reservations_status')), findsOne);
+      expect(row, findsOneWidget);
+    });
+
+    testWidgets('say why when they do not arrive, with a way to try '
+        'again', (tester) async {
+      when(
+        reservations.fetchAll(
+          filters: anyNamed('filters'),
+          limit: anyNamed('limit'),
+          offset: anyNamed('offset'),
+        ),
+      ).thenAnswer((_) async => throw Exception('Sin respuesta.'));
+      await openAt(tester, AppRoutes.adminReservations);
+      expect(find.text('Sin respuesta.'), findsOneWidget);
+
+      when(
+        reservations.fetchAll(
+          filters: anyNamed('filters'),
+          limit: anyNamed('limit'),
+          offset: anyNamed('offset'),
+        ),
+      ).thenAnswer((_) async => []);
+      await tapOn(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('admin_reservations_error')),
+          matching: find.byType(AppButton),
+        ),
+      );
+
+      expect(find.byKey(const Key('admin_reservations_empty')), findsOneWidget);
+    });
+  });
+
+  group('a reservation of the administration', () {
+    final pending = find.byKey(const Key('refund_pending'));
+    final done = find.byKey(const Key('refund_done'));
+
+    /// Types [text] as the receipt and taps the button that records.
+    Future<void> sendReceipt(WidgetTester tester, String text) async {
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('refund_receipt')),
+          matching: find.byType(EditableText),
+        ),
+        text,
+      );
+      // The page may still be moving to bring the field into view.
+      await tester.pumpAndSettle();
+      await tap(tester, 'refund_record');
+    }
+
+    testWidgets('fits at every width and text size, with a refund to record, '
+        'its payments and its history', (tester) async {
+      apiHas(
+        owedJson(
+          payments: [
+            adminPaymentJson({'id': 1, 'status': 'declined'}),
+            adminPaymentJson({'id': 2, 'refund_due': true}),
+          ],
+          auditTrail: [
+            auditJson('Reservation', 'UPDATE', {
+              'status': {'old': 'pending', 'new': 'confirmed'},
+            }),
+          ],
+        ),
+      );
+
+      for (final (width, textScale) in sizes) {
+        await openAt(
+          tester,
+          AppRoutes.adminReservation(41),
+          window: Size(width, 800),
+          textScale: textScale,
+        );
+
+        expect(pending, findsOneWidget, reason: '$width px at $textScale');
+        expect(
+          find.byKey(const Key('admin_payment_refund_due')),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('records its refund from the receipt to the notice that it '
+        'is done', (tester) async {
+      apiHas(owedJson());
+      when(reservations.recordRefund(any, any)).thenAnswer((_) async {
+        apiHas(refundedJson(auditTrail: [refundAuditJson()]));
+        return answered(recordedJson());
+      });
+      await openAt(tester, AppRoutes.adminReservation(41));
+
+      await sendReceipt(tester, receipt);
+
+      // The question has the amount, the tourist and the receipt in view, and
+      // nothing is sent before the yes.
+      final question = tester
+          .widget<Text>(find.byKey(const Key('refund_question_data')))
+          .data!;
+      for (final part in [r'$68.000', 'Ana Ruiz', receipt]) {
+        expect(question, contains(part));
+      }
+      verifyNever(reservations.recordRefund(any, any));
+
+      await tap(tester, 'refund_confirm');
+
+      verify(reservations.recordRefund(41, receipt)).called(1);
+      expect(done, findsOneWidget);
+      expect(pending, findsNothing);
+      expect(
+        find.descendant(of: done, matching: find.textContaining(receipt)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sends nothing when the person goes back from the question, '
+        'and keeps what was typed', (tester) async {
+      apiHas(owedJson());
+      await openAt(tester, AppRoutes.adminReservation(41));
+
+      await sendReceipt(tester, receipt);
+      await tap(tester, 'refund_back');
+
+      expect(find.byKey(const Key('refund_question')), findsNothing);
+      expect(find.text(receipt), findsOneWidget);
+      verifyNever(reservations.recordRefund(any, any));
+    });
+
+    testWidgets('asks nothing with a blank receipt', (tester) async {
+      apiHas(owedJson());
+      await openAt(tester, AppRoutes.adminReservation(41));
+
+      await sendReceipt(tester, '   ');
+
+      expect(find.byKey(const Key('refund_question')), findsNothing);
+      expect(find.text('Escribe el comprobante.'), findsOneWidget);
+      verifyNever(reservations.recordRefund(any, any));
+    });
+
+    testWidgets('keeps the receipt that was typed when the API gives no '
+        'answer and when the window changes its layout', (tester) async {
+      apiHas(owedJson());
+      when(
+        reservations.recordRefund(any, any),
+      ).thenAnswer((_) async => rejected('Sin respuesta.'));
+      await openAt(tester, AppRoutes.adminReservation(41));
+
+      await sendReceipt(tester, receipt);
+      await tap(tester, 'refund_confirm');
+
+      expect(find.text('Sin respuesta.'), findsOneWidget);
+      expect(find.text(receipt), findsOneWidget);
+
+      tester.view.physicalSize = const Size(375, 800);
+      await tester.pumpAndSettle();
+
+      expect(find.text(receipt), findsOneWidget);
+    });
+
+    testWidgets('unfolds its whole history without asking again', (
+      tester,
+    ) async {
+      apiHas(
+        adminDetailJson(
+          auditTrail: [
+            auditJson('Reservation', 'CREATE', {'status': 'pending'}),
+            for (var i = 0; i < 3; i++)
+              auditJson('PaymentAttempt', 'CREATE', {'status': 'pending'}),
+          ],
+        ),
+      );
+      await openAt(tester, AppRoutes.adminReservation(41));
+      // The oldest one is the fourth.
+      expect(find.text('Reserva creada'), findsNothing);
+
+      await tap(tester, 'admin_reservation_whole_history');
+
+      expect(find.text('Reserva creada'), findsOneWidget);
+      verify(reservations.fetchOne(41)).called(1);
+    });
+
+    testWidgets('that does not exist leads to the list', (tester) async {
+      when(reservations.fetchOne(any)).thenAnswer((_) async => null);
+      await openAt(tester, AppRoutes.adminReservation(41));
+      expect(
+        find.byKey(const Key('admin_reservation_not_found')),
+        findsOneWidget,
+      );
+
+      await tap(tester, 'admin_reservation_open_list');
+
+      expect(address(tester), AppRoutes.adminReservations);
+      expect(asked, hasLength(1));
     });
   });
 }

@@ -4,6 +4,8 @@ import 'models/reservation_model.dart';
 import 'models/tourist_service_model.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_kanban_screen.dart';
+import 'screens/admin_reservation_detail_screen.dart';
+import 'screens/admin_reservations_screen.dart';
 import 'screens/audit_log_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/catalog_screen.dart';
@@ -157,6 +159,9 @@ abstract final class AppRoutes {
 
   /// The reservations of every tourist.
   static const String adminReservations = '/admin/reservas';
+
+  /// The page of the reservation [id] of any tourist, for an administrator.
+  static String adminReservation(int id) => '$adminReservations/$id';
 
   /// Who changed what, and when.
   static const String adminAudit = '/admin/auditoria';
@@ -650,6 +655,36 @@ GoRouter buildAppRouter(AppServices services) {
               catalogService: services.catalogService,
               userService: services.userService,
             ),
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.admin, AppRoutes.adminReservations),
+            builder: (context, state) => AdminReservationsScreen(
+              // As with the list of a tourist: whether a reservation is open
+              // over it.
+              isInFront: state.uri.path == AppRoutes.adminReservations,
+              reservationService: services.reservationService,
+              sessionService: session,
+              urlOpenerService: services.urlOpenerService,
+              userService: services.userService,
+            ),
+            routes: [
+              GoRoute(
+                // Only digits are an id: any other text has no route here.
+                path: ':${AppRoutes.reservationIdParameter}(\\d+)',
+                builder: (context, state) {
+                  final id = _reservationIdOf(state);
+                  return AdminReservationDetailScreen(
+                    // Another reservation starts from scratch.
+                    key: ValueKey<int>(id),
+                    reservationId: id,
+                    reservationService: services.reservationService,
+                    sessionService: session,
+                    urlOpenerService: services.urlOpenerService,
+                    userService: services.userService,
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: _childPath(AppRoutes.admin, AppRoutes.adminAudit),
