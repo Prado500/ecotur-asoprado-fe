@@ -3,11 +3,11 @@ import '../abstractions/api_client.dart';
 import '../models/reservation_model.dart';
 import '../utils/date_formatter.dart';
 
-/// Talks to the reservations resource of the API: booking, paying, the
-/// tourist's own list and one reservation of it, the administrator's list
-/// and the counts by state.
+/// Talks to the reservations resource of the API: booking, paying,
+/// cancelling, the tourist's own list and one reservation of it, the
+/// administrator's list and the counts by state.
 ///
-/// The two calls that change something return the result of the HTTP client
+/// The three calls that change something return the result of the HTTP client
 /// as it is, so a ViewModel can tell a 409 from a 422 by its `statusCode`.
 /// The four that read return models, or throw an [Exception] that carries
 /// the message of the HTTP client.
@@ -36,6 +36,22 @@ class ReservationService {
   /// has no outcome returns that same attempt. The route takes no body.
   Future<Map<String, dynamic>> createPayment(int reservationId) async {
     return _apiClient.post('/reservas/$reservationId/pagos', const {});
+  }
+
+  /// Cancels the reservation [reservationId] of the tourist who is signed in.
+  ///
+  /// [expectedRefund] is what the tourist read that they get back
+  /// ([Reservation.refundIfCancelled]), as the API wrote it. When it is no
+  /// longer that, or the reservation can no longer be cancelled, the API
+  /// answers 409 and cancels nothing.
+  Future<Map<String, dynamic>> cancelReservation(
+    int reservationId,
+    String expectedRefund,
+  ) async {
+    return _apiClient.patch(
+      '/reservas/$reservationId/cancelar',
+      body: {'expected_refund': expectedRefund},
+    );
   }
 
   /// The reservations of the tourist who is signed in.

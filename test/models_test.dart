@@ -268,6 +268,45 @@ void main() {
     });
   });
 
+  group('what cancelling a reservation means', () {
+    test('is read with its four keys, and what would be given back stays as '
+        'the text of the API', () {
+      final active = Reservation.fromJson({
+        ...ownReservationJson(),
+        'can_cancel': true,
+        'refund_if_cancelled': '192000.00',
+        'refund_amount': null,
+        'refunded_at': null,
+      });
+      final cancelled = Reservation.fromJson({
+        ...ownReservationJson(),
+        'status': 'cancelled',
+        'can_cancel': false,
+        'refund_if_cancelled': null,
+        'refund_amount': '192000.00',
+        'refunded_at': '2027-01-05T15:30:00Z',
+      });
+
+      expect(active.canCancel, isTrue);
+      expect(active.refundIfCancelled, '192000.00');
+      expect(active.refundAmount, isNull);
+      expect(active.refundedAt, isNull);
+      expect(cancelled.canCancel, isFalse);
+      expect(cancelled.refundIfCancelled, isNull);
+      expect(cancelled.refundAmount, 192000);
+      expect(cancelled.refundedAt, DateTime.utc(2027, 1, 5, 15, 30));
+    });
+
+    test('is that it cannot be cancelled when the shape does not say it', () {
+      final listed = Reservation.fromJson(ownReservationJson());
+
+      expect(listed.canCancel, isFalse);
+      expect(listed.refundIfCancelled, isNull);
+      expect(listed.refundAmount, isNull);
+      expect(listed.refundedAt, isNull);
+    });
+  });
+
   group('ReservationStatusCounts.fromJson', () {
     test('reads the four counts', () {
       final counts = ReservationStatusCounts.fromJson({

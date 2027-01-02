@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:ecotur_app/app_router.dart';
 import 'package:ecotur_app/main.dart';
+import 'package:ecotur_app/models/reservation_model.dart';
 import 'package:ecotur_app/screens/admin_dashboard_screen.dart';
 import 'package:ecotur_app/screens/catalog_screen.dart';
 import 'package:ecotur_app/screens/checkout_screen.dart';
 import 'package:ecotur_app/screens/details_screen.dart';
 import 'package:ecotur_app/screens/reservation_detail_screen.dart';
 import 'package:ecotur_app/services/session_service.dart';
+import 'package:ecotur_app/utils/date_formatter.dart';
 import 'package:ecotur_app/widgets/common/app_button.dart';
 import 'package:ecotur_app/widgets/common/app_footer.dart';
 import 'package:ecotur_app/widgets/common/app_logo.dart';
 import 'package:ecotur_app/widgets/common/app_top_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -20,7 +25,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'catalog_viewmodel_test.dart' show packageWith;
 import 'checkout_viewmodel_test.dart' show answered, rejected;
 import 'payment_viewmodel_test.dart' show listedReservation;
-import 'profile_viewmodel_test.dart' show profileJson;
+import 'profile_viewmodel_test.dart' show cedula, profileJson;
+import 'reservation_detail_viewmodel_test.dart' show reservationOn;
 import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
@@ -69,14 +75,16 @@ void main() {
     ).thenAnswer((_) async => answered({'first_name': 'Admin'}));
   });
 
-  /// Mounts the application at [address], on a desktop window, with its
-  /// doubles and the session of the test: closed, or signed in with [role].
+  /// Mounts the application at [address], on a window of [size], a desktop
+  /// unless another is given, with its doubles and the session of the test:
+  /// closed, or signed in with [role].
   Future<void> openAt(
     WidgetTester tester,
     String address, {
     String? role,
+    Size size = window,
   }) async {
-    tester.view.physicalSize = window;
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.defaultRouteNameTestValue = address;
@@ -467,6 +475,257 @@ void main() {
     });
   });
 
+  group('recovering a password', () {
+    const email = 'ana@correo.com';
+    final emailField = find.byKey(const Key('recovery_email'));
+
+    /// The text typed in [field].
+    String typedIn(WidgetTester tester, Finder field) => tester
+        .widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        )
+        .controller
+        .text;
+
+    testWidgets('starts at the sign-in, with the address already typed there, '
+        'which does not go in the address of the page', (tester) async {
+      await openAt(tester, AppRoutes.login);
+      await tester.enterText(find.byKey(const Key('login_email')), email);
+
+      await tap(tester, 'login_forgot_password');
+
+      expect(typedIn(tester, emailField), email);
+      expect(address(tester), AppRoutes.passwordRecovery);
+    });
+
+    testWidgets('sends no address that is not one; with a good one shows what '
+        'the API answers and can ask again', (tester) async {
+      when(auth.requestPasswordReset(any)).thenAnswer(
+        (_) async => answered({'message': 'Revise su buzón de correo.'}),
+      );
+      await openAt(tester, AppRoutes.passwordRecovery);
+
+      await tester.enterText(emailField, 'ana.correo.com');
+      await tap(tester, 'recovery_submit');
+
+      verifyNever(auth.requestPasswordReset(any));
+
+      await tester.enterText(emailField, email);
+      await tap(tester, 'recovery_submit');
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('recovery_message')),
+          matching: find.text('Revise su buzón de correo.'),
+        ),
+        findsOneWidget,
+      );
+
+      await tap(tester, 'recovery_submit');
+
+      verify(auth.requestPasswordReset(email)).called(2);
+    });
+  });
+
+  group('the page that sets a new password', () {
+    const link = '${AppRoutes.passwordReset}?${AppRoutes.tokenParameter}=token';
+    const password = 'Secreta123';
+
+    final passwordField = find.byKey(const Key('reset_password'));
+    final confirmationField = find.byKey(const Key('reset_confirmation'));
+    final askForAnother = find.byKey(const Key('recovery_submit'));
+
+    /// The text field inside [field].
+    EditableText editable(WidgetTester tester, Finder field) => tester.widget(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+
+    /// Types the new password twice and sends it, which gets [answer].
+    Future<void> sendPassword(
+      WidgetTester tester,
+      Map<String, dynamic> answer,
+    ) async {
+      when(
+        auth.resetPassword(
+          token: anyNamed('token'),
+          newPassword: anyNamed('newPassword'),
+        ),
+      ).thenAnswer((_) async => answer);
+      await tester.enterText(passwordField, password);
+      await tester.enterText(confirmationField, password);
+      // On a phone the page scrolls to the field that is being typed in.
+      await tester.pumpAndSettle();
+      await tap(tester, 'reset_submit');
+    }
+
+    /// Checks that the page says [message] as the reason of the failure.
+    void expectReason(String message) {
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('reset_error')),
+          matching: find.text(message),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    for (final role in [null, 'tourist']) {
+      testWidgets('opens ${role == null ? 'without' : 'with'} a session, with '
+          'only the logo in its bar, and asks for it twice', (tester) async {
+        await openAt(tester, link, role: role);
+
+        expect(address(tester), link);
+        expect(passwordField, findsOneWidget);
+        expect(confirmationField, findsOneWidget);
+        // Everything in the bar that takes a tap: the logo.
+        expect(
+          find.descendant(
+            of: find.byType(AppTopBar),
+            matching: find.byType(InkWell),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('without a token gives its place to the one that asks for a '
+        'link', (tester) async {
+      await openAt(tester, AppRoutes.passwordReset);
+
+      expect(address(tester), AppRoutes.passwordRecovery);
+      expect(askForAnother, findsOneWidget);
+      expect(passwordField, findsNothing);
+    });
+
+    testWidgets('once it changes closes the session without telling that it '
+        'ended, and leads to the sign-in, with no token left in the '
+        'address', (tester) async {
+      await openAt(tester, link, role: 'tourist');
+
+      await sendPassword(
+        tester,
+        answered({'message': 'Su contraseña fue cambiada.'}),
+      );
+
+      expect(find.text('Su contraseña fue cambiada.'), findsOneWidget);
+      expect(passwordField, findsNothing);
+      expect(session.isAuthenticated, isFalse);
+
+      await tap(tester, 'reset_login');
+
+      expect(address(tester), AppRoutes.login);
+      expect(signIn, findsOneWidget);
+      expect(find.byKey(const Key('session_ended_notice')), findsNothing);
+    });
+
+    testWidgets('with a link the API rejects says why, leaves only the form '
+        'for another one, from its start, and keeps the session', (
+      tester,
+    ) async {
+      when(
+        auth.requestPasswordReset(any),
+      ).thenAnswer((_) async => answered({'message': 'Revise su buzón.'}));
+      await openAt(tester, link, role: 'tourist', size: const Size(375, 667));
+
+      await sendPassword(
+        tester,
+        rejected('El enlace venció.', statusCode: 400),
+      );
+
+      expectReason('El enlace venció.');
+      expect(passwordField, findsNothing);
+      expect(session.isAuthenticated, isTrue);
+      // The page is at its very start, its top margin included.
+      final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      expect(page.position.pixels, 0);
+
+      await tester.enterText(
+        find.byKey(const Key('recovery_email')),
+        'ana@correo.com',
+      );
+      await tester.pumpAndSettle();
+      await tapOn(tester, askForAnother);
+
+      expect(find.text('Revise su buzón.'), findsOneWidget);
+      verify(auth.requestPasswordReset('ana@correo.com')).called(1);
+    });
+
+    testWidgets('with a password the API rejects says the whole reason under '
+        'it on a phone, takes the cursor there and does not send it '
+        'again', (tester) async {
+      // The longest message the API has for a password.
+      const reason =
+          'La contraseña es demasiado larga. Use 72 caracteres como máximo; '
+          'si lleva tildes, eñes o emojis, menos.';
+      await openAt(tester, link, size: const Size(375, 667));
+
+      await sendPassword(tester, {
+        ...rejected(reason, statusCode: 422),
+        'field': 'new_password',
+      });
+
+      final message = find.descendant(
+        of: passwordField,
+        matching: find.text(reason),
+      );
+      expect(message, findsOneWidget);
+      expect(
+        tester.renderObject<RenderParagraph>(message).didExceedMaxLines,
+        isFalse,
+      );
+      expect(editable(tester, passwordField).focusNode.hasFocus, isTrue);
+      expect(askForAnother, findsNothing);
+
+      await tap(tester, 'reset_submit');
+
+      verify(
+        auth.resetPassword(token: 'token', newPassword: password),
+      ).called(1);
+    });
+
+    testWidgets('without an answer says why, keeps what was typed and can try '
+        'again, with no form for another link', (tester) async {
+      await openAt(tester, link);
+
+      await sendPassword(tester, rejected('No recibimos respuesta.'));
+
+      expectReason('No recibimos respuesta.');
+      expect(editable(tester, passwordField).controller.text, password);
+      expect(editable(tester, confirmationField).controller.text, password);
+      expect(askForAnother, findsNothing);
+
+      await tap(tester, 'reset_submit');
+
+      verify(
+        auth.resetPassword(token: 'token', newPassword: password),
+      ).called(2);
+    });
+
+    testWidgets('starts over when another link is opened in the same '
+        'tab', (tester) async {
+      await openAt(tester, link);
+      await sendPassword(
+        tester,
+        rejected('El enlace venció.', statusCode: 400),
+      );
+      expect(passwordField, findsNothing);
+
+      GoRouter.of(
+        tester.element(find.byType(AppTopBar)),
+      ).go('${AppRoutes.passwordReset}?${AppRoutes.tokenParameter}=another');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('reset_error')), findsNothing);
+      expect(editable(tester, passwordField).controller.text, isEmpty);
+
+      await sendPassword(tester, answered({'message': 'Listo.'}));
+
+      verify(
+        auth.resetPassword(token: 'another', newPassword: password),
+      ).called(1);
+    });
+  });
+
   group('the e-mail address of the profile', () {
     final contact = find.byKey(const Key('profile_email_contact'));
 
@@ -515,6 +774,177 @@ void main() {
 
       expectOnlyRead();
       expect(contact, findsNothing);
+    });
+  });
+
+  group('deleting the account', () {
+    /// The question that deletes the account.
+    final deletes = find.byKey(const Key('profile_delete_confirm'));
+
+    /// Opens the profile of a tourist whose active reservations are
+    /// [active], and presses the button that deletes the account.
+    Future<void> pressDelete(
+      WidgetTester tester,
+      List<Reservation> active,
+    ) async {
+      when(
+        users.fetchMyProfile(),
+      ).thenAnswer((_) async => answered(profileJson()));
+      when(reservations.fetchMine()).thenAnswer((_) async => active);
+      await openAt(tester, AppRoutes.profile, role: 'tourist');
+      await tap(tester, 'profile_delete');
+    }
+
+    testWidgets('with a reservation ahead asks to cancel it first, leads to '
+        'it and deletes nothing', (tester) async {
+      final ahead = reservationOn(day, id: 41);
+      when(reservations.fetchOneOfMine(any)).thenAnswer((_) async => ahead);
+
+      await pressDelete(tester, [ahead]);
+
+      expect(find.byKey(const Key('profile_cancel_first')), findsOneWidget);
+      expect(deletes, findsNothing);
+
+      await tap(tester, 'profile_cancel_first_open');
+
+      expect(address(tester), AppRoutes.reservation(41));
+      expect(find.byType(ReservationDetailScreen), findsOneWidget);
+      verifyNever(users.deleteUser(any));
+    });
+
+    testWidgets('with several ahead says that the paid ones count too, and '
+        'leads to the list', (tester) async {
+      await pressDelete(tester, [
+        reservationOn(day, id: 41),
+        reservationOn(day, id: 42, status: 'pending'),
+      ]);
+
+      // The text is what is asked for: "active" alone was read as unpaid.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('profile_cancel_first')),
+          matching: find.textContaining('pagadas o por pagar'),
+        ),
+        findsOneWidget,
+      );
+      expect(deletes, findsNothing);
+
+      await tap(tester, 'profile_cancel_first_open');
+
+      expect(address(tester), AppRoutes.myReservations);
+      verifyNever(users.deleteUser(any));
+    });
+
+    testWidgets('says why when the reservations cannot be read, and neither '
+        'asks nor deletes', (tester) async {
+      when(
+        users.fetchMyProfile(),
+      ).thenAnswer((_) async => answered(profileJson()));
+      when(
+        reservations.fetchMine(),
+      ).thenThrow(Exception('No recibimos respuesta.'));
+      await openAt(tester, AppRoutes.profile, role: 'tourist');
+
+      await tap(tester, 'profile_delete');
+
+      expect(find.text('No recibimos respuesta.'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(isEnabled(tester, 'profile_delete'), isTrue);
+      verifyNever(users.deleteUser(any));
+    });
+
+    testWidgets('with only one for today says to wait, offers no way to '
+        'cancel it and deletes nothing', (tester) async {
+      await pressDelete(tester, [reservationOn(todayInColombia())]);
+
+      expect(
+        find.byKey(const Key('profile_reservation_today')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('profile_cancel_first')), findsNothing);
+      expect(deletes, findsNothing);
+
+      await tap(tester, 'profile_reservation_today_close');
+
+      expect(address(tester), AppRoutes.profile);
+      expect(isEnabled(tester, 'profile_delete'), isTrue);
+      verifyNever(users.deleteUser(any));
+    });
+
+    testWidgets('without any asks as always, and a yes deletes it and closes '
+        'the session', (tester) async {
+      when(users.deleteUser(any)).thenAnswer(
+        (_) async => answered({'message': 'Usuario eliminado correctamente.'}),
+      );
+
+      await pressDelete(tester, []);
+
+      expect(deletes, findsOneWidget);
+      verifyNever(users.deleteUser(any));
+
+      await tap(tester, 'profile_delete_confirm');
+
+      verify(users.deleteUser(cedula)).called(1);
+      expect(session.isAuthenticated, isFalse);
+      expect(address(tester), AppRoutes.home);
+    });
+  });
+
+  group('the foot of the cover', () {
+    testWidgets('opens the two legal texts without a session, and says why '
+        'when one does not arrive, with a way to try again', (tester) async {
+      const terms = 'Texto de los términos.';
+      const policy = 'Texto de la política.';
+      final text = find.byKey(const Key('legal_text'));
+      final error = find.byKey(const Key('legal_text_error'));
+      when(users.fetchTerms()).thenAnswer(
+        (_) async => answered({'version': 'version-2', 'text': terms}),
+      );
+      await openAt(tester, AppRoutes.home);
+      // The foot is only built once the page is scrolled down to it.
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -5000),
+        9000,
+      );
+      await tester.pumpAndSettle();
+
+      await tap(tester, 'foot_terms');
+
+      expect(text, findsOneWidget);
+      expect(find.text(terms), findsOneWidget);
+      // The version is not for the person to read.
+      expect(find.textContaining('version-2'), findsNothing);
+
+      Navigator.of(tester.element(text)).pop();
+      await tester.pumpAndSettle();
+      expect(text, findsNothing);
+
+      final late = Completer<Map<String, dynamic>>();
+      when(users.fetchPrivacyPolicy()).thenAnswer((_) => late.future);
+      await tap(tester, 'foot_privacyPolicy');
+
+      expect(find.byKey(const Key('legal_text_loading')), findsOneWidget);
+
+      late.complete(rejected('Sin respuesta.'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sin respuesta.'), findsOneWidget);
+      expect(text, findsNothing);
+
+      when(users.fetchPrivacyPolicy()).thenAnswer(
+        (_) async => answered({'version': 'version-3', 'text': policy}),
+      );
+      await tapOn(
+        tester,
+        find.descendant(
+          of: error,
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+
+      expect(find.text(policy), findsOneWidget);
+      expect(error, findsNothing);
     });
   });
 

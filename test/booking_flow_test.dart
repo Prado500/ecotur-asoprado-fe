@@ -27,7 +27,8 @@ import 'checkout_viewmodel_test.dart'
     show answered, checkoutJson, checkoutUrl, rejected, reservationJson;
 import 'models_test.dart' show paymentJson;
 import 'payment_viewmodel_test.dart' show listedReservation;
-import 'reservation_detail_viewmodel_test.dart' show ownReservationJson;
+import 'reservation_detail_viewmodel_test.dart'
+    show cancellableJson, cancelledJson, ownReservationJson;
 import 'session_service_test.dart' show tokenWith;
 import 'ui_render_test.mocks.dart';
 
@@ -408,7 +409,9 @@ void main() {
       expect(tester.getRect(bar).bottom, tester.getRect(foot).top);
       expect(
         tester.getRect(bar).top,
-        greaterThanOrEqualTo(tester.getRect(find.byType(BookingDates)).bottom),
+        greaterThanOrEqualTo(
+          tester.getRect(find.byType(BookingDates, skipOffstage: false)).bottom,
+        ),
       );
       expect(find.byKey(const Key('booking_submit')), findsOneWidget);
     });
@@ -734,6 +737,73 @@ void main() {
       expect(asked, hasLength(askedBefore + 1));
       expect(asked.last, filtered);
       expect(find.text(reservationStatusLabel('confirmed')), findsOneWidget);
+      expect(find.byType(PaymentPanel), findsNothing);
+    });
+  });
+
+  group('cancelling a reservation', () {
+    /// The id of the reservation the tests open.
+    const id = 77;
+
+    final question = find.byKey(const Key('cancel_question'));
+
+    /// Makes the API cancel the reservation, and have it from then on as
+    /// [after].
+    void cancellingLeaves(Map<String, dynamic> after) {
+      when(reservations.cancelReservation(any, any)).thenAnswer((_) async {
+        reservationAskedForIs(Reservation.fromJson(after));
+        return answered({'id': id, 'status': 'cancelled'});
+      });
+    }
+
+    testWidgets('that is paid shows what is given back before the yes and '
+        'sends that same amount; then it says what is owed', (tester) async {
+      reservationAskedForIs(
+        Reservation.fromJson(cancellableJson('confirmed', '68000.00')),
+      );
+      cancellingLeaves(cancelledJson(refundAmount: '68000.00'));
+      await openAt(tester, AppRoutes.reservation(id));
+
+      await tap(tester, 'reservation_cancel');
+
+      expect(question, findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('cancel_refund'))).data,
+        formatCop(68000),
+      );
+      verifyNever(reservations.cancelReservation(any, any));
+
+      await tap(tester, 'cancel_confirm');
+
+      verify(reservations.cancelReservation(id, '68000.00')).called(1);
+      expect(find.byKey(const Key('refund_pending')), findsOneWidget);
+      expect(find.byKey(const Key('reservation_cancel')), findsNothing);
+      expect(find.text(reservationStatusLabel('cancelled')), findsOneWidget);
+    });
+
+    testWidgets('keeping it sends nothing; cancelling an unpaid one takes the '
+        'way to pay it away and says that it was cancelled', (tester) async {
+      reservationAskedForIs(
+        Reservation.fromJson(cancellableJson('pending', '0.00')),
+      );
+      cancellingLeaves(cancelledJson());
+      await openAt(tester, AppRoutes.reservation(id));
+      expect(find.byType(PaymentPanel), findsOneWidget);
+
+      await tap(tester, 'reservation_cancel');
+      // Nothing was paid: there is no amount to read.
+      expect(find.byKey(const Key('cancel_refund')), findsNothing);
+      await tap(tester, 'cancel_keep');
+
+      expect(question, findsNothing);
+      verifyNever(reservations.cancelReservation(any, any));
+      expect(find.byType(PaymentPanel), findsOneWidget);
+
+      await tap(tester, 'reservation_cancel');
+      await tap(tester, 'cancel_confirm');
+
+      verify(reservations.cancelReservation(id, '0.00')).called(1);
+      expect(find.byKey(const Key('reservation_cancelled')), findsOneWidget);
       expect(find.byType(PaymentPanel), findsNothing);
     });
   });

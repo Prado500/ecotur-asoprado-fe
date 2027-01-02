@@ -119,7 +119,8 @@ ThemeData buildAppTheme() {
       helperStyle: AppTextStyles.label.copyWith(color: AppColors.inkMuted),
       helperMaxLines: 2,
       errorStyle: AppTextStyles.label.copyWith(color: AppColors.danger),
-      errorMaxLines: 2,
+      // The longest message of the API under a field, on a 375 px phone.
+      errorMaxLines: 6,
       prefixIconColor: AppColors.inkMuted,
       suffixIconColor: AppColors.inkMuted,
       border: _fieldBorder(AppColors.line),

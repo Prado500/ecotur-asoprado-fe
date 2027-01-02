@@ -210,6 +210,32 @@ class MockAuthService extends _i1.Mock implements _i7.AuthService {
             ),
           )
           as _i4.Future<Map<String, dynamic>>);
+
+  @override
+  _i4.Future<Map<String, dynamic>> requestPasswordReset(String? email) =>
+      (super.noSuchMethod(
+            Invocation.method(#requestPasswordReset, [email]),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
+
+  @override
+  _i4.Future<Map<String, dynamic>> resetPassword({
+    required String? token,
+    required String? newPassword,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#resetPassword, [], {
+              #token: token,
+              #newPassword: newPassword,
+            }),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
 }
 
 /// A class which mocks [SessionService].
@@ -484,6 +510,22 @@ class MockReservationService extends _i1.Mock
   _i4.Future<Map<String, dynamic>> createPayment(int? reservationId) =>
       (super.noSuchMethod(
             Invocation.method(#createPayment, [reservationId]),
+            returnValue: _i4.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i4.Future<Map<String, dynamic>>);
+
+  @override
+  _i4.Future<Map<String, dynamic>> cancelReservation(
+    int? reservationId,
+    String? expectedRefund,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#cancelReservation, [
+              reservationId,
+              expectedRefund,
+            ]),
             returnValue: _i4.Future<Map<String, dynamic>>.value(
               <String, dynamic>{},
             ),

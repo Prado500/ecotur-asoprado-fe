@@ -5,11 +5,13 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_dimens.dart';
 import '../../theme/app_text_style.dart';
 import '../../utils/responsive_helper.dart';
+import '../../view_models/legal_text_viewmodel.dart';
 import 'app_link.dart';
 import 'app_logo.dart';
 
 /// The foot of every page of the frame, over the dark green: the logo on
-/// its plate, how to reach ASOPRADO and, under them, what the client is.
+/// its plate, how to reach ASOPRADO and, under them, the two legal texts and
+/// what the client is.
 ///
 /// From 900 px it reads from left to right: the logo, the contact data
 /// without a name (two phones, an address and an e-mail address say what
@@ -20,19 +22,21 @@ import 'app_logo.dart';
 /// The data are written as ASOPRADO gives them. The two e-mail addresses
 /// and each of the two phones are links: the first open the mail program
 /// and the others the dialer. The street address and the opening hours are
-/// plain text. The foot opens nothing itself: it tells the frame which
-/// address or phone was tapped ([onOpenEmail], [onOpenPhone]).
+/// plain text. The two legal texts are links too. The foot opens nothing
+/// itself: it tells the frame which address, phone or text was tapped
+/// ([onOpenEmail], [onOpenPhone], [onOpenLegalText]).
 ///
 /// Nothing here can be selected. A selectable region around the data threw
 /// when a page was first mounted under another one, as the cover is when a
 /// package is opened by its address.
 class AppFooter extends StatelessWidget {
-  /// Creates the foot, which hands a tapped address to [onOpenEmail] and a
-  /// tapped phone to [onOpenPhone].
+  /// Creates the foot, which hands a tapped address to [onOpenEmail], a
+  /// tapped phone to [onOpenPhone] and a tapped text to [onOpenLegalText].
   const AppFooter({
     super.key,
     required this.onOpenEmail,
     required this.onOpenPhone,
+    required this.onOpenLegalText,
   });
 
   /// Called with the e-mail address that was tapped, as it is shown.
@@ -40,6 +44,9 @@ class AppFooter extends StatelessWidget {
 
   /// Called with the phone that was tapped, as it is shown.
   final ValueChanged<String> onOpenPhone;
+
+  /// Called with the legal text whose name was tapped.
+  final ValueChanged<LegalText> onOpenLegalText;
 
   /// The address ASOPRADO reads its mail at. It is written here and nowhere
   /// else: whatever else shows it reads it from here.
@@ -149,7 +156,20 @@ class AppFooter extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   service,
                 ],
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.xl),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.xl,
+                  children: [
+                    for (final legalText in LegalText.values)
+                      AppLink.onForest(
+                        key: Key('foot_${legalText.name}'),
+                        label: legalText.title,
+                        onTap: () => onOpenLegalText(legalText),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   _tagline,
                   textAlign: TextAlign.center,

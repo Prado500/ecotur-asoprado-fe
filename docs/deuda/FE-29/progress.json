@@ -97,6 +97,16 @@
       "commit": "d489126",
       "description": "Al crear una reserva, la página de su detalle ocupa el lugar de la de confirmar en el historial del navegador y es la que lleva a pagar (ADR-0012), para que volver de Wompi con la flecha no ofrezca reservar otra vez. Entera en la Enmienda 18 del plan. Un commit, 9 archivos previstos. Va antes que J. Parada visual: sí."
     },
+    "Fase_I8": {
+      "status": "completed",
+      "commit": "2c5ba35, 72ba1b2",
+      "description": "El turista cancela su reserva desde el detalle, pagada o no, viendo antes cuánto se le devuelve; eliminar la cuenta pide cancelar primero (ADR-0013); y el pie enlaza los términos y la política de datos. Entera en la Enmienda 19 del plan. Dos commits, 23 archivos previstos. Va antes que J. Parada visual: sí."
+    },
+    "Fase_I9": {
+      "status": "completed",
+      "commit": "7e8443f, 4d9253a",
+      "description": "Recuperar la contraseña: pedir el enlace y la página que lo abre, con y sin sesión (ADR-0014), con la etiqueta no-referrer; y dos arreglos de la parada de I8, el aviso de la pantalla del logo a los 30 segundos y la frase de las reservas activas al eliminar la cuenta. Entera en la Enmienda 20 del plan. Dos commits, 18 archivos previstos. Va antes que J. Parada visual: sí."
+    },
     "Fase_J": {
       "status": "pending",
       "commit": null,
@@ -114,6 +124,6 @@
     }
   },
   "allowed_statuses": ["pending", "partial", "completed"],
-  "last_handoff": "Fase I7 completa en un commit, d489126: al crear una reserva, la página de su detalle ocupa el lugar de la de confirmar en la misma entrada del historial y es la que lleva a pagar (ADR-0012). 9 archivos. Compuerta: formato 0, análisis 0, 474 pruebas; 89 testWidgets. Parada visual: SÍ, antes de Fase_J, y sirve para lo que falta de la de I6; falta que David la mire. Sigue pendiente la segunda parte de la de I4, en develop.",
+  "last_handoff": "Fase I9 completa en dos commits, 7e8443f y 4d9253a: quien olvida su contraseña pide el enlace y pone una nueva, con y sin sesión (ADR-0014), con la etiqueta no-referrer; la pantalla del logo avisa a los 30 segundos, y eliminar la cuenta dice que las reservas pagadas también cuentan. 18 archivos. Compuerta: formato 0, análisis 0, 525 pruebas; 106 testWidgets. Parada visual: SÍ, antes de Fase_J; falta que David la mire.",
   "edit_rules": "Solo la sesión que ejecuta una fase modifica su status, su commit, current_target y last_handoff."
 }

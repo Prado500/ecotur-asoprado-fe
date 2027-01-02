@@ -66,6 +66,28 @@ void main() {
       });
     });
 
+    group('the link that recovers a password', () {
+      const link = '${AppRoutes.passwordReset}?token=abc';
+
+      test('stays when it carries a token, with and without a session', () {
+        expect(redirectFor(link), isNull);
+        expect(redirectFor(link, signedIn: true), isNull);
+        expect(redirectFor(link, signedIn: true, role: 'admin'), isNull);
+      });
+
+      test('opens the page that asks for a link when the token is missing or '
+          'empty', () {
+        expect(
+          redirectFor(AppRoutes.passwordReset),
+          AppRoutes.passwordRecovery,
+        );
+        expect(
+          redirectFor('${AppRoutes.passwordReset}?token=', signedIn: true),
+          AppRoutes.passwordRecovery,
+        );
+      });
+    });
+
     group('the profile', () {
       test('opens the entry without a session', () {
         expect(redirectFor(AppRoutes.profile), AppRoutes.home);
@@ -355,6 +377,7 @@ void main() {
         AppRoutes.home,
         AppRoutes.login,
         AppRoutes.passwordRecovery,
+        '${AppRoutes.passwordReset}?token=abc',
         '${AppRoutes.emailVerification}?token=abc',
         AppRoutes.profile,
         AppRoutes.myReservations,
@@ -371,6 +394,12 @@ void main() {
     test('has a route for the link the verification e-mail carries', () {
       // The backend writes this address in the e-mail: it is the contract.
       expect(hasRoute(router, '/usuarios/verificar-email?token=abc'), isTrue);
+    });
+
+    test('has a route for the link the e-mail that recovers a password '
+        'carries', () {
+      // The backend writes this address too.
+      expect(hasRoute(router, '/restablecer-contrasena?token=abc'), isTrue);
     });
 
     test('has a route for a package and for its photos', () {

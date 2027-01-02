@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/catalog_service.dart';
 import '../services/session_service.dart';
+import '../services/user_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
@@ -75,6 +76,9 @@ class CatalogScreen extends StatefulWidget {
   /// The session the frame shows in the bar; a test may pass its own.
   final SessionService? sessionService;
 
+  /// Brings the legal texts the foot opens; a test may pass its own.
+  final UserService? userService;
+
   /// What the entry tells whoever was sent to it, or `null` when there is
   /// nothing to tell.
   final String? notice;
@@ -84,6 +88,7 @@ class CatalogScreen extends StatefulWidget {
     super.key,
     this.catalogService,
     this.sessionService,
+    this.userService,
     this.notice,
   });
 
@@ -157,6 +162,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
         return AppShell(
           sessionService: widget.sessionService,
+          userService: widget.userService,
           categories: _viewModel.categories,
           onCategorySelected: _showCategory,
           slivers: [

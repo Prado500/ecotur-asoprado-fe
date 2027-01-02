@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../app_router.dart';
+import '../models/reservation_model.dart';
 import '../models/user_model.dart';
+import '../services/reservation_service.dart';
 import '../services/session_service.dart';
 import '../services/url_opener_service.dart';
 import '../services/user_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
+import '../utils/date_formatter.dart';
 import '../utils/labels.dart';
 import '../utils/validators.dart';
 import '../view_models/profile_viewmodel.dart';
@@ -30,19 +33,25 @@ import '../widgets/common/app_text_field.dart';
 ///
 /// It paints the state of [ProfileViewModel] and decides where to go: to
 /// the cover after the session is closed, with a notice when it was closed
-/// because the account was deleted. What goes wrong is painted next to the
-/// form, never floating.
+/// because the account was deleted, and to a reservation that has to be
+/// cancelled before deleting the account (ADR-0013). What goes wrong is
+/// painted next to the form, never floating.
 class ProfileScreen extends StatefulWidget {
   /// Creates the profile screen; a test may pass its own services.
   const ProfileScreen({
     super.key,
     this.userService,
+    this.reservationService,
     this.sessionService,
     this.urlOpenerService,
   });
 
   /// Brings, changes and deletes the account; a test may pass its own.
   final UserService? userService;
+
+  /// Says which reservations are active before the account is deleted; a
+  /// test may pass its own.
+  final ReservationService? reservationService;
 
   /// The session this screen closes; a test may pass its own.
   final SessionService? sessionService;
@@ -73,6 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _viewModel = ProfileViewModel(
       widget.userService ?? UserService(),
+      widget.reservationService ?? ReservationService(),
       widget.sessionService ?? SessionService.shared,
     );
     _load();
@@ -123,10 +133,97 @@ class _ProfileScreenState extends State<ProfileScreen> {
     context.go(AppRoutes.home);
   }
 
+  /// Deletes the account, unless it still has active reservations or nobody
+  /// knows whether it has: deleting it would leave them holding their day,
+  /// with no one able to cancel them.
+  Future<void> _deleteAccount() async {
+    final active = await _viewModel.fetchActiveReservations();
+    if (active == null || !mounted) return;
+    if (active.isEmpty) return _confirmDeletion();
+
+    final cancellable = _viewModel.cancellableAmong(active);
+    return cancellable.isEmpty
+        ? _askToWaitForTomorrow()
+        : _askToCancelFirst(cancellable);
+  }
+
+  /// Says that the only reservations are for today, which can no longer be
+  /// cancelled, and when the account can be deleted.
+  Future<void> _askToWaitForTomorrow() {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('profile_reservation_today'),
+        scrollable: true,
+        title: const Text('Tienes una reserva para hoy'),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+          child: const Text(
+            'Las reservas del mismo día ya no se pueden cancelar. Podrás '
+            'eliminar tu cuenta a partir de mañana.',
+          ),
+        ),
+        actions: [
+          AppButton.secondary(
+            key: const Key('profile_reservation_today_close'),
+            label: 'Entendido',
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Asks to cancel the [cancellable] reservations first and, with a yes,
+  /// goes to the only one there is or, when there are more, to the list.
+  Future<void> _askToCancelFirst(List<Reservation> cancellable) async {
+    final only = cancellable.length == 1 ? cancellable.single : null;
+    final goesToThem = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('profile_cancel_first'),
+        scrollable: true,
+        title: Text(
+          only != null
+              ? 'Primero cancela tu reserva'
+              : 'Primero cancela tus reservas',
+        ),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+          child: Text(
+            only != null
+                ? 'Tienes una para el ${formatLongDate(only.reservationDate)}. '
+                      'Eliminar tu cuenta no la cancela, y después ya no '
+                      'podrías hacerlo.'
+                : 'Tienes reservas activas, pagadas o por pagar. Eliminar tu '
+                      'cuenta no las cancela, y después ya no podrías '
+                      'hacerlo.',
+          ),
+        ),
+        actions: [
+          AppButton.text(
+            key: const Key('profile_cancel_first_close'),
+            label: 'Ahora no',
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+          AppButton.primary(
+            key: const Key('profile_cancel_first_open'),
+            label: only != null ? 'Ver mi reserva' : 'Ver mis reservas',
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (goesToThem != true || !mounted) return;
+    context.go(
+      only != null ? AppRoutes.reservation(only.id) : AppRoutes.myReservations,
+    );
+  }
+
   /// Asks whether to delete the account, saying what cannot be undone from
   /// here, and, with a yes, deletes it. The cover then shows what the API
   /// said about it.
-  Future<void> _deleteAccount() async {
+  Future<void> _confirmDeletion() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -245,7 +342,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildAccount(UserModel user) {
     final deleteError = _viewModel.deleteErrorMessage;
     // While one request runs the other actions wait for it.
-    final isBusy = _viewModel.isSaving || _viewModel.isDeleting;
+    final isRemoving =
+        _viewModel.isCheckingReservations || _viewModel.isDeleting;
+    final isBusy = _viewModel.isSaving || isRemoving;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -332,7 +431,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: Icons.delete_outlined,
             isDanger: true,
             expand: true,
-            isLoading: _viewModel.isDeleting,
+            isLoading: isRemoving,
             onPressed: isBusy ? null : _deleteAccount,
           ),
         ],
