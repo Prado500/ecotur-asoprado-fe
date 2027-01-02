@@ -1440,3 +1440,57 @@ La segunda parte de la parada de I4, en `develop`, sigue pendiente.
 | Eliminar la cuenta con una reserva por delante, con varias y con una para hoy | Los tres diálogos; los dos primeros llevan a la reserva o a la lista |
 | Los dos enlaces del pie, con y sin sesión | La hoja con el texto; con el backend detenido, el error con "Reintentar" |
 | El registro, "términos y condiciones" y "Leer la política" | Igual que antes |
+
+## Auditoría Fase I9 — 2027-01-02
+**Veredicto Fase I9: PASS (0 bloqueantes, 4 opcionales).**
+[OPCIONAL] — Fase I9 — **En un teléfono pequeño, dos avisos pueden quedar cortados. No declarado.** Medido con el motor de pruebas a 375 × 667, con el botón junto al borde de abajo y los mensajes reales del backend: sin respuesta al cambiar la contraseña, el aviso va de 611 a 715 px y el botón para reintentar, de 731 a 779, fuera de la vista; al pedir otro enlace tras uno rechazado, la respuesta va de 585 a 785 px. Nada lleva la página hasta ellos. Es lo mismo que el tercer hallazgo de I8. A 1280 × 800 se ven enteros con la letra normal; con la letra al doble se cortan en todos los anchos. Destino: la parada visual — `lib/screens/new_password_screen.dart` (`_changePassword`), `lib/widgets/auth/email_link_form.dart`.
+[OPCIONAL] — Fase I9 — **13 de 39 roturas no ponen en rojo ninguna prueba. No declarado.** Hoy el código está bien en todas, y existen las pruebas que pide el punto 7. Las que más importan: salir a iniciar sesión con `push` en vez de `go`, aunque el nombre de una prueba dice "with no token left in the address"; quitar las reglas a la vista; quitar la espera de los botones al cambiar la contraseña o al pedir el enlace; no pintar el error de pedir el enlace, en ninguna de las dos páginas; y pintar la respuesta como un éxito. Cuatro son de `resend_verification_form.dart`, que ahora solo pasa datos al formulario compartido: perder su título, su correo inicial, su mensaje o su error. Las otras dos tienen una segunda protección: el doble envío de la petición y la confirmación en la página. Destino: `docs/backlog.md` `(backlog FE-34)`, baja — `test/auth_flow_test.dart`.
+[OPCIONAL] — Fase I9 — **Si la API cambia la contraseña y su respuesta se pierde, el reintento recibe un 400 y la página ofrece otro enlace, aunque la contraseña nueva ya sirve. Declarado (Residual 1).** Es lo que dictan los criterios (e) y (g) juntos, y el cliente no puede distinguirlo. Destino: ninguno, salvo lo que David diga — `lib/view_models/password_reset_viewmodel.dart` (`_sortRejection`).
+[OPCIONAL] — Fase I9 — **Decisiones del ejecutor que la enmienda no dictaba. Declaradas.** Ya no está el botón "Volver al inicio de sesión" en `/recuperar-contrasena` (queda la flecha); un rechazo que no es 400, `token` ni `new_password` se trata como un fallo que se reintenta; y la sesión se cierra aunque la página se haya cerrado antes de la respuesta. No se encontró ningún efecto dañino. Destino: ninguno, salvo lo que David diga al mirar.
+
+### Lo comprobado (auditor, contexto fresco)
+- **Árbol y commits:** limpio al empezar. `7e8443f` (17 archivos, +1549 −157) y `4d9253a` (3 archivos, +88 −8) existen y son como dice el handoff. `060a88f` toca solo `handoff-I9.md` y `progress.json`. `origin/develop` y el `merge-base`: `9e0912d`.
+- **Mensajes, comparados con `diff` contra el punto 12 de la Enmienda 20:** los dos idénticos, más la línea `Co-Authored-By`.
+- **ADR-0014, comparado con `diff` contra el punto 11:** idéntico. Los ADR 0001 a 0013, `pubspec.yaml` y `pubspec.lock`, sin tocar.
+- **Archivos:** los 18 del punto 6 y ninguno más.
+- **`progress.json`:** `Fase_I9` en `completed` con los dos hashes; `current_target` en `Fase_J`; `last_handoff` presente y con cifras que coinciden; `edit_rules` sin cambios.
+- **Compuerta (`dart tool/check.dart`, sobre `HEAD` = `060a88f`):**
+  ```
+  ==================== RESUMEN ====================
+  format    PASS  (0 files need formatting)
+  analysis  PASS  (0 issues: 0 errors, 0 warnings, 0 infos)
+  tests     PASS  (525 passed, 0 failed)
+  =================================================
+  COMPUERTA: PASS
+  ```
+  Línea base de I9: formato 0, análisis 0, 495 pruebas. Sobre los 16 archivos `.dart`: `dart format`, "0 changed"; `flutter analyze`, "No issues found!".
+- **Paso 5 del protocolo:** los tres `grep`, sobre los dos commits, 0 líneas.
+- **Criterio (punto 8):** `contrasena` en servicios, 2; `_apiClient.`, 35; `no-referrer`, 1; `pagadas o por pagar`, 1; 525 pruebas y 106 `testWidgets` (mínimo, 510 y 99).
+- **Puntos 2 a 5 de la enmienda:** todos en el diff. Los textos del punto 4, leídos uno a uno: iguales.
+- **Pruebas:** existen y pasan las del punto 7: una o más por cada letra de (a) a (i), la de la frase de varias reservas y la de las reservas que no se pueden leer. Ninguna borrada, y ninguna cambia lo que exigía.
+- **Las pruebas fallan cuando deben:** de 39 roturas hechas en una copia, 26 ponen en rojo alguna prueba. Las otras 13 son el segundo hallazgo.
+- **Medido con la aplicación montada, en otra copia (motor de pruebas), 17 pruebas temporales en verde:** 14 combinaciones (320, 375, 599, 600, 899, 900 y 1280 px, con la letra a 1,0 y a 2,0) y las fuentes del proyecto, en todos los estados de las dos páginas: ningún desborde, y el 422 más largo sale entero bajo su campo y a la vista en las 14. Mientras se cambia la contraseña el botón no responde; salir de la página antes de la respuesta no da error y cierra la sesión.
+- **Criterios sin prueba automática, comprobados en Chrome sin ventana, con la compilación web de una copia y una API simulada:**
+  - 2 (j): los `GET` de la portada y un `POST` a `/usuarios/restablecer-contrasena` lanzado desde la página del enlace llegaron con `Origin` y sin `Referer`.
+  - 2 (c): la dirección con token se queda; sin token pasa a `/#/recuperar-contrasena`.
+  - 3 (a): con `main.dart.js` retenido 40 segundos, a los 27 no hay aviso, a los 31 sí, y a los 46 la aplicación está abierta y el aviso ya no está. "Reintentar" recarga la página. En una carga normal no aparece.
+- **Contrato, leído en el backend local** (`origin/develop`, `92502db`, sin refrescar): las dos rutas, sus cuerpos, el 400, los 422 y los mensajes son lo que usa el cliente. Recortar los espacios se aparta del bloque 13, como dicen la enmienda y el ADR-0014.
+- **Resto de AGENTS:** `///` en lo público nuevo; inglés en el código; ningún paquete nuevo ni API obsoleta; el ViewModel no navega y las pantallas no llaman a un servicio.
+- **Verificación final:** no aplica; la fase I9 no es la última.
+- **Lo que el auditor no comprobó:** cómo se ve nada; nada con un correo de verdad, con Wompi, en Android ni contra un backend en marcha. Las 14 roturas que dice haber hecho el ejecutor no se repitieron tal cual.
+
+### Revisión visual (nadie la ha hecho; ningún agente ve la pantalla)
+**Parada visual de I9: SÍ, antes de J.** En el equipo de David, con su backend y un correo de verdad, a 1280 y a 375 px (punto 9 de la enmienda y tabla del handoff):
+
+| Qué hacer | Qué mirar |
+|---|---|
+| En iniciar sesión, escribir el correo y tocar "¿Olvidaste tu contraseña?" | El correo ya está puesto y no sale en la dirección; "Enviar enlace" muestra el mensaje y el formulario se queda |
+| Abrir el enlace del correo y cambiar la contraseña | Solo el logo en la barra; las reglas se marcan; el mensaje y "Iniciar sesión"; se entra con la nueva |
+| Abrir el mismo enlace otra vez y enviar | El motivo, y el formulario para pedir otro. **A 375 px, si la respuesta al pedirlo queda a la vista** (añadido por el auditor) |
+| Abrir un enlace con la sesión abierta | Al cambiarla, la sesión queda cerrada y no sale "Tu sesión terminó" |
+| Enviar con el backend detenido | El motivo sobre el botón, lo escrito sigue ahí, y se puede reintentar. **A 375 px, si el motivo y el botón quedan a la vista** (añadido por el auditor) |
+| Una contraseña de más de 72 caracteres | El mensaje entero bajo su campo |
+| La pantalla del logo con la red muy lenta (herramientas de desarrollo) | El aviso a los 30 segundos y "Reintentar" |
+| Eliminar la cuenta con varias reservas | "Tienes reservas activas, pagadas o por pagar…" |
+| Pedir otro enlace de verificación, desde iniciar sesión | Igual que antes: ahora usa el formulario compartido |
+| Pagar una reserva hasta Wompi y volver | Que siga igual con `no-referrer` |
