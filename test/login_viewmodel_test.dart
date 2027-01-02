@@ -59,6 +59,20 @@ void main() {
     viewModel.dispose();
   });
 
+  // The API takes them off at the sign-up, and the client does when the
+  // password is recovered: whoever types one must be able to get in.
+  test('the spaces around the password are not sent', () async {
+    apiAcceptsWith('tourist');
+    typeCredentials();
+    viewModel.passwordController.text = ' Secreta123 ';
+
+    await viewModel.performLogin();
+
+    verify(authService.login('ana@correo.com', 'Secreta123')).called(1);
+    expect(session.isAuthenticated, isTrue);
+    viewModel.dispose();
+  });
+
   test('while the sign-in is being sent it is loading, and a message from '
       'the attempt before is gone', () async {
     when(

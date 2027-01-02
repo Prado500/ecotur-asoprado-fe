@@ -55,4 +55,45 @@ class AuthService {
       };
     }
   }
+
+  /// Asks the API for a link that sets another password for the account of
+  /// [email].
+  ///
+  /// The API answers the same to every address that is one, whether it has
+  /// an account or not, and also when it sends no second e-mail because the
+  /// first is less than a minute old.
+  Future<Map<String, dynamic>> requestPasswordReset(String email) async {
+    try {
+      return await _apiClient.post('/usuarios/recuperar-contrasena', {
+        'email': email.trim(),
+      });
+    } catch (e) {
+      debugPrint('CRITICAL ERROR IN AUTH SERVICE (requestPasswordReset): $e');
+      return {
+        'success': false,
+        'message': 'No pudimos pedir el enlace. Inténtalo de nuevo.',
+      };
+    }
+  }
+
+  /// Sets [newPassword], as it is given, on the account the [token] of a
+  /// link belongs to. The answer carries no session: the person signs in
+  /// afterwards.
+  Future<Map<String, dynamic>> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      return await _apiClient.post('/usuarios/restablecer-contrasena', {
+        'token': token,
+        'new_password': newPassword,
+      });
+    } catch (e) {
+      debugPrint('CRITICAL ERROR IN AUTH SERVICE (resetPassword): $e');
+      return {
+        'success': false,
+        'message': 'No pudimos cambiar tu contraseña. Inténtalo de nuevo.',
+      };
+    }
+  }
 }

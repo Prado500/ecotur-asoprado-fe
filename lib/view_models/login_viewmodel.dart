@@ -48,6 +48,9 @@ class LoginViewModel extends ChangeNotifier {
   /// cases [errorMessage] says why.
   Future<String?> performLogin() async {
     final email = emailController.text.trim();
+    // The spaces around a password do not count: the API takes them off at
+    // the sign-up, and the client does when it is recovered. Sending them
+    // here would leave out whoever types them every time (ADR-0014).
     final password = passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {

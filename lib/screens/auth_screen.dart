@@ -148,8 +148,13 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  /// Opens the page that recovers a password, with the address already typed
+  /// here, so the person does not type it again.
   void _handlePassword() {
-    context.push(AppRoutes.passwordRecovery);
+    context.push(
+      AppRoutes.passwordRecovery,
+      extra: TypedEmail(_loginViewModel.emailController.text.trim()),
+    );
   }
 
   /// Shows the form of [mode]. The terms and the data policy are asked for
@@ -373,6 +378,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: AppButton.text(
+                    key: const Key('login_forgot_password'),
                     label: '¿Olvidaste tu contraseña?',
                     onPressed: _handlePassword,
                   ),

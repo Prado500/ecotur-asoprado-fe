@@ -9,6 +9,7 @@ import 'screens/catalog_screen.dart';
 import 'screens/checkout_screen.dart';
 import 'screens/details_screen.dart';
 import 'screens/my_reservations_screen.dart';
+import 'screens/new_password_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/photo_gallery_screen.dart';
 import 'screens/photo_viewer_screen.dart';
@@ -40,14 +41,19 @@ abstract final class AppRoutes {
   /// answer; opened by its address, it stands over the cover.
   static const String login = '/ingresar';
 
-  /// The notice about recovering a password.
+  /// Where whoever forgot their password asks for a link to set a new one.
   static const String passwordRecovery = '/recuperar-contrasena';
+
+  /// Where that link lands. The backend writes this address in the e-mail,
+  /// so it cannot change here alone.
+  static const String passwordReset = '/restablecer-contrasena';
 
   /// Where the link of the verification e-mail lands. The backend writes
   /// this address in the e-mail, so it cannot change here alone.
   static const String emailVerification = '/usuarios/verificar-email';
 
-  /// Name of the query parameter that carries the token of that link.
+  /// Name of the query parameter that carries the token of a link that
+  /// arrived by e-mail.
   static const String tokenParameter = 'token';
 
   /// The profile of whoever is signed in.
@@ -159,7 +165,9 @@ abstract final class AppRoutes {
   /// to book, the last one opens the page of its package, where a day is
   /// chosen. The page of one reservation also opens without a session, which
   /// it asks for itself ([asksForSession]), but not for an administrator,
-  /// who has none. An address that has no route is not its business: the
+  /// who has none. The link that recovers a password opens with and without
+  /// a session, and without its token leads to the page that asks for
+  /// another (ADR-0014). An address that has no route is not its business: the
   /// router sends it to the entry on its own.
   ///
   /// The guard runs when an address is asked for, not when a page is closed:
@@ -174,9 +182,9 @@ abstract final class AppRoutes {
     final isAdmin = isAuthenticated && _isAdminRole(role);
     final path = location.path;
 
-    if (path == emailVerification) {
-      final token = location.queryParameters[tokenParameter];
-      return (token == null || token.isEmpty) ? home : null;
+    if (path == emailVerification) return _hasToken(location) ? null : home;
+    if (path == passwordReset) {
+      return _hasToken(location) ? null : passwordRecovery;
     }
     if (path == profile) {
       return isAuthenticated ? null : home;
@@ -202,6 +210,10 @@ abstract final class AppRoutes {
     }
     return null;
   }
+
+  /// Whether [location] carries the token of a link of an e-mail.
+  static bool _hasToken(Uri location) =>
+      (location.queryParameters[tokenParameter] ?? '').isNotEmpty;
 
   /// What the path of the page that confirms a reservation ends with.
   static const String _checkoutEnding = '/$_checkoutSegment';
@@ -250,6 +262,18 @@ class EntryNotice {
   );
 }
 
+/// The address whoever forgot their password had typed at the sign-in, which
+/// the page that asks for the link starts with. It travels as the `extra` of
+/// the navigation and never in the address of the page, which the browser
+/// keeps in its history.
+class TypedEmail {
+  /// Creates the hand-over of [address].
+  const TypedEmail(this.address);
+
+  /// What was typed, which may be empty or not be an address yet.
+  final String address;
+}
+
 /// The reservation the API has just created, handed over by the page that
 /// confirms it to the page of that reservation, which takes the tourist to
 /// pay it (ADR-0012). It travels as the `extra` of the navigation.
@@ -283,7 +307,7 @@ class AppServices {
     SessionService? session,
   }) : _session = session;
 
-  /// Signs in and verifies an e-mail address.
+  /// Signs in, verifies an e-mail address and recovers a password.
   final AuthService? authService;
 
   /// Brings and changes the packages.
@@ -355,6 +379,11 @@ TouristService? _packageIn(Object? extra) =>
 /// The notice the navigation to the entry carried, or `null` when it
 /// carried none. Like the package, it is read by its type.
 EntryNotice? _noticeIn(Object? extra) => extra is EntryNotice ? extra : null;
+
+/// The address typed at the sign-in, or nothing when the page that recovers
+/// a password was opened in any other way. Like the package, it is read by
+/// its type.
+String _typedEmailIn(Object? extra) => extra is TypedEmail ? extra.address : '';
 
 /// The reservation that was just created, or `null` when the page of a
 /// reservation was opened in any other way. Like the package, it is read by
@@ -445,8 +474,26 @@ GoRouter buildAppRouter(AppServices services) {
           ),
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.passwordRecovery),
-            builder: (context, state) =>
-                PasswordScreen(sessionService: session),
+            builder: (context, state) => PasswordScreen(
+              initialEmail: _typedEmailIn(state.extra),
+              authService: services.authService,
+              sessionService: session,
+            ),
+          ),
+          GoRoute(
+            path: _childPath(AppRoutes.home, AppRoutes.passwordReset),
+            // The guard only lets this address through with a token.
+            builder: (context, state) {
+              final query = state.uri.queryParameters;
+              final token = query[AppRoutes.tokenParameter] ?? '';
+              return NewPasswordScreen(
+                // Another link starts from scratch.
+                key: ValueKey<String>(token),
+                token: token,
+                authService: services.authService,
+                sessionService: session,
+              );
+            },
           ),
           GoRoute(
             path: _childPath(AppRoutes.home, AppRoutes.emailVerification),

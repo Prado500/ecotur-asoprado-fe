@@ -15,6 +15,7 @@ import 'package:ecotur_app/widgets/common/app_footer.dart';
 import 'package:ecotur_app/widgets/common/app_logo.dart';
 import 'package:ecotur_app/widgets/common/app_top_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -74,14 +75,16 @@ void main() {
     ).thenAnswer((_) async => answered({'first_name': 'Admin'}));
   });
 
-  /// Mounts the application at [address], on a desktop window, with its
-  /// doubles and the session of the test: closed, or signed in with [role].
+  /// Mounts the application at [address], on a window of [size], a desktop
+  /// unless another is given, with its doubles and the session of the test:
+  /// closed, or signed in with [role].
   Future<void> openAt(
     WidgetTester tester,
     String address, {
     String? role,
+    Size size = window,
   }) async {
-    tester.view.physicalSize = window;
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.defaultRouteNameTestValue = address;
@@ -469,6 +472,257 @@ void main() {
       expectReason('El enlace ha expirado.');
       expect(askForAnother, findsOneWidget);
       expect(confirm, findsNothing);
+    });
+  });
+
+  group('recovering a password', () {
+    const email = 'ana@correo.com';
+    final emailField = find.byKey(const Key('recovery_email'));
+
+    /// The text typed in [field].
+    String typedIn(WidgetTester tester, Finder field) => tester
+        .widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        )
+        .controller
+        .text;
+
+    testWidgets('starts at the sign-in, with the address already typed there, '
+        'which does not go in the address of the page', (tester) async {
+      await openAt(tester, AppRoutes.login);
+      await tester.enterText(find.byKey(const Key('login_email')), email);
+
+      await tap(tester, 'login_forgot_password');
+
+      expect(typedIn(tester, emailField), email);
+      expect(address(tester), AppRoutes.passwordRecovery);
+    });
+
+    testWidgets('sends no address that is not one; with a good one shows what '
+        'the API answers and can ask again', (tester) async {
+      when(auth.requestPasswordReset(any)).thenAnswer(
+        (_) async => answered({'message': 'Revise su buzón de correo.'}),
+      );
+      await openAt(tester, AppRoutes.passwordRecovery);
+
+      await tester.enterText(emailField, 'ana.correo.com');
+      await tap(tester, 'recovery_submit');
+
+      verifyNever(auth.requestPasswordReset(any));
+
+      await tester.enterText(emailField, email);
+      await tap(tester, 'recovery_submit');
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('recovery_message')),
+          matching: find.text('Revise su buzón de correo.'),
+        ),
+        findsOneWidget,
+      );
+
+      await tap(tester, 'recovery_submit');
+
+      verify(auth.requestPasswordReset(email)).called(2);
+    });
+  });
+
+  group('the page that sets a new password', () {
+    const link = '${AppRoutes.passwordReset}?${AppRoutes.tokenParameter}=token';
+    const password = 'Secreta123';
+
+    final passwordField = find.byKey(const Key('reset_password'));
+    final confirmationField = find.byKey(const Key('reset_confirmation'));
+    final askForAnother = find.byKey(const Key('recovery_submit'));
+
+    /// The text field inside [field].
+    EditableText editable(WidgetTester tester, Finder field) => tester.widget(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+
+    /// Types the new password twice and sends it, which gets [answer].
+    Future<void> sendPassword(
+      WidgetTester tester,
+      Map<String, dynamic> answer,
+    ) async {
+      when(
+        auth.resetPassword(
+          token: anyNamed('token'),
+          newPassword: anyNamed('newPassword'),
+        ),
+      ).thenAnswer((_) async => answer);
+      await tester.enterText(passwordField, password);
+      await tester.enterText(confirmationField, password);
+      // On a phone the page scrolls to the field that is being typed in.
+      await tester.pumpAndSettle();
+      await tap(tester, 'reset_submit');
+    }
+
+    /// Checks that the page says [message] as the reason of the failure.
+    void expectReason(String message) {
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('reset_error')),
+          matching: find.text(message),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    for (final role in [null, 'tourist']) {
+      testWidgets('opens ${role == null ? 'without' : 'with'} a session, with '
+          'only the logo in its bar, and asks for it twice', (tester) async {
+        await openAt(tester, link, role: role);
+
+        expect(address(tester), link);
+        expect(passwordField, findsOneWidget);
+        expect(confirmationField, findsOneWidget);
+        // Everything in the bar that takes a tap: the logo.
+        expect(
+          find.descendant(
+            of: find.byType(AppTopBar),
+            matching: find.byType(InkWell),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('without a token gives its place to the one that asks for a '
+        'link', (tester) async {
+      await openAt(tester, AppRoutes.passwordReset);
+
+      expect(address(tester), AppRoutes.passwordRecovery);
+      expect(askForAnother, findsOneWidget);
+      expect(passwordField, findsNothing);
+    });
+
+    testWidgets('once it changes closes the session without telling that it '
+        'ended, and leads to the sign-in, with no token left in the '
+        'address', (tester) async {
+      await openAt(tester, link, role: 'tourist');
+
+      await sendPassword(
+        tester,
+        answered({'message': 'Su contraseña fue cambiada.'}),
+      );
+
+      expect(find.text('Su contraseña fue cambiada.'), findsOneWidget);
+      expect(passwordField, findsNothing);
+      expect(session.isAuthenticated, isFalse);
+
+      await tap(tester, 'reset_login');
+
+      expect(address(tester), AppRoutes.login);
+      expect(signIn, findsOneWidget);
+      expect(find.byKey(const Key('session_ended_notice')), findsNothing);
+    });
+
+    testWidgets('with a link the API rejects says why, leaves only the form '
+        'for another one, from its start, and keeps the session', (
+      tester,
+    ) async {
+      when(
+        auth.requestPasswordReset(any),
+      ).thenAnswer((_) async => answered({'message': 'Revise su buzón.'}));
+      await openAt(tester, link, role: 'tourist', size: const Size(375, 667));
+
+      await sendPassword(
+        tester,
+        rejected('El enlace venció.', statusCode: 400),
+      );
+
+      expectReason('El enlace venció.');
+      expect(passwordField, findsNothing);
+      expect(session.isAuthenticated, isTrue);
+      // The page is at its very start, its top margin included.
+      final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      expect(page.position.pixels, 0);
+
+      await tester.enterText(
+        find.byKey(const Key('recovery_email')),
+        'ana@correo.com',
+      );
+      await tester.pumpAndSettle();
+      await tapOn(tester, askForAnother);
+
+      expect(find.text('Revise su buzón.'), findsOneWidget);
+      verify(auth.requestPasswordReset('ana@correo.com')).called(1);
+    });
+
+    testWidgets('with a password the API rejects says the whole reason under '
+        'it on a phone, takes the cursor there and does not send it '
+        'again', (tester) async {
+      // The longest message the API has for a password.
+      const reason =
+          'La contraseña es demasiado larga. Use 72 caracteres como máximo; '
+          'si lleva tildes, eñes o emojis, menos.';
+      await openAt(tester, link, size: const Size(375, 667));
+
+      await sendPassword(tester, {
+        ...rejected(reason, statusCode: 422),
+        'field': 'new_password',
+      });
+
+      final message = find.descendant(
+        of: passwordField,
+        matching: find.text(reason),
+      );
+      expect(message, findsOneWidget);
+      expect(
+        tester.renderObject<RenderParagraph>(message).didExceedMaxLines,
+        isFalse,
+      );
+      expect(editable(tester, passwordField).focusNode.hasFocus, isTrue);
+      expect(askForAnother, findsNothing);
+
+      await tap(tester, 'reset_submit');
+
+      verify(
+        auth.resetPassword(token: 'token', newPassword: password),
+      ).called(1);
+    });
+
+    testWidgets('without an answer says why, keeps what was typed and can try '
+        'again, with no form for another link', (tester) async {
+      await openAt(tester, link);
+
+      await sendPassword(tester, rejected('No recibimos respuesta.'));
+
+      expectReason('No recibimos respuesta.');
+      expect(editable(tester, passwordField).controller.text, password);
+      expect(editable(tester, confirmationField).controller.text, password);
+      expect(askForAnother, findsNothing);
+
+      await tap(tester, 'reset_submit');
+
+      verify(
+        auth.resetPassword(token: 'token', newPassword: password),
+      ).called(2);
+    });
+
+    testWidgets('starts over when another link is opened in the same '
+        'tab', (tester) async {
+      await openAt(tester, link);
+      await sendPassword(
+        tester,
+        rejected('El enlace venció.', statusCode: 400),
+      );
+      expect(passwordField, findsNothing);
+
+      GoRouter.of(
+        tester.element(find.byType(AppTopBar)),
+      ).go('${AppRoutes.passwordReset}?${AppRoutes.tokenParameter}=another');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('reset_error')), findsNothing);
+      expect(editable(tester, passwordField).controller.text, isEmpty);
+
+      await sendPassword(tester, answered({'message': 'Listo.'}));
+
+      verify(
+        auth.resetPassword(token: 'another', newPassword: password),
+      ).called(1);
     });
   });
 

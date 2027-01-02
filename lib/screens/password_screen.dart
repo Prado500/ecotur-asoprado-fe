@@ -1,31 +1,65 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 import '../services/session_service.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_style.dart';
+import '../view_models/password_reset_viewmodel.dart';
+import '../widgets/auth/email_link_form.dart';
 import '../widgets/common/app_back_button.dart';
-import '../widgets/common/app_button.dart';
 import '../widgets/common/app_content.dart';
-import '../widgets/common/app_notice.dart';
 import '../widgets/common/app_shell.dart';
 
-/// Tells the user that recovering a password is not available yet and offers
-/// the way back to the sign-in.
+/// Where whoever forgot their password asks for the link that sets a new one
+/// (ADR-0014).
 ///
-/// It promises no date and invents no contact: the client only knows that the
-/// option does not exist yet. The arrow at the top and the button do the
-/// same. It sits inside the frame every page shares.
-class PasswordScreen extends StatelessWidget {
-  /// Creates the password recovery screen; a test may pass its own
-  /// [sessionService].
-  const PasswordScreen({super.key, this.sessionService});
+/// It shows what the API answers, which is the same whether the address has
+/// an account or not, and keeps the form, so another link can be asked for.
+/// It only paints: [PasswordResetViewModel] sends the request.
+class PasswordScreen extends StatefulWidget {
+  /// Creates the page; a test may pass its own services.
+  const PasswordScreen({
+    super.key,
+    this.initialEmail = '',
+    this.authService,
+    this.sessionService,
+  });
+
+  /// Address the field starts with: the one typed at the sign-in, if any.
+  final String initialEmail;
+
+  /// Asks for the link; a test may pass its own.
+  final AuthService? authService;
 
   /// The session the frame shows in the bar; a test may pass its own.
   final SessionService? sessionService;
 
   @override
+  State<PasswordScreen> createState() => _PasswordScreenState();
+}
+
+class _PasswordScreenState extends State<PasswordScreen> {
+  late final PasswordResetViewModel _viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = PasswordResetViewModel(
+      widget.authService ?? AuthService(),
+      widget.sessionService ?? SessionService.shared,
+    );
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AppShell(
-      sessionService: sessionService,
+      sessionService: widget.sessionService,
       slivers: [
         SliverToBoxAdapter(
           child: Column(
@@ -58,17 +92,27 @@ class PasswordScreen extends StatelessWidget {
                           style: AppTextStyles.h1,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                      const AppNotice(
-                        title: 'Todavía no puedes recuperar tu contraseña aquí',
-                        message:
-                            'Esta opción aún no está disponible. Si recuerdas tu '
-                            'contraseña, vuelve e inicia sesión.',
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Escribe el correo de tu cuenta. Ahí te llegará un '
+                        'enlace para crear una contraseña nueva.',
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
-                      AppButton.primary(
-                        label: 'Volver al inicio de sesión',
-                        onPressed: () => Navigator.pop(context),
+                      ListenableBuilder(
+                        listenable: _viewModel,
+                        builder: (context, _) => EmailLinkForm(
+                          name: 'recovery',
+                          submitLabel: 'Enviar enlace',
+                          initialEmail: widget.initialEmail,
+                          isMainAction: true,
+                          isLoading: _viewModel.isRequesting,
+                          message: _viewModel.requestMessage,
+                          error: _viewModel.requestError,
+                          onSubmit: _viewModel.requestLink,
+                        ),
                       ),
                     ],
                   ),
