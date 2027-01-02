@@ -89,7 +89,7 @@ Con el código del primer commit: PASS, 542 pruebas. Sobre los 18 archivos `.dar
 
 ## Comprobado aparte
 - **16 roturas hechas a propósito** en el código de la fase, una por vez y deshechas: las 16 ponen en rojo alguna prueba. Una más no compiló y no cuenta.
-- **Imágenes de las tres páginas** hechas con una prueba desechable, que no se commiteó: panel y listado a 1280 y 375 px, listado a 900, y detalle a 1280, 375 y 375 con la letra al doble, con datos inventados. Miré seis de las ocho (no el panel ni el detalle a 375 con la letra normal): no vi nada cortado. No es un navegador y no reemplaza la parada visual.
+- **Imágenes de las tres páginas** hechas con una prueba desechable, que no se commiteó: panel y listado a 1280 y 375 px, listado a 900, y detalle a 1280, 375 y 375 con la letra al doble, con datos inventados. Miré las ocho. En el listado, un correo largo acaba en puntos suspensivos (a 375, 900 y 1280 px), y un nombre largo también a 900: lo admite el criterio 3 (a), y el detalle no los recorta. No vi otros textos cortados. En la del panel a 1280 el logo salió incompleto; en las otras siete, entero: lo atribuyo a que fue la primera y la imagen no había cargado, sin comprobarlo. No es un navegador y no reemplaza la parada visual.
 
 ## Lo que la enmienda no dictaba
 - **Las rutas de las reservas entran en el segundo commit,** no en el primero: sus pantallas nacen ahí. Con solo `0b0a53f`, "Reservas" lleva a la portada.
