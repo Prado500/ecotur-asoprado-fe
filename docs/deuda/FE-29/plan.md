@@ -2639,7 +2639,7 @@ ADR-0010. Ya no está bloqueada. Lo que sigue en este apartado es la redacción 
 - Rutas hijas y `GoRouterState.uri` · `go_router` 17.5.0 · https://pub.dev/packages/go_router/versions/17.5.0
 
 ### Fase J — Dar el marco a la administración, contar las reservas y listarlas
-**Antes van las fases I6 e I7, los retoques tras la primera parte de la parada de I4: están enteras en las Enmiendas 17 y 18 (al final de este plan). Parada visual: sí, las dos.** **Y después la I8, cancelar una reserva y los textos legales en el pie: entera en la Enmienda 19. Parada visual: sí.**
+**Antes van las fases I6 e I7, los retoques tras la primera parte de la parada de I4: están enteras en las Enmiendas 17 y 18 (al final de este plan). Parada visual: sí, las dos.** **Y después la I8, cancelar una reserva y los textos legales en el pie: entera en la Enmienda 19. Parada visual: sí.** **Y después la I9, recuperar la contraseña: entera en la Enmienda 20. Parada visual: sí.**
 
 **No se ejecuta hasta que otro encargo reescriba esta fase sobre el contrato de hoy** (`verificacion.md`, segunda adenda, punto 13, C y E.3).
 **Encargo de diseño** (adenda, punto 6: pantallas 8 y 12, y "el administrador navega con el mismo marco").
@@ -4121,4 +4121,121 @@ Flutter 3.38.9 (canal estable), Dart 3.10.8. Consultadas el 26 dic con Context7,
         has a state while it arrives and one when it does not.
       ```
   15. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I7`, y `current_target` es `Fase_I8`: lo escribió la sesión Mentor con esta enmienda, por instrucción de David. **Línea base:** 474 pruebas y 89
+      `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**
+- **Enmienda 20 (2 ene, 08:21): fase I9, recuperar la contraseña, y dos arreglos de la parada de I8.** **La escribe la sesión Mentor y vale desde que David hace el commit que la trae.** Va antes que J. Esta enmienda es la fase entera:
+  `(backlog FE-36)`, Alta, con `(backlog FE-17)`, Baja. La sesión hizo un prototipo en una copia de `f0a7df0` para comprobar que la forma funciona; **el código y las pruebas los escribe el ejecutor.**
+  David decidió: que va como fase de FE-29 por enmienda (31 dic, 16:50), y que entran los dos arreglos, el aviso de la pantalla del logo y la frase de "reservas activas" (2 ene, 08:21).
+  **Ejemplo.** Una turista escribe su correo para entrar, no recuerda la contraseña y toca "¿Olvidaste tu contraseña?". Encuentra su correo ya puesto, toca "Enviar enlace" y lee que revise su buzón. El enlace del correo abre la página nueva;
+  escribe la contraseña dos veces, lee que cambió e inicia sesión con ella.
+  1. **Contrato** (backend, `docs/para-el-cliente.md`, bloque 13; `app/schemas/user.py`, sobre `92502db`). Las dos rutas van sin sesión y nunca responden 401.
+     - `POST /usuarios/recuperar-contrasena` con `{"email"}`: siempre 200 con el mismo `message`, haya cuenta o no. Entre dos enlaces pasan 60 segundos, y la respuesta no lo distingue.
+     - `POST /usuarios/restablecer-contrasena` con `{"token", "new_password"}`: 200 con `message`, sin token de sesión; 400, el enlace venció, se usó o es falso; 422 con `raw_field` `new_password`, y el enlace sigue sirviendo, o `token`.
+     - El enlace del correo abre `/restablecer-contrasena?token=…`.
+     - **Los espacios de los extremos.** El bloque 13 pide no recortarlos, y el registro de la misma API sí los recorta (`UserBase`, `str_strip_whitespace`; Residual 1 del plan de BE-110). Si el cliente dejara de recortarlos al entrar, quien se
+       registró escribiendo un espacio de más no entraría. **Por eso el cliente los recorta en los tres sitios:** registro, recuperación e inicio de sesión.
+  2. **Criterios de aceptación de `(backlog FE-36)` y `(backlog FE-17)`,** que David confirma al aprobar esta enmienda:
+     - (a) `/recuperar-contrasena` pide el correo, envía la petición y muestra el `message` de la API como algo informativo. El cliente no dice si hay cuenta. El formulario se queda, para pedir otro enlace. Un correo mal escrito no se envía.
+     - (b) Llega con el correo que la persona ya había escrito para iniciar sesión. Ese correo no va en la dirección.
+     - (c) `/restablecer-contrasena?token=…` abre con y sin sesión, con solo el logo en la barra, y pide la contraseña dos veces con las reglas del registro a la vista. Sin token, lleva a `/recuperar-contrasena`.
+     - (d) 200: se cierra la sesión guardada en ese aparato, sin el aviso de "Tu sesión terminó"; se muestra el `message` y "Iniciar sesión", que lleva a entrar y quita el token de la dirección.
+     - (e) 400, o 422 del `token`: se muestra el motivo y, en lugar del formulario, el de pedir otro enlace. La sesión no se toca.
+     - (f) 422 de `new_password`: el mensaje sale entero bajo su campo, también a 375 px, con el cursor ahí. No se reenvía la misma.
+     - (g) Sin respuesta o con un 5xx: se dice y se puede reintentar con lo escrito. No se ofrece otro enlace: ese todavía sirve.
+     - (h) Otro enlace abierto en la misma pestaña empieza de nuevo.
+     - (i) Los espacios de los extremos no cuentan en ninguno de los tres sitios. Hay una prueba del inicio de sesión que lo fija.
+     - (j) `web/index.html` declara `no-referrer` para todo el cliente, y las peticiones a la API siguen funcionando.
+  3. **Criterios de aceptación de los dos arreglos:**
+     - (a) Si a los 30 segundos la aplicación no ha arrancado, la pantalla del logo lo dice y ofrece "Reintentar", que recarga. La descarga sigue por detrás: si termina, la aplicación abre como siempre. En una carga normal no se ve nunca.
+     - (b) Al eliminar la cuenta con varias reservas, el aviso dice que las pagadas también cuentan.
+  4. **Textos:**
+
+     | Dónde | Texto |
+     |---|---|
+     | Pedir el enlace: título, ayuda y botón | Recuperar contraseña · Escribe el correo de tu cuenta. Ahí te llegará un enlace para crear una contraseña nueva. · Enviar enlace |
+     | Página del enlace: título, el mismo en todos sus estados | Restablecer contraseña |
+     | Página del enlace: ayuda | Con ella volverás a iniciar sesión. Al cambiarla se cierran las sesiones abiertas de tu cuenta. |
+     | Campos y botón | Contraseña nueva · Confirmar contraseña · Cambiar mi contraseña |
+     | Cambiada: botón | Iniciar sesión |
+     | Enlace rechazado, bajo el motivo | Pide otro enlace · Escribe el correo de tu cuenta. · Enviar enlace |
+     | Logo, a los 30 segundos | Está tardando más de lo normal. Revisa tu conexión. · Reintentar |
+     | Eliminar la cuenta, con varias | Tienes reservas activas, pagadas o por pagar. Eliminar tu cuenta no las cancela, y después ya no podrías hacerlo. |
+
+  5. **Cómo.** Primer commit:
+     - `lib/services/auth_service.dart`: `requestPasswordReset(email)` y `resetPassword(token:, newPassword:)`.
+     - `lib/view_models/password_reset_viewmodel.dart`, nuevo: las dos peticiones y sus estados, para las dos páginas. Cierra la sesión con `destroySession()`.
+     - `lib/widgets/auth/email_link_form.dart`, nuevo: el formulario "escribe tu correo y pide un enlace", sacado de `resend_verification_form.dart`, que pasa a usarlo y no cambia lo que hace ni sus claves. Así no hay dos copias.
+     - `lib/screens/password_screen.dart`, rehecha; `lib/screens/new_password_screen.dart`, nueva, con el orden de `verification_screen.dart`. Al cambiar de estado la página vuelve a su inicio, con su margen: no repetir los 40 px de más de `(backlog FE-34)`.
+     - `lib/app_router.dart`: la dirección, su guarda y el correo escrito, que viaja en `extra` con un tipo propio, como `EntryNotice`. `lib/screens/auth_screen.dart` lo manda.
+     - `lib/view_models/login_viewmodel.dart`: solo un comentario que dice por qué recorta. `lib/theme/app_theme.dart`: `errorMaxLines` pasa de 2 a 6; con 2, el mensaje del 422 se corta a 375 px.
+     - `web/index.html`: la etiqueta `referrer`.
+     Segundo commit: `web/index.html`, el aviso de los 30 segundos, sin descargar nada y con la fuente del sistema; y la frase de `lib/screens/profile_screen.dart`.
+  6. **Archivos (18; el tope es 21):** los 11 de `lib/` del punto 5; `web/index.html`; `test/password_reset_viewmodel_test.dart`, nuevo; `test/app_router_test.dart`, `test/auth_flow_test.dart`, `test/login_viewmodel_test.dart` y
+     `test/ui_render_test.mocks.dart`, que se regenera; y el ADR-0014. Ningún paquete y ningún ADR anterior se tocan. Ninguna prueba de hoy tiene que cambiar lo que exige.
+  7. **Pruebas que se añaden:** una por cada letra del punto 2, menos la (j), y por la (b) del punto 3. Y una que pide la auditoría de I8 `(backlog FE-34)`: si al eliminar la cuenta no se pueden leer las reservas, lo dice, no pregunta y no elimina.
+  8. **Criterio de aceptación** (entre paréntesis, hoy): `grep -rn "contrasena" lib/services | wc -l` da 2 (0); `grep -rn "_apiClient\." lib/services | wc -l`, 35 (33); `grep -c "no-referrer" web/index.html`, 1 (0);
+     `grep -rn "pagadas o por pagar" lib | wc -l`, 1 (0); los ADR 0001 a 0013, sin cambios; la comprobación de interfaz da 0; compuerta en PASS, con 510 pruebas y 99 `testWidgets` como mínimo (495 y 95).
+  9. **Parada visual: sí,** a 1280 y a 375 px, en el equipo de David con su backend y un correo de verdad: pedir el enlace desde iniciar sesión; cambiar la contraseña y entrar con ella; abrir el enlace ya usado y pedir otro; hacerlo con la sesión abierta; y
+     la pantalla del logo a los 30 segundos. Estas son las pruebas 7, 8 y 9 de las diez que pidió el backend, que después se repiten en `develop`.
+  10. **Fuera de alcance, y declarado:** cambiar la contraseña con la sesión abierta (BE-52 del backend); avisar al administrador que cambia el correo de un turista, que es de la L; y los mensajes de la API, que tratan de usted. Quien ponga por la API,
+      sin el cliente, una contraseña con espacios en los extremos no podrá entrar por el cliente.
+  11. **ADR-0014.** Este texto entra en el primer commit, en `docs/adr/0014-la-contrasena-se-recupera-con-el-enlace-del-correo-y-sus-espacios-no-cuentan.md`:
+      ```markdown
+      # ADR-0014 — La contraseña se recupera con el enlace del correo, y los espacios de sus extremos no cuentan
+
+      - **Estado:** aceptada (David, 2 ene 2027, al aprobar la fase I9 del plan de FE-29; bitácora `2027-01-02`).
+      - **Ámbito:** qué hace el cliente con el enlace que recupera una contraseña, y cómo envía una contraseña. Las reglas del enlace son del backend (su ADR-0048).
+
+      ## Contexto
+
+      - La API responde lo mismo haya cuenta o no, y al cambiar la contraseña cierra todas las sesiones de esa cuenta.
+      - El enlace trae un token en la dirección, y puede abrirse en un navegador con la sesión de otra persona.
+      - La API quita los espacios de los extremos al registrar una cuenta, y no los quita al restablecer la contraseña ni al iniciar sesión.
+
+      ## Decisión
+
+      1. **La página del enlace abre con y sin sesión, y al cambiar la contraseña cierra la de ese aparato,** sea de quien sea. Después se inicia sesión.
+      2. **El cliente no dice si un correo tiene cuenta:** muestra lo que responde la API.
+      3. **Solo un enlace rechazado ofrece pedir otro.** Sin respuesta, ese enlace todavía sirve y se reintenta.
+      4. **Los espacios de los extremos no cuentan** al registrarse, al recuperar la contraseña ni al iniciar sesión.
+      5. **El cliente no dice a ningún otro sitio de qué dirección viene la persona** (`no-referrer`), porque dos de sus direcciones llevan un token.
+
+      ## Consecuencias
+
+      - Nadie se queda sin entrar por un espacio de más, ni quien se registró así antes de este cambio.
+      - Se aparta del contrato, que pide no recortar: una contraseña con espacios en los extremos, puesta por la API sin el cliente, no sirve para entrar por él.
+      - Quien cambia la contraseña de una cuenta en el navegador de otra persona le cierra la sesión.
+
+      ## Alternativas descartadas
+
+      - **No recortar en ningún sitio:** la API recorta al registrar, así que quien escriba el espacio en los dos no podría entrar.
+      - **Rechazar los espacios con un mensaje:** una regla más en pantalla, y no ayuda a quien ya los escribe al entrar.
+      - **Iniciar sesión al cambiar la contraseña:** la API no devuelve una sesión; habría que pedirla aparte.
+      ```
+  12. **Commits:**
+      ```text
+      feat(auth): let whoever forgot their password set a new one
+
+      The page to recover it only said that it was not available, and the
+      link the API sends by e-mail opened the cover and lost its token
+      (ADR-0014).
+      - The sign-in leads to a page that asks for the link, with the address
+        already typed, and shows what the API answers: the same for everyone.
+      - The link opens with or without a session. Once the password changes,
+        the session of the device is closed and the way on is the sign-in.
+      - A rejected link offers to ask for another; without an answer the same
+        one can be tried again.
+      - The spaces around a password do not count anywhere, as the API already
+        does at the sign-up.
+      - No other site is told the address the person comes from (FE-17).
+      ```
+      ```text
+      fix(ui): say when the client takes long to open, and which bookings count
+
+      Two things David ran into at the visual stop of phase I8.
+      - The loading screen had no time limit: after 30 seconds it says so and
+        offers to start again, while the download goes on.
+      - Deleting an account with several reservations asked to cancel the
+        "active" ones, which reads as the unpaid ones: the paid ones count too.
+      ```
+  13. **Orden:** `/implementar-item FE-29`. La fase está dada de alta en `progress.json`, después de `Fase_I8`, y `current_target` es `Fase_I9`: lo escribió la sesión Mentor con esta enmienda, por instrucción de David. **Línea base:** 495 pruebas y 95
       `testWidgets`. Se detiene en su parada visual; **J, K y L siguen sin correrse.**

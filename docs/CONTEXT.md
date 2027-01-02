@@ -195,7 +195,7 @@ Ese mismo día David hizo la segunda parte de la parada de I4 en `develop`, con 
 **Qué falta para dar por terminado el camino del turista** (revisión de lectura del 31 dic; bitácora `2026-12-31`): los puntos 1 a 3; la pantalla de las devoluciones, porque sin ella el turista nunca lee que la suya se hizo `(backlog FE-35)`; el texto
 definitivo de ASOPRADO para los términos y la política, que hoy son borradores (BE-93 del backend); y ver el APK en un teléfono `(backlog FE-30)`.
 
-**Con I8 hecha, `progress.json` apunta a `Fase_J`, que no se corre como está.** No se lanza `/implementar-item FE-29` hasta dar de alta la fase de la contraseña, por delante de ella. Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
+**Desde el 2 ene, `progress.json` apunta a `Fase_I9`** (recuperar la contraseña; Enmienda 20 del plan), que se corre en cuanto David la aprueba con su commit. **Al terminarla no se sigue de largo:** `Fase_J` se reescribe antes. Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
 los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
 **Al cerrar FE-29, además del cierre de siempre:**

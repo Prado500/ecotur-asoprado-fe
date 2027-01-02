@@ -137,7 +137,7 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 | 10. Avisar de cada vista | Implementado (FE-29, fase I3) |
 | 11. Volver de Wompi y pagos no aprobados | Implementado (FE-29, fase I4, `5d86456`), en el `develop` del cliente desde el 31 dic (PR #31). **Visto el 31 dic por David en local, con Wompi y un túnel:** el número que enseña Wompi es el que da la API en `payments` y en `unapproved_payments`; la dirección de vuelta la escribió a mano. **Falta la vuelta con "Volver al comercio",** en `develop` |
 | 12. Cancelar, y la devolución | Leído entero, sin implementar. Lo del turista es lo siguiente que hace el cliente `(backlog FE-32)`; lo del administrador, en la fase J `(backlog FE-35)` |
-| 13. Recuperar la contraseña, y el correo de una cuenta | Leído entero el 31 dic, sin implementar `(backlog FE-36)`: hasta entonces, el enlace del correo abre la portada y pierde el token. El perfil ya no envía el correo. **El inicio de sesión recorta hoy los espacios de la contraseña** (`lib/view_models/login_viewmodel.dart:51`): se corrige con esa fila. El aviso al administrador va en la fase L |
+| 13. Recuperar la contraseña, y el correo de una cuenta | Leído entero el 31 dic, sin implementar `(backlog FE-36)`: hasta entonces, el enlace del correo abre la portada y pierde el token. El perfil ya no envía el correo. **El cliente recorta los espacios de los extremos de la contraseña, y lo seguirá haciendo** (2 ene; su ADR-0014): el registro de la API también los recorta, y el inicio de sesión no (Residual 1 de BE-110). Si el registro dejara de hacerlo, hay que avisar al cliente. El aviso al administrador va en la fase L |
 
 **Lo que el backend preguntó:**
 
