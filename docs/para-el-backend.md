@@ -135,9 +135,9 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
 | 8. Reservas para un admin | Va en la fase J, escrita sobre el contrato anterior: sin nombre, correo, búsqueda ni detalle |
 | 9. Panel de paquetes y métricas | Entra al reescribir la fase J |
 | 10. Avisar de cada vista | Implementado (FE-29, fase I3) |
-| 11. Volver de Wompi y pagos no aprobados | Implementado (FE-29, fase I4, `5d86456`), en el `develop` del cliente desde el 31 dic (PR #31). **Visto el 31 dic por David en local, con Wompi y un túnel:** el número que enseña Wompi es el que da la API en `payments` y en `unapproved_payments`; la dirección de vuelta la escribió a mano. **Falta la vuelta con "Volver al comercio",** en `develop` |
-| 12. Cancelar, y la devolución | Leído entero, sin implementar. Lo del turista es lo siguiente que hace el cliente `(backlog FE-32)`; lo del administrador, en la fase J `(backlog FE-35)` |
-| 13. Recuperar la contraseña, y el correo de una cuenta | Leído entero el 31 dic, sin implementar `(backlog FE-36)`: hasta entonces, el enlace del correo abre la portada y pierde el token. El perfil ya no envía el correo. **El cliente recorta los espacios de los extremos de la contraseña, y lo seguirá haciendo** (2 ene; su ADR-0014): el registro de la API también los recorta, y el inicio de sesión no (Residual 1 de BE-110). Si el registro dejara de hacerlo, hay que avisar al cliente. El aviso al administrador va en la fase L |
+| 11. Volver de Wompi y pagos no aprobados | Implementado (FE-29, fase I4, `5d86456`), en el `develop` del cliente desde el 31 dic (PR #31). **Visto el 31 dic por David en local, con Wompi y un túnel:** el número que enseña Wompi es el que da la API en `payments` y en `unapproved_payments`; la dirección de vuelta la escribió a mano. **La vuelta con "Volver al comercio",** vista por él en `develop` el mismo día, con un rechazo y con un pago aprobado: el número de la dirección es el de la respuesta |
+| 12. Cancelar, y la devolución | Lo del turista, implementado (FE-29, fase I8, `2c5ba35`) y visto por David en local, sin pagar y pagada; eliminar la cuenta pide cancelar antes. Falta en `develop`. Lo del administrador, en la fase J `(backlog FE-35)` |
+| 13. Recuperar la contraseña, y el correo de una cuenta | Implementado (FE-29, fase I9, `7e8443f`): pedir el enlace, `/restablecer-contrasena` y `no-referrer`. Visto por David en local con un correo de verdad. Falta en `develop`; **hasta que esté publicado, no promover a `staging`.** El perfil ya no envía el correo. **El cliente recorta los espacios de los extremos de la contraseña, y lo seguirá haciendo** (2 ene; su ADR-0014): el registro de la API también los recorta, y el inicio de sesión no (Residual 1 de BE-110). Si el registro dejara de hacerlo, hay que avisar al cliente. El aviso al administrador va en la fase L |
 
 **Lo que el backend preguntó:**
 
@@ -147,6 +147,10 @@ recorrió David el 29 dic contra su backend local y el sandbox de Wompi:** reser
    recorrió ese día contra su backend local.
 3. **Qué bloques usa ya el cliente:** la tabla de arriba.
 4. **Las siete preguntas sobre BE-110:** respondidas el 31 dic por la sesión del cliente, leídas en su código (`8f0371d`). Lo que quedó acordado está bien recogido en su documento.
+
+**Las diez pruebas de punta a punta en `develop`** (pedidas por la sesión del backend el 31 dic). Hechas, la 2 y la 3: un pago rechazado y otro aprobado en la misma reserva, el 31 dic. Las demás esperan a que el cliente publique I8 e I9:
+registro y verificación (1); cancelar sin pagar y reservar otra (4); la misma en dos pestañas, 409 (5); los textos legales sin sesión (6); pedir el enlace con un correo con cuenta y otro sin ella (7); contraseña débil y enlace usado (8); que cambiarla
+cierre la otra sesión (9); y un administrador que cambia el correo de un turista (10).
 
 ## Resuelto
 

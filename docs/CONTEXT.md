@@ -183,19 +183,21 @@ Ese mismo día David hizo la segunda parte de la parada de I4 en `develop`, con 
 
 **Hecha y auditada el 31 dic, y mirada el 2 ene:** I8 (cancelar una reserva, `2c5ba35`, y los textos legales del pie, `72ba1b2`; ADR-0013). PASS, sin bloqueantes; 495 pruebas y 95 `testWidgets`. David la dio por buena a las 08:16. Está en `item/fe-29`, no en `develop`.
 
+**Hecha, auditada y mirada el 2 ene:** I9 (recuperar la contraseña, `7e8443f`, y los dos arreglos de la parada de I8, `4d9253a`; ADR-0014). PASS, sin bloqueantes; 525 pruebas y 106 `testWidgets`. Lo que David no llegó a mirar, en la bitácora `2027-01-02` (09:58). También está solo en `item/fe-29`.
+
 **Lo que sigue, en el orden que David fijó el 31 dic (15:41 y 15:44).** Sustituye al del 30 dic (bitácora `2026-12-30`, 09:40): lo que falta del turista va antes que la administración.
 
 1. **El PR con I2 a I7. Hecho el 31 dic (PR #31),** y la base, anotada. **La segunda parte de la parada de I4,** con "Volver al comercio" en `develop`, hecha el mismo día.
 2. **Cancelar una reserva `(backlog FE-32)`,** con el aviso al eliminar la cuenta; y en la misma tanda, los dos enlaces del pie a los términos y a la política `(backlog FE-37)`. **Hecho: fase I8, mirada el 2 ene.** Falta verla en `develop`, donde la reserva 4 se guarda sin tocar para probarlo antes del 10 de enero a las 11:59. El contrato está en `develop` (bloque 12 de
    `docs/para-el-cliente.md` del backend).
-3. **Aquí estamos: recuperar la contraseña `(backlog FE-36)`,** con `(backlog FE-17)`. El backend la tiene en `develop` desde el 31 dic (BE-110, PR #139); el contrato, en el bloque 13.
+3. **Recuperar la contraseña `(backlog FE-36)`,** con `(backlog FE-17)`. **Hecho: fase I9. Aquí estamos:** el PR a `develop` con I8 e I9, y allí, las pruebas de punta a punta que pidió el backend (`docs/para-el-backend.md`). `staging` del backend espera a que esta página esté publicada. El backend la tiene en `develop` desde el 31 dic (BE-110, PR #139); el contrato, en el bloque 13.
 4. **J, K y L,** la administración: se reescriben sobre el contrato de hoy, con un encargo aparte, se construyen y se revisan. **No se corren como están.** Las devoluciones que marca un administrador `(backlog FE-35)` van en la J.
 5. **Validar el cliente contra el documento de requisitos,** criterio por criterio y con su evidencia.
 
 **Qué falta para dar por terminado el camino del turista** (revisión de lectura del 31 dic; bitácora `2026-12-31`): los puntos 1 a 3; la pantalla de las devoluciones, porque sin ella el turista nunca lee que la suya se hizo `(backlog FE-35)`; el texto
 definitivo de ASOPRADO para los términos y la política, que hoy son borradores (BE-93 del backend); y ver el APK en un teléfono `(backlog FE-30)`.
 
-**Desde el 2 ene, `progress.json` apunta a `Fase_I9`** (recuperar la contraseña; Enmienda 20 del plan), que se corre en cuanto David la aprueba con su commit. **Al terminarla no se sigue de largo:** `Fase_J` se reescribe antes. Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
+**Con I9 hecha, `progress.json` apunta a `Fase_J`, que no se corre como está:** se reescribe antes. Solo el ejecutor de fases nombra su modelo (`model: claude-opus-5-6`, desde el 30 dic); los demás agentes usan el de la sesión que
 los lanza. **Pendiente aparte:** mirar el cliente desplegado a ancho de teléfono; y que David cambie en un PR la línea de `AGENTS.md` §2 que dice "navegación con `Navigator`" (Residual 10 del plan).
 
 **Al cerrar FE-29, además del cierre de siempre:**
